@@ -157,7 +157,7 @@ function matchRank(row,q){
  const k=japanese(row.value).toLowerCase();
  return k===q?0:k.startsWith(q)?1:k.includes(q)?2:3;
 }
-function renderExample(ex){
+function renderExample(ex,autoTranslate=false){
  const box=node('div',undefined,'dict-sentence');
  const ja=String(ex.ja||'').trim();if(!ja)return null;
  const line=append(box,'div',undefined,'dict-japanese-line');
@@ -173,8 +173,8 @@ function renderExample(ex){
   else append(line,'span',t.text).lang='ja';
  }
  speaker(box,ja);
- if(ex.en)readText(box,String(ex.en),'en','English',false);
- else if(current()!=='ja')readText(box,ja,'ja','Japanese original',false);
+ if(ex.en)readText(box,String(ex.en),'en','English',autoTranslate);
+ else if(current()!=='ja')readText(box,ja,'ja','Japanese original',autoTranslate);
  append(box,'small',ex.origin||'NextStep JLPT source','dict-muted');
  return box;
 }
@@ -223,12 +223,19 @@ function drawExamples(q,examples,opts={}){
  const all=examples.filter(x=>x?.ja&&x.ja.includes(q));
  let count=0;
  function page(){
-  const chunk=all.slice(count,count+12);for(const e of chunk){const block=renderExample(e);if(block)root.append(block);}
+  const chunk=all.slice(count,count+12);for(const [i,e] of chunk.entries()){const block=renderExample(e,count+i<4);if(block)root.append(block);}
   count+=chunk.length;
   more.hidden=count>=all.length;more.textContent='More source sentences ('+Math.max(0,all.length-count)+' remaining)';
  }
  if(!all.length)caption(root,'No sourced example sentences found for this exact entry. Search a related word or change your query.');
  const more=button(root,'More source sentences',page,'dict-more');page();
+ button(root,'🌐 Translate all displayed sentences to '+names(),()=>{
+  const nodes=[...root.querySelectorAll('.dict-sentence .dict-translate')];
+  if(!nodes.length){caption(root,'All displayed sentences already use your selected language or have no translation service.');return;}
+  // User-initiated, provider-limited. Cached translations are reused.
+  for(const b of nodes)b.click();
+  announce('status','Requested translations for '+nodes.length+' visible sentences. Availability depends on the translation provider.');
+ },'dict-more');
  if(opts.online){
   const status=append(root,'p','', 'dict-muted');
   button(root,'🌐 Find more source sentences inside NextStep',async()=>{
@@ -374,6 +381,82 @@ window.addEventListener(langs?.event||'nextstep-meaning-language',()=>{
   if(state.places.length)renderPlaces(state.places);
  }
 });
+/* Every locally available Kanji remains discoverable even if the recognizer
+ * returns no useful candidates. No synthetic Kanji or guessed meanings.
+ * The catalog only includes verified Kanji in the original JLPT collections. */
+const catalogState={rows:[],shown:0,enabled:false};
+function catalogRows(){
+ const byChar=new Map();
+ for(const row of state.all){
+  if(row.type!=='kanji')continue;
+  const character=japanese(row.value);
+  if(!isSingle(character))continue;
+  const old=byChar.get(character);
+  if(old){
+   for(const level of row.levels)if(!old.levels.includes(level))old.levels.push(level);
+  }else byChar.set(character,{character,value:row.value,levels:[...row.levels]});
+ }
+ return [...byChar.values()];
+}
+function fillCatalogFilters(){
+ const strokes=$('catalogStrokes'),radical=$('catalogRadical');
+ const oldStrokes=strokes.value,oldRadical=radical.value;
+ const strokeSet=new Set(),radicalSet=new Set();
+ for(const item of catalogState.rows){
+  const count=Number(item.value.strokes);
+  if(Number.isInteger(count)&&count>0)strokeSet.add(count);
+  const radicalValue=String(item.value.radical||'').trim();
+  if(radicalValue)radicalSet.add(radicalValue);
+ }
+ strokes.replaceChildren(new Option('All stroke counts','all'),
+  ...[...strokeSet].sort((a,b)=>a-b).map(x=>new Option(x+' strokes',String(x))));
+ radical.replaceChildren(new Option('All radicals','all'),
+  ...[...radicalSet].sort((a,b)=>a.localeCompare(b,'ja'))
+   .map(x=>new Option(x,x)));
+ if([...strokes.options].some(x=>x.value===oldStrokes))strokes.value=oldStrokes;
+ if([...radical.options].some(x=>x.value===oldRadical))radical.value=oldRadical;
+}
+function filterCatalog(){
+ const level=$('catalogLevel').value,count=$('catalogStrokes').value,rad=$('catalogRadical').value;
+ return catalogState.rows.filter(item=>
+  (level==='all'||item.levels.includes(level))&&
+  (count==='all'||Number(item.value.strokes)===Number(count))&&
+  (rad==='all'||String(item.value.radical||'')===rad));
+}
+function paintCatalog(reset=true){
+ if(!catalogState.enabled)return;
+ if(reset)catalogState.shown=0;
+ const matching=filterCatalog(),root=$('kanjiCatalog');
+ if(reset)root.replaceChildren();
+ const end=Math.min(matching.length,catalogState.shown+72);
+ for(let i=catalogState.shown;i<end;i++){
+  const item=matching[i],k=item.character;
+  const b=button(root,k,()=>lookup(k),'dict-candidate');
+  b.lang='ja';b.title='Look up '+k+' ('+item.levels.join('/')+
+    ', '+(item.value.strokes||'?')+' strokes)';
+  b.setAttribute('aria-label',b.title);
+ }
+ catalogState.shown=end;
+ const rest=matching.length-end;
+ show('moreCatalog',rest>0);
+ $('moreCatalog').textContent='Show more Kanji ('+rest+' remaining)';
+ announce('catalogStatus',matching.length+' original N5–N1 Kanji available for these filters; '+end+' shown. Select any character to read its real words and examples.');
+}
+$('browseKanji').addEventListener('click',async()=>{
+ announce('catalogStatus','Loading the existing Kanji books from N5 to N1…');
+ try{
+  await loadStudy();catalogState.rows=catalogRows();catalogState.enabled=true;
+  fillCatalogFilters();paintCatalog();
+ }catch{announce('catalogStatus','Kanji books could not load. Check your connection.');}
+});
+for(const id of ['catalogLevel','catalogStrokes','catalogRadical'])
+ $(id).addEventListener('change',()=>paintCatalog());
+$('resetCatalog').addEventListener('click',()=>{
+ $('catalogLevel').value='all';$('catalogStrokes').value='all';
+ $('catalogRadical').value='all';paintCatalog();
+});
+$('moreCatalog').addEventListener('click',()=>paintCatalog(false));
+
 /* Handwriting: candidate ranking is an approximation, not a promise that any shape
  * or every kanji can be recognized. Always allow choosing or manually typing. */
 const canvas=$('kanjiCanvas'),ctx=canvas.getContext('2d');
