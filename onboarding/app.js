@@ -65,6 +65,17 @@ $('guest').onclick=async()=>{
 if(Auth?.configured()){
  $('authStatus').textContent='Secure online accounts are available. Your profile will be private; only you and the administrator can see it.';
  $('google').disabled=false;$('emailLogin').disabled=false;$('emailRegister').disabled=false;
+ $('forgotPassword').disabled=false;
+ $('forgotPassword').onclick=async()=>{
+  try{
+   await Auth.requestPasswordReset($('email').value);
+   $('authStatus').textContent='If the address is registered, password reset instructions will be sent. Check your email.';
+  }catch(e){$('authStatus').textContent='Password reset request unavailable. Check the email and try later.'}
+ };
+ if(window.NEXTSTEP_APPLE_LOGIN_READY===true){
+   $('apple').disabled=false;
+   $('apple').onclick=()=>login(()=>Auth.loginApple());
+ }
  $('google').onclick=()=>login(()=>Auth.loginGoogle());
  if(window.NEXTSTEP_FACEBOOK_LOGIN_READY===true){$('facebook').disabled=false;$('facebook').onclick=()=>login(()=>Auth.loginFacebook())}
  if(window.NEXTSTEP_PHONE_LOGIN_READY===true){

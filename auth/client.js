@@ -34,16 +34,66 @@ async function touch(user,{signedIn=false}={}){
  await x.store.setDoc(document,details,{merge:true});
  return details
 }
-async function loginGoogle(){const x=await sdk();const credential=await x.auth.signInWithPopup(x.authentication,new x.auth.GoogleAuthProvider());await touch(credential.user,{signedIn:true});return credential.user}
+async function withSecondFactor(run){
+ try{return await run()}
+ catch(error){
+  if(error?.code!=='auth/multi-factor-auth-required')throw error;
+  const x=await sdk(),resolver=x.auth.getMultiFactorResolver(x.authentication,error);
+  const hint=resolver.hints.find(f=>f.factorId===x.auth.TotpMultiFactorGenerator.FACTOR_ID);
+  if(!hint)throw Error('This MFA method is not supported in the current web reader.');
+  // Authenticator codes are never persisted, logged or sent to app analytics.
+  const code=window.prompt('NextStep Study: Enter the 6-digit code from your authenticator app.');
+  if(!/^[0-9]{6}$/.test(code||''))throw Error('A valid 6-digit authenticator code is required.');
+  return resolver.resolveSignIn(x.auth.TotpMultiFactorGenerator.assertionForSignIn(hint.uid,code));
+ }
+}
+async function beginTotpEnrollment(){
+ const x=await sdk(),user=await waitForUser();
+ if(!user||!user.emailVerified)throw Error('Sign in and verify your email before setting up MFA.');
+ const token=await x.auth.getIdTokenResult(user);
+ if(Date.now()-new Date(token.authTime).getTime()>10*60*1000)
+  throw Error('Sign out and sign in again before enrolling MFA.');
+ const session=await x.auth.multiFactor(user).getSession();
+ const secret=await x.auth.TotpMultiFactorGenerator.generateSecret(session);
+ let finished=false;
+ return {
+  secretKey:secret.secretKey,
+  qrCodeUrl:secret.generateQrCodeUrl(user.email||'NextStep User','NextStep Study'),
+  confirm:async(code)=>{
+   if(finished)throw Error('Enrollment already completed.');
+   if(!/^[0-9]{6}$/.test(code||''))throw Error('Enter your 6-digit authenticator code.');
+   await x.auth.multiFactor(user).enroll(x.auth.TotpMultiFactorGenerator.assertionForEnrollment(secret,code),'Authenticator app');
+   finished=true;return true;
+  }
+ };
+}
+async function loginGoogle(){const x=await sdk();const credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,new x.auth.GoogleAuthProvider()));await touch(credential.user,{signedIn:true});return credential.user}
 async function loginFacebook(){
  if(global.NEXTSTEP_FACEBOOK_LOGIN_READY!==true)throw Error('Facebook login is not configured: the owner must connect a Meta Developer App and OAuth redirect.');
- const x=await sdk(),credential=await x.auth.signInWithPopup(x.authentication,new x.auth.FacebookAuthProvider());
+ const x=await sdk(),credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,new x.auth.FacebookAuthProvider()));
  await touch(credential.user,{signedIn:true});return credential.user
 }
+async function loginApple(){
+ if(global.NEXTSTEP_APPLE_LOGIN_READY!==true)throw Error('Apple sign-in is not configured or approved.');
+ const x=await sdk(),provider=new x.auth.OAuthProvider('apple.com');
+ const credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,provider));
+ await touch(credential.user,{signedIn:true});
+ return credential.user;
+}
+async function requestPasswordReset(email){
+ email=String(email||'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>250)throw Error('Enter a valid email address.');
+ const x=await sdk();
+ try{await x.auth.sendPasswordResetEmail(x.authentication,email)}
+ catch(error){
+  // Avoid revealing whether an account is registered.
+  if(error?.code!=='auth/user-not-found')throw Error('Password reset could not be requested. Try again later.');
+ }
+}
 async function loginEmail(email,password,register=false){
- const x=await sdk();if(!email||!password||password.length<8)throw Error('Enter an email and password (at least 8 characters).');
+ const x=await sdk();if(!email||!password||password.length<(register?12:8))throw Error(register?'New passwords must have at least 12 characters.':'Enter your email and password.');
  const fn=register?x.auth.createUserWithEmailAndPassword:x.auth.signInWithEmailAndPassword;
- const credential=await fn(x.authentication,email,password);
+ const credential=await withSecondFactor(()=>fn(x.authentication,email,password));
  if(register)await x.auth.sendEmailVerification(credential.user);
  await touch(credential.user,{signedIn:true});return credential.user
 }
@@ -56,7 +106,10 @@ async function getProfile(){
 async function listProfiles(){
  const x=await sdk(),user=await waitForUser();if(!user)throw Error('Sign in first.');
  const admin=await x.store.getDoc(x.store.doc(x.db,'admins',user.uid));
- if(!admin.exists()||admin.data().enabled!==true)throw Error('Administrator access not granted.');
+ const legacy=admin.exists()&&admin.data().enabled===true;
+ const staff=legacy?null:await x.store.getDoc(x.store.doc(x.db,'staff_roles',user.uid));
+ if(!legacy&&!(staff.exists()&&staff.data().enabled===true&&['owner','admin'].includes(staff.data().role)))
+   throw Error('Administrator access not granted.');
  const snapshot=await x.store.getDocs(x.store.collection(x.db,'profiles'));
  return snapshot.docs.map(doc=>({id:doc.id,...doc.data()}))
 }
@@ -64,7 +117,10 @@ async function watchProfiles(onData,onError){
  const x=await sdk(),user=await waitForUser();
  if(!user)throw Error('Sign in first.');
  const admin=await x.store.getDoc(x.store.doc(x.db,'admins',user.uid));
- if(!admin.exists()||admin.data().enabled!==true)throw Error('Administrator access not granted.');
+ const legacy=admin.exists()&&admin.data().enabled===true;
+ const staff=legacy?null:await x.store.getDoc(x.store.doc(x.db,'staff_roles',user.uid));
+ if(!legacy&&!(staff.exists()&&staff.data().enabled===true&&['owner','admin'].includes(staff.data().role)))
+   throw Error('Administrator access not granted.');
  return x.store.onSnapshot(x.store.collection(x.db,'profiles'),snapshot=>{
   onData(snapshot.docs.map(doc=>({id:doc.id,...doc.data()})))
  },error=>onError?.(error))
@@ -77,5 +133,5 @@ async function markActivity(){
  if(now-Number(localStorage.getItem(key)||0)<12*60*60*1000)return;
  await touch(user);localStorage.setItem(key,String(now))
 }
-global.NextStepAuth={configured,sdk,waitForUser,touch,loginGoogle,loginFacebook,loginEmail,logout,getProfile,listProfiles,watchProfiles,markActivity};
+global.NextStepAuth={configured,sdk,waitForUser,touch,loginGoogle,loginFacebook,loginEmail,logout,getProfile,listProfiles,watchProfiles,markActivity,beginTotpEnrollment,loginApple,requestPasswordReset};
 })(window);

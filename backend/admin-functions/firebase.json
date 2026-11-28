@@ -1,0 +1,15 @@
+{
+  "functions": [
+    {
+      "source": ".",
+      "codebase": "nextstep-admin",
+      "ignore": [
+        "node_modules",
+        ".git",
+        ".env*",
+        "README.md",
+        "*.log"
+      ]
+    }
+  ]
+}

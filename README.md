@@ -1,3 +1,9 @@
+## Cross-platform web packaging and protected owner tools (review implementation)
+
+The existing NextStep Study static HTML/CSS/JS remains the canonical N1–N5 learning source. The new [cross-platform packaging](cross-platform/README.md) stages the SAME website for Capacitor Android/iOS previews and Tauri Windows/macOS/Linux previews; no duplicate JLPT lessons, exam IDs, or new account database were created. The pre-existing native-expo Supabase prototype is kept unchanged and **not merged into Firebase identity without a migration**.
+
+The [optional Firebase staff backend](backend/admin-functions/README.md) adds server-verified Owner/Admin/Moderator roles, account actions, MFA requirements, audit records, and stored settings. It requires deployment, owner role bootstrap, MFA enablement and tests. Native Firebase JavaScript token storage in Capacitor is NOT yet secure-storage backed. Review the [security checklist and blockers](SECURITY-CROSS-PLATFORM.md) before any production mobile release.
+
 # NextStep Study — JLPT N5–N1
 
 ## 📱 New native Android + iPhone app (2026)
