@@ -1,0 +1,65 @@
+/* Shared, accessible navigation for ALL NextStep sections.
+ * Existing routes, history, account state and JLPT paper IDs are untouched.
+ */
+(()=>{'use strict';
+if(window.__nextstepUniversalNavigation)return;window.__nextstepUniversalNavigation=true;
+const source=document.currentScript?.src;
+if(!source)return;
+const base=new URL('./',source),home=new URL('index.html',base);
+const dictionary=new URL('dictionary/',base);
+const path=location.pathname,relative=path.startsWith(base.pathname)?path.slice(base.pathname.length):'';
+const isHome=!relative||relative==='index.html';
+const isDictionary=/^dictionary\/(?:index\.html)?$/.test(relative);
+const hint=relative.match(/(?:^|\/)(N[1-5])(?:\/|$)/i)?.[1]||new URLSearchParams(location.search).get('level')||'';
+const level=/^N[1-5]$/i.test(hint)?hint.toUpperCase():null;
+function el(tag,txt,className){const n=document.createElement(tag);n.textContent=txt;if(className)n.className=className;return n;}
+function link(label,url,extra){const a=el('a',label,extra);a.href=url.href;return a;}
+function accessibleBack(){
+ const ref=document.referrer;
+ try{
+  if(ref){
+   const previous=new URL(ref);
+   if(previous.origin===location.origin&&previous.pathname.startsWith(base.pathname)&&previous.href!==location.href){
+    history.back();return
+   }
+  }
+ }catch{}
+ const fallback=level?new URL('mobile-app/learn.html?level='+level+'&section=overview',base):home;
+ if(fallback.href===location.href)location.assign(home);else location.assign(fallback);
+}
+function init(){
+ if(document.querySelector('.ns-study-toolbar'))return;
+ const nav=el('nav','','ns-study-toolbar');
+ nav.setAttribute('aria-label','NextStep back and dictionary navigation');
+ if(!isHome){
+  const back=el('button','← Back / पछाडि');back.type='button';
+  back.addEventListener('click',accessibleBack);nav.append(back);
+  nav.append(link('⌂ Home',home));
+ }
+ if(level)nav.append(link('📖 '+level+' Library',new URL('mobile-app/learn.html?level='+level+'&section=overview',base)));
+ nav.append(el('span','📓 NextStep Notebook','ns-study-title'));
+ if(!isDictionary){
+  const a=link('🔎 Dictionary · 手書き',dictionary,'ns-study-dictionary');
+  a.setAttribute('aria-label','Search Japanese dictionary, type or draw unknown kanji');
+  nav.append(a);
+ }
+ document.body.prepend(nav);
+}
+// A double-clicked selected Japanese word can be sent to the existing dictionary
+// without injecting scripts into quiz questions or reading user notes.
+let quick=null,timer=null;
+document.addEventListener('dblclick',event=>{
+ const t=event.target;
+ if(t?.closest?.('input,textarea,select,[contenteditable],[role=textbox],.ns-study-toolbar'))return;
+ const selected=window.getSelection()?.toString().trim()||'';
+ if(!selected||Array.from(selected).length>28||!/[\u3040-\u30ff\u3400-\u9fff]/.test(selected))return;
+ quick?.remove();const a=el('a','🔎 '+selected.slice(0,10)+' → Dictionary','ns-quick-dict');
+ const u=new URL(dictionary);u.searchParams.set('q',selected);a.href=u.href;
+ a.style.cssText='position:fixed;z-index:9999;max-width:90vw;left:'+Math.min(innerWidth-190,Math.max(8,event.clientX))+
+ 'px;top:'+Math.max(8,Math.min(innerHeight-55,event.clientY+8))+
+ 'px;padding:12px;border-radius:12px;background:#fff9df;color:#172e47;'+
+ 'border:2px solid #b2a17a;box-shadow:0 7px 25px #26364d35;font:700 13px system-ui;';
+ document.body.append(a);quick=a;clearTimeout(timer);timer=setTimeout(()=>{a.remove();if(quick===a)quick=null},8000);
+});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
