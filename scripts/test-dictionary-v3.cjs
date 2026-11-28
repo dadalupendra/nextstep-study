@@ -92,7 +92,10 @@ let browser;
  await page.locator('#placeForm button[type=submit]').click();
  await page.waitForFunction(()=>document.querySelector('#placeStatus')?.textContent.includes('Japan location result(s)'),null,{timeout:30000});
  assert.equal(await page.locator('#places article.dict-result').count(),1,'Fallback must exclude overseas results');
- assert((await page.locator('#places').innerText()).includes('Shin-Okubo'));
+ const placeOutput=await page.locator('#places').innerText();
+ console.log('Japan fallback visible candidates:',placeOutput.slice(0,850));
+ assert(placeOutput.includes('Shin-Okubo')||placeOutput.includes('新大久保'),
+  'Expected a sourced Shin-Okubo result, got: '+placeOutput.slice(0,800));
  assert(!(await page.locator('#places').innerText()).includes('Unrelated'));
  await page.locator('#places .dict-place-open').click();
  assert((await page.locator('#placeMap iframe').getAttribute('src')).includes('openstreetmap.org'));
