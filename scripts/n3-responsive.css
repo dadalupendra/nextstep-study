@@ -82,3 +82,43 @@ section.toolbar button,section.toolbar select{min-height:44px;touch-action:manip
   .paper table{display:table;overflow:visible}
   nav.cards{display:none}
 }
+
+/* NextStep screenshot theme inside N3's SHADOW ROOT (outside CSS cannot reach it).
+ * Keep the original 500 Japanese book pages and interactive controls intact. */
+:host,#app{
+ --bg:#FFF8EE;--background:#FFF8EE;--panel:#fff;--panel2:#F0EDFF;
+ --ink:#1B1740;--text:#1B1740;--muted:#514B70;--line:#D8D2EE;
+ --cyan:#4338CA;--blue:#4338CA;--gold:#FFC93C;--accent:#4338CA;
+ color:#1B1740!important;background:#FFF8EE!important;
+ font-family:Poppins,system-ui,"Noto Sans JP",sans-serif!important
+}
+#app :is(header,nav.cards,section.toolbar,.sidebar,.workspace,.pager,.tools){
+ color:#1B1740!important;background:#FFF8EE!important;
+ border-color:#D8D2EE!important
+}
+#app :is(.paper,.notes,.revision,.paper .model,.paper .formula,.paper .tri,.paper .index,
+.paper .entry-head,.paper .meaning,.paper .example,.paper .revision){
+ background:#fff!important;color:#1B1740!important;border-color:#D8D2EE!important;
+ border-radius:19px!important;box-shadow:0 7px 21px #24184014
+}
+#app :is(.sidebar,nav.cards button,section.toolbar,.pager,.chapters){
+ background:#fff!important;color:#1B1740!important;border-color:#D8D2EE!important;border-radius:16px!important
+}
+#app :is(nav.cards button,.chapters button,.tools button,.pager button,.revision button.choice){
+ color:#1B1740!important;background:#F0EDFF!important;border-color:#D8D2EE!important;
+ border-radius:14px!important;min-height:44px
+}
+#app :is(nav.cards button.active,.chapters button.active,.tools button.active,
+ .pager button.active,.revision button.choice.correct){
+ color:#1B1740!important;background:#FFC93C!important;border-color:#FFC93C!important
+}
+#app :is(header h1,.paper h1,.paper h2,.paper h3,.paper p,.paper .ja,.paper .en,
+.paper .ne,.paper td,.paper th,.sidebar h2,.workspace h2){color:#1B1740!important}
+#app :is(input,select,textarea){
+ background:#fff!important;color:#1B1740!important;border:1px solid #B9B1D2!important;
+ border-radius:13px!important;min-height:44px
+}
+#app :focus-visible{outline:3px solid #4338CA!important;outline-offset:2px}
+@media print{
+ :host,#app,#app .paper,#app .paper .example{background:#fff!important;color:#111!important;box-shadow:none!important}
+}
