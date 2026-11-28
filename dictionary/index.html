@@ -6,7 +6,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="stylesheet" href="../nextstep-design.css?v=20261129">
 <link rel="stylesheet" href="../nextstep-notebook.css?v=20261129">
-<link rel="stylesheet" href="dictionary.css?v=20261129-v3">
+<link rel="stylesheet" href="dictionary.css?v=20261129-v4">
 </head><body>
 <header class="dict-head"><a href="../" aria-label="NextStep Home">📚 NextStep <span>Study</span></a><a class="dict-pill" href="../mobile-app/learn.html">📖 JLPT Library</a></header>
 <main class="dict-wrap">
@@ -40,6 +40,23 @@
 <p id="drawStatus" role="status" aria-live="polite">Draw a character, then select Find Kanji.</p>
 <div id="candidates" class="dict-candidates" aria-label="Recognized candidate kanji"></div>
 <button type="button" id="moreCandidates" hidden>Show more possible characters</button>
+<section class="dict-catalog" aria-labelledby="catalogTitle">
+<h3 id="catalogTitle">📚 Browse Kanji without knowing its reading</h3>
+<p class="dict-hint">The handwritten character may not appear in the guesses. Browse every Kanji in the existing N5–N1 collection by JLPT level, stroke count or radical, and tap the correct shape.</p>
+<div class="dict-catalog-filters">
+<label for="catalogLevel">JLPT level</label>
+<select id="catalogLevel"><option value="all">All N5–N1</option><option value="N5">N5</option><option value="N4">N4</option><option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option></select>
+<label for="catalogStrokes">Strokes</label>
+<select id="catalogStrokes"><option value="all">All stroke counts</option></select>
+<label for="catalogRadical">Radical</label>
+<select id="catalogRadical"><option value="all">All radicals</option></select>
+</div>
+<div class="dict-actions"><button type="button" id="browseKanji">📚 Browse all available Kanji</button>
+<button type="button" id="resetCatalog">Reset filters</button></div>
+<p id="catalogStatus" role="status" aria-live="polite"></p>
+<div id="kanjiCatalog" class="dict-candidates" aria-label="Kanji catalog"></div>
+<button type="button" id="moreCatalog" hidden>Show more Kanji</button>
+</section>
 </section>
 <section class="dict-results" aria-labelledby="resultsTitle">
 <h2 id="resultsTitle">📖 Dictionary Results</h2>
@@ -66,6 +83,6 @@
 </main>
 <script defer src="../mobile-app/shared-languages.js"></script>
 <script defer src="../mobile-app/translate.js"></script>
-<script defer src="dictionary.js?v=20261129-v3"></script>
+<script defer src="dictionary.js?v=20261129-v4"></script>
 <script defer src="../nextstep-navigation.js?v=20261129-r2"></script>
 </body></html>
