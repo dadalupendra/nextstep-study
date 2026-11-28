@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
-"""Keep study-book feedback shortcuts; Home and Exam pages must stay uncluttered."""
+"""Remove legacy injected Feedback/Facebook floating docks from study pages.
+
+This does not delete the standalone /feedback/ form, users' reports or admin data.
+"""
 from pathlib import Path
+import re
 import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "public-site")
-paths = []  # No floating Feedback / Facebook controls on Home or Exam pages.
+paths = [root / "index.html"]
 for level in ("N1", "N2", "N3", "N4", "N5"):
-    paths += list((root / level).glob("*.html"))
+    paths.extend((root / level).glob("*.html"))
+pattern = re.compile(
+    r"""<script\b[^>]*\bsrc=["'][^"']*feedback/feedback-buttons\.js(?:\?[^"']*)?["'][^>]*>\s*</script>\s*""",
+    re.IGNORECASE
+)
 for path in paths:
-    if not path.exists():
-        raise SystemExit(f"Missing study page: {path}")
-    html = path.read_text(encoding="utf-8")
-    if "feedback/feedback-buttons.js" in html:
-        continue
-    relative = path.relative_to(root)
-    prefix = "../" * (len(relative.parts) - 1)
-    snippet = '<script defer src="' + prefix + 'feedback/feedback-buttons.js?v=20261123"></script>'
-    if "</body>" not in html:
-        raise SystemExit(f"No body closing tag in {relative}, aborting injection")
-    pos = html.rfind("</body>")
-    html = html[:pos] + snippet + html[pos:]
-    path.write_text(html, encoding="utf-8")
-    print("Feedback actions added:", relative)
+    if not path.is_file():
+        raise SystemExit(f"Study book missing: {path}")
+    source = path.read_text(encoding="utf-8")
+    edited = pattern.sub("", source)
+    if edited != source:
+        path.write_text(edited, encoding="utf-8")
+        print("Removed floating feedback controls:", path.relative_to(root))
+print("No floating Facebook/Feedback docks are injected on study pages.")
