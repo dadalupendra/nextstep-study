@@ -94,7 +94,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: nextstep-pages
+  # PR build checks do not deploy, so they must not cancel production Pages jobs
+  # (or get canceled by an unrelated workflow run on main).
+  group: nextstep-pages-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
