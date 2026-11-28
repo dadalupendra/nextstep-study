@@ -88,6 +88,7 @@ async function jotobaWordSearch(q,seq){
   if(seq!==state.seq)return;
   const root=$('results'),items=arr(data.words);
   if(!items.length)return;
+  root.hidden=false;
   const header=append(root,'h3','📗 More JMdict word matches in NextStep');
   const seen=new Set([...root.querySelectorAll('.dict-entry-word')].map(x=>x.textContent));
   let count=0;

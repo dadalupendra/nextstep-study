@@ -25,6 +25,14 @@ let browser;
   };
  });
  await page.route('https://api.mymemory.translated.net/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({responseStatus:200,responseData:{translatedText:'सत्यापित अर्थ'}})}));
+ await page.route('https://api.dictionaryapi.dev/api/v2/entries/en/**',r=>{
+  const word=decodeURIComponent(r.request().url().split('/').pop()||'');
+  if(word!=='hello'){r.fulfill({status:404,contentType:'application/json',body:'{}'});return}
+  r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{
+   word:'hello',phonetic:'/həˈləʊ/',
+   meanings:[{partOfSpeech:'exclamation',definitions:[{definition:'used as a greeting',example:'Hello, everyone!'}]}]
+  }])});
+ });
  await page.route('https://kanjiapi.dev/v1/kanji/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({kanji:'王',on_readings:['オウ'],kun_readings:['きみ'],meanings:['king'],stroke_count:4,jlpt:2})}));
  await page.route('https://kanjiapi.dev/v1/words/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{variants:[{written:'王国',pronounced:'おうこく'}],meanings:[{glosses:['kingdom']}]}])}));
  await page.route('https://www.wikidata.org/w/api.php**',r=>{
@@ -55,6 +63,19 @@ let browser;
  assert((await page.locator('#dictLang option').count())>=90,'All supported explanation languages must be selectable');
  assert.equal(await page.locator('.dict-catalog').count(),1);
  assert(await page.locator('.dict-catalog').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('.dict-results')) & Node.DOCUMENT_POSITION_PRECEDING)), 'Kanji catalog must follow results rather than hide them');
+ // General lookups must work even without a single match in N1–N5 study books.
+ await page.locator('#dictSourceLang').selectOption('en');
+ await page.locator('#query').fill('Hello Nepal');
+ await page.locator('#searchForm button[type=submit]').click();
+ await page.waitForFunction(()=>document.querySelector('#generalResults')?.innerText.includes('सत्यापित अर्थ'),null,{timeout:24000});
+ assert(await page.locator('#generalResults').isVisible(),'Unlisted English phrases need general search results');
+ assert((await page.locator('#generalResults').innerText()).includes('Japanese'),'Japanese translation should appear for an English phrase');
+ assert(!(await page.locator('#results').innerText()).includes('0 matching JLPT records'),'Never show the misleading zero-JLPT banner for general phrases');
+ await page.locator('#query').fill('hello');
+ await page.locator('#searchForm button[type=submit]').click();
+ await page.locator('#generalResults .dict-general-definitions').waitFor({state:'visible',timeout:24000});
+ assert((await page.locator('#generalResults').innerText()).includes('used as a greeting'),'General English word definitions need verified source text');
+ console.log('PASS general phrase translation and non-JLPT English dictionary');
  await page.locator('#query').fill('日');await page.locator('#searchForm button[type=submit]').click();
  await page.locator('#wordDetail h3').waitFor({state:'visible',timeout:60000});
  assert(await page.locator('#results article.dict-result').count()>0);
