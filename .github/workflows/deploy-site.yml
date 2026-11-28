@@ -69,6 +69,8 @@ on:
       - 'scripts/test-all-readers.cjs'
       - 'scripts/test-exams.cjs'
       - 'scripts/test-exam-studio.cjs'
+      - 'scripts/generate-post-jlpt-packs.cjs'
+      - 'scripts/test-post-jlpt-packs.cjs'
       - 'scripts/test-master-books.cjs'
       - 'scripts/test-kanji-compounds.cjs'
       - 'scripts/fetch-n3-vocab.py'
@@ -90,6 +92,11 @@ on:
       - 'mobile-app/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
+  # GitHub cron uses UTC: 12:00 UTC Sunday = 21:00 JST Sunday.
+  # Only the first Sunday of July/December creates a new practice session.
+  # Scheduled execution may be delayed; this is not an official paper-release feed.
+  schedule:
+    - cron: '0 12 * 7,12 0'
 
 concurrency:
   # PR validation must never cancel (or be cancelled by) a main Pages deploy.
@@ -145,6 +152,9 @@ jobs:
           node --check exams/listening-audio.js
           node --check exams/full-papers.js
           node --check exams/studio.js
+          node --check exams/post-jlpt.js
+          node --check scripts/generate-post-jlpt-packs.cjs
+          node scripts/test-post-jlpt-packs.cjs
           node --check daily-100.js
           node --check daily-reminder.js
           node --check community-config.js
@@ -197,6 +207,11 @@ jobs:
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
           # but keep license notices required by upstream datasets.
           rm -f public-site/N1/Download_N1_Data.ps1 public-site/N1/GET_REAL_N1_DATA.bat
+
+      - name: Publish independent practice after JLPT season (21:00 JST)
+        run: |
+          node scripts/generate-post-jlpt-packs.cjs public-site/exams/post-jlpt/packs.json
+          test -s public-site/exams/post-jlpt/packs.json
 
       - name: Package verified N3 vocabulary for offline-friendly book reading
         run: python3 scripts/fetch-n3-vocab.py public-site/N3/data/vocab.json

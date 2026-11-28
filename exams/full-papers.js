@@ -258,7 +258,8 @@ function applyLevelLayout(level){
  // Keeps the existing practice pages and printable questions intact.
  window.NextStepExamAPI={
    async load(level,num){
-    if(!LEVEL_ALLOCATION[level]||!Number.isInteger(num)||num<1||num>20)throw Error('Invalid level or paper number');
+    const bonus=Number.isInteger(num)&&num>=21&&window.NextStepPostJLPT?.hasPaper(num)===true;
+    if(!LEVEL_ALLOCATION[level]||!Number.isInteger(num)||num<1||(num>20&&!bonus))throw Error('Invalid level or paper number');
     const [vocabulary,grammarPool]=await Promise.all([source(level),grammarSource(level)]);
     return makePaper(level,num,vocabulary,grammarPool);
    },

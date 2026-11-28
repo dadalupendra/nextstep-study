@@ -91,6 +91,7 @@ function chooseLevel(level){
  if(original)original.click();
  const studioLevel=$('studio-level');if(studioLevel)studioLevel.value=level;
  showCategory(category);
+ window.dispatchEvent(new CustomEvent('nextstep-jlpt-level-selected',{detail:{level}}));
  paperCollection.scrollIntoView({behavior:'smooth',block:'start'});
 }
 for(const [value,label] of allTabs){

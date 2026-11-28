@@ -129,7 +129,7 @@ function stats(){
 function summary(){
  const result=$('studio-results');result.replaceChildren();const sections=stats();
  const correct=Object.values(sections).reduce((a,b)=>a+b.right,0);
- const heading=document.createElement('h2');heading.textContent='📊 '+state.level+' · Paper '+String(state.paper).padStart(2,'0')+' — Practice Results';
+ const heading=document.createElement('h2');heading.textContent='📊 '+state.level+' · '+(state.paper>20?window.NextStepPostJLPT?.title(state.paper):'Paper '+String(state.paper).padStart(2,'0'))+' — Practice Results';
  result.append(heading);
  const intro=document.createElement('p');intro.textContent='Correct: '+correct+'/'+state.questions.length+' ('+Math.round(correct/state.questions.length*100)+'%). This is not an official JLPT scaled score or a pass prediction.';result.append(intro);
  for(const [name,s] of Object.entries(sections)){
@@ -147,7 +147,8 @@ function submit(){
 async function start(levelArg,paperArg){
  const level=typeof levelArg==='string'?levelArg:$('studio-level').value;
  const paper=Number.isInteger(paperArg)?paperArg:Number($('studio-paper').value);
- if(!LEVELS.includes(level)||paper<1||paper>20)return;
+ const bonus=paper>=21&&window.NextStepPostJLPT?.hasPaper(paper)===true;
+ if(!LEVELS.includes(level)||!Number.isInteger(paper)||paper<1||(paper>20&&!bonus))return;
  $('studio-level').value=level;$('studio-paper').value=String(paper);
  $('studio-start').disabled=true;
  $('studio-test').hidden=true;$('studio-results').hidden=true;
@@ -160,10 +161,11 @@ async function start(levelArg,paperArg){
   const questions=await api().load(level,paper,{requireVerified:true});
   if(questions.length!==100)throw Error('Expected 100 questions; received '+questions.length);
   state={level,paper,questions,answers:{},flagged:{},startedAt:Date.now(),index:0,submitted:false};
-  const paperLabel=$('studio-paper-label');if(paperLabel)paperLabel.textContent=level+' · Paper '+String(paper).padStart(2,'0')+' · '+questions.length+' questions';
+  const paperLabel=$('studio-paper-label');if(paperLabel)paperLabel.textContent=level+' · '+(bonus?window.NextStepPostJLPT.title(paper):'Paper '+String(paper).padStart(2,'0'))+' · '+questions.length+' questions';
+  if($('studio-classic'))$('studio-classic').hidden=bonus;
   restore();started=true;
   $('studio-test').hidden=false;$('studio-results').hidden=true;document.body.classList.add('fulltest-active');
-  $('studio-loader').textContent='📗 '+level+' Paper '+String(paper).padStart(2,'0')+' — Practice content, not official JLPT questions. Audio is browser Japanese TTS, not recorded exam audio.';
+  $('studio-loader').textContent='📗 '+level+' · '+(bonus?window.NextStepPostJLPT.title(paper):'Paper '+String(paper).padStart(2,'0'))+' — Unofficial practice. Listening uses Japanese system TTS when no licensed recordings exist.';
   const sections=$('studio-sections');sections.replaceChildren();
   for(const [type,title] of Object.entries(labels))sections.append(sectionButton(type,title,questions.filter(q=>typeOf(q)===type).length));
   render();if(state.submitted)summary();
