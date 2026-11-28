@@ -1,0 +1,129 @@
+/* NextStep Study — paper notebook visual layer.
+ * Readability repair for legacy N1–N5 triple-language panels (dark-on-dark bug).
+ * Does NOT edit text, translations, exam answers, videos, 3D card behavior or progress.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Yomogi&display=swap");
+:root{--note-paper:#fffdf6;--note-ink:#203148;--note-rule:#b9d7ed77;--note-margin:#eeb1b1;
+ --note-shadow:0 8px 25px #302c3010;--note-highlight:#f7efdc;--note-blue:#295892}
+body:not(.dark){--bg:#fff9ee;--panel:#fffdf7;--card:#fffdf7}
+body:not(.dark) :is(.card,.panel,.entry,.paper,#viewer,.guide section,
+ .question,.quiz-question,.form-card,.social-card,.footer-card,.detail-section,
+ .ns-grammar-paper,.ns-grammar-detail,.book,.study-card,.flash-card){
+ background-color:var(--note-paper)!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 32px,var(--note-rule) 33px,transparent 34px)!important;
+ color:var(--note-ink)!important;
+ border:1px solid #e0d9c8!important;
+ border-radius:16px!important;
+ box-shadow:var(--note-shadow)!important;
+ overflow-wrap:anywhere
+}
+body:not(.dark) :is(.card,.entry,.ns-grammar-paper,.paper,#viewer,.book){
+ border-left:3px solid #edb2b4!important
+}
+body:not(.dark) :is(.card,.entry,.panel,.ns-grammar-paper,.paper,#viewer,.book)
+ :is(p,span,li,small,strong,b,h1,h2,h3,h4,label,.word,.ja,.en,.ne,.jp){
+ color:var(--note-ink)
+}
+body:not(.dark) :is(.card,.entry,.panel,.ns-grammar-paper,.paper,#viewer,.book)
+ :is(.muted,.small,.hint){color:#4e5b6b!important}
+/* Only headings have an easy-to-read handwritten appearance; body text stays legible. */
+body:not(.dark) :is(h1,h2,h3,.section-title h2,.ns-notebook-pattern,
+ .card h3,.entry h3,.paper h1,.paper h2,.study-title){
+ font-family:"Yomogi","Kalam","Noto Sans JP","Noto Sans Devanagari",system-ui,sans-serif!important;
+ font-weight:700;line-height:1.55;letter-spacing:.01em
+}
+body:not(.dark) :is(.card,.entry,.ns-grammar-paper,.paper,#viewer,.book) [lang=ja]{
+ font-family:"Yomogi","Noto Sans JP",system-ui,sans-serif;
+ color:#1c334d!important
+}
+/* Critical screenshot fix: navy triple-language boxes and near-black text.
+   Keep the three paragraphs visually distinct, never force dark background. */
+body .triple-detail,
+body .ns-notebook-source .triple-detail{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+ background:transparent!important;color:var(--note-ink)!important;
+ border:none!important;box-shadow:none!important;padding:3px 0!important
+}
+body .triple-detail > div,
+body .ns-notebook-source .triple-detail > div{
+ color:#1b3049!important;background:#fffdf7!important;background-image:
+ repeating-linear-gradient(to bottom,transparent 0,transparent 28px,#c4ddec70 29px,transparent 30px)!important;
+ border:1px solid #d9d2c3!important;border-left:5px solid #e6ab65!important;
+ border-radius:10px!important;padding:14px 16px!important;
+ box-shadow:0 2px 10px #182d4410!important
+}
+body .triple-detail > div:nth-child(2){border-left-color:#79aade!important}
+body .triple-detail > div:nth-child(3){border-left-color:#8fcbab!important}
+body .triple-detail > div :is(p,b,strong,small,span,em,a,.meaning-translation),
+body .ns-notebook-source .triple-detail > div :is(p,b,strong,small,span,em,a,.meaning-translation){
+ color:#203148!important;opacity:1!important;text-shadow:none!important;
+ background:transparent!important;-webkit-text-fill-color:#203148!important;
+ line-height:1.9!important;overflow-wrap:anywhere!important
+}
+body .triple-detail > div b,body .triple-detail > div strong{
+ display:block!important;font-size:1rem!important;color:#25365d!important;
+ font-weight:800!important
+}
+body .triple-detail .meaning-translation{color:#42536b!important}
+body:not(.dark) :is(.meaning,.example,.translated,.translation-result,.explain,
+ .ns-notebook-meaning,.ns-notebook-block,.ns-notebook-example,.wordchips,
+ .high,.notes-panel,.option-detail,.quiz-feedback,.notice){
+ background:#fffdf4!important;background-image:none!important;
+ color:#21354c!important;border:1px solid #ded5c1!important;
+ border-radius:10px!important;box-shadow:none!important
+}
+body:not(.dark) :is(.meaning,.example,.translated,.translation-result,.explain,
+ .ns-notebook-meaning,.ns-notebook-block,.ns-notebook-example,.high,.option-detail)
+ :is(p,span,small,b,strong,em,.ja,.en,.ne){color:#21354c!important;opacity:1!important}
+body:not(.dark) :is(.field b,.card .field b,.meaning b,.section-title h2,
+ .ns-notebook-subheading,.ns-notebook-pattern){color:var(--note-blue)!important}
+body:not(.dark) .wordchips :is(button,span),
+body:not(.dark) .card-actions :is(button,a){
+ color:#26364f!important;background:#fff!important;border:1px solid #c7cad6!important;
+ border-radius:10px!important;min-height:44px!important
+}
+body:not(.dark) .tr-button,body:not(.dark) button[data-triple],
+body:not(.dark) #aiAsk,body:not(.dark) #aiEnable{
+ background:#f2e5bd!important;color:#24344a!important;
+ border:1px solid #ddc485!important;border-radius:12px!important;min-height:44px
+}
+body:not(.dark) :is(.study-btn,.btn-primary,.primary,.action.primary){border-radius:14px}
+body:not(.dark) .ns-notebook-source{background:#fff9ec!important;border-color:#e0d5bb!important}
+/* Readable quiz option results without changing grading logic. */
+body:not(.dark) .quiz-option:has(input:checked){background:#e8eef9!important;color:#1c304b!important}
+body:not(.dark) .option-detail.is-correct{background:#eaf8ef!important;border-color:#68ac84!important}
+body:not(.dark) .option-detail.is-correct *{color:#16472e!important}
+body:not(.dark) .incorrect{color:#9b2a44!important}
+body:not(.dark) .correct{color:#15643e!important}
+/* New shared Back / Dictionary navigation. */
+.ns-study-toolbar{
+ position:sticky;top:0;z-index:590;display:flex;align-items:center;flex-wrap:wrap;
+ gap:9px;padding:8px clamp(12px,3vw,24px);background:#fffaf0ee;
+ border-bottom:1px solid #ded6c7;backdrop-filter:blur(14px);
+ box-shadow:0 3px 10px #20314814;font:700 14px/1.5 Poppins,system-ui,sans-serif
+}
+.ns-study-toolbar a,.ns-study-toolbar button{
+ display:inline-flex;align-items:center;gap:6px;justify-content:center;
+ min-height:44px;padding:9px 13px;border:1px solid #d5c8b0;
+ border-radius:11px;color:#293b54;background:#fffdfa;text-decoration:none;
+ box-shadow:none;cursor:pointer;font:inherit;touch-action:manipulation
+}
+.ns-study-toolbar a:focus-visible,.ns-study-toolbar button:focus-visible{
+ outline:3px solid #364ea2;outline-offset:2px
+}
+.ns-study-toolbar .ns-study-dictionary{background:#f2e7bf;color:#203148;border-color:#d8ba65}
+.ns-study-toolbar .ns-study-title{font-family:"Yomogi","Kalam",sans-serif;color:#23466a;margin-inline:auto 3px;font-size:15px}
+.ns-study-toolbar [hidden]{display:none!important}
+.ns-study-toolbar a:hover,.ns-study-toolbar button:hover{background:#f0e7d7}
+@media(max-width:570px){
+ .ns-study-toolbar{gap:5px;padding:6px 8px;justify-content:space-between}
+ .ns-study-toolbar a,.ns-study-toolbar button{font-size:12px;min-height:44px;padding:7px 9px}
+ .ns-study-toolbar .ns-study-title{display:none}
+ body .triple-detail > div{padding:12px!important}
+}
+@media(prefers-reduced-motion:reduce){.ns-study-toolbar{backdrop-filter:none}}
+@media print{
+ .ns-study-toolbar{display:none!important}
+ body .triple-detail > div{box-shadow:none!important;border-color:#aaa!important}
+ body :is(.card,.paper,.entry,#viewer){box-shadow:none!important}
+}
