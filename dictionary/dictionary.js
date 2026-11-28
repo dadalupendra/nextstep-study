@@ -488,11 +488,25 @@ $('placeForm').addEventListener('submit',async e=>{
  announce('placeStatus','Finding actual Japanese locations and checking country/coordinates…');
  state.places=[];$('places').replaceChildren();show('placeDetail',false);show('placeMap',false);
  try{
-  const codes=looksJapanese(q)?['ja','en']:['en','ja'];
+  const preferred=current().replace('-CN','');
+  const codes=uniq([preferred,looksJapanese(q)?'ja':'en','ja','en']).slice(0,4);
   const results=await Promise.allSettled(codes.map(language=>api(wikiURL({
    action:'wbsearchentities',type:'item',search:q,language,uselang:language,limit:'20'
   }),12000)));
   if(turn!==state.placeSeq)return;
+  // If the user searched in a non-English language, try a best-effort English
+  // discovery query inside this app, never a redirect to another dictionary.
+  if(!results.some(x=>x.status==='fulfilled'&&arr(x.value.search).length)&&
+     !looksJapanese(q)&&translator?.requestTranslation&&current()!=='en'){
+    try{
+      const english=await translator.requestTranslation(q,current(),'en');
+      if(turn===state.placeSeq&&english&&english.toLowerCase()!==q.toLowerCase()){
+        results.push({status:'fulfilled',value:await api(wikiURL({
+          action:'wbsearchentities',type:'item',search:String(english).slice(0,70),
+          language:'en',uselang:'en',limit:'20'}),12000)});
+      }
+    }catch{}
+  }
   const candidates=uniq(results.flatMap(x=>x.status==='fulfilled'?arr(x.value.search):[])
    .map(x=>x.id)).slice(0,35);
   const searches=new Map(results.flatMap(x=>x.status==='fulfilled'?arr(x.value.search):[])
