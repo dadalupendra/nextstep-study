@@ -90,3 +90,5 @@ body.nextstep-fulltest.fulltest-active #fulltest-root,body.nextstep-fulltest.ful
 .post-jlpt-card strong{font-size:18px}.post-jlpt-card span{font-size:13px;line-height:1.55}.post-jlpt-card small{font-size:12px;color:#626c72}.post-jlpt-card b{font-size:14px;color:#087a70}
 .post-jlpt-card:focus-visible{outline:3px solid #238d80;outline-offset:2px}
 @media(max-width:500px){#post-jlpt-root{padding:12px}.post-jlpt-cards{grid-template-columns:1fr}}
+
+#post-jlpt-root .post-jlpt-next{margin:0;font-size:13px;line-height:1.6;font-weight:650;color:#315d58}

@@ -4,6 +4,7 @@ const {manifest,firstSunday,releases}=require('./generate-post-jlpt-packs.cjs');
 assert.equal(firstSunday(2026,12),6);
 assert.equal(firstSunday(2027,7),4);
 assert.equal(manifest(new Date('2026-11-29T00:00:00Z')).releases.length,0,'No future pack before the test');
+assert.equal(manifest(new Date('2026-11-29T00:00:00Z')).nextRelease.date,'2026-12-06','Upcoming practice release visible in app');
 assert.equal(manifest(new Date('2026-12-06T11:59:59Z')).releases.length,0,'Must wait until 21:00 JST');
 let list=releases(new Date('2026-12-06T12:00:00Z'));
 assert.equal(list.length,1);
