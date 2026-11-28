@@ -9,10 +9,14 @@ NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
    English source definitions may be incomplete, and translations may be approximate.
    The app only fetches dictionary details for requested characters.
 
-3. Online place/name/topic search: Wikidata search API (https://www.wikidata.org)
-   Returned items are identifiers and descriptions, NOT proof that every record is
-   a geographic location, nor a complete geographic list of Japan. User must verify.
-   Wikidata's structured data is under CC0 (Wikidata community policies apply).
+3. Real Japan location lookup: Wikimedia Wikidata APIs (https://www.wikidata.org).
+   Search results are never displayed as places without coordinate evidence
+   (P625 in Japan bounding range) and verified Japan-country (P17=Q17) or
+   verifiable located-in-Japan administrative ancestry (P131). Locations
+   may still be incomplete or have inaccurate coordinates. If unavailable,
+   the app shows NO verified matches instead of unrelated results.
+   Real-world locations are shown within NextStep. Structured Wikidata
+   data is CC0. Embedded map: © OpenStreetMap contributors (ODbL).
 
 4. Optional handwritten kanji recognition: gugray/hanzi_lookup,
    https://github.com/gugray/hanzi_lookup , GNU LGPL-3.0 license.
@@ -21,7 +25,9 @@ NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
    the Arphic Public License. See https://github.com/gugray/hanzi_lookup
    for original source, license, and dataset attribution.
    It covers many shared Chinese/Japanese characters, not every Japanese kanji,
-   and may be wrong for uncommon Japanese-only characters.
+   and may be wrong for uncommon Japanese-only characters. The app now requests
+   up to 60 ranked guesses, paginated 20 at a time, not every possible kanji.
+   An arbitrary doodle cannot reliably identify all characters.
    External WASM hosting uses pinned source commit 01f90c3ab99a8fadf0696c28e5eb097223c500db but is not independently integrity-audited;
    verify and vendor dependencies before security-sensitive production builds.
 
@@ -30,4 +36,16 @@ NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
    the original Japanese and English definitions are authoritative.
    Never send confidential text to third-party dictionary/translation services.
 
+6. Sentence examples: original N1–N5 Japanese lesson/vocabulary sentences
+   plus optional searches of Tatoeba's public sentence API (https://api.tatoeba.org).
+   Check Tatoeba individual sentence licenses and attribution requirements
+   before redistribution. No source examples are invented. Only a bounded
+   subset can be shown at once; complete coverage of all sentences is impossible.
+
+7. Clicking source words opens details inside NextStep, not another dictionary
+   website. A chosen-language explanation uses existing MyMemory on demand,
+   not a promise of high-quality automatic translation in every language.
+   Personal notes are saved only in localStorage on this device.
+
 No data is fabricated to fill a dictionary gap. Missing entries remain missing.
+Open providers may be rate-limited or inaccessible when offline; results are best effort.
