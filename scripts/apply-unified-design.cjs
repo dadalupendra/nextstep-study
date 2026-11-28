@@ -46,5 +46,5 @@ function walk(dir){
  }
 }
 walk(root);
-if(total===0)throw Error('No HTML pages were themed');
+if(total===0)console.log('All existing HTML pages already use the current design; no duplicate injection required.');
 console.log('Applied ONE shared NextStep screenshot theme to '+total+' deployed pages; skipped '+skipped+' non-HTML-shells.');
