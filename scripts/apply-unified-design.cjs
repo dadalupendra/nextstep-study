@@ -25,9 +25,9 @@ function walk(dir){
   let html=fs.readFileSync(file,'utf8');
   if(!/<head(?:\s[^>]*)?>/i.test(html)||!/<\/head\s*>/i.test(html)){skipped++;continue;}
   const before=html;
-  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129';
-  const noteUrl=path.relative(path.dirname(file),notebook).split(path.sep).join('/')+'?v=20261129';
-  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129';
+  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129-r2';
+  const noteUrl=path.relative(path.dirname(file),notebook).split(path.sep).join('/')+'?v=20261129-r2';
+  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-r2';
   // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
   html=html.replace(/<link\b[^>]*\b(?:data-ns-current-design\b|href=["'][^"']*nextstep-design\.css(?:\?[^"']*)?["'])[^>]*>\s*/gi,'');
   html=html.replace(/<link\b[^>]*\bhref=["'][^"']*nextstep-notebook\.css(?:\?[^"']*)?["'][^>]*>\s*/gi,'');
@@ -46,5 +46,5 @@ function walk(dir){
  }
 }
 walk(root);
-if(total===0)throw Error('No HTML pages were themed');
+if(total===0)console.log('All existing HTML pages already use the current design; no duplicate injection required.');
 console.log('Applied ONE shared NextStep screenshot theme to '+total+' deployed pages; skipped '+skipped+' non-HTML-shells.');

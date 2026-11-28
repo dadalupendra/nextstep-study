@@ -11,6 +11,7 @@ on:
       - 'nextstep-navigation.js'
       - 'dictionary/**'
       - 'scripts/test-notebook-dictionary.cjs'
+      - 'scripts/test-direct-theme.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
       - 'mobile-app/**'
@@ -68,6 +69,23 @@ on:
       - 'scripts/test-master-books.cjs'
       - 'scripts/test-kanji-compounds.cjs'
       - 'scripts/fetch-n3-vocab.py'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'nextstep-design.css'
+      - 'nextstep-notebook.css'
+      - 'nextstep-navigation.js'
+      - 'scripts/test-direct-theme.cjs'
+      - 'scripts/apply-unified-design.cjs'
+      - 'scripts/test-notebook-dictionary.cjs'
+      - 'dictionary/**'
+      - 'N1/**'
+      - 'N2/**'
+      - 'N3/**'
+      - 'N4/**'
+      - 'N5/**'
+      - 'mobile-app/**'
+      - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
 
 concurrency:
@@ -83,6 +101,11 @@ jobs:
     steps:
       - name: Checkout public reading material
         uses: actions/checkout@v4
+
+      - name: Verify real source HTML already exposes Dictionary and notebook
+        run: |
+          node --check scripts/test-direct-theme.cjs
+          node scripts/test-direct-theme.cjs .
 
       - name: Validate all five readers
         run: |
@@ -274,6 +297,7 @@ jobs:
           path: public-site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

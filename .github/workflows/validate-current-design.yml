@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'nextstep-design.css'
+      - 'nextstep-notebook.css'
+      - 'nextstep-navigation.js'
+      - 'dictionary/**'
+      - 'scripts/test-direct-theme.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
       - 'scripts/n3-responsive.css'
@@ -33,6 +37,9 @@ jobs:
         run: |
           node --check scripts/apply-unified-design.cjs
           node --check scripts/test-unified-design.cjs
+          node --check scripts/test-notebook-dictionary.cjs
+          node --check scripts/test-direct-theme.cjs
+          node scripts/test-direct-theme.cjs .
           test -s N1/data/grammar.json
           test -s N2/data/grammar.json
           test -s N3/data/grammar.json
@@ -41,11 +48,13 @@ jobs:
       - name: Prepare snapshot of original pages without editing the source
         run: |
           mkdir -p public-site
-          cp index.html nextstep-design.css public-site/
-          cp -R N1 N2 N3 N4 N5 mobile-app daily kanji-3d onboarding auth account admin-users privacy study-hub native-privacy install exams exam-plus feedback public-site/
+          cp index.html nextstep-design.css nextstep-notebook.css nextstep-navigation.js public-site/
+          cp -R N1 N2 N3 N4 N5 mobile-app daily kanji-3d onboarding auth account admin-users privacy study-hub native-privacy install exams exam-plus feedback dictionary public-site/
           python3 scripts/polish-deployed-site.py public-site
+          python3 scripts/fetch-n3-vocab.py public-site/N3/data/vocab.json
       - name: Inject the same last-layer stylesheet into all pages (idempotent)
         run: |
           node scripts/apply-unified-design.cjs public-site
           node scripts/apply-unified-design.cjs public-site
           node scripts/test-unified-design.cjs public-site
+          node scripts/test-notebook-dictionary.cjs public-site

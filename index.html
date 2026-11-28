@@ -30,12 +30,13 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 
 .learner-box{border:1px solid #cec5ef;border-radius:20px;background:#f0edff;padding:16px;margin:4px 0 22px;box-shadow:0 8px 18px #1d185014}.learner-box h2{font-size:20px;margin:0 0 6px}.learner-box p{color:var(--muted);font-size:13px;margin:0 0 12px}.learner-shortcuts{display:flex;flex-wrap:wrap;gap:8px}.learner-shortcuts a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #a59be5;background:white;color:#29217c;border-radius:12px;padding:8px 12px;font-weight:750;font-size:13px}.profile-link{background:#fff;color:#30258b;border:1px solid #cbc3e6;padding:9px 13px;border-radius:13px;display:inline-flex;align-items:center;font-weight:800;font-size:13px}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261129" data-ns-current-design="home-pastel-2026">
+<link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
 </head>
 <body>
 <header>
 <a class="brand" href="./" aria-label="NextStep Study Home">📚 NextStep <span>Study</span></a>
 <div class="header-actions"><label for="lang" class="language">🌐 Language
-<select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
+<select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label><a class="feedback-link ns-dict-home-header" href="./dictionary/" aria-label="Japanese Dictionary — search or draw Kanji">✍️ Dictionary</a><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
 </header>
 <main>
 <section id="learnerHome" class="learner-box" hidden aria-label="Personal study plan"><h2 id="learnerWelcome">👋 Your study plan</h2><p id="learnerSummary"></p><nav class="learner-shortcuts" id="learnerShortcuts" aria-label="Start your selected study"></nav></section>
@@ -129,4 +130,5 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
 <script src="./auth/firebase-config.js"></script><script src="./auth/client.js"></script>
 <script defer src="./auth/usage.js?v=1"></script>
 <nav hidden aria-hidden="true" data-compatibility-links="study-source-preserved"><a href="N1/index.html?section=kanji">Source N1 Kanji</a><a href="N1/index.html?section=vocab">Source N1 Vocabulary</a><a href="N2/master.html?section=kanji">Source N2 Kanji</a><a href="N2/master.html?section=vocab">Source N2 Vocabulary</a><a href="N3/master.html?section=kanji">Source N3 Kanji</a><a href="N3/master.html?section=vocab">Source N3 Vocabulary</a><a href="N4/master.html?section=kanji">Source N4 Kanji</a><a href="N4/master.html?section=vocab">Source N4 Vocabulary</a><a href="N5/master.html?section=kanji">Source N5 Kanji</a><a href="N5/master.html?section=vocab">Source N5 Vocabulary</a></nav>
+<script src="nextstep-navigation.js?v=20261129-r2" data-ns-navigation="back-and-dictionary" defer></script>
 </body></html>

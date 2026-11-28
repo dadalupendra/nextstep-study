@@ -28,7 +28,9 @@ function accessibleBack(){
  if(fallback.href===location.href)location.assign(home);else location.assign(fallback);
 }
 function init(){
- if(document.querySelector('.ns-study-toolbar'))return;
+ // Home already has a real Dictionary link in its header and feature card.
+ // Do not add a duplicate floating navigation bar there.
+ if(isHome||document.querySelector('.ns-study-toolbar'))return;
  const nav=el('nav','','ns-study-toolbar');
  nav.setAttribute('aria-label','NextStep back and dictionary navigation');
  if(!isHome){
