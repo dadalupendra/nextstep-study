@@ -20,7 +20,7 @@ for(const file of required){
  assert.equal((html.match(/data-ns-paper-design="notebook-2026"/g)||[]).length,1,'Paper CSS duplicated/missing in '+file);
  assert.equal((html.match(/data-ns-navigation="back-and-dictionary"/g)||[]).length,1,'Nav duplicated/missing in '+file);
  const expected=path.relative(path.join(root,path.dirname(file)),path.join(root,'nextstep-notebook.css')).split(path.sep).join('/');
- assert(html.includes(expected+'?v=20261129'),'Wrong relative notebook CSS path in '+file);
+ assert(html.includes(expected+'?v=20261129-r2'),'Wrong relative notebook CSS path in '+file);
 }
 for(const level of ['N1','N2','N3','N4','N5'])for(const type of ['kanji','vocab','grammar']){
  assert(fs.existsSync(path.join(root,level,'data',type+'.json')),'JLPT learning data lost: '+level+' '+type);
