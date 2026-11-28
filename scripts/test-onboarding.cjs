@@ -38,7 +38,9 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await page.waitForURL(url=>url.pathname==='/',{timeout:12000});
    assert.equal(await page.locator('#learnerHome').isVisible(),true);
    assert((await page.locator('#learnerSummary').innerText()).includes('60 min'));
-   assert((await page.locator('#learnerShortcuts a').count())>=2,'Goals should produce real study links');
+   assert((await page.locator('#learnerShortcuts a').count())>=1,'Goals should preserve existing study links');
+   assert.equal(await page.locator('#learnerShortcuts a[href*="onboarding/?edit"]').count(),0,'No redundant Change preferences link on Home');
+   assert.match(await page.locator('#ns-daily-home-shortcut').getAttribute('href'),/daily\/\?level=N3/,'Compact Daily shortcut should use onboarding level');
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('nextstep-onboarding')));
    assert.equal(saved.level,'N3');assert.equal(saved.lang,'ne');assert(saved.goals.includes('reading'));
    assert.equal(await page.locator('.levels .level').count(),5,'Existing JLPT cards retained');
