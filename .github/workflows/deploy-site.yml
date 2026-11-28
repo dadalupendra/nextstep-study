@@ -12,6 +12,7 @@ on:
       - 'dictionary/**'
       - 'scripts/test-notebook-dictionary.cjs'
       - 'scripts/test-live-dictionary-notebook.cjs'
+      - 'scripts/test-dictionary-v3.cjs'
       - 'scripts/test-direct-theme.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
@@ -246,6 +247,11 @@ jobs:
         run: |
           node --check scripts/test-live-dictionary-notebook.cjs
           node scripts/test-live-dictionary-notebook.cjs public-site
+
+      - name: Check in-app Kanji compounds, handwriting candidates and verified Japan place maps
+        run: |
+          node --check scripts/test-dictionary-v3.cjs
+          node scripts/test-dictionary-v3.cjs public-site
 
       - name: Check independent N5–N2 kanji vocabulary master books on mobile
         run: node scripts/test-master-books.cjs public-site
