@@ -237,3 +237,61 @@ body.dark :is(.btn,.button,.action,.primary){border-radius:16px}
  body,body:not(.dark){background:#fff!important;color:#111!important}
  body :is(.paper,#viewer,.card,.panel,.ns-grammar-paper){box-shadow:none!important;background:white!important;border-color:#999!important;color:#111!important}
 }
+
+/* Remaining legacy-only screens: N2 notebook, NAT/JFT/BJT books, print tools,
+   AI Teacher, and inline teal CTAs. No changes to their data or event handling. */
+@media screen{
+ body:not(.dark){
+  --teal:#4338CA;--navy:#1B1740;--navy2:#30286C;
+  --paper:#FFFEFA;--light:#F0EDFF
+ }
+ body:not(.dark) :is(.categories,.work-tabs,.level-row,.print-tools,.ai-shell,.ai-panel,
+ .quiz,.book,.contents,.question-card,.ai-answer,.ai-dialog,.ai-message,
+ .study-form,.ai-controls){
+  background:#fff!important;color:#1B1740!important;
+  border-color:#D8D2EE!important;border-radius:20px!important
+ }
+ body:not(.dark) :is(.categories button,.work-tabs button,.level-row button,
+ .tools button,.quiz-head button,.question-controls button,
+ .chapter-controls button,.ai-chip,#aiQuick button,.answers button,
+ .ai-modal button,.print-tools button){
+  background:#F0EDFF!important;color:#1B1740!important;
+  border:1.5px solid #D8D2EE!important;border-radius:14px!important;
+  min-height:44px
+ }
+ body:not(.dark) :is(.categories button[aria-pressed=true],
+ .work-tabs button[aria-selected=true],.level-row button[aria-pressed=true],
+ .answers button[aria-pressed=true],.ai-chip[aria-pressed=true]){
+  background:#FFC93C!important;color:#1B1740!important;border-color:#E2B333!important
+ }
+ body:not(.dark) :is(.book,.chapters,.chapter,.task,.hand-note,.contents,.high,
+ .print-warning,.side .saved,.quiz-head,.ai-panel,#aiAnswer){
+  color:#1B1740!important;background:#FFFEFA!important;
+  border-color:#D8D2EE!important
+ }
+ body:not(.dark) :is(.chapter-number,.progress > span,#progressBar){
+  background:#4338CA!important;color:white!important
+ }
+ body:not(.dark) :is(.chapter h3,.contents h2,.section-label,.chapter-number + h3){
+  color:#4338CA!important
+ }
+ body:not(.dark) :is(.explain,.topic,.question-card,.task,.high,.translated:not(:empty)){
+  background:#F0EDFF!important;color:#1B1740!important;
+  border-color:#D8D2EE!important;border-radius:15px!important
+ }
+ body:not(.dark) .ai-chip{font-weight:700}
+ body:not(.dark) #aiAnswer{padding:12px;white-space:pre-wrap}
+ body:not(.dark) #aiQuestion{background:white!important;color:#1B1740!important}
+ body:not(.dark) #aiAsk,body:not(.dark) #aiEnable{
+  background:#4338CA!important;color:white!important;border-radius:15px!important;
+  border-color:#4338CA!important
+ }
+ /* Explicit old inline dark/teal background links from original book pages.
+    Current pastel level tiles do not use inline background styles. */
+ body:not(.dark) a[style*="background:#0" i]:not(.level),
+ body:not(.dark) a[style*="background: #0" i]:not(.level),
+ body:not(.dark) a[style*="background:#1" i]:not(.level){
+  background:#4338CA!important;color:white!important;
+  border-color:#4338CA!important;border-radius:15px!important
+ }
+}
