@@ -53,7 +53,7 @@ let browser;
  assert(page.url().includes('/dictionary/'),'Compound must open here');
  console.log('PASS ranked handwritten matches, show more and in-app Japanese compounds');
  await page.locator('#placeQuery').fill('Tokyo');await page.locator('#placeForm button[type=submit]').click();
- await page.waitForFunction(()=>document.querySelector('#placeStatus')?.textContent.includes('verified Japan location'),null,{timeout:30000});
+ await page.waitForFunction(()=>document.querySelector('#placeStatus')?.textContent.includes('Japan location result(s)'),null,{timeout:30000});
  assert.equal(await page.locator('#places article.dict-result').count(),1);
  await page.locator('#places .dict-place-open').click();
  assert(await page.locator('#placeDetail').isVisible());
