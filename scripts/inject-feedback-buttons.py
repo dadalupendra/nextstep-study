@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Add two accessible feedback shortcuts to published HTML only; never edit lesson sources."""
+"""Keep study screens free of floating Facebook/Feedback shortcuts.
+
+The standalone /feedback/ page and its administrative logic remain available.
+When a page is rebuilt, strip legacy injected dock scripts idempotently.
+"""
 from pathlib import Path
+import re
 import sys
+
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "public-site")
-paths = [root / "index.html"]  # Exam papers must stay free of floating Feedback / Facebook buttons.
+paths = [root / "index.html"]
 for level in ("N1", "N2", "N3", "N4", "N5"):
-    paths += list((root / level).glob("*.html"))
-for path in paths:
-    if not path.exists():
-        raise SystemExit(f"Missing study page: {path}")
-    html = path.read_text(encoding="utf-8")
-    if "feedback/feedback-buttons.js" in html:
-        continue
-    relative = path.relative_to(root)
-    prefix = "../" * (len(relative.parts) - 1)
-    snippet = '<script defer src="' + prefix + 'feedback/feedback-buttons.js?v=20261123"></script>'
-    if "</body>" not in html:
-        raise SystemExit(f"No body closing tag in {relative}, aborting injection")
-    pos = html.rfind("</body>")
-    html = html[:pos] + snippet + html[pos:]
-    path.write_text(html, encoding="utf-8")
-    print("Feedback actions added:", relative)
+    paths.extend((root / level).glob("*.html"))
+pattern = re.compile(
+    r"""<script\b[^>]*\bsrc=["'][^"']*feedback/feedback-buttons\.js(?:\?[^"']*)?["'][^>]*>\s*</script>\s*""",
+    re.IGNORECASE,
+)
+for file in paths:
+    if not file.is_file():
+        raise SystemExit(f"Missing existing JLPT study page: {file}")
+    content = file.read_text(encoding="utf-8")
+    updated = pattern.sub("", content)
+    if updated != content:
+        file.write_text(updated, encoding="utf-8")
+        print("Removed legacy floating shortcuts:", file.relative_to(root))
+print("Study screens contain no injected Feedback/Facebook floating actions.")
