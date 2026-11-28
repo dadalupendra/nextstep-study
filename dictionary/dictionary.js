@@ -275,15 +275,17 @@ function renderRelated(word,source,opts={}){
   api('https://kanjiapi.dev/v1/words/'+encodeURIComponent(word),15000).then(rows=>{
    if(state.query!==word)return;
    const existed=new Set([word,...all.map(x=>x.word)]);
-   let added=0;
+   const remote=[];
    for(const x of arr(rows)){
     const v=arr(x.variants).find(v=>v?.written?.includes(word))||x.variants?.[0];
     if(!v||!v.written||existed.has(v.written))continue;
     const gloss=arr(x.meanings).flatMap(m=>arr(m.glosses)).slice(0,5).join('; ');
-    all.push({word:v.written,read:v.pronounced||'',meaning:gloss,source:'JMdict via KanjiAPI'});
-    existed.add(v.written);added++;
+    remote.push({word:v.written,read:v.pronounced||'',meaning:gloss,source:'JMdict via KanjiAPI'});
+    existed.add(v.written);
    }
-   status.textContent=added+' additional unique JMdict words available (tap Show more).';
+   // Show newly sourced compounds first, not hidden behind hundreds of existing rows.
+   if(remote.length){all=[...remote,...all];shown=0;list.replaceChildren();morePage();}
+   status.textContent=remote.length+' additional unique JMdict words available.';
    more.hidden=shown>=all.length;more.textContent='Show more words ('+(all.length-shown)+' left)';
   }).catch(()=>{status.textContent='Remote compound database unavailable. Local words shown.';});
  }
