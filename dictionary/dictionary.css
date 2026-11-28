@@ -129,3 +129,32 @@
 }
 @media print{.dict-speaker,.dict-translate,.dict-private-note button,
  .dict-search,.dict-actions,.dict-draw,.dict-map,.dict-footer{display:none!important}}
+
+/* Browse all real N5–N1 source Kanji when handwriting suggestions miss a shape. */
+.dict-catalog{
+ margin-top:18px;padding:14px;background:#fffdf6;
+ border:1px solid #dfd4be;border-left:4px solid #8bb9a7;
+ border-radius:14px;color:#203148;min-width:0
+}
+.dict-catalog h3{font:750 21px/1.5 "Yomogi","Noto Sans JP",sans-serif;
+ color:#294969;margin:5px 0 8px}
+.dict-catalog-filters{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0}
+.dict-catalog-filters label{font-size:13px;color:#304962;font-weight:750}
+.dict-catalog-filters select{width:100%;min-width:0;max-width:100%;
+ background:#fffefa!important;color:#203148!important}
+#kanjiCatalog{
+ margin:14px 0;display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(53px,1fr));gap:7px
+}
+#kanjiCatalog .dict-candidate{
+ min-width:0!important;min-height:56px!important;font-size:27px!important;padding:5px!important
+}
+#moreCatalog[hidden]{display:none!important}
+#catalogStatus{font-size:13px;color:#3b5268;margin:8px 0;line-height:1.6}
+.dict-map-controls{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.dict-map-controls button{min-height:44px!important;background:#f3e8c5!important;color:#243d5e!important;
+ border-color:#bda97c!important}
+.dict-map iframe{
+ pointer-events:none!important;user-select:none!important;
+ width:100%;height:clamp(285px,51vw,460px);border-radius:12px
+}
