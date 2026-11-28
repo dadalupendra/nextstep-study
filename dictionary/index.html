@@ -27,13 +27,13 @@
 <div class="dict-columns">
 <section class="dict-draw" aria-labelledby="drawTitle">
 <h2 id="drawTitle">✍️ Draw Kanji · 手書き</h2>
-<p>Draw a Kanji, tap <strong>Find Kanji</strong>, then select the correct character.</p>
+<p>Write one Kanji. Suggested characters appear after you draw; tap the correct one.</p>
 <canvas id="kanjiCanvas" width="330" height="330" aria-label="Draw one kanji by hand with mouse, touch or stylus."></canvas>
 <div class="dict-actions">
 <button id="undoStroke" type="button">↶ Undo</button><button id="clearCanvas" type="button">🧹 Clear</button>
 <button id="recognize" type="button">✨ Find Kanji</button>
 </div>
-<p id="drawStatus" role="status" aria-live="polite">Draw a character, then select Find Kanji.</p>
+<p id="drawStatus" role="status" aria-live="polite">Draw a Kanji to see suggestions.</p>
 <div id="candidates" class="dict-candidates" aria-label="Recognized candidate kanji"></div>
 <button type="button" id="moreCandidates" hidden>Show more possible characters</button>
 </section>
@@ -82,6 +82,6 @@
 </main>
 <script defer src="../mobile-app/shared-languages.js"></script>
 <script defer src="../mobile-app/translate.js"></script>
-<script defer src="dictionary.js?v=20261129-v5"></script>
+<script defer src="dictionary.js?v=20261129-v6"></script>
 <script defer src="../nextstep-navigation.js?v=20261129-r2"></script>
 </body></html>

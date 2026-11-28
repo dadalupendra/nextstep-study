@@ -484,6 +484,15 @@ $('moreCatalog').addEventListener('click',()=>paintCatalog(false));
 /* Handwriting: candidate ranking is an approximation, not a promise that any shape
  * or every kanji can be recognized. Always allow choosing or manually typing. */
 const canvas=$('kanjiCanvas'),ctx=canvas.getContext('2d');
+let recognitionDelay=null;
+function scheduleRecognition(){
+ clearTimeout(recognitionDelay);
+ recognitionDelay=setTimeout(()=>{
+  if(!state.strokes.length||state.drawing)return;
+  try{worker();if(state.ready)findDrawing();else announce('drawStatus','Preparing handwriting suggestions…');}
+  catch(e){announce('drawStatus','Automatic recognition unavailable; type the Kanji or browse the list.');}
+ },850);
+}
 const canvasPoint=e=>{const r=canvas.getBoundingClientRect();return [
  Math.max(0,Math.min(330,(e.clientX-r.left)*330/r.width)),
  Math.max(0,Math.min(330,(e.clientY-r.top)*330/r.height))];};
@@ -510,11 +519,11 @@ canvas.addEventListener('pointermove',e=>{
 function finish(){
  if(!state.drawing)return;state.drawing=false;
  if(state.activeStroke.length===1)state.activeStroke.push([state.activeStroke[0][0]+.5,state.activeStroke[0][1]+.5]);
- state.strokes.push(state.activeStroke);state.activeStroke=[];paint();
+ state.strokes.push(state.activeStroke);state.activeStroke=[];paint();scheduleRecognition();
 }
 canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
-$('undoStroke').onclick=()=>{state.strokes.pop();paint();};
-$('clearCanvas').onclick=()=>{state.strokes=[];state.activeStroke=[];state.candidateMatches=[];paint();
+$('undoStroke').onclick=()=>{clearTimeout(recognitionDelay);state.strokes.pop();paint();if(state.strokes.length)scheduleRecognition();else{$('candidates').replaceChildren();show('moreCandidates',false);announce('drawStatus','Draw a Kanji to see suggestions.');}};
+$('clearCanvas').onclick=()=>{clearTimeout(recognitionDelay);state.strokes=[];state.activeStroke=[];state.candidateMatches=[];paint();
  $('candidates').replaceChildren();show('moreCandidates',false);announce('drawStatus','Canvas cleared. Draw one Japanese character.');};
 paint();
 function drawCandidates(){
@@ -552,6 +561,7 @@ function findDrawing(){
  state.worker.postMessage({type:'lookup',strokes,limit:60});
 }
 $('recognize').onclick=()=>{
+ clearTimeout(recognitionDelay);
  if(!state.strokes.length){announce('drawStatus','Please draw a Kanji before searching.');return;}
  try{worker();if(state.ready)findDrawing();else announce('drawStatus','Loading handwriting model…');}
  catch(e){announce('drawStatus',String(e.message));}
