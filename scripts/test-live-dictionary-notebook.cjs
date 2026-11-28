@@ -41,7 +41,8 @@ let browser;
  assert(dictionaryCSS.link.some(x=>x.includes('dictionary.css')),'Dictionary stylesheet is not loaded');
  await page.locator('#query').fill('日');
  await page.locator('#searchForm button[type=submit]').click();
- await page.waitForFunction(()=>document.getElementById('status')?.textContent.includes('matching records;'),null,{timeout:65000});
+ // Match actual source-backed Japanese cards, independent of translated status message.
+ await page.locator('#results article.dict-result').first().waitFor({state:'visible',timeout:65000});
  const cards=page.locator('#results article.dict-result');
  assert(await cards.count()>0,'Kanji search must return source-backed results, not a blank page');
  assert((await page.locator('#results').innerText()).includes('日'),'The searched Kanji should appear in results');
