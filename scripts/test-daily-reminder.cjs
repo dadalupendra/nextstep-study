@@ -13,7 +13,12 @@ let browser;
  const page=await context.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+PORT+'/',{waitUntil:'domcontentloaded'});
- await page.locator('.ns-reminder-panel').waitFor({timeout:20000});
+ assert.equal(await page.locator('#daily-reminder-root,.ns-reminder-panel').count(),0,
+   'Home must have no long Daily Challenge/reminder settings panel');
+ assert.equal(await page.locator('#homeDailyShortcut').count(),1,
+   'Home must show exactly one compact Daily Challenge entry');
+ await page.goto('http://127.0.0.1:'+PORT+'/N5/master.html?section=daily',{waitUntil:'domcontentloaded'});
+ await page.locator('.ns-reminder-panel').waitFor({timeout:30000});
  assert.match(await page.locator('.ns-reminder-panel').innerText(),/Today.s Challenge/);
  assert.match(await page.locator('[data-ns-today]').innerText(),/20 3D cards/);
  assert.equal(await page.evaluate(()=>localStorage.getItem('nextstep-daily-reminder-v1')),null,'No visitor is auto-subscribed');
@@ -49,7 +54,7 @@ let browser;
   return notes.filter(n=>n.tag.startsWith('nextstep-daily-test-')).length;
  });
  assert(count>=1,'Test notification was not delivered by service worker');
- await page.goto('http://127.0.0.1:'+PORT+'/N5/master.html?section=daily',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:'+PORT+'/N4/master.html?section=daily',{waitUntil:'domcontentloaded'});
  await page.locator('#daily-reminder-root .ns-reminder-panel').waitFor({timeout:30000});
  assert.equal(await page.locator('#daily-reminder-root [data-ns-level]').inputValue(),'N2','Preference persists across JLPT levels');
  assert.match(await page.locator('#daily-reminder-root [data-ns-go]').getAttribute('href'),/daily\/\?level=N2/);
