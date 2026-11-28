@@ -15,6 +15,7 @@ let browser;
  await page.goto('http://127.0.0.1:'+PORT+'/',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('a[href="./daily/?level=N2&ai=1"]').count(),1,'Homepage should link directly to Offline AI Teacher');
  assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Home must not show floating Feedback/Facebook options');
+ assert.equal(await page.locator('header a[href*="feedback/"]').count(),0,'Home must not have Feedback button');
  await page.goto('http://127.0.0.1:'+PORT+'/feedback/',{waitUntil:'domcontentloaded'});
  await page.locator('#feedback-form').waitFor();
  assert.equal(await page.locator('#send-private-feedback').count(),1);
@@ -61,7 +62,10 @@ let browser;
  // Returning to the study book must preserve real JLPT content and the feedback link.
  await page.goto('http://127.0.0.1:'+PORT+'/N1/index.html',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Study books must not show floating Feedback/Facebook buttons');
+ assert.equal(await page.locator('.top-actions a[href*="feedback/"]').count(),0,'Book header Feedback shortcut must be removed');
  assert.equal(await page.locator('a.ns-facebook').count(),0,'Study books must not expose an extra Facebook shortcut');
+ await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level=N2&section=grammar',{waitUntil:'domcontentloaded'});
+ assert.equal(await page.locator('header a[href*="feedback/"]').count(),0,'JLPT Library must not show Feedback');
  await page.goto('http://127.0.0.1:'+PORT+'/exams/?level=N2',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Exam papers must not show floating Feedback/Facebook controls');
  assert.equal(await page.locator('header a[href="../feedback/"]').count(),0,'Exam header must not show Feedback');
