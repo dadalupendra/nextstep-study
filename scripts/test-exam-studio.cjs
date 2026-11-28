@@ -19,7 +19,7 @@ let browser;
   await page.route('**/data/json/vocab/*.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(vocabulary)}));
   await page.route('**/data/json/grammar/*.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(grammar)}));
   await page.goto('http://127.0.0.1:'+PORT+'/exams/?level='+level,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('.fulltest-tabs button').count(),5,'FullTest needs Simulation/JLPT/NAT/JFT/BJT tabs');
+  assert.equal(await page.locator('.fulltest-tabs button').count(),4,'Only one JLPT category alongside NAT/JFT/BJT');
   assert.equal(await page.locator('#legacy-level-section').isVisible(),false,'Duplicate old level panel should be hidden');
   assert.equal(await page.locator('#papers .studio-paper-card').count(),20,'Existing 20 papers stay available');
   await page.locator('.fulltest-tabs button[data-category="NAT"]').click();

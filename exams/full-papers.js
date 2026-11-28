@@ -61,7 +61,7 @@ function applyLevelLayout(level){
  }
 }
  const paperGrid=document.getElementById('papers'),list=document.getElementById('questions'),score=document.getElementById('score'),test=document.getElementById('test');
- const note=document.createElement('p');note.className='muted';note.textContent='Original four-section JLPT-inspired practice sets. The section question counts are DIFFERENT for each level and are user-requested practice allocations, not official JLPT counts. Grammar uses distinct examples from the original level-specific grammar study data. Reading/listening scenarios still reuse common templates. Listening uses device Japanese text-to-speech (not official recorded audio). No past JLPT questions are copied; these papers are not official full-length mock tests.';paperGrid.parentElement.append(note);
+ // One concise disclaimer is retained above the Paper collection.
  async function source(level){
   if(CACHE.has(level))return CACHE.get(level);
   const res=await fetch(endpoint(level),{cache:'force-cache'});if(!res.ok)throw Error('Vocabulary download failed ('+res.status+').');
@@ -218,7 +218,7 @@ function applyLevelLayout(level){
  }
  async function openPaper(num){
   if(pending)return;pending=true;paper=num;paperGrid.querySelectorAll('button').forEach(b=>b.disabled=true);test.classList.remove('hidden');document.getElementById('test-title').textContent=active+' — Paper '+String(num).padStart(2,'0')+' · Loading vocabulary…';list.replaceChildren();score.textContent='Loading verified, level-specific vocabulary...';
-  try{const [vocabulary,grammarPool]=await Promise.all([source(active),grammarSource(active)]);items=makePaper(active,num,vocabulary,grammarPool);answers=load();page=0;sectionMode='all';document.getElementById('test-title').textContent=active+' — Practice Paper '+String(num).padStart(2,'0')+' · 100 questions';render();}
+  try{const [vocabulary,grammarPool]=await Promise.all([source(active),grammarSource(active)]);items=makePaper(active,num,vocabulary,grammarPool);answers=load();page=0;sectionMode='all';document.getElementById('test-title').textContent=active+' — Practice Paper '+String(num).padStart(2,'0')+' · 100 questions';document.body.classList.add('fulltest-active');render();}
   catch(e){test.classList.add('hidden');score.textContent='';window.alert('Cannot load paper: '+e.message+'. Please connect to internet and retry. No fake questions were substituted.');}
   finally{pending=false;choosePapers(active);}
  }
@@ -275,6 +275,11 @@ function applyLevelLayout(level){
  levelButtons.forEach(btn=>btn.addEventListener('click',()=>{test.classList.add('hidden');choosePapers(btn.textContent);}));
  choosePapers(active);
  document.getElementById('reset').addEventListener('click',()=>{if(!items.length)return;answers={};save();page=0;render();});
+ document.getElementById('classic-all-papers')?.addEventListener('click',()=>{
+  window.NextStepListeningAudio?.stop();test.classList.add('hidden');document.body.classList.remove('fulltest-active','fulltest-testing');
+  const url=new URL(location.href);url.searchParams.delete('paper');url.searchParams.delete('view');history.replaceState(null,'',url);
+  document.getElementById('paper-collection').scrollIntoView({behavior:'smooth',block:'start'});
+ });
  // Existing Print button prints only the current ten-question page. Provide a full paper export as browser print.
  const fullPrint=document.createElement('button');fullPrint.type='button';fullPrint.textContent='🖨 Print all 100 Questions';fullPrint.className='no-print';document.getElementById('print').after(fullPrint);
  const withExplanation=document.createElement('button');withExplanation.type='button';withExplanation.textContent='📖 Print answer key + all explanations';withExplanation.className='no-print';fullPrint.after(withExplanation);

@@ -162,7 +162,7 @@ async function start(levelArg,paperArg){
   state={level,paper,questions,answers:{},flagged:{},startedAt:Date.now(),index:0,submitted:false};
   const paperLabel=$('studio-paper-label');if(paperLabel)paperLabel.textContent=level+' · Paper '+String(paper).padStart(2,'0')+' · '+questions.length+' questions';
   restore();started=true;
-  $('studio-test').hidden=false;$('studio-results').hidden=true;
+  $('studio-test').hidden=false;$('studio-results').hidden=true;document.body.classList.add('fulltest-active');
   $('studio-loader').textContent='📗 '+level+' Paper '+String(paper).padStart(2,'0')+' — Practice content, not official JLPT questions. Audio is browser Japanese TTS, not recorded exam audio.';
   const sections=$('studio-sections');sections.replaceChildren();
   for(const [type,title] of Object.entries(labels))sections.append(sectionButton(type,title,questions.filter(q=>typeOf(q)===type).length));
@@ -195,7 +195,7 @@ function setup(){
   window.NextStepListeningAudio?.stop();
   if('speechSynthesis' in window)speechSynthesis.cancel();
   clearInterval(timerId);timerId=null;started=false;
-  $('studio-test').hidden=true;$('studio-results').hidden=true;
+  $('studio-test').hidden=true;$('studio-results').hidden=true;document.body.classList.remove('fulltest-active');
   const url=new URL(location.href);url.searchParams.delete('paper');url.searchParams.delete('view');history.replaceState(null,'',url);
   document.getElementById('paper-collection').scrollIntoView({behavior:'smooth',block:'start'});
  });
@@ -205,6 +205,11 @@ function setup(){
   window.NextStepListeningAudio?.stop();clearInterval(timerId);timerId=null;started=false;$('studio-test').hidden=true;
   const url=new URL(location.href);url.searchParams.set('view','classic');history.replaceState(null,'',url);
   await window.NextStepClassicExam.open(state.level,state.paper);
+ });
+ const sheetToggle=$('studio-sheet-toggle');
+ if(sheetToggle)sheetToggle.addEventListener('click',()=>{
+  const panel=sheetToggle.closest('.studio-answersheet'),open=panel.classList.toggle('sheet-open');
+  sheetToggle.setAttribute('aria-expanded',String(open));sheetToggle.textContent=open?'☷ Hide answer sheet':'☷ Show answer sheet';
  });
  $('studio-level').addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('level',$('studio-level').value);history.replaceState(null,'',url);});
  document.addEventListener('keydown',e=>{if(!started||!state||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;

@@ -98,3 +98,10 @@
  #studio-flag{order:3}
 }
 @media(prefers-reduced-motion:reduce){.studio-paper-card{transition:none}.studio-paper-card:hover{transform:none}}
+
+#studio-sheet-toggle{display:none}
+@media(max-width:820px){
+ #studio-sheet-toggle{display:block;width:100%;margin:8px 0}
+ .studio-answersheet:not(.sheet-open) #studio-answers,.studio-answersheet:not(.sheet-open) .studio-legend{display:none}
+ .studio-workspace{order:1}.studio-answersheet{order:2}
+}

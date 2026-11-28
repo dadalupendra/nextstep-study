@@ -13,14 +13,14 @@ const root=$('fulltest-root'),paperCollection=$('paper-collection'),papers=$('pa
 if(!root||!papers||!paperCollection||!exam)return;
 document.body.classList.add('nextstep-fulltest');
 const tabs=create('nav','fulltest-tabs');tabs.setAttribute('aria-label','Exam test category');
-const allTabs=[['SIM','Simulation'],['JLPT','JLPT'],['NAT','NAT'],['JFT','JFT'],['BJT','BJT']];
+const allTabs=[['JLPT','JLPT Papers'],['NAT','NAT'],['JFT','JFT'],['BJT','BJT']];
 const chooser=create('div','fulltest-levels');chooser.id='fulltest-levels';
 const empty=create('section','fulltest-empty');empty.hidden=true;empty.setAttribute('role','status');
 const head=create('div','fulltest-head');head.hidden=true;
 const back=create('button','fulltest-back','← All JLPT Levels');back.type='button';
 const name=create('h2',null,'JLPT practice papers');
 head.append(back,name);
-const disclosure=create('p','fulltest-note','20 original NextStep Study practice papers per JLPT level, 100 practice questions each. These are NOT official JLPT past papers; no official passing score is claimed.');
+const disclosure=create('p','fulltest-note','20 papers per JLPT level · 100 unofficial practice questions each');
 root.append(tabs,chooser,empty,head,disclosure);
 function addPaperIcons(){
  for(const button of papers.querySelectorAll('.studio-paper-card')){
@@ -44,7 +44,7 @@ function renderChooser(){
   const info=create('span','fulltest-level-body');
   info.append(create('span','fulltest-level-name',DESCRIPTIONS[level]));
   info.append(create('span','fulltest-level-info','Exam papers: 20'));
-  info.append(create('span','fulltest-level-meta','100 independent practice questions per paper · No official passing score'));
+  info.append(create('span','fulltest-level-meta','Kanji · Grammar · Reading · Listening'));
   row.append(icon,info,create('span','fulltest-level-arrow','›'));
   row.onclick=()=>chooseLevel(level);
   chooser.append(row);
@@ -52,7 +52,7 @@ function renderChooser(){
 }
 function setUrl(){
  const url=new URL(location.href);
- if(category==='JLPT'||category==='SIM')url.searchParams.delete('category');
+ if(category==='JLPT')url.searchParams.delete('category');
  else url.searchParams.set('category',category.toLowerCase());
  if(selectedLevel)url.searchParams.set('level',selectedLevel);
  else url.searchParams.delete('level');
@@ -62,7 +62,7 @@ function setUrl(){
 function showCategory(next){
  category=next;
  tabs.querySelectorAll('button').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.category===next)));
- const jlpt=category==='JLPT'||category==='SIM';
+ const jlpt=category==='JLPT';
  chooser.hidden=!jlpt||!!selectedLevel;
  paperCollection.hidden=!jlpt||!selectedLevel;
  head.hidden=!jlpt||!selectedLevel;
@@ -78,9 +78,9 @@ function showCategory(next){
   empty.append(link);
   empty.append(create('p',null,'Full official-format simulations require separately developed and verified complete question and audio material.'));
  }else if(selectedLevel){
-  name.textContent=(category==='SIM'?'Simulation · ':'')+'JLPT '+selectedLevel+' · 20 Practice Papers';
+  name.textContent='JLPT '+selectedLevel+' · Papers 01–20';
  }else{
-  disclosure.textContent='Choose a JLPT level to open its 20 available timed practice papers. All questions and saved paper IDs remain unchanged.';
+  disclosure.textContent='Select a JLPT level, then choose your paper.';
  }
  setUrl();
 }
@@ -96,7 +96,7 @@ function chooseLevel(level){
 for(const [value,label] of allTabs){
  const button=create('button',null,label);button.type='button';button.dataset.category=value;button.setAttribute('role','tab');
  button.setAttribute('aria-selected','false');
- button.onclick=()=>{if(document.body.classList.contains('fulltest-testing'))return;category=value;selectedLevel=(value==='JLPT'||value==='SIM')?selectedLevel:null;showCategory(value)};
+ button.onclick=()=>{if(document.body.classList.contains('fulltest-testing'))return;category=value;selectedLevel=value==='JLPT'?selectedLevel:null;showCategory(value)};
  tabs.append(button);
 }
 tabs.setAttribute('role','tablist');
@@ -108,7 +108,7 @@ papers.addEventListener('click',event=>{
 },true);
 $('studio-start')?.addEventListener('click',()=>{document.body.classList.add('fulltest-testing');exam.hidden=false},true);
 $('studio-exit')?.addEventListener('click',()=>{
- document.body.classList.remove('fulltest-testing');exam.hidden=true;
+ document.body.classList.remove('fulltest-testing','fulltest-active');exam.hidden=true;
  selectedLevel=$('studio-level')?.value||selectedLevel;category='JLPT';showCategory(category);
 },false);
 const directTest=params.get('view')==='exam'||params.get('view')==='classic';

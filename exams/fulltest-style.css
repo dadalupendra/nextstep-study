@@ -58,3 +58,24 @@ body.nextstep-fulltest #exam-studio[hidden]{display:none!important}
 body.nextstep-fulltest .fulltest-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 body.nextstep-fulltest .fulltest-study-link{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 18px;border-radius:13px;background:#268f80;color:white!important;text-decoration:none;font-weight:800;margin:12px 0}
 @media(max-width:540px){body.nextstep-fulltest .fulltest-tabs button{font-size:11px;padding:10px 2px;min-width:0;white-space:normal}}
+
+/* Compact responsive JLPT papers, a single list instead of multiple full-page stacks. */
+body.nextstep-fulltest .fulltest-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border-radius:15px}
+body.nextstep-fulltest .fulltest-tabs button{min-height:51px}
+body.nextstep-fulltest .fulltest-levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+body.nextstep-fulltest .fulltest-level{grid-template-columns:1fr;gap:6px;text-align:center;padding:12px;min-height:118px}
+body.nextstep-fulltest .fulltest-level-icon{width:100%;height:46px;font-size:23px}
+body.nextstep-fulltest .fulltest-level-icon:after,body.nextstep-fulltest .fulltest-level-arrow{display:none}
+body.nextstep-fulltest .fulltest-level-name{font-size:14px}
+body.nextstep-fulltest .fulltest-level-info{font-size:12px}
+body.nextstep-fulltest .fulltest-level-meta{font-size:11px}
+body.nextstep-fulltest #paper-collection #papers{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+body.nextstep-fulltest #papers .studio-paper-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;min-height:130px;padding:14px}
+body.nextstep-fulltest #papers .studio-paper-card .fulltest-paper-icon{align-self:flex-start;width:37px;height:35px;font-size:21px}
+body.nextstep-fulltest #papers .studio-paper-card strong{font-size:16px;line-height:1.3}
+body.nextstep-fulltest #papers .studio-paper-count{font-size:11px}
+body.nextstep-fulltest #papers .studio-paper-action{font-size:13px;color:#176f63}
+body.nextstep-fulltest #papers .studio-paper-progress{font-size:11px}
+body.nextstep-fulltest.fulltest-active #fulltest-root,body.nextstep-fulltest.fulltest-active #paper-collection,body.nextstep-fulltest.fulltest-active #legacy-level-section,body.nextstep-fulltest.fulltest-active>main>h1{display:none!important}
+@media(max-width:740px){body.nextstep-fulltest .fulltest-levels{grid-template-columns:repeat(3,minmax(0,1fr))}body.nextstep-fulltest #paper-collection #papers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){body.nextstep-fulltest .fulltest-levels{grid-template-columns:repeat(2,minmax(0,1fr))}body.nextstep-fulltest #papers .studio-paper-card{min-height:122px;padding:12px}body.nextstep-fulltest .fulltest-tabs button{font-size:12px}}
