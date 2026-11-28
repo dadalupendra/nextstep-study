@@ -28,12 +28,26 @@ let browser;
  await page.route('https://kanjiapi.dev/v1/kanji/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({kanji:'王',on_readings:['オウ'],kun_readings:['きみ'],meanings:['king'],stroke_count:4,jlpt:2})}));
  await page.route('https://kanjiapi.dev/v1/words/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify([{variants:[{written:'王国',pronounced:'おうこく'}],meanings:[{glosses:['kingdom']}]}])}));
  await page.route('https://www.wikidata.org/w/api.php**',r=>{
-  const action=new URL(r.request().url()).searchParams.get('action');
+  const requestURL=new URL(r.request().url());
+  const action=requestURL.searchParams.get('action');
+  if(requestURL.searchParams.get('search')==='Shin-Okubo'&&action==='wbsearchentities'){
+   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({search:[]})});return;
+  }
   const place=(label,lat,lon,id)=>({labels:{en:{value:label},ja:{value:label}},descriptions:{en:{value:label}},claims:{P625:[{mainsnak:{datavalue:{value:{latitude:lat,longitude:lon}}}}],P17:[{mainsnak:{datavalue:{value:{id}}}}]}});
   const data=action==='wbsearchentities'?{search:[{id:'Q1490',label:'Tokyo'},{id:'Q987654',label:'Tokyo'}]}:{entities:{Q1490:place('Tokyo',35.6762,139.6503,'Q17'),Q987654:place('Tokyo',37.5,126.9,'Q884')}};
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
  });
  await page.route('https://www.openstreetmap.org/export/embed.html**',r=>r.fulfill({status:200,contentType:'text/html',body:'<html><body>Map</body></html>'}));
+ await page.route('https://nominatim.openstreetmap.org/search**',r=>r.fulfill({
+  status:200,contentType:'application/json',body:JSON.stringify([
+   {osm_type:'node',osm_id:123,name:'Shin-Okubo Station',lat:'35.7015',lon:'139.7003',
+    display_name:'Shin-Okubo Station, Shinjuku, Tokyo, Japan',
+    category:'railway',type:'station',address:{country_code:'jp'},
+    namedetails:{'name:ja':'新大久保駅'}},
+   {osm_type:'node',osm_id:456,name:'Unrelated Place',lat:'37.5',lon:'126.9',
+    display_name:'Unrelated station outside Japan',address:{country_code:'kr'}}
+  ])}));
+
  const base='http://127.0.0.1:8879/dictionary/';
  assert.equal((await page.goto(base,{waitUntil:'domcontentloaded'})).status(),200);
  await page.locator('#query').fill('日');await page.locator('#searchForm button[type=submit]').click();
@@ -42,6 +56,17 @@ let browser;
  assert(await page.locator('#wordExamples h3').count()===1);
  assert.equal(await page.locator('#results a[href^="http"]').count(),0);
  console.log('PASS dictionary in-app real JLPT entries and example section');
+ await page.locator('#browseKanji').click();
+ await page.waitForFunction(()=>document.querySelector('#catalogStatus')?.textContent.includes('original N5'),null,{timeout:35000});
+ await page.locator('#catalogLevel').selectOption('N5');
+ await page.locator('#catalogStrokes').selectOption('4');
+ await page.locator('#catalogRadical').selectOption('日');
+ assert(await page.locator('#kanjiCatalog button').count()>0,'Real matching Kanji must be selectable from full catalog');
+ assert((await page.locator('#kanjiCatalog').innerText()).includes('日'));
+ await page.locator('#kanjiCatalog button').first().click();
+ await page.waitForFunction(()=>document.querySelector('#wordDetail h3')?.textContent.includes('日'),null,{timeout:45000});
+ console.log('PASS all original Kanji catalog filtered by JLPT level, strokes, radical and in-app lookup');
+
  await page.locator('#kanjiCanvas').click({position:{x:110,y:100}});await page.locator('#recognize').click();
  await page.locator('#candidates button').first().waitFor({state:'visible',timeout:15000});
  assert.equal(await page.locator('#candidates button').count(),20);
@@ -58,6 +83,21 @@ let browser;
  await page.locator('#places .dict-place-open').click();
  assert(await page.locator('#placeDetail').isVisible());
  assert((await page.locator('#placeMap iframe').getAttribute('src')).includes('openstreetmap.org/export/embed'));
+ assert.equal(await page.locator('#placeMap iframe').getAttribute('sandbox'),'allow-scripts');
+ assert.equal(await page.locator('#placeMap iframe').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+ const originalMap=await page.locator('#placeMap iframe').getAttribute('src');
+ await page.locator('.dict-map-controls button').first().click();
+ assert.notEqual(await page.locator('#placeMap iframe').getAttribute('src'),originalMap);
+ await page.locator('#placeQuery').fill('Shin-Okubo');
+ await page.locator('#placeForm button[type=submit]').click();
+ await page.waitForFunction(()=>document.querySelector('#placeStatus')?.textContent.includes('Japan location result(s)'),null,{timeout:30000});
+ assert.equal(await page.locator('#places article.dict-result').count(),1,'Fallback must exclude overseas results');
+ assert((await page.locator('#places').innerText()).includes('Shin-Okubo'));
+ assert(!(await page.locator('#places').innerText()).includes('Unrelated'));
+ await page.locator('#places .dict-place-open').click();
+ assert((await page.locator('#placeMap iframe').getAttribute('src')).includes('openstreetmap.org'));
+ console.log('PASS Japan-only station fallback, on-page map controls and no external navigation');
+
  assert.equal(errors.length,0,'Unexpected runtime errors: '+errors.join('; '));
  console.log('PASS Japan-verified coordinates, in-app place detail and map');
 })().catch(e=>{console.error('DICTIONARY V3 FAIL:',e);process.exitCode=1})
