@@ -127,3 +127,21 @@ body:not(.dark) .correct{color:#15643e!important}
  body .triple-detail > div{box-shadow:none!important;border-color:#aaa!important}
  body :is(.card,.paper,.entry,#viewer){box-shadow:none!important}
 }
+
+/* Prominent but non-duplicated Dictionary entry on existing Home. */
+.ns-dictionary-feature{
+ display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+ margin:14px 0 25px;padding:18px 22px;background:#fffdf6;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#b7d5e753 32px,transparent 33px);
+ border:1px solid #e1d8c7;border-left:5px solid #e4b48b;border-radius:18px;
+ color:#203148;box-shadow:0 5px 18px #24344a12
+}
+.ns-dictionary-feature div{flex:1 1 230px}
+.ns-dictionary-feature h2{font:700 clamp(20px,3vw,28px)/1.5 "Yomogi","Kalam",sans-serif!important;color:#274361!important;margin:0 0 6px}
+.ns-dictionary-feature p{color:#3f5166;margin:0;line-height:1.7}
+.ns-dictionary-feature a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:50px;
+ padding:12px 18px;border-radius:13px;background:#f3e3b7;color:#233855;
+ border:1px solid #dfc185;text-decoration:none;font-weight:800
+}
+.ns-dictionary-feature a:focus-visible{outline:3px solid #3c4ab0;outline-offset:3px}
