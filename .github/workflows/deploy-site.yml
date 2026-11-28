@@ -7,6 +7,10 @@ on:
       - 'index.html'
       - 'unified-theme.css'
       - 'nextstep-design.css'
+      - 'nextstep-notebook.css'
+      - 'nextstep-navigation.js'
+      - 'dictionary/**'
+      - 'scripts/test-notebook-dictionary.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
       - 'mobile-app/**'
@@ -129,13 +133,13 @@ jobs:
         run: |
           set -eu
           mkdir -p public-site
-          cp index.html unified-theme.css nextstep-design.css kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          cp index.html unified-theme.css nextstep-design.css nextstep-notebook.css nextstep-navigation.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
           mkdir -p public-site/icons
           cp icons/icon.svg public-site/icons/
           cp -R install public-site/
-          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy public-site/
+          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary public-site/
           test -s public-site/kanji-3d/index.html
           node --check kanji-3d/app.js
           test -s public-site/daily/index.html
@@ -201,6 +205,14 @@ jobs:
           node scripts/apply-unified-design.cjs public-site
           node scripts/apply-unified-design.cjs public-site
           node scripts/test-unified-design.cjs public-site
+
+      - name: Verify notebook readability and dictionary are installed on all pages
+        run: |
+          node --check nextstep-navigation.js
+          node --check dictionary/dictionary.js
+          node --check dictionary/recognizer.worker.js
+          node --check scripts/test-notebook-dictionary.cjs
+          node scripts/test-notebook-dictionary.cjs public-site
 
       - name: Install browser testing dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
