@@ -1,0 +1,69 @@
+/* Shared Japanese notebook presentation for existing N1–N5 grammar lessons. */
+.ns-grammar-paper,.ns-grammar-detail{
+ --paper-ink:#1c2e45;--paper-blue:#1e467d;--paper-red:#a82f50;
+ background-color:#fffdf7!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#d5dfed9c 32px,transparent 33px)!important;
+ color:var(--paper-ink)!important;border:1px solid #c7d2e3!important;
+ border-radius:13px!important;box-shadow:0 5px 18px #24365019!important;
+ padding:clamp(14px,3vw,25px)!important;overflow-wrap:anywhere
+}
+.ns-grammar-paper .badge,.ns-grammar-paper .pill,.ns-grammar-detail .pill{color:#1c456d!important}
+.ns-grammar-paper .ns-notebook-pattern,.ns-grammar-detail .ns-notebook-pattern{
+ color:var(--paper-red)!important;font-family:"Noto Sans JP",system-ui,sans-serif;
+ font-weight:800;font-size:clamp(24px,4vw,32px)!important;line-height:1.6;margin:10px 0 16px!important
+}
+.ns-grammar-paper .meaning,.ns-grammar-paper .ns-notebook-meaning,.ns-grammar-detail .ns-notebook-meaning{
+ padding:12px 14px!important;background:#f3f6fb!important;
+ border-left:4px solid #4c73ae!important;border-radius:6px!important;color:var(--paper-ink)!important
+}
+.ns-grammar-paper .field,.ns-grammar-paper .word,.ns-grammar-paper .example,.ns-grammar-detail .detail-section{color:var(--paper-ink)!important}
+.ns-grammar-paper .field b,.ns-grammar-paper .meaning b,.ns-grammar-paper p>b,.ns-grammar-detail .detail-section strong{color:var(--paper-blue)!important}
+.ns-grammar-paper .ns-notebook-formation,.ns-grammar-paper .ns-notebook-examples-heading{
+ padding:10px 13px;border-bottom:1px solid #b8c7da;margin:12px 0!important
+}
+.ns-grammar-paper .ns-notebook-example,.ns-grammar-detail .ns-notebook-example{
+ position:relative;background:#f6f9fdeb!important;color:#162b43!important;
+ border:1px solid #d4deee!important;border-radius:8px!important;margin:10px 0!important;padding:11px 13px!important
+}
+.ns-grammar-paper .ns-notebook-example .ja,.ns-grammar-paper .ns-notebook-example [lang=ja]{
+ color:#182e53!important;font-weight:700;font-size:1.09em
+}
+.ns-grammar-paper .ns-notebook-example .en,.ns-grammar-paper .ns-notebook-example [data-book-meaning]{
+ color:#364c66!important;font-weight:500;font-size:.94em
+}
+.ns-grammar-paper ruby rt{font-size:.55em;color:#475d79}
+.ns-grammar-paper .ns-notebook-block,.ns-grammar-detail .ns-notebook-block{
+ background:#f4f7fbec;color:var(--paper-ink)!important;
+ border-left:4px solid #c75879;padding:12px 14px;margin:12px 0;border-radius:5px
+}
+.ns-grammar-paper .ns-notebook-subheading,.ns-grammar-detail .ns-notebook-subheading{
+ font-size:1rem;color:var(--paper-red)!important;margin:0 0 5px;font-weight:800
+}
+.ns-grammar-paper .ns-notebook-localized,.ns-grammar-detail .ns-notebook-localized{
+ color:#223d5b!important;white-space:pre-wrap;margin:0;line-height:1.75
+}
+.ns-grammar-paper .ns-notebook-source{
+ color:#273b57;background:#edf2f9;border:1px solid #ccd8e8;
+ padding:10px 12px;border-radius:8px;margin:12px 0
+}
+.ns-grammar-paper .ns-notebook-source summary{
+ cursor:pointer;color:var(--paper-blue);font-weight:750;padding:5px 0
+}
+.ns-grammar-paper .ns-notebook-source .triple-detail{color:#1d3250!important}
+.ns-grammar-paper .ns-notebook-source .triple-detail *{color:inherit}
+.ns-grammar-paper .card-actions,.ns-grammar-paper footer{position:relative;z-index:1}
+.ns-grammar-paper .small,.ns-grammar-paper .hint{color:#425575!important}
+.ns-grammar-paper button,.ns-grammar-paper a{min-height:44px}
+.ns-mobile-grammar footer{display:flex;flex-wrap:wrap;gap:8px}
+#detailDialog:has(.ns-grammar-detail) .detail-inner{background:#fffdf7;color:#1c2e45}
+#detailDialog .ns-grammar-detail{box-shadow:none!important;border:0!important;padding:10px!important}
+#detailDialog .ns-grammar-detail .detail-section{background:#eff4fa!important}
+@media(max-width:640px){
+ .ns-grammar-paper{padding:14px!important}
+ .ns-grammar-paper .ns-notebook-pattern{font-size:25px!important}
+ .ns-grammar-paper .ns-notebook-example{padding:9px!important}
+}
+@media print{
+ .ns-grammar-paper,.ns-grammar-detail{background:#fff!important;box-shadow:none!important}
+ .ns-notebook-source{display:none!important}
+}
