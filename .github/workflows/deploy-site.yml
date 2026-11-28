@@ -92,7 +92,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: nextstep-pages
+  # PR validation must never cancel (or be cancelled by) a main Pages deploy.
+  # Consecutive pushes to the same PR/main branch still replace stale runs.
+  group: nextstep-pages-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
