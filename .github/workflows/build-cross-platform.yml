@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - 'cross-platform/**'
+      - 'auth/**'
+      - 'account/**'
+      - 'admin-users/**'
+      - 'backend/admin-functions/**'
+      - 'terms/**'
+      - 'SECURITY-CROSS-PLATFORM.md'
       - 'scripts/build-cross-platform.mjs'
       - 'scripts/check-cross-platform.cjs'
       - '.github/workflows/build-cross-platform.yml'
@@ -17,6 +23,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse changed Node and browser JavaScript
+        run: |
+          node --check scripts/build-cross-platform.mjs
+          node --check scripts/check-cross-platform.cjs
+          node --check auth/client.js
+          node --check account/mfa.js
+          node --check admin-users/controls.js
+          node --check backend/admin-functions/index.js
+      - name: Validate native wrapper JSON
+        run: |
+          node -e "for (const p of ['cross-platform/capacitor.config.json','cross-platform/src-tauri/tauri.conf.json','cross-platform/package.json','backend/admin-functions/package.json','backend/admin-functions/firebase.json']) JSON.parse(require('fs').readFileSync(p,'utf8'));"
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 50
