@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+/* Put the SAME screenshot-matched visual stylesheet last on EVERY deployed HTML page.
+ * Existing Japanese learning data, JS listeners, IDs, URLs and HTML content are preserved.
+ * Also refresh the browser address bar theme from legacy navy to current cream.
+ */
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(process.argv[2]||'public-site');
+const css=path.join(root,'nextstep-design.css');
+if(!fs.existsSync(css))throw Error('Missing shared stylesheet at '+css);
+const expected=['index.html','N1/index.html','N2/master.html','N3/master.html',
+  'N4/master.html','N5/master.html','mobile-app/index.html','mobile-app/learn.html',
+  'exams/index.html','feedback/index.html','onboarding/index.html','admin-users/index.html'];
+for(const name of expected)if(!fs.existsSync(path.join(root,name)))throw Error('Page missing: '+name);
+let total=0,skipped=0;
+function walk(dir){
+ for(const ent of fs.readdirSync(dir,{withFileTypes:true})){
+  if(ent.name.startsWith('.')||['node_modules','target'].includes(ent.name))continue;
+  const file=path.join(dir,ent.name);
+  if(ent.isDirectory()){walk(file);continue;}
+  if(!ent.isFile()||!ent.name.toLowerCase().endsWith('.html'))continue;
+  let html=fs.readFileSync(file,'utf8');
+  if(!/<head(?:\s[^>]*)?>/i.test(html)||!/<\/head\s*>/i.test(html)){skipped++;continue;}
+  const before=html;
+  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129';
+  // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
+  html=html.replace(/<link\b[^>]*\b(?:data-ns-current-design\b|href=["'][^"']*nextstep-design\.css(?:\?[^"']*)?["'])[^>]*>\s*/gi,'');
+  const tag='<link rel="stylesheet" href="'+url+'" data-ns-current-design="home-pastel-2026">';
+  // Last in head: wins over old embedded navy and teal styles.
+  html=html.replace(/<\/head\s*>/i,tag+'\n</head>');
+  const theme=/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/i;
+  if(theme.test(html)){
+   html=html.replace(theme,tagText=>tagText.replace(/\bcontent\s*=\s*(["'])[^"']*\1/i,'content="#FFF8EE"'));
+  }
+  if(html!==before){fs.writeFileSync(file,html);total++;}
+ }
+}
+walk(root);
+if(total===0)throw Error('No HTML pages were themed');
+console.log('Applied ONE shared NextStep screenshot theme to '+total+' deployed pages; skipped '+skipped+' non-HTML-shells.');
