@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+/* Validate notebook contrast and all-site nav/dictionary reachability after deploy packaging. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(process.argv[2]||'public-site');
+const css=fs.readFileSync(path.join(root,'nextstep-notebook.css'),'utf8');
+const nav=fs.readFileSync(path.join(root,'nextstep-navigation.js'),'utf8');
+for(const token of ['.triple-detail > div','.meaning-translation','#fffdf7','--note-ink']){
+ assert(css.includes(token),'Notebook contrast styling missing '+token);
+}
+assert(nav.includes('accessibleBack')&&nav.includes('dictionary/'),'Missing navigation or dictionary route');
+const dic=path.join(root,'dictionary');
+for(const name of ['index.html','dictionary.js','dictionary.css','recognizer.worker.js','CREDITS.txt'])
+ assert(fs.statSync(path.join(dic,name)).size>100,'Dictionary file missing '+name);
+const required=['index.html','N1/index.html','N2/master.html','N3/master.html','N4/master.html','N5/master.html',
+ 'mobile-app/learn.html','onboarding/index.html','exams/index.html','daily/index.html','feedback/index.html',
+ 'account/index.html','admin-users/index.html','dictionary/index.html'];
+for(const file of required){
+ const html=fs.readFileSync(path.join(root,file),'utf8');
+ assert.equal((html.match(/data-ns-paper-design="notebook-2026"/g)||[]).length,1,'Paper CSS duplicated/missing in '+file);
+ assert.equal((html.match(/data-ns-navigation="back-and-dictionary"/g)||[]).length,1,'Nav duplicated/missing in '+file);
+ const expected=path.relative(path.join(root,path.dirname(file)),path.join(root,'nextstep-notebook.css')).split(path.sep).join('/');
+ assert(html.includes(expected+'?v=20261129'),'Wrong relative notebook CSS path in '+file);
+}
+for(const level of ['N1','N2','N3','N4','N5'])for(const type of ['kanji','vocab','grammar']){
+ assert(fs.existsSync(path.join(root,level,'data',type+'.json')),'JLPT learning data lost: '+level+' '+type);
+}
+console.log('PASS: notebook contrast, no duplicated paper/nav links, dictionary assets, all five JLPT data collections preserved');
