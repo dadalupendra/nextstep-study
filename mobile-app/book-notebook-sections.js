@@ -91,10 +91,11 @@ function updateLabels(){
  const name=languages?.names?.[nowLang()]||nowLang();
  document.querySelectorAll('.ns-note-language').forEach(e=>{
   const kind=e.dataset.nsNoteKind||'grammar';
-  e.textContent=translated(kind)+' · '+translated('language')+': '+name;
+  const next=translated(kind)+' · '+translated('language')+': '+name;
+  if(e.textContent!==next)e.textContent=next;
   e.lang=nowLang();
  });
- document.querySelectorAll('.ns-book-dictionary').forEach(e=>e.textContent=translated('find'));
+ document.querySelectorAll('.ns-book-dictionary').forEach(e=>{const value=translated('find');if(e.textContent!==value)e.textContent=value;});
 }
 let scheduled=false;
 function decorate(){
