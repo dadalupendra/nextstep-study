@@ -2,10 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function isAdmin() {
+    // A Firestore rule is authoritative: hiding an admin button is NOT authorization.
+    function hasStaffMfa() {
       return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+        && request.auth.token.get('firebase', {}).get('sign_in_second_factor', '') != '';
+    }
+    function isAdmin() {
+      return hasStaffMfa() && (
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true)
+        || (exists(/databases/$(database)/documents/staff_roles/$(request.auth.uid))
+          && get(/databases/$(database)/documents/staff_roles/$(request.auth.uid)).data.enabled == true
+          && get(/databases/$(database)/documents/staff_roles/$(request.auth.uid)).data.role in ['owner','admin'])
+      );
     }
     function allowedFields() {
       return ['uid','displayName','email','provider','createdAt','updatedAt','lastSignInAt','lastActiveAt'];
@@ -37,6 +46,24 @@ service cloud.firestore {
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, create, update, delete: if false;
+    }
+    match /staff_roles/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+    match /app_settings/{id} {
+      allow get: if id == 'public';
+      allow list, create, update, delete: if false;
+    }
+    match /managed_content/{id} {
+      allow get: if resource.data.published == true;
+      allow list, create, update, delete: if false;
+    }
+    match /admin_audit/{id} {
+      allow read, write: if false;
+    }
+    match /admin_rate_limits/{id} {
+      allow read, write: if false;
     }
     match /{document=**} {
       allow read, write: if false;
