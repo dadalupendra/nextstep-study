@@ -54,7 +54,7 @@ let browser;
  assert.equal(await page.locator('#results button[data-dict-example]').count(),3,'Quick real-term lookups must be available');
  assert((await page.locator('#dictLang option').count())>=90,'All supported explanation languages must be selectable');
  assert.equal(await page.locator('.dict-catalog').count(),1);
- assert((await page.locator('.dict-catalog').evaluate(n=>n.compareDocumentPosition(document.querySelector('.dict-results')))) & Node.DOCUMENT_POSITION_PRECEDING, 'Kanji catalog must follow results rather than hide them');
+ assert(await page.locator('.dict-catalog').evaluate(n=>Boolean(n.compareDocumentPosition(document.querySelector('.dict-results')) & Node.DOCUMENT_POSITION_PRECEDING)), 'Kanji catalog must follow results rather than hide them');
  await page.locator('#query').fill('日');await page.locator('#searchForm button[type=submit]').click();
  await page.locator('#wordDetail h3').waitFor({state:'visible',timeout:60000});
  assert(await page.locator('#results article.dict-result').count()>0);
