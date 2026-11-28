@@ -145,3 +145,15 @@ body:not(.dark) .correct{color:#15643e!important}
  border:1px solid #dfc185;text-decoration:none;font-weight:800
 }
 .ns-dictionary-feature a:focus-visible{outline:3px solid #3c4ab0;outline-offset:3px}
+
+/* Safe user-controlled refresh for installed PWAs; no local learning data is deleted. */
+.ns-update-action{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:44px;padding:9px 12px;border-radius:12px;
+ background:#fffdfa!important;color:#253955!important;
+ border:1.5px solid #c7bba7!important;font-weight:750;font-size:13px;
+ cursor:pointer;box-shadow:none!important;white-space:normal
+}
+.ns-update-action:focus-visible{outline:3px solid #4338ca;outline-offset:2px}
+.ns-update-action:disabled{opacity:.65;cursor:wait}
+.ns-update-status{flex-basis:100%;line-height:1.5}

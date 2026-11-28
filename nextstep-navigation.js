@@ -27,10 +27,39 @@ function accessibleBack(){
  const fallback=level?new URL('mobile-app/learn.html?level='+level+'&section=overview',base):home;
  if(fallback.href===location.href)location.assign(home);else location.assign(fallback);
 }
+function addSafeUpdateCheck(){
+ const header=document.querySelector('.header-actions');
+ if(!header||header.querySelector('.ns-update-action'))return;
+ const button=el('button','↻ Update Design','ns-update-action');
+ button.type='button';button.title='Check the published notebook assets and reload without clearing saved progress';
+ button.addEventListener('click',async()=>{
+  button.disabled=true;button.textContent='Checking…';
+  try{
+   if(!navigator.onLine)throw Error('Offline — connect to internet first.');
+   const asset=new URL('nextstep-notebook.css',base);
+   asset.searchParams.set('update_check',String(Date.now()));
+   const response=await fetch(asset,{cache:'no-store'});
+   if(!response.ok)throw Error('The latest notebook CSS is not published (HTTP '+response.status+').');
+   const stylesheet=await response.text();
+   if(!stylesheet.includes('--note-paper'))throw Error('GitHub Pages returned an older stylesheet.');
+   const registration=await navigator.serviceWorker?.getRegistration?.(base.href);
+   if(registration)await registration.update();
+   const next=new URL(location.href);next.searchParams.set('refresh',String(Date.now()));
+   location.assign(next.href);
+  }catch(error){
+   button.disabled=false;button.textContent='↻ Retry Update';
+   const notice=el('span',String(error.message||'Unable to check published site.'),'ns-update-status');
+   notice.setAttribute('role','status');notice.style.cssText='font-size:12px;max-width:240px;color:#8b3349';
+   header.querySelector('.ns-update-status')?.remove();header.append(notice);
+  }
+ });
+ header.append(button);
+}
 function init(){
- // Home already has a real Dictionary link in its header and feature card.
- // Do not add a duplicate floating navigation bar there.
- if(isHome||document.querySelector('.ns-study-toolbar'))return;
+ // Home already has a Dictionary link. Add a safe, explicit PWA update check
+ // without deleting localStorage/IndexedDB or saved learning progress.
+ if(isHome){addSafeUpdateCheck();return}
+ if(document.querySelector('.ns-study-toolbar'))return;
  const nav=el('nav','','ns-study-toolbar');
  nav.setAttribute('aria-label','NextStep back and dictionary navigation');
  if(!isHome){

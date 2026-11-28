@@ -1,9 +1,21 @@
 /* NextStep Study PWA: cache only pages/assets a reader actually opens.
  * Avoid precaching several-megabyte book files. */
-const VERSION='nextstep-shell-v11-source-linked-notebook';
+const VERSION='nextstep-shell-v12-resilient-notebook';
 const ROOT=new URL('./',self.registration.scope);
 const SHELL=[ROOT.href,new URL('index.html',ROOT).href,new URL('manifest.webmanifest',ROOT).href,new URL('nextstep-design.css?v=20261129-r2',ROOT).href,new URL('nextstep-notebook.css?v=20261129-r2',ROOT).href,new URL('nextstep-navigation.js?v=20261129-r2',ROOT).href,new URL('dictionary/index.html',ROOT).href,new URL('dictionary/dictionary.css?v=20261129',ROOT).href,new URL('dictionary/dictionary.js?v=20261129',ROOT).href,new URL('dictionary/recognizer.worker.js?v=20261129',ROOT).href,new URL('icons/icon.svg',ROOT).href,new URL('daily/index.html',ROOT).href,new URL('daily/style.css?v=4',ROOT).href,new URL('daily/data.js?v=4',ROOT).href,new URL('daily/app.js?v=4',ROOT).href,new URL('daily/compounds.js?v=4',ROOT).href,new URL('daily/offline-ai.js?v=1',ROOT).href,new URL('onboarding/index.html',ROOT).href,new URL('onboarding/style.css?v=1',ROOT).href,new URL('onboarding/app.js?v=1',ROOT).href,new URL('kanji-3d/index.html',ROOT).href,new URL('kanji-3d/style.css?v=1',ROOT).href,new URL('kanji-3d/app.js?v=1',ROOT).href,new URL('exam-plus/index.html',ROOT).href,new URL('exam-plus/style.css?v=1',ROOT).href,new URL('exam-plus/app.js?v=3',ROOT).href,new URL('exam-plus/reference.js?v=1',ROOT).href];
-self.addEventListener('install',event=>{event.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
+self.addEventListener('install',event=>{
+ event.waitUntil((async()=>{
+  const cache=await caches.open(VERSION);
+  // Essential startup page must exist; optional offline assets must not block updates.
+  await cache.addAll([ROOT.href,new URL('index.html',ROOT).href]);
+  await Promise.allSettled(SHELL.filter(url=>url!==ROOT.href&&url!==new URL('index.html',ROOT).href)
+   .map(async url=>{
+    const response=await fetch(url,{cache:'reload'});
+    if(response.ok&&response.type!=='opaque')await cache.put(url,response.clone());
+   }));
+  await self.skipWaiting();
+ })());
+});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nextstep-shell-')&&k!==VERSION).map(k=>caches.delete(k)))),self.clients.claim()]));});
 self.addEventListener('fetch',event=>{
  const req=event.request;if(req.method!=='GET')return;
