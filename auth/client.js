@@ -34,16 +34,49 @@ async function touch(user,{signedIn=false}={}){
  await x.store.setDoc(document,details,{merge:true});
  return details
 }
-async function loginGoogle(){const x=await sdk();const credential=await x.auth.signInWithPopup(x.authentication,new x.auth.GoogleAuthProvider());await touch(credential.user,{signedIn:true});return credential.user}
+async function withSecondFactor(run){
+ try{return await run()}
+ catch(error){
+  if(error?.code!=='auth/multi-factor-auth-required')throw error;
+  const x=await sdk(),resolver=x.auth.getMultiFactorResolver(x.authentication,error);
+  const hint=resolver.hints.find(f=>f.factorId===x.auth.TotpMultiFactorGenerator.FACTOR_ID);
+  if(!hint)throw Error('This MFA method is not supported in the current web reader.');
+  // Authenticator codes are never persisted, logged or sent to app analytics.
+  const code=window.prompt('NextStep Study: Enter the 6-digit code from your authenticator app.');
+  if(!/^[0-9]{6}$/.test(code||''))throw Error('A valid 6-digit authenticator code is required.');
+  return resolver.resolveSignIn(x.auth.TotpMultiFactorGenerator.assertionForSignIn(hint.uid,code));
+ }
+}
+async function beginTotpEnrollment(){
+ const x=await sdk(),user=await waitForUser();
+ if(!user||!user.emailVerified)throw Error('Sign in and verify your email before setting up MFA.');
+ const token=await x.auth.getIdTokenResult(user);
+ if(Date.now()-new Date(token.authTime).getTime()>10*60*1000)
+  throw Error('Sign out and sign in again before enrolling MFA.');
+ const session=await x.auth.multiFactor(user).getSession();
+ const secret=await x.auth.TotpMultiFactorGenerator.generateSecret(session);
+ let finished=false;
+ return {
+  secretKey:secret.secretKey,
+  qrCodeUrl:secret.generateQrCodeUrl(user.email||'NextStep User','NextStep Study'),
+  confirm:async(code)=>{
+   if(finished)throw Error('Enrollment already completed.');
+   if(!/^[0-9]{6}$/.test(code||''))throw Error('Enter your 6-digit authenticator code.');
+   await x.auth.multiFactor(user).enroll(x.auth.TotpMultiFactorGenerator.assertionForEnrollment(secret,code),'Authenticator app');
+   finished=true;return true;
+  }
+ };
+}
+async function loginGoogle(){const x=await sdk();const credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,new x.auth.GoogleAuthProvider()));await touch(credential.user,{signedIn:true});return credential.user}
 async function loginFacebook(){
  if(global.NEXTSTEP_FACEBOOK_LOGIN_READY!==true)throw Error('Facebook login is not configured: the owner must connect a Meta Developer App and OAuth redirect.');
- const x=await sdk(),credential=await x.auth.signInWithPopup(x.authentication,new x.auth.FacebookAuthProvider());
+ const x=await sdk(),credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,new x.auth.FacebookAuthProvider()));
  await touch(credential.user,{signedIn:true});return credential.user
 }
 async function loginEmail(email,password,register=false){
  const x=await sdk();if(!email||!password||password.length<8)throw Error('Enter an email and password (at least 8 characters).');
  const fn=register?x.auth.createUserWithEmailAndPassword:x.auth.signInWithEmailAndPassword;
- const credential=await fn(x.authentication,email,password);
+ const credential=await withSecondFactor(()=>fn(x.authentication,email,password));
  if(register)await x.auth.sendEmailVerification(credential.user);
  await touch(credential.user,{signedIn:true});return credential.user
 }
@@ -83,5 +116,5 @@ async function markActivity(){
  if(now-Number(localStorage.getItem(key)||0)<12*60*60*1000)return;
  await touch(user);localStorage.setItem(key,String(now))
 }
-global.NextStepAuth={configured,sdk,waitForUser,touch,loginGoogle,loginFacebook,loginEmail,logout,getProfile,listProfiles,watchProfiles,markActivity};
+global.NextStepAuth={configured,sdk,waitForUser,touch,loginGoogle,loginFacebook,loginEmail,logout,getProfile,listProfiles,watchProfiles,markActivity,beginTotpEnrollment};
 })(window);
