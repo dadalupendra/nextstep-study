@@ -42,7 +42,13 @@ NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
    before redistribution. No source examples are invented. Only a bounded
    subset can be shown at once; complete coverage of all sentences is impossible.
 
-7. Clicking source words opens details inside NextStep, not another dictionary
+7. Broader opt-in JMdict word searches: Jotoba public API (https://jotoba.de),
+   open-source Jotoba server (AGPL-3.0), based on EDRDG JMdict data.
+   Only user-initiated searches call this API. CORS, quotas and network
+   errors may make it unavailable; local NextStep source results remain.
+   Search results render entirely inside NextStep, never link to Jotoba.
+
+8. Clicking source words opens details inside NextStep, not another dictionary
    website. A chosen-language explanation uses existing MyMemory on demand,
    not a promise of high-quality automatic translation in every language.
    Personal notes are saved only in localStorage on this device.
