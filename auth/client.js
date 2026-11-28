@@ -73,8 +73,25 @@ async function loginFacebook(){
  const x=await sdk(),credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,new x.auth.FacebookAuthProvider()));
  await touch(credential.user,{signedIn:true});return credential.user
 }
+async function loginApple(){
+ if(global.NEXTSTEP_APPLE_LOGIN_READY!==true)throw Error('Apple sign-in is not configured or approved.');
+ const x=await sdk(),provider=new x.auth.OAuthProvider('apple.com');
+ const credential=await withSecondFactor(()=>x.auth.signInWithPopup(x.authentication,provider));
+ await touch(credential.user,{signedIn:true});
+ return credential.user;
+}
+async function requestPasswordReset(email){
+ email=String(email||'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>250)throw Error('Enter a valid email address.');
+ const x=await sdk();
+ try{await x.auth.sendPasswordResetEmail(x.authentication,email)}
+ catch(error){
+  // Avoid revealing whether an account is registered.
+  if(error?.code!=='auth/user-not-found')throw Error('Password reset could not be requested. Try again later.');
+ }
+}
 async function loginEmail(email,password,register=false){
- const x=await sdk();if(!email||!password||password.length<8)throw Error('Enter an email and password (at least 8 characters).');
+ const x=await sdk();if(!email||!password||password.length<(register?12:8))throw Error(register?'New passwords must have at least 12 characters.':'Enter your email and password.');
  const fn=register?x.auth.createUserWithEmailAndPassword:x.auth.signInWithEmailAndPassword;
  const credential=await withSecondFactor(()=>fn(x.authentication,email,password));
  if(register)await x.auth.sendEmailVerification(credential.user);
@@ -116,5 +133,5 @@ async function markActivity(){
  if(now-Number(localStorage.getItem(key)||0)<12*60*60*1000)return;
  await touch(user);localStorage.setItem(key,String(now))
 }
-global.NextStepAuth={configured,sdk,waitForUser,touch,loginGoogle,loginFacebook,loginEmail,logout,getProfile,listProfiles,watchProfiles,markActivity,beginTotpEnrollment};
+global.NextStepAuth={configured,sdk,waitForUser,touch,loginGoogle,loginFacebook,loginEmail,logout,getProfile,listProfiles,watchProfiles,markActivity,beginTotpEnrollment,loginApple,requestPasswordReset};
 })(window);
