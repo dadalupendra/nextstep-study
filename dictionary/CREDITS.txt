@@ -55,3 +55,20 @@ NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
 
 No data is fabricated to fill a dictionary gap. Missing entries remain missing.
 Open providers may be rate-limited or inaccessible when offline; results are best effort.
+
+9. Unknown-Kanji fallback: the app offers a browsable, filterable list of every
+   Kanji contained in the existing original N5–N1 JSON files. Handwriting guesses
+   are statistical; neither arbitrary doodles nor all Japanese kanji are guaranteed.
+
+10. Narrow Japan-location fallback: the public OpenStreetMap Nominatim search
+    is used at most once per explicit user-initiated search when Wikidata has
+    no verified matches. Search is country-filtered (countrycodes=jp) and only
+    coordinates with address.country_code=jp and Japan-range coordinates pass.
+    Respect OSM Foundation Nominatim usage policy: no bulk scraping, no
+    autocomplete and no repeated automatic polling. Source credits: OSM/ODbL.
+    Map is a sandboxed, non-clickable embedded OSM layer; in-app zoom buttons
+    change the viewport without allowing clicks through to other websites.
+
+11. Source Japanese sentences on the current page are translatable on demand
+    into the selected language; the first few results may translate automatically.
+    Third-party translation services may limit unsupported languages and quotas.

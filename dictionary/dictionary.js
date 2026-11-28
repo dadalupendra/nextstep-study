@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id),langs=window.NextStepLanguages,translato
 const select=$('dictLang');
 if(langs?.fill)langs.fill(select,langs.get('ne'));
 else {for(const [k,v] of Object.entries({ne:'नेपाली',en:'English',ja:'日本語'}))select.add(new Option(v,k));select.value='ne';}
-const state={all:[],load:null,query:'',seq:0,words:[],examples:[],candidateMatches:[],candidateLimit:20,worker:null,ready:false,strokes:[],activeStroke:[],drawing:false,placeSeq:0,places:[],notes:{}};
+const state={all:[],load:null,query:'',seq:0,words:[],examples:[],candidateMatches:[],candidateLimit:20,worker:null,ready:false,strokes:[],activeStroke:[],drawing:false,placeSeq:0,placeQuery:'',places:[],notes:{}};
 try{state.notes=JSON.parse(localStorage.getItem('nextstep-dictionary-private-notes-v1')||'{}')||{}}catch{}
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text??'');if(cls)n.className=cls;return n;};
 const append=(host,tag,text,cls)=>{const n=node(tag,text,cls);host.append(n);return n;};
@@ -157,7 +157,7 @@ function matchRank(row,q){
  const k=japanese(row.value).toLowerCase();
  return k===q?0:k.startsWith(q)?1:k.includes(q)?2:3;
 }
-function renderExample(ex){
+function renderExample(ex,autoTranslate=false){
  const box=node('div',undefined,'dict-sentence');
  const ja=String(ex.ja||'').trim();if(!ja)return null;
  const line=append(box,'div',undefined,'dict-japanese-line');
@@ -173,8 +173,8 @@ function renderExample(ex){
   else append(line,'span',t.text).lang='ja';
  }
  speaker(box,ja);
- if(ex.en)readText(box,String(ex.en),'en','English',false);
- else if(current()!=='ja')readText(box,ja,'ja','Japanese original',false);
+ if(ex.en)readText(box,String(ex.en),'en','English',autoTranslate);
+ else if(current()!=='ja')readText(box,ja,'ja','Japanese original',autoTranslate);
  append(box,'small',ex.origin||'NextStep JLPT source','dict-muted');
  return box;
 }
@@ -223,12 +223,19 @@ function drawExamples(q,examples,opts={}){
  const all=examples.filter(x=>x?.ja&&x.ja.includes(q));
  let count=0;
  function page(){
-  const chunk=all.slice(count,count+12);for(const e of chunk){const block=renderExample(e);if(block)root.append(block);}
+  const chunk=all.slice(count,count+12);for(const [i,e] of chunk.entries()){const block=renderExample(e,count+i<4);if(block)root.append(block);}
   count+=chunk.length;
   more.hidden=count>=all.length;more.textContent='More source sentences ('+Math.max(0,all.length-count)+' remaining)';
  }
  if(!all.length)caption(root,'No sourced example sentences found for this exact entry. Search a related word or change your query.');
  const more=button(root,'More source sentences',page,'dict-more');page();
+ button(root,'🌐 Translate all displayed sentences to '+names(),()=>{
+  const nodes=[...root.querySelectorAll('.dict-sentence .dict-translate')];
+  if(!nodes.length){caption(root,'All displayed sentences already use your selected language or have no translation service.');return;}
+  // User-initiated, provider-limited. Cached translations are reused.
+  for(const b of nodes)b.click();
+  announce('status','Requested translations for '+nodes.length+' visible sentences. Availability depends on the translation provider.');
+ },'dict-more');
  if(opts.online){
   const status=append(root,'p','', 'dict-muted');
   button(root,'🌐 Find more source sentences inside NextStep',async()=>{
@@ -374,6 +381,82 @@ window.addEventListener(langs?.event||'nextstep-meaning-language',()=>{
   if(state.places.length)renderPlaces(state.places);
  }
 });
+/* Every locally available Kanji remains discoverable even if the recognizer
+ * returns no useful candidates. No synthetic Kanji or guessed meanings.
+ * The catalog only includes verified Kanji in the original JLPT collections. */
+const catalogState={rows:[],shown:0,enabled:false};
+function catalogRows(){
+ const byChar=new Map();
+ for(const row of state.all){
+  if(row.type!=='kanji')continue;
+  const character=japanese(row.value);
+  if(!isSingle(character))continue;
+  const old=byChar.get(character);
+  if(old){
+   for(const level of row.levels)if(!old.levels.includes(level))old.levels.push(level);
+  }else byChar.set(character,{character,value:row.value,levels:[...row.levels]});
+ }
+ return [...byChar.values()];
+}
+function fillCatalogFilters(){
+ const strokes=$('catalogStrokes'),radical=$('catalogRadical');
+ const oldStrokes=strokes.value,oldRadical=radical.value;
+ const strokeSet=new Set(),radicalSet=new Set();
+ for(const item of catalogState.rows){
+  const count=Number(item.value.strokes);
+  if(Number.isInteger(count)&&count>0)strokeSet.add(count);
+  const radicalValue=String(item.value.radical||'').trim();
+  if(radicalValue)radicalSet.add(radicalValue);
+ }
+ strokes.replaceChildren(new Option('All stroke counts','all'),
+  ...[...strokeSet].sort((a,b)=>a-b).map(x=>new Option(x+' strokes',String(x))));
+ radical.replaceChildren(new Option('All radicals','all'),
+  ...[...radicalSet].sort((a,b)=>a.localeCompare(b,'ja'))
+   .map(x=>new Option(x,x)));
+ if([...strokes.options].some(x=>x.value===oldStrokes))strokes.value=oldStrokes;
+ if([...radical.options].some(x=>x.value===oldRadical))radical.value=oldRadical;
+}
+function filterCatalog(){
+ const level=$('catalogLevel').value,count=$('catalogStrokes').value,rad=$('catalogRadical').value;
+ return catalogState.rows.filter(item=>
+  (level==='all'||item.levels.includes(level))&&
+  (count==='all'||Number(item.value.strokes)===Number(count))&&
+  (rad==='all'||String(item.value.radical||'')===rad));
+}
+function paintCatalog(reset=true){
+ if(!catalogState.enabled)return;
+ if(reset)catalogState.shown=0;
+ const matching=filterCatalog(),root=$('kanjiCatalog');
+ if(reset)root.replaceChildren();
+ const end=Math.min(matching.length,catalogState.shown+72);
+ for(let i=catalogState.shown;i<end;i++){
+  const item=matching[i],k=item.character;
+  const b=button(root,k,()=>lookup(k),'dict-candidate');
+  b.lang='ja';b.title='Look up '+k+' ('+item.levels.join('/')+
+    ', '+(item.value.strokes||'?')+' strokes)';
+  b.setAttribute('aria-label',b.title);
+ }
+ catalogState.shown=end;
+ const rest=matching.length-end;
+ show('moreCatalog',rest>0);
+ $('moreCatalog').textContent='Show more Kanji ('+rest+' remaining)';
+ announce('catalogStatus',matching.length+' original N5–N1 Kanji available for these filters; '+end+' shown. Select any character to read its real words and examples.');
+}
+$('browseKanji').addEventListener('click',async()=>{
+ announce('catalogStatus','Loading the existing Kanji books from N5 to N1…');
+ try{
+  await loadStudy();catalogState.rows=catalogRows();catalogState.enabled=true;
+  fillCatalogFilters();paintCatalog();
+ }catch{announce('catalogStatus','Kanji books could not load. Check your connection.');}
+});
+for(const id of ['catalogLevel','catalogStrokes','catalogRadical'])
+ $(id).addEventListener('change',()=>paintCatalog());
+$('resetCatalog').addEventListener('click',()=>{
+ $('catalogLevel').value='all';$('catalogStrokes').value='all';
+ $('catalogRadical').value='all';paintCatalog();
+});
+$('moreCatalog').addEventListener('click',()=>paintCatalog(false));
+
 /* Handwriting: candidate ranking is an approximation, not a promise that any shape
  * or every kanji can be recognized. Always allow choosing or manually typing. */
 const canvas=$('kanjiCanvas'),ctx=canvas.getContext('2d');
@@ -424,7 +507,7 @@ function drawCandidates(){
 function worker(){
  if(state.worker)return;
  if(!('Worker' in window))throw Error('Handwriting engine unsupported on this browser');
- state.worker=new Worker('./recognizer.worker.js?v=20261129-v3');
+ state.worker=new Worker('./recognizer.worker.js?v=20261129-v4');
  state.worker.onmessage=e=>{
   const data=e.data||{};
   if(data.type==='ready'){state.ready=true;findDrawing();}
@@ -494,6 +577,7 @@ function placeName(obj,search){
 function placeDescription(obj,search){return obj.descriptions?.en?.value||search?.description||'No verified description provided.';}
 function renderPlaces(places){
  const root=$('places');root.replaceChildren();
+ append(root,'h3','Results for: '+(state.placeQuery||'Japanese location')+' · '+places.length+' verified location(s)');
  const detail=$('placeDetail');detail.replaceChildren();show('placeDetail',false);show('placeMap',false);
  for(const p of places){
   const box=append(root,'article',undefined,'dict-result');
@@ -511,22 +595,69 @@ function openPlace(p){
  append(host,'h3','🗾 '+placeName(p.item,p.search));
  const ja=p.item.labels?.ja?.value||'',en=p.item.labels?.en?.value||'';
  if(ja)dl(host,'日本語',ja);if(en)dl(host,'English',en);
+ if(p.kind)dl(host,'Place type',p.kind);
+ if(p.address)dl(host,'Full Japanese address',p.address);
  dl(host,'Latitude',p.coord.lat.toFixed(6));dl(host,'Longitude',p.coord.lon.toFixed(6));
  readText(host,placeDescription(p.item,p.search),'en','Place description',true);
- append(host,'p','This is a real coordinate-verified place in Japan, not an unrelated name match. Map is shown inside NextStep.','dict-muted');
+ append(host,'p','This Japanese place has source-backed coordinates. The map stays inside NextStep; touching the map cannot open another website.','dict-muted');
  const map=$('placeMap');map.replaceChildren();show('placeMap');
  const {lat,lon}=p.coord;
- const span=0.025,bbox=[lon-span,lat-span,lon+span,lat+span].join(',');
- const u=new URL('https://www.openstreetmap.org/export/embed.html');u.search=new URLSearchParams({bbox,layer:'mapnik',marker:lat+','+lon}).toString();
- const frame=node('iframe');frame.src=u.href;frame.title='Map of '+placeName(p.item,p.search)+' in Japan';
- frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.setAttribute('allowfullscreen','');
- map.append(frame,append(document.createDocumentFragment(),'small','Map © OpenStreetMap contributors','dict-muted'));
+ let span=.025;
+ const frame=node('iframe');
+ frame.title='Map of '+placeName(p.item,p.search)+' in Japan';
+ frame.loading='lazy';frame.referrerPolicy='no-referrer';
+ frame.tabIndex=-1;
+ // Do not permit map navigation to external pages or parent window.
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+ frame.setAttribute('aria-label','Noninteractive OpenStreetMap view; use the NextStep zoom controls');
+ const controls=append(map,'div',undefined,'dict-map-controls');
+ function updateMap(){
+  const bbox=[lon-span,lat-span,lon+span,lat+span].join(',');
+  const u=new URL('https://www.openstreetmap.org/export/embed.html');
+  u.search=new URLSearchParams({bbox,layer:'mapnik',marker:lat+','+lon}).toString();
+  frame.src=u.href;
+ }
+ button(controls,'＋ Zoom in',()=>{span=Math.max(.002,span/2);updateMap()});
+ button(controls,'− Zoom out',()=>{span=Math.min(.5,span*2);updateMap()});
+ button(controls,'⌖ Center',()=>{span=.025;updateMap()});
+ map.append(frame);
+ append(map,'small','Map data © OpenStreetMap contributors (ODbL). In-app view; no outbound result links.','dict-muted');
+ updateMap();
  host.scrollIntoView({behavior:'smooth',block:'start'});
+}
+/* Rate-limited and user-triggered Japan-only OSM provider as fallback for
+ * specific stations, towns, temples and small landmarks missing from Wikidata.
+ * No autocomplete, bulk scraping or repeated background queries. */
+async function searchJapanesePlacesOSM(q){
+ const u=new URL('https://nominatim.openstreetmap.org/search');
+ u.search=new URLSearchParams({
+  q:String(q).slice(0,70),format:'jsonv2',countrycodes:'jp',
+  addressdetails:'1',namedetails:'1',limit:'8',
+  'accept-language':current()+',ja,en'
+ }).toString();
+ const rows=await api(u.href,14000);
+ const places=[];
+ for(const x of arr(rows)){
+  if(String(x?.address?.country_code||'').toLowerCase()!=='jp')continue;
+  const lat=Number(x.lat),lon=Number(x.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||
+     lat<PLACE_LIMITS.minLat||lat>PLACE_LIMITS.maxLat||
+     lon<PLACE_LIMITS.minLon||lon>PLACE_LIMITS.maxLon)continue;
+  const name=String(x.name||x.display_name||q).slice(0,250);
+  const japanese=String(x.namedetails?.['name:ja']||x.namedetails?.name||name).slice(0,200);
+  const address=String(x.display_name||name).slice(0,500);
+  const kind=[x.category||x.class,x.type].filter(Boolean).join(' / ');
+  const item={labels:{ja:{value:japanese},en:{value:name}},
+    descriptions:{en:{value:address}}};
+  places.push({id:'osm-'+x.osm_type+'-'+x.osm_id,item,coord:{lat,lon},
+    kind,address,search:{label:name},provider:'OpenStreetMap Nominatim'});
+ }
+ return places;
 }
 $('placeForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const q=$('placeQuery').value.trim().slice(0,70);
- if(!q)return;const turn=++state.placeSeq;
+ if(!q)return;state.placeQuery=q;const turn=++state.placeSeq;
  announce('placeStatus','Finding actual Japanese locations and checking country/coordinates…');
  state.places=[];$('places').replaceChildren();show('placeDetail',false);show('placeMap',false);
  try{
@@ -560,9 +691,28 @@ $('placeForm').addEventListener('submit',async e=>{
    for(const id of candidates){
     const item=entities[id],coord=point(item);
     if(!coord||!await verifyCountry(entities,id))continue;
-    found.push({id,item,coord,search:searches.get(id)||{}});
+    const normalizedText=s=>String(s||'').toLowerCase()
+      .normalize('NFKC').replace(/[\s‐‑–—-]+/g,'');
+    const expected=normalizedText(q);
+    const searchResult=searches.get(id)||{};
+    const possible=[
+      searchResult.label,searchResult.match?.text,
+      item.labels?.en?.value,item.labels?.ja?.value,
+      ...arr(item.aliases?.en).map(x=>x.value),
+      ...arr(item.aliases?.ja).map(x=>x.value)
+    ];
+    if(!possible.some(name=>normalizedText(name).includes(expected)))continue;
+    found.push({id,item,coord,search:searchResult});
    }
   }
+  if(!found.length && turn===state.placeSeq){
+    try{
+      found=await searchJapanesePlacesOSM(q);
+      // If search is in another language, use its original local name first.
+      // Search again only upon a new user action to respect OSM rate limits.
+    }catch{ /* Preserve the empty result and its clear status. */ }
+  }
+  if(turn!==state.placeSeq)return;
   const query=q.toLowerCase();
   found.sort((a,b)=>{
    const score=p=>[p.search.label,p.item.labels?.en?.value,p.item.labels?.ja?.value]
@@ -572,7 +722,7 @@ $('placeForm').addEventListener('submit',async e=>{
   state.places=found.slice(0,12);
   renderPlaces(state.places);
   announce('placeStatus',state.places.length+
-    ' verified Japan location result(s). Unverified names and places outside Japan were excluded.');
+    ' Japan location result(s), checked against verified Japan country and coordinates. No unrelated outside-Japan results or outbound links.');
  }catch(e){
   if(turn!==state.placeSeq)return;
   announce('placeStatus','Place provider unavailable. Please try again online or enter a more specific Japanese location.');
