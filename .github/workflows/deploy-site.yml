@@ -293,7 +293,7 @@ jobs:
       - name: Test Facebook and GitHub feedback UI and privacy-safe submission flow
         run: node scripts/test-feedback.cjs public-site
 
-      - name: Test opt-in Today’s Challenge reminders and notification click support
+      - name: Test clean Daily Challenge UI throughout N1–N5, Exams and Dictionary
         run: node scripts/test-daily-reminder.cjs public-site
 
       - name: Test clickable Kanji and compound words on N1–N5 readers

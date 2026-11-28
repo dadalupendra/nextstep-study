@@ -1,64 +1,35 @@
 'use strict';
+/* Check across the whole app, not Home only: retired reminder panels,
+ * floating Feedback/Facebook buttons, and old Dictionary introduction. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {spawn}=require('node:child_process'),{chromium}=require('playwright-core');
 const ROOT=path.resolve(process.argv[2]||'public-site');
-const CHROME=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].find(x=>fs.existsSync(x));
-if(!CHROME)throw Error('Chromium required to test browser reminders');
+const chrome=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].find(fs.existsSync);
+if(!chrome)throw Error('Chromium required for UI regression checks');
+const books=['N1/index.html','N2/master.html','N3/master.html','N4/master.html','N5/master.html','exams/index.html'];
+for(const f of books){
+ const html=fs.readFileSync(path.join(ROOT,f),'utf8');
+ for(const x of ['daily-reminder.js','daily-reminder.css','daily-reminder-root'])assert(!html.includes(x),f+': legacy panel still included: '+x);
+}
+assert(!fs.readFileSync(path.join(ROOT,'dictionary/index.html'),'utf8').includes('class="dict-hero"'),'Duplicate Dictionary introduction returned');
 const PORT=8815,server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory',ROOT],{stdio:'ignore'});
+const pages=['/','/N1/index.html',...['N2','N3','N4','N5'].map(n=>'/'+n+'/master.html'),'/exams/','/dictionary/'];
 let browser;
 (async()=>{
- await new Promise(r=>setTimeout(r,800));
- browser=await chromium.launch({headless:true,executablePath:CHROME,args:['--no-sandbox','--disable-dev-shm-usage']});
- const context=await browser.newContext({viewport:{width:412,height:870},permissions:['notifications']});
- const page=await context.newPage();
- const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:'+PORT+'/',{waitUntil:'domcontentloaded'});
- assert.equal(await page.locator('.ns-reminder-panel').count(),0,'Home shows one compact Daily icon, not reminder settings');
- assert.equal(await page.locator('#homeDailyChallenge').count(),1,'Daily Challenge top shortcut missing');
- await page.goto('http://127.0.0.1:'+PORT+'/N5/master.html?section=daily',{waitUntil:'domcontentloaded'});
- await page.locator('.ns-reminder-panel').waitFor({timeout:30000});
- assert.match(await page.locator('.ns-reminder-panel').innerText(),/Today.s Challenge/);
- assert.match(await page.locator('[data-ns-today]').innerText(),/20 3D cards/);
- assert.equal(await page.evaluate(()=>localStorage.getItem('nextstep-daily-reminder-v1')),null,'No visitor is auto-subscribed');
- const helper=await page.evaluate(()=>{
-  const api=window.NextStepDailyReminder;
-  return{
-   tokyoDay:api.tokyoClock(new Date('2026-11-23T16:15:00Z')).date,
-   tokyoTime:api.tokyoClock(new Date('2026-11-23T16:15:00Z')).time,
-   n5:api.challengeURL('N5'),
-   n1:api.challengeURL('N1')
-  };
- });
- assert.equal(helper.tokyoDay,'2026-11-24','Japan-time midnight rollover');
- assert.equal(helper.tokyoTime,'01:15','Japan-time hour');
- assert.match(helper.n5,/daily\/\?level=N5/);
- assert.match(helper.n1,/daily\/\?level=N1/);
- await page.locator('[data-ns-level]').selectOption('N2');
- await page.locator('[data-ns-time]').fill('09:45');
- assert.match(await page.locator('[data-ns-go]').getAttribute('href'),/daily\/\?level=N2/);
- const initial=JSON.parse(await page.evaluate(()=>localStorage.getItem('nextstep-daily-reminder-v1')));
- assert.equal(initial.enabled,false);
- assert.equal(initial.level,'N2');assert.equal(initial.time,'09:45');
- await page.locator('[data-ns-enable]').click();
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('nextstep-daily-reminder-v1')||'{}').enabled===true);
- assert.match(await page.locator('[data-ns-status]').innerText(),/Enabled|reminder sent/);
- await page.locator('[data-ns-test]').click();
- await page.locator('[data-ns-status]').getByText(/Test notification sent/).waitFor({timeout:20000}).catch(async()=>{
-  assert.match(await page.locator('[data-ns-status]').innerText(),/Test notification sent/);
- });
- const count=await page.evaluate(async()=>{
-  const reg=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href);
-  const notes=await reg.getNotifications({tag:undefined});
-  return notes.filter(n=>n.tag.startsWith('nextstep-daily-test-')).length;
- });
- assert(count>=1,'Test notification was not delivered by service worker');
- await page.goto('http://127.0.0.1:'+PORT+'/N5/master.html?section=daily',{waitUntil:'domcontentloaded'});
- await page.locator('#daily-reminder-root .ns-reminder-panel').waitFor({timeout:30000});
- assert.equal(await page.locator('#daily-reminder-root [data-ns-level]').inputValue(),'N2','Preference persists across JLPT levels');
- assert.match(await page.locator('#daily-reminder-root [data-ns-go]').getAttribute('href'),/daily\/\?level=N2/);
- await page.locator('#daily-reminder-root [data-ns-disable]').click();
- assert.equal(JSON.parse(await page.evaluate(()=>localStorage.getItem('nextstep-daily-reminder-v1'))).enabled,false);
- assert.equal(errors.length,0,'JS errors: '+errors.join(' / '));
- console.log('PASS daily reminders: opt-in, Japan date, 20-card CTA, selected level, persisted settings, service-worker test notification, disable');
- await context.close();
-})().catch(e=>{console.error('DAILY REMINDER TEST FAILED:',e);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();server.kill();});
+ await new Promise(resolve=>setTimeout(resolve,800));
+ browser=await chromium.launch({headless:true,executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+ const page=await ctx.newPage();
+ for(const route of pages){
+  const res=await page.goto('http://127.0.0.1:'+PORT+route,{waitUntil:'domcontentloaded',timeout:45000});
+  assert.equal(res.status(),200,route+': page missing');
+  await page.waitForTimeout(120);
+  assert.equal(await page.locator('#daily-reminder-root,.ns-reminder-panel,#ns-feedback-dock').count(),0,route+': legacy floating/panel content visible');
+  if(route==='/')assert.equal(await page.locator('#homeDailyChallenge').count(),1,'Daily Challenge header shortcut removed');
+  if(/^\/N[1-5]\//.test(route))assert.equal(await page.locator('#itemsView').count(),1,route+': study book lost');
+  if(route==='/exams/')assert.equal(await page.locator('#fulltest-root').count(),1,'Exam UI lost');
+  if(route==='/dictionary/')assert.equal(await page.locator('#kanjiCanvas').count(),1,'Dictionary handwriting lost');
+ }
+ console.log('PASS: no redundant reminders or social overlays in Home, N1–N5, Exam or Dictionary; study features preserved.');
+ await ctx.close();
+})().catch(e=>{console.error('ALL-PAGES CLEAN UI TEST FAILED:',e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.kill()});

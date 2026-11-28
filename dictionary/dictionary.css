@@ -158,3 +158,6 @@
  pointer-events:none!important;user-select:none!important;
  width:100%;height:clamp(285px,51vw,460px);border-radius:12px
 }
+
+/* Cached older Dictionary HTML: hide the redundant introduction even before refresh. */
+.dict-hero{display:none!important}

@@ -56,6 +56,8 @@ function addSafeUpdateCheck(){
  header.append(button);
 }
 function init(){
+ // Hide leftover oversize panels from cached HTML across every NextStep page.
+ document.querySelectorAll('#daily-reminder-root,.ns-reminder-panel,#ns-feedback-dock').forEach(el=>el.remove());
  // Home already has a Dictionary link. Add a safe, explicit PWA update check
  // without deleting localStorage/IndexedDB or saved learning progress.
  if(isHome){addSafeUpdateCheck();return}
