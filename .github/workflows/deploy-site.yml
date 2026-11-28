@@ -28,6 +28,7 @@ on:
       - 'scripts/test-library-kanji-3d.cjs'
       - 'scripts/test-library-vocabulary-3d.cjs'
       - 'scripts/test-complete-book-reader.cjs'
+      - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
       - 'native-privacy/**'
       - 'study-hub/**'
@@ -254,6 +255,14 @@ jobs:
 
       - name: Verify direct Complete Books navigation and Japanese textbook reader for all levels
         run: node scripts/test-complete-book-reader.cjs public-site
+
+      - name: Verify handwritten Grammar/Kanji/Vocabulary notebooks in all N1–N5 books
+        run: |
+          node --check mobile-app/japanese-book.js
+          node --check mobile-app/book-notebook-sections.js
+          node --check mobile-app/grammar-notebook.js
+          node --check scripts/test-complete-book.cjs
+          node scripts/test-complete-book.cjs public-site
 
       - name: Check first-run welcome, personalization and account security without fake logins
         run: node scripts/test-onboarding.cjs public-site
