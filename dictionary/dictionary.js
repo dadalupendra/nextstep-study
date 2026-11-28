@@ -507,7 +507,7 @@ function drawCandidates(){
 function worker(){
  if(state.worker)return;
  if(!('Worker' in window))throw Error('Handwriting engine unsupported on this browser');
- state.worker=new Worker('./recognizer.worker.js?v=20261129-v3');
+ state.worker=new Worker('./recognizer.worker.js?v=20261129-v4');
  state.worker.onmessage=e=>{
   const data=e.data||{};
   if(data.type==='ready'){state.ready=true;findDrawing();}
