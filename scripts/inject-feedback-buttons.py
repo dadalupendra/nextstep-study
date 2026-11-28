@@ -14,8 +14,7 @@ for level in ("N1", "N2", "N3", "N4", "N5"):
     pages.extend((root / level).glob("*.html"))
 
 script_re = re.compile(
-    r'<script\b[^>]*\bsrc=["\\\'][^"\\\']*feedback/feedback-buttons\.js'
-    r'(?:\?[^"\\\']*)?["\\\'][^>]*>\s*</script>\s*',
+    r"""<script\b[^>]*\bsrc=["'][^"']*feedback/feedback-buttons\.js(?:\?[^"']*)?["'][^>]*>\s*</script>\s*""",
     re.IGNORECASE,
 )
 
