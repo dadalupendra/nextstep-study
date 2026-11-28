@@ -61,7 +61,13 @@ async function audited(actor,action,target,run){
 }
 async function targetNotOwner(targetId,actor){
  if(targetId===actor.id)throw new HttpsError('failed-precondition','Cannot modify your own staff account.');
- const targetRole=await roleOf(targetId);
+ let targetRole=await roleOf(targetId);
+ // Older Firebase administrators may exist only in the legacy allowlist.
+ // Never let a newer non-owner staff account suspend a legacy administrator.
+ if(targetRole==='user'){
+  const legacy=await db.doc('admins/'+targetId).get();
+  if(legacy.exists&&legacy.data()?.enabled===true)targetRole='admin';
+ }
  if(targetRole==='owner')throw new HttpsError('permission-denied','Owner accounts cannot be changed through this endpoint.');
  if(actor.role!=='owner'&&targetRole!=='user')
    throw new HttpsError('permission-denied','Only owner can manage staff accounts.');
