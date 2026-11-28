@@ -594,17 +594,64 @@ function openPlace(p){
  append(host,'h3','🗾 '+placeName(p.item,p.search));
  const ja=p.item.labels?.ja?.value||'',en=p.item.labels?.en?.value||'';
  if(ja)dl(host,'日本語',ja);if(en)dl(host,'English',en);
+ if(p.kind)dl(host,'Place type',p.kind);
+ if(p.address)dl(host,'Full Japanese address',p.address);
  dl(host,'Latitude',p.coord.lat.toFixed(6));dl(host,'Longitude',p.coord.lon.toFixed(6));
  readText(host,placeDescription(p.item,p.search),'en','Place description',true);
- append(host,'p','This is a real coordinate-verified place in Japan, not an unrelated name match. Map is shown inside NextStep.','dict-muted');
+ append(host,'p','This Japanese place has source-backed coordinates. The map stays inside NextStep; touching the map cannot open another website.','dict-muted');
  const map=$('placeMap');map.replaceChildren();show('placeMap');
  const {lat,lon}=p.coord;
- const span=0.025,bbox=[lon-span,lat-span,lon+span,lat+span].join(',');
- const u=new URL('https://www.openstreetmap.org/export/embed.html');u.search=new URLSearchParams({bbox,layer:'mapnik',marker:lat+','+lon}).toString();
- const frame=node('iframe');frame.src=u.href;frame.title='Map of '+placeName(p.item,p.search)+' in Japan';
- frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.setAttribute('allowfullscreen','');
- map.append(frame,append(document.createDocumentFragment(),'small','Map © OpenStreetMap contributors','dict-muted'));
+ let span=.025;
+ const frame=node('iframe');
+ frame.title='Map of '+placeName(p.item,p.search)+' in Japan';
+ frame.loading='lazy';frame.referrerPolicy='no-referrer';
+ frame.tabIndex=-1;
+ // Do not permit map navigation to external pages or parent window.
+ frame.setAttribute('sandbox','allow-scripts');
+ frame.setAttribute('aria-label','Noninteractive OpenStreetMap view; use the NextStep zoom controls');
+ const controls=append(map,'div',undefined,'dict-map-controls');
+ function updateMap(){
+  const bbox=[lon-span,lat-span,lon+span,lat+span].join(',');
+  const u=new URL('https://www.openstreetmap.org/export/embed.html');
+  u.search=new URLSearchParams({bbox,layer:'mapnik',marker:lat+','+lon}).toString();
+  frame.src=u.href;
+ }
+ button(controls,'＋ Zoom in',()=>{span=Math.max(.002,span/2);updateMap()});
+ button(controls,'− Zoom out',()=>{span=Math.min(.5,span*2);updateMap()});
+ button(controls,'⌖ Center',()=>{span=.025;updateMap()});
+ map.append(frame);
+ append(map,'small','Map data © OpenStreetMap contributors (ODbL). In-app view; no outbound result links.','dict-muted');
+ updateMap();
  host.scrollIntoView({behavior:'smooth',block:'start'});
+}
+/* Rate-limited and user-triggered Japan-only OSM provider as fallback for
+ * specific stations, towns, temples and small landmarks missing from Wikidata.
+ * No autocomplete, bulk scraping or repeated background queries. */
+async function searchJapanesePlacesOSM(q){
+ const u=new URL('https://nominatim.openstreetmap.org/search');
+ u.search=new URLSearchParams({
+  q:String(q).slice(0,70),format:'jsonv2',countrycodes:'jp',
+  addressdetails:'1',namedetails:'1',limit:'8',
+  'accept-language':current()+',ja,en'
+ }).toString();
+ const rows=await api(u.href,14000);
+ const places=[];
+ for(const x of arr(rows)){
+  if(String(x?.address?.country_code||'').toLowerCase()!=='jp')continue;
+  const lat=Number(x.lat),lon=Number(x.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||
+     lat<PLACE_LIMITS.minLat||lat>PLACE_LIMITS.maxLat||
+     lon<PLACE_LIMITS.minLon||lon>PLACE_LIMITS.maxLon)continue;
+  const name=String(x.name||x.display_name||q).slice(0,250);
+  const japanese=String(x.namedetails?.['name:ja']||x.namedetails?.name||name).slice(0,200);
+  const address=String(x.display_name||name).slice(0,500);
+  const kind=[x.category||x.class,x.type].filter(Boolean).join(' / ');
+  const item={labels:{ja:{value:japanese},en:{value:name}},
+    descriptions:{en:{value:address}}};
+  places.push({id:'osm-'+x.osm_type+'-'+x.osm_id,item,coord:{lat,lon},
+    kind,address,search:{label:name},provider:'OpenStreetMap Nominatim'});
+ }
+ return places;
 }
 $('placeForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -646,6 +693,14 @@ $('placeForm').addEventListener('submit',async e=>{
     found.push({id,item,coord,search:searches.get(id)||{}});
    }
   }
+  if(!found.length && turn===state.placeSeq){
+    try{
+      found=await searchJapanesePlacesOSM(q);
+      // If search is in another language, use its original local name first.
+      // Search again only upon a new user action to respect OSM rate limits.
+    }catch{ /* Preserve the empty result and its clear status. */ }
+  }
+  if(turn!==state.placeSeq)return;
   const query=q.toLowerCase();
   found.sort((a,b)=>{
    const score=p=>[p.search.label,p.item.labels?.en?.value,p.item.labels?.ja?.value]
@@ -655,7 +710,7 @@ $('placeForm').addEventListener('submit',async e=>{
   state.places=found.slice(0,12);
   renderPlaces(state.places);
   announce('placeStatus',state.places.length+
-    ' verified Japan location result(s). Unverified names and places outside Japan were excluded.');
+    ' Japan location result(s), checked against verified Japan country and coordinates. No unrelated outside-Japan results or outbound links.');
  }catch(e){
   if(turn!==state.placeSeq)return;
   announce('placeStatus','Place provider unavailable. Please try again online or enter a more specific Japanese location.');
