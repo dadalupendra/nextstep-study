@@ -203,7 +203,7 @@ jobs:
       - name: Apply responsive N3–N5 reader improvements without touching lesson data
         run: python scripts/polish-deployed-site.py public-site
 
-      - name: Add context-aware Feedback and Facebook shortcuts without editing lesson data
+      - name: Remove legacy floating Feedback/Facebook buttons from study pages
         run: python3 scripts/inject-feedback-buttons.py public-site
 
       - name: Set up Python for social cover generation
