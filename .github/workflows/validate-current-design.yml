@@ -1,0 +1,51 @@
+name: Verify the ONE current NextStep design
+on:
+  pull_request:
+    paths:
+      - 'nextstep-design.css'
+      - 'scripts/apply-unified-design.cjs'
+      - 'scripts/test-unified-design.cjs'
+      - 'scripts/n3-responsive.css'
+      - 'scripts/polish-deployed-site.py'
+      - '.github/workflows/validate-current-design.yml'
+      - '.github/workflows/deploy-site.yml'
+      - 'N1/**'
+      - 'N2/**'
+      - 'N3/**'
+      - 'N4/**'
+      - 'N5/**'
+      - 'mobile-app/**'
+      - 'exams/**'
+      - 'feedback/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-current-theme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check syntax and original source files
+        run: |
+          node --check scripts/apply-unified-design.cjs
+          node --check scripts/test-unified-design.cjs
+          test -s N1/data/grammar.json
+          test -s N2/data/grammar.json
+          test -s N3/data/grammar.json
+          test -s N4/data/grammar.json
+          test -s N5/data/grammar.json
+      - name: Prepare snapshot of original pages without editing the source
+        run: |
+          mkdir -p public-site
+          cp index.html nextstep-design.css public-site/
+          cp -R N1 N2 N3 N4 N5 mobile-app daily kanji-3d onboarding auth account admin-users privacy study-hub native-privacy install exams exam-plus feedback public-site/
+          python3 scripts/polish-deployed-site.py public-site
+      - name: Inject the same last-layer stylesheet into all pages (idempotent)
+        run: |
+          node scripts/apply-unified-design.cjs public-site
+          node scripts/apply-unified-design.cjs public-site
+          node scripts/test-unified-design.cjs public-site
