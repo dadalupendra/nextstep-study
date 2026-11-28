@@ -6,6 +6,9 @@ on:
     paths:
       - 'index.html'
       - 'unified-theme.css'
+      - 'nextstep-design.css'
+      - 'scripts/apply-unified-design.cjs'
+      - 'scripts/test-unified-design.cjs'
       - 'mobile-app/**'
       - 'onboarding/**'
       - 'privacy/**'
@@ -126,7 +129,7 @@ jobs:
         run: |
           set -eu
           mkdir -p public-site
-          cp index.html unified-theme.css kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          cp index.html unified-theme.css nextstep-design.css kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
           mkdir -p public-site/icons
@@ -191,6 +194,13 @@ jobs:
 
       - name: Validate Facebook, WhatsApp and X preview images
         run: python scripts/test-social-preview.py public-site
+
+      - name: Apply the screenshot-matched design to EVERY published HTML page
+        run: |
+          node --check scripts/apply-unified-design.cjs
+          node scripts/apply-unified-design.cjs public-site
+          node scripts/apply-unified-design.cjs public-site
+          node scripts/test-unified-design.cjs public-site
 
       - name: Install browser testing dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
