@@ -23,6 +23,7 @@ on:
       - 'account/**'
       - 'admin-users/**'
       - 'scripts/test-onboarding.cjs'
+      - 'scripts/test-clean-home.cjs'
       - 'daily/**'
       - 'kanji-3d/**'
       - 'scripts/test-kanji-3d.cjs'
@@ -269,6 +270,11 @@ jobs:
           node --check mobile-app/grammar-notebook.js
           node --check scripts/test-complete-book.cjs
           node scripts/test-complete-book.cjs public-site
+
+      - name: Verify minimal Home and single compact Daily Challenge icon in phone and desktop Chromium
+        run: |
+          node --check scripts/test-clean-home.cjs
+          node scripts/test-clean-home.cjs public-site
 
       - name: Check first-run welcome, personalization and account security without fake logins
         run: node scripts/test-onboarding.cjs public-site
