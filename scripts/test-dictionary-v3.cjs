@@ -83,7 +83,7 @@ let browser;
  await page.locator('#places .dict-place-open').click();
  assert(await page.locator('#placeDetail').isVisible());
  assert((await page.locator('#placeMap iframe').getAttribute('src')).includes('openstreetmap.org/export/embed'));
- assert.equal(await page.locator('#placeMap iframe').getAttribute('sandbox'),'allow-scripts');
+ assert.equal(await page.locator('#placeMap iframe').getAttribute('sandbox'),'allow-scripts allow-same-origin');
  assert.equal(await page.locator('#placeMap iframe').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
  const originalMap=await page.locator('#placeMap iframe').getAttribute('src');
  await page.locator('.dict-map-controls button').first().click();
