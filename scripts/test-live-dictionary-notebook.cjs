@@ -47,7 +47,7 @@ let browser;
  const nav=page.locator('.ns-study-toolbar');
  await nav.waitFor({state:'visible',timeout:30000});
  assert(await nav.getByRole('button',{name:/Back/}).count()===1,'Book Back button missing');
- assert(await nav.getByRole('link',{name:/Dictionary/}).count()>=1,'Universal Dictionary link missing in reader');
+ assert(await nav.getByRole('link',{name:/dictionary/i}).count()>=1,'Universal Dictionary link missing in reader');
  await page.locator('.triple-detail > div').first().waitFor({state:'visible',timeout:40000});
  const box=await page.locator('.triple-detail > div').first().evaluate(e=>{
   const s=getComputedStyle(e);return {bg:s.backgroundColor,fg:s.color,visible:e.getBoundingClientRect().width>30};
