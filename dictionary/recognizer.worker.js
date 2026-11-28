@@ -3,11 +3,11 @@
  * Binary stroke templates derived from Make Me a Hanzi, Arphic Public License.
  * Handwriting recognition is approximate and not a complete Japanese-only kanji set.
  *
- * Dynamic third-party dependency is a production risk. A fully audited release should
- * vendor a license-compliant pinned+verified version and run offline/compat tests.
+ * External CDN code remains a production risk. This dependency uses a pinned commit,
+ * but integrity, redistribution and real-device compatibility still need auditing.
  */
 'use strict';
-const BASE='https://cdn.jsdelivr.net/gh/gugray/hanzi_lookup@master/web_demo/';
+const BASE='https://cdn.jsdelivr.net/gh/gugray/hanzi_lookup@01f90c3ab99a8fadf0696c28e5eb097223c500db/web_demo/';
 let engine=null,loading=null;
 async function init(){
  if(engine)return true;
