@@ -36,7 +36,7 @@ self.addEventListener('message',async event=>{
   self.postMessage({type:'error',message:'Invalid or excessive drawn strokes'});return;
  }
  try{
-  const result=JSON.parse(engine.lookup(strokes,Math.min(12,Math.max(1,Number(input.limit)||8))));
+  const result=JSON.parse(engine.lookup(strokes,Math.min(60,Math.max(1,Number(input.limit)||20))));
   self.postMessage({type:'matches',matches:Array.isArray(result)?result:[]});
  }catch(e){self.postMessage({type:'error',message:'Unable to recognize this drawing.'})}
 });
