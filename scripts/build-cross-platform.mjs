@@ -7,7 +7,7 @@ const out=path.join(root,'cross-platform','www');
 const app=path.join(out,'nextstep-study');
 const directories=[
  'N1','N2','N3','N4','N5','mobile-app','daily','kanji-3d','study-hub',
- 'onboarding','auth','account','admin-users','privacy','native-privacy',
+ 'onboarding','auth','account','admin-users','privacy','terms','native-privacy',
  'install','icons','exams','exam-plus','feedback'
 ];
 const single=[
