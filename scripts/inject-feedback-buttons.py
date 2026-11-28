@@ -1,23 +1,30 @@
 #!/usr/bin/env python3
-"""Add two accessible feedback shortcuts to published HTML only; never edit lesson sources."""
+"""Remove obsolete floating Feedback/Facebook controls in published study pages.
+
+Preserve the existing Feedback Center, administrator dashboard, source JLPT lessons,
+and private feedback records. This is a navigation/appearance-only cleanup.
+"""
 from pathlib import Path
+import re
 import sys
+
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "public-site")
-paths = [root / "index.html"]  # Exam papers must stay free of floating Feedback / Facebook buttons.
+pages = [root / "index.html"]
 for level in ("N1", "N2", "N3", "N4", "N5"):
-    paths += list((root / level).glob("*.html"))
-for path in paths:
-    if not path.exists():
-        raise SystemExit(f"Missing study page: {path}")
-    html = path.read_text(encoding="utf-8")
-    if "feedback/feedback-buttons.js" in html:
-        continue
-    relative = path.relative_to(root)
-    prefix = "../" * (len(relative.parts) - 1)
-    snippet = '<script defer src="' + prefix + 'feedback/feedback-buttons.js?v=20261123"></script>'
-    if "</body>" not in html:
-        raise SystemExit(f"No body closing tag in {relative}, aborting injection")
-    pos = html.rfind("</body>")
-    html = html[:pos] + snippet + html[pos:]
-    path.write_text(html, encoding="utf-8")
-    print("Feedback actions added:", relative)
+    pages.extend((root / level).glob("*.html"))
+
+script_re = re.compile(
+    r'<script\b[^>]*\bsrc=["\\\'][^"\\\']*feedback/feedback-buttons\.js'
+    r'(?:\?[^"\\\']*)?["\\\'][^>]*>\s*</script>\s*',
+    re.IGNORECASE,
+)
+
+for page in pages:
+    if not page.exists():
+        raise SystemExit(f"Missing original page: {page}")
+    original = page.read_text(encoding="utf-8")
+    cleaned = script_re.sub("", original)
+    if cleaned != original:
+        page.write_text(cleaned, encoding="utf-8")
+        print("Removed obsolete floating Feedback/Facebook script from", page.relative_to(root))
+print("No floating Feedback/Facebook buttons injected. Existing Feedback Center remains available at /feedback/.")
