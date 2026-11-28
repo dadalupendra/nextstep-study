@@ -11,6 +11,7 @@ on:
       - 'nextstep-navigation.js'
       - 'dictionary/**'
       - 'scripts/test-notebook-dictionary.cjs'
+      - 'scripts/test-direct-theme.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
       - 'mobile-app/**'
@@ -83,6 +84,11 @@ jobs:
     steps:
       - name: Checkout public reading material
         uses: actions/checkout@v4
+
+      - name: Verify real source HTML already exposes Dictionary and notebook
+        run: |
+          node --check scripts/test-direct-theme.cjs
+          node scripts/test-direct-theme.cjs .
 
       - name: Validate all five readers
         run: |
