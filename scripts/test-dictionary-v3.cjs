@@ -90,6 +90,7 @@ let browser;
  assert.notEqual(await page.locator('#placeMap iframe').getAttribute('src'),originalMap);
  await page.locator('#placeQuery').fill('Shin-Okubo');
  await page.locator('#placeForm button[type=submit]').click();
+ await page.waitForFunction(()=>document.querySelector('#places h3')?.textContent.includes('Results for: Shin-Okubo'),null,{timeout:30000});
  await page.waitForFunction(()=>document.querySelector('#placeStatus')?.textContent.includes('Japan location result(s)'),null,{timeout:30000});
  assert.equal(await page.locator('#places article.dict-result').count(),1,'Fallback must exclude overseas results');
  const placeOutput=await page.locator('#places').innerText();
