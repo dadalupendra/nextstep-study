@@ -188,3 +188,22 @@
  .dict-search,.dict-draw,.dict-results{background-image:none;background:#fffefa}
  .dict-examples,.dict-word-detail,.dict-related{background:#fff}
 }
+
+/* General dictionary is independent of JLPT paper data and stays readable on phones. */
+#generalResults[hidden],#results[hidden]{display:none!important}
+.dict-general-results{background:#f8fcff;border:1px solid #d2e4f2;border-radius:14px;padding:15px;margin:14px 0;box-shadow:0 3px 12px #2542630b}
+.dict-general-results h3{margin:0 0 8px;font:800 clamp(21px,3.5vw,27px)/1.45 "Noto Sans JP",system-ui,sans-serif;color:#173e65}
+.dict-general-query{font-size:clamp(19px,3.2vw,25px);font-weight:800;overflow-wrap:anywhere;line-height:1.65}
+.dict-general-language{font-size:12px;color:#4b6278;margin:3px 0 12px}
+.dict-general-translation{padding:12px 14px;background:white;border:1px solid #d6e1ed;border-radius:11px;margin:9px 0}
+.dict-general-translation .dict-general-label{display:block;font-size:13px;font-weight:750;color:#385775}
+.dict-general-translation .dict-general-value{font-size:clamp(18px,2.7vw,22px);line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+.dict-general-translation button{margin:8px 0 0}
+.dict-general-definitions{border-top:1px solid #d4dfed;margin-top:13px;padding-top:9px}
+.dict-general-definitions h4{margin:4px 0 8px;font-size:17px}
+.dict-general-definition{padding:6px 0;border-bottom:1px solid #e2e9f0;font-size:14px}
+.dict-general-definition:last-child{border-bottom:0}
+.dict-general-empty,.dict-general-error{font-size:14px;line-height:1.65;color:#6b4b41}
+.dict-general-error{background:#fff6ee;border:1px solid #f0dcc8;border-radius:9px;padding:9px}
+.dict-source select{flex:1;min-width:0}
+@media(max-width:720px){.dict-general-results{margin:10px 0;padding:13px}.dict-general-translation{padding:11px}.dict-source label{width:100%}}

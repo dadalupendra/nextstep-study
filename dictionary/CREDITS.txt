@@ -72,3 +72,14 @@ Open providers may be rate-limited or inaccessible when offline; results are bes
 11. Source Japanese sentences on the current page are translatable on demand
     into the selected language; the first few results may translate automatically.
     Third-party translation services may limit unsupported languages and quotas.
+
+12. General dictionary search: optional English headword definitions, IPA and source
+    example sentences are fetched from https://dictionaryapi.dev (Free Dictionary
+    API, whose content includes community-sourced definitions).
+    Search phrases and words not contained in JLPT books are translated via
+    the existing MyMemory translator into Japanese and the selected language.
+    Language detection is approximate and may require manually choosing the
+    input language. Results may be incomplete or inaccurate; unsupported
+    language pairs, offline use and rate limits can prevent translation.
+    Text entered for lookup is sent to the selected third-party providers only
+    when the user initiates a lookup. No definitions or translations are invented.
