@@ -607,7 +607,7 @@ function openPlace(p){
  frame.loading='lazy';frame.referrerPolicy='no-referrer';
  frame.tabIndex=-1;
  // Do not permit map navigation to external pages or parent window.
- frame.setAttribute('sandbox','allow-scripts');
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin');
  frame.setAttribute('aria-label','Noninteractive OpenStreetMap view; use the NextStep zoom controls');
  const controls=append(map,'div',undefined,'dict-map-controls');
  function updateMap(){
