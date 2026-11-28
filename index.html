@@ -13,19 +13,25 @@
 </script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<link rel="stylesheet" href="./daily-reminder.css?v=20261126">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="./daily-reminder.js?v=20261126" defer></script>
 <title>NextStep Study · JLPTレベルを選ぶ</title>
 <style>
 :root{font:400 16px/1.55 Poppins,system-ui,"Noto Sans JP",sans-serif;--ink:#1B1740;--muted:#514B70;--primary:#4338CA;--bg:#FFF8EE;--card:#fff;--border:#E5DFF0;--yellow:#FFC93C}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:inherit;text-decoration:none}button,select{font:inherit}a,button,select{min-height:44px}a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 header,main{max-width:1110px;margin:0 auto;padding:16px 20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:700;font-size:21px;letter-spacing:-.025em}.brand span{color:#4338CA}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.language{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}.language select{padding:9px;border:1.5px solid #CFC9E0;border-radius:13px;background:var(--card);color:var(--ink)}.feedback-link{background:#E4E1FB;color:#30258B;padding:10px 13px;border-radius:13px;font-size:13px;font-weight:700;display:inline-flex;align-items:center}
 main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line-height:1.25;margin:2px 0 7px}.lead{font-size:14px;color:var(--muted);margin:0 0 22px}.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.level{border-radius:23px;display:flex;flex-direction:column;min-height:165px;padding:18px 16px;color:#1B1740;box-shadow:0 7px 21px #24184014;transition:transform .2s}.level:hover{transform:translateY(-3px)}.level b{font-size:34px;line-height:1.2}.level small{font-size:12px}.level strong{font-size:13px;margin-top:auto}.level:nth-child(1){background:#8FD3FA}.level:nth-child(2){background:#7EE0B5}.level:nth-child(3){background:#FFC93C}.level:nth-child(4){background:#FF9B85}.level:nth-child(5){background:#D5C9FB}
-.daily{margin-top:26px}.daily h2{font-size:clamp(22px,4vw,27px);margin:0 0 10px}.daily-wrap{border:1px solid var(--border);background:var(--card);border-radius:24px;padding:16px;box-shadow:0 9px 24px #2A237013}.daily-note{font-size:13px;color:var(--muted);margin:0 0 12px}.daily-preview{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:12px}.daily-preview p{margin:0;font-size:13px;color:var(--muted)}.daily-cta{display:inline-flex;align-items:center;justify-content:center;background:var(--yellow);color:#1B1740;padding:10px 18px;border-radius:16px;font-size:14px;font-weight:700}.ns-reminder-panel{margin:0!important;box-shadow:none!important}
-@media(max-width:760px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.level{min-height:142px}.header-actions{width:100%;justify-content:space-between}}@media(max-width:440px){header,main{padding-left:14px;padding-right:14px}.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.level{padding:15px;min-height:138px}.daily-wrap{padding:10px}.language select{max-width:158px}}@media(prefers-reduced-motion:reduce){.level{transition:none}}
+.daily-shortcut{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;
+ min-height:44px;padding:9px 12px;border-radius:13px;
+ border:1.5px solid #e2c881;background:#fff1c7;color:#2b2c52;
+ font-size:13px;font-weight:800;white-space:nowrap;
+ box-shadow:0 2px 9px #261b3b0d
+}
+.daily-shortcut:hover{background:#ffe6a0}
+.daily-shortcut:focus-visible{outline:3px solid #4338ca;outline-offset:3px}
+@media(max-width:760px){.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.level{min-height:142px}.header-actions{width:100%;justify-content:space-between}}@media(max-width:440px){header,main{padding-left:14px;padding-right:14px}.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.level{padding:15px;min-height:138px}.language select{max-width:158px}}@media(prefers-reduced-motion:reduce){.level{transition:none}}
 .other-exams{margin-top:30px}.other-exams h2{font-size:clamp(22px,4vw,28px);margin:0 0 7px}.other-exams .other-intro{color:var(--muted);font-size:14px;margin:0 0 15px}.other-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.other-book{padding:20px 17px;min-height:174px;border-radius:22px;display:flex;flex-direction:column;gap:5px;background:#dff6ef;border:1px solid #a8daca;box-shadow:0 8px 22px #2a237012;transition:transform .2s}.other-book:hover{transform:translateY(-3px)}.other-book:nth-child(2){background:#dceaff;border-color:#b9d0fa}.other-book:nth-child(3){background:#fbe6d5;border-color:#efd3b1}.other-book .book-icon{font-size:28px;line-height:1.2}.other-book b{font-size:clamp(20px,3vw,25px)}.other-book small{font-size:12px;color:#3e435b}.other-book strong{font-size:14px;margin-top:auto}.other-note{font-size:12px;color:var(--muted);margin:10px 0 0}@media(max-width:690px){.other-books{grid-template-columns:1fr}.other-book{min-height:105px;padding:15px 16px;display:grid;grid-template-columns:38px 1fr;align-items:center;column-gap:13px}.other-book .book-icon{grid-row:1/4}.other-book b{font-size:22px}.other-book strong{margin:0}.other-book small{font-size:12px}}
 
 .learner-box{border:1px solid #cec5ef;border-radius:20px;background:#f0edff;padding:16px;margin:4px 0 22px;box-shadow:0 8px 18px #1d185014}.learner-box h2{font-size:20px;margin:0 0 6px}.learner-box p{color:var(--muted);font-size:13px;margin:0 0 12px}.learner-shortcuts{display:flex;flex-wrap:wrap;gap:8px}.learner-shortcuts a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #a59be5;background:white;color:#29217c;border-radius:12px;padding:8px 12px;font-weight:750;font-size:13px}.profile-link{background:#fff;color:#30258b;border:1px solid #cbc3e6;padding:9px 13px;border-radius:13px;display:inline-flex;align-items:center;font-weight:800;font-size:13px}
@@ -36,15 +42,10 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 <header>
 <a class="brand" href="./" aria-label="NextStep Study Home">📚 NextStep <span>Study</span></a>
 <div class="header-actions"><label for="lang" class="language">🌐 Language
-<select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label><a class="feedback-link ns-dict-home-header" href="./dictionary/" aria-label="Japanese Dictionary — search or draw Kanji">✍️ Dictionary</a><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
+<select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label><a class="feedback-link ns-dict-home-header" href="./dictionary/" aria-label="Japanese Dictionary — search or draw Kanji">✍️ Dictionary</a><a class="daily-shortcut" id="homeDailyShortcut" href="./daily/?level=N2" aria-label="Open Daily Challenge">📅 Daily Challenge</a><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
 </header>
 <main>
 <section id="learnerHome" class="learner-box" hidden aria-label="Personal study plan"><h2 id="learnerWelcome">👋 Your study plan</h2><p id="learnerSummary"></p><nav class="learner-shortcuts" id="learnerShortcuts" aria-label="Start your selected study"></nav></section>
-<section class="ns-dictionary-feature" aria-labelledby="nsDictionaryHeading">
- <div><h2 id="nsDictionaryHeading">✍️ Japanese Dictionary · 手書き漢字</h2>
- <p>Search any available JLPT Kanji, word, reading or meaning. Kanji पढ्न नआए यहाँ लेखेर खोज्नुहोस् — अर्थ आफ्नो भाषामा।</p>
- </div><a href="./dictionary/" aria-label="Open Japanese dictionary, including draw an unknown kanji">🔎 Open Dictionary →</a>
-</section>
 <section aria-labelledby="levelHeading">
 <h1 id="levelHeading">🎓 JLPTレベルを選ぶ</h1>
 <p class="lead" id="levelIntro">自分のレベルを選択してください。漢字・語彙・文法・読解・聴解・模擬試験をレベル別にまとめています。</p>
@@ -60,31 +61,30 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </div>
 <p id="otherExamNote" class="other-note">Original starter lessons; full 600-page specialist books have not yet been completed. Free translation requires internet.</p>
 </section>
-<section class="daily" aria-labelledby="dailyHeading">
-<h2 id="dailyHeading">🧊 Daily JLPT Challenge</h2>
-<div class="daily-wrap">
-<div class="daily-preview"><p id="dailyIntro">毎日、漢字10枚＋語彙10枚の3D学習カードを確認できます。</p></div>
-<div id="daily-reminder-root"></div>
-</div>
-</section>
 </main>
 <script>
 (()=>{'use strict';
 const levels=['N5','N4','N3','N2','N1'];
 const $=id=>document.getElementById(id);
 const strings={
- ja:['🎓 JLPTレベルを選ぶ','自分のレベルを選択してください。漢字・語彙・文法・読解・聴解・模擬試験をレベル別にまとめています。','🧊 Daily JLPT Challenge','毎日、漢字10枚＋語彙10枚の3D学習カードを確認できます。','すべての教材 →','🧊 3Dカードを開く →'],
- ne:['🎓 JLPT लेभल छान्नुहोस्','लेभल छानेपछि Kanji, Vocabulary, Grammar, Reading, Listening र Exam सबै एउटै ठाउँमा खुल्छन्।','🧊 Daily JLPT Challenge','हरेक दिन 10 Kanji र 10 Vocabulary का 3D कार्ड पढ्नुहोस्।','सबै पाठ खोल्नुहोस् →','🧊 3D कार्ड खोल्नुहोस् →'],
- en:['🎓 Choose your JLPT level','Choose a level to access Kanji, Vocabulary, Grammar, Reading, Listening and Exams together.','🧊 Daily JLPT Challenge','Study 10 Kanji and 10 Vocabulary 3D cards every day.','All lessons →','🧊 Open 3D Cards →'],
- hi:['🎓 JLPT स्तर चुनें','एक स्तर चुनें और Kanji, Vocabulary, Grammar, Reading, Listening तथा Exam को साथ में खोलें।','🧊 Daily JLPT Challenge','रोज 10 Kanji और 10 Vocabulary के 3D कार्ड पढ़ें।','सभी पाठ खोलें →','🧊 3D कार्ड खोलें →']
+ ja:['🎓 JLPTレベルを選ぶ','自分のレベルを選択してください。漢字・語彙・文法・読解・聴解・模擬試験をレベル別にまとめています。','すべての教材 →'],
+ ne:['🎓 JLPT लेभल छान्नुहोस्','लेभल छानेपछि Kanji, Vocabulary, Grammar, Reading, Listening र Exam सबै एउटै ठाउँमा खुल्छन्।','सबै पाठ खोल्नुहोस् →'],
+ en:['🎓 Choose your JLPT level','Choose a level to access Kanji, Vocabulary, Grammar, Reading, Listening and Exams together.','All lessons →'],
+ hi:['🎓 JLPT स्तर चुनें','एक स्तर चुनें और Kanji, Vocabulary, Grammar, Reading, Listening तथा Exam को साथ में खोलें।','सभी पाठ खोलें →']
 };
 let language=localStorage.getItem('nextstep-home-lang')||'ja';
 if(!strings[language])language='ja';
+function setDailyShortcutLevel(level){
+ const safe=levels.includes(level)?level:'N2';
+ $('homeDailyShortcut').href='./daily/?level='+safe;
+}
 function renderLearner(){
  let prefs;try{prefs=JSON.parse(localStorage.getItem('nextstep-onboarding')||'null')}catch{}
  if(!prefs?.level||!localStorage.getItem('nextstep-onboarded'))return;
  const level=['N1','N2','N3','N4','N5'].includes(prefs.level)?prefs.level:'N2';
  $('learnerHome').hidden=false;
+ const selected=localStorage.getItem('nextstep-selected-level');
+ setDailyShortcutLevel(['N1','N2','N3','N4','N5'].includes(selected)?selected:level);
  $('learnerWelcome').textContent='👋 Welcome back · JLPT '+level;
  $('learnerSummary').textContent='Your goals: '+(prefs.goals||[]).join(' · ')+' · Daily target: '+(Number(prefs.minutes)||30)+' min';
  const nav=$('learnerShortcuts');nav.replaceChildren();
@@ -99,11 +99,11 @@ function renderLearner(){
   if(!paths[goal])continue;
   const link=document.createElement('a');link.href=paths[goal];link.textContent=labels[goal];nav.append(link)
  }
- const edit=document.createElement('a');edit.href='./onboarding/?edit=1';edit.textContent='⚙ Change preferences';nav.append(edit);
+
 }
 function render(){
  const c=strings[language];document.documentElement.lang=language;$('lang').value=language;
- $('levelHeading').textContent=c[0];$('levelIntro').textContent=c[1];$('dailyHeading').textContent=c[2];$('dailyIntro').textContent=c[3];
+ $('levelHeading').textContent=c[0];$('levelIntro').textContent=c[1];
  const extra={
  ja:['📚 NAT・JFT・BJT の学習ブック','ホームから各試験の教材と練習問題を直接開けます。','本を開く →','独自の入門教材です。600ページの専門教材は未完成です。翻訳にはインターネットが必要です。'],
  ne:['📚 NAT · JFT · BJT अध्ययन किताब','यी तीनवटै परीक्षाका किताब र अभ्यास प्रश्न Homepage बाटै खोल्नुहोस्।','किताब खोल्नुहोस् →','मौलिक सुरुवाती पाठहरू उपलब्ध छन्। 600 पृष्ठका विशेषज्ञ किताबहरू अझै पूरा भएका छैनन्। अनुवादका लागि इन्टरनेट चाहिन्छ।'],
@@ -118,12 +118,16 @@ function render(){
   const a=document.createElement('a');a.className='level';a.href=level==='N1'?'./N1/':'./'+level+'/master.html';a.setAttribute('aria-label','Open all JLPT '+level+' learning material');
   const title=document.createElement('b');title.textContent=level;
   const subtitle=document.createElement('small');subtitle.textContent='JLPT '+level;
-  const action=document.createElement('strong');action.textContent=c[4];
-  a.append(title,subtitle,action);a.addEventListener('click',()=>{try{localStorage.setItem('nextstep-selected-level',level)}catch{}});$('levels').append(a);
+  const action=document.createElement('strong');action.textContent=c[2];
+  a.append(title,subtitle,action);a.addEventListener('click',()=>{try{localStorage.setItem('nextstep-selected-level',level)}catch{}setDailyShortcutLevel(level)});$('levels').append(a);
  }
 }
 $('lang').addEventListener('change',e=>{language=e.target.value;try{localStorage.setItem('nextstep-home-lang',language)}catch{}render()});
 render();renderLearner();
+try{
+ const selected=localStorage.getItem('nextstep-selected-level');
+ if(levels.includes(selected))setDailyShortcutLevel(selected);
+}catch{}
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script>
