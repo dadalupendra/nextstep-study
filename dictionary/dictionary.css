@@ -22,3 +22,110 @@
 @media(max-width:770px){.dict-columns{grid-template-columns:minmax(0,1fr)}.dict-draw canvas{margin:auto}.dict-actions{justify-content:center}.dict-head{padding:12px 14px}.dict-wrap{padding:8px 10px 65px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 @media print{.dict-head,.dict-actions,#placeForm,.ns-study-toolbar{display:none!important}.dict-result,.dict-draw{break-inside:avoid}}
+
+/* One-app dictionary: no external result pages; search, full entry, sentences,
+ * notes, compounds and verified Japanese place details are accessible in-page. */
+.dict-word-detail,.dict-examples,.dict-related,.dict-place-detail,.dict-map{
+ background:#fffdf5;color:#203148;border:1px solid #e0d5bd;
+ border-left:4px solid #9cc7db;border-radius:14px;
+ padding:clamp(14px,2.5vw,23px);margin-top:15px;
+ box-shadow:0 4px 16px #1c324512;overflow-wrap:anywhere
+}
+.dict-word-detail[hidden],.dict-examples[hidden],.dict-related[hidden],
+.dict-place-detail[hidden],.dict-map[hidden],#moreCandidates[hidden]{display:none!important}
+.dict-examples{border-left-color:#79bea1}.dict-related{border-left-color:#e8bc79}
+.dict-place-detail,.dict-map{border-left-color:#b09dd9}
+.dict-word-detail h3,.dict-examples h3,.dict-related h3,
+.dict-place-detail h3{font-size:clamp(20px,3.2vw,26px);color:#273e5b;margin:0 0 12px}
+.dict-result-heading,.dict-related-title,.dict-japanese-line{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.dict-result-heading{justify-content:flex-start}
+.dict-result-heading .dict-entry-word{
+ font-family:"Yomogi","Noto Sans JP",sans-serif!important;font-size:clamp(23px,4vw,35px);
+ font-weight:800;color:#19344d;background:#fff5de;border:1px solid #e1cb9d;
+ border-radius:12px;min-height:52px;padding:6px 13px;overflow-wrap:anywhere
+}
+.dict-japanese-line{font-family:"Yomogi","Noto Sans JP",system-ui,sans-serif;font-size:clamp(20px,3vw,27px);line-height:1.85;gap:1px}
+.dict-token{
+ font-family:inherit!important;font-size:inherit!important;line-height:inherit;
+ color:#153b7e!important;text-decoration:underline;text-decoration-color:#b9aec5;
+ background:transparent!important;padding:2px 4px!important;margin:0;
+ border:0!important;min-height:44px!important;border-radius:5px!important;
+ font-weight:650!important;white-space:normal;overflow-wrap:anywhere
+}
+.dict-token:hover,.dict-token:focus-visible{background:#f9ebc9!important}
+.dict-sentence{
+ padding:15px 13px;margin:12px 0;background:#fffef8;
+ border:1px solid #d8d8cb;border-left:4px solid #7cabc4;
+ border-radius:13px;color:#21344a;overflow-wrap:anywhere
+}
+.dict-sentence>.dict-speaker{float:right}
+.dict-meaning{
+ margin:10px 0;padding:10px 13px;background:#fffaed!important;
+ color:#24384e!important;border:1px solid #e5d8bb;border-radius:10px;
+ overflow-wrap:anywhere;clear:both
+}
+.dict-meaning :is(p,strong){color:#24384e!important;opacity:1!important}
+.dict-meaning p{white-space:pre-wrap;line-height:1.75;margin:6px 0}
+.dict-meaning .dict-source{font-size:clamp(14px,1.7vw,16px)}
+.dict-meaning .dict-translation{color:#273a5b;font-weight:650}
+.dict-translate,.dict-more{
+ background:#f2e8ca!important;color:#2c415b!important;
+ border:1px solid #d7c397!important;
+ font-size:13px!important;min-height:44px!important
+}
+.dict-speaker{
+ background:#e6f1fc!important;border:1px solid #b3c9df!important;
+ color:#29436a!important;min-height:44px;min-width:44px;
+ padding:8px 10px!important;border-radius:50%!important
+}
+.dict-muted{font-size:13px;color:#4d5d70!important}
+.dict-related-list{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dict-related-item{
+ padding:13px 15px;border-radius:12px;background:#fffef9;
+ border:1px solid #d9d7ce;overflow-wrap:anywhere
+}
+.dict-word-button{
+ background:#f2e9d1!important;color:#264166!important;font-weight:800!important;
+ font-family:"Yomogi","Noto Sans JP",sans-serif!important;font-size:22px!important;
+ border:1px solid #cdbb97!important;min-height:48px
+}
+.dict-private-note{
+ margin-top:12px;display:grid;gap:8px;border-top:1px dashed #cfbda4;padding-top:14px
+}
+.dict-private-note label{font-weight:750;color:#294260}
+.dict-private-note textarea{
+ width:100%;min-height:90px;resize:vertical;font:inherit;border:1.5px solid #b0b8c6;
+ color:#24384b!important;background:#fffefb!important;border-radius:11px;padding:10px 12px
+}
+.dict-place-open{background:#4034b8!important;color:#fff!important;border-color:#4034b8!important}
+.dict-map iframe{display:block;width:100%;height:clamp(300px,52vw,470px);border:1px solid #b7c1ce;border-radius:12px}
+.dict-candidates{display:flex!important;gap:8px;flex-wrap:wrap;justify-content:flex-start}
+.dict-candidates button.dict-candidate{
+ display:inline-flex;justify-content:center;align-items:center;
+ min-width:59px;min-height:61px;background:#f0e6c9!important;
+ border:1.5px solid #d1bd8c!important;
+ font:800 31px/1.4 "Noto Sans JP",sans-serif!important;
+ color:#1c3651!important;border-radius:12px!important
+}
+.dict-candidates button.dict-candidate:hover,
+.dict-candidates button.dict-candidate:focus-visible{background:#dbeafb!important}
+#moreCandidates{margin:8px 0}
+.dict-results,.dict-draw{min-width:0}
+.dict-related-item .dict-meaning{margin-bottom:0}
+.dict-search-row label,.dict-actions label{min-width:max-content}
+.dict-wrap button{max-width:100%;overflow-wrap:anywhere}
+.dict-translation[lang=ar],.dict-translation[lang=ur],.dict-translation[lang=fa]{
+ direction:rtl;text-align:right
+}
+@media(max-width:720px){
+ .dict-search-row label{min-width:0;width:100%}
+ .dict-word-detail,.dict-examples,.dict-related{padding:13px}
+ .dict-japanese-line{font-size:23px}
+ .dict-related-list{grid-template-columns:1fr}
+ .dict-map iframe{height:340px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dict-wrap *{scroll-behavior:auto}
+}
+@media print{.dict-speaker,.dict-translate,.dict-private-note button,
+ .dict-search,.dict-actions,.dict-draw,.dict-map,.dict-footer{display:none!important}}
