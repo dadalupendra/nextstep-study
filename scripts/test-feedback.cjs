@@ -60,8 +60,11 @@ let browser;
  console.log('PASS configured Facebook post comment link and Messenger button use only explicitly configured URLs');
  // Returning to the study book must preserve real JLPT content and the feedback link.
  await page.goto('http://127.0.0.1:'+PORT+'/N1/index.html',{waitUntil:'domcontentloaded'});
- assert.equal(await page.locator('#ns-feedback-dock a').count(),2);
- assert.match(await page.locator('#ns-feedback-dock .ns-facebook').getAttribute('href'),/1HTRs8SwmG/);
+ assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Books must not show floating Feedback/Facebook');
+ assert.equal(await page.locator('.top-actions a[href*="feedback/"]').count(),0,'Book header Feedback shortcut must be removed');
+ assert.equal(await page.locator('a.ns-facebook').count(),0,'Facebook shortcut must not be shown on study books');
+ await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level=N2&section=grammar',{waitUntil:'domcontentloaded'});
+ assert.equal(await page.locator('header a[href*="feedback/"]').count(),0,'No JLPT Library header Feedback shortcut');
  await page.goto('http://127.0.0.1:'+PORT+'/exams/?level=N2',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Exam papers must not show floating Feedback/Facebook controls');
  assert.equal(await page.locator('header a[href="../feedback/"]').count(),0,'Exam header must not show Feedback');
