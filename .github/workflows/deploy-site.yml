@@ -93,7 +93,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: nextstep-pages
+  # Do not let another PR/branch's build cancel the current PR verification.
+  group: nextstep-pages-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
