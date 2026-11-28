@@ -1,258 +1,583 @@
-/* NextStep Japanese dictionary. Existing N1-N5 source files remain authoritative.
- * Online KanjiAPI enriches local content, Wikidata is an optional *explicit* place/topic lookup.
- * All untrusted text is rendered via textContent; no private notes are transmitted.
- */
+/* NextStep Study: one IN-APP Japanese dictionary.
+ * N1–N5 study data remains the source of lesson entries and sample sentences.
+ * On-demand KanjiAPI (KANJIDIC2/JMdict), optional Tatoeba sentences, Wikidata Japan
+ * places and upstream LGPL handwriting engine expand coverage without external links.
+ * No fabricated meanings, generated sentences or unverified places. */
 (()=>{'use strict';
-const $=id=>document.getElementById(id);
-const language=window.NextStepLanguages,translator=window.NextStepTranslate;
-const langSelect=$('dictLang');if(language?.fill)language.fill(langSelect,language.get('ne'));
-else{for(const [code,name] of Object.entries({ne:'नेपाली',en:'English',ja:'日本語',si:'සිංහල',hi:'हिन्दी'}))langSelect.add(new Option(name,code));langSelect.value='ne';}
-const state={all:[],dataPromise:null,searchNumber:0,lastQuery:'',worker:null,workerReady:false,points:[],strokes:[],drawing:false};
-const card=(className='dict-result')=>{const el=document.createElement('article');el.className=className;return el};
-const el=(tag,text,className)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=String(text??'');if(className)node.className=className;return node};
-const appendText=(parent,label,text)=>{if(text===null||text===undefined||text==='')return;const dl=parent.querySelector('dl')||parent.appendChild(document.createElement('dl'));dl.append(el('dt',label),el('dd',text))};
-const currentLang=()=>langSelect.value||'ne';
-const gloss=x=>Array.isArray(x.meanings)?x.meanings.join('; '):String(x.meaning||x.meaning_en||x.english||'');
+const $=id=>document.getElementById(id),langs=window.NextStepLanguages,translator=window.NextStepTranslate;
+const select=$('dictLang');
+if(langs?.fill)langs.fill(select,langs.get('ne'));
+else {for(const [k,v] of Object.entries({ne:'नेपाली',en:'English',ja:'日本語'}))select.add(new Option(v,k));select.value='ne';}
+const state={all:[],load:null,query:'',seq:0,words:[],examples:[],candidateMatches:[],candidateLimit:20,worker:null,ready:false,strokes:[],activeStroke:[],drawing:false,placeSeq:0,places:[],notes:{}};
+try{state.notes=JSON.parse(localStorage.getItem('nextstep-dictionary-private-notes-v1')||'{}')||{}}catch{}
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text??'');if(cls)n.className=cls;return n;};
+const append=(host,tag,text,cls)=>{const n=node(tag,text,cls);host.append(n);return n;};
+const current=()=>select.value||'ne';
+const arr=x=>Array.isArray(x)?x:[];
 const japanese=x=>String(x.character||x.word||x.pattern||x.kanji||'');
-const readings=x=>[...(Array.isArray(x.onyomi)?x.onyomi:[]),...(Array.isArray(x.kunyomi)?x.kunyomi:[])].join('、')||x.reading||x.romaji||'';
-const safeType=type=>['kanji','vocab','grammar'].includes(type);
-const isKanji=s=>/[\u3400-\u9fff\u{20000}-\u{2ebef}]/u.test(s);
-const singleKanji=s=>Array.from(s).length===1&&isKanji(s);
-const unique=(rows)=>{
- const map=new Map();
+const definition=x=>arr(x.meanings).join('; ')||String(x.meaning||x.english||x.meaning_en||'');
+const isKanji=s=>/[\u3400-\u9fff\u{20000}-\u{2EBEF}]/u.test(String(s||''));
+const isSingle=s=>Array.from(s||'').length===1&&isKanji(s);
+const looksJapanese=s=>/[\u3040-\u30ff\u3400-\u9fff]/.test(String(s||''));
+const names=()=>langs?.names?.[current()]||current();
+const target=()=>current();
+const uniq=(xs)=>[...new Set(xs)];
+const PLACE_LIMITS={minLat:24,maxLat:46,minLon:122,maxLon:154};
+function show(id,yes=true){const n=$(id);if(n)n.hidden=!yes;}
+function announce(id,txt){if($(id))$(id).textContent=txt;}
+function button(host,label,handler,cls=''){const b=append(host,'button',label,cls);b.type='button';b.addEventListener('click',handler);return b;}
+function caption(host,text){return append(host,'p',text,'dict-muted');}
+function dl(host,k,v){if(v==null||v==='')return;let d=host.querySelector(':scope > dl');if(!d){d=node('dl');host.append(d);}d.append(node('dt',k),node('dd',Array.isArray(v)?v.join(' · '):v));}
+function speaker(host,text){
+ button(host,'🔊',()=>{if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();const a=new SpeechSynthesisUtterance(text);a.lang='ja-JP';a.rate=.82;speechSynthesis.speak(a);
+ },'dict-speaker').setAttribute('aria-label','Speak Japanese: '+text);
+}
+function localNotes(host,key){
+ const wrap=append(host,'div',undefined,'dict-private-note');
+ const label=node('label','📝 My private note (saved only on this device)');const area=node('textarea');
+ area.rows=2;area.maxLength=900;area.value=String(state.notes[key]||'');area.id='privateNote'+key.length;
+ label.htmlFor=area.id;wrap.append(label,area);
+ const status=append(wrap,'small','Not shared with other users.','dict-muted');
+ button(wrap,'Save note',()=>{
+  const v=area.value.trim();
+  if(v)state.notes[key]=v;else delete state.notes[key];
+  try{localStorage.setItem('nextstep-dictionary-private-notes-v1',JSON.stringify(state.notes));status.textContent='Saved on this device.';}
+  catch{status.textContent='Browser storage is unavailable; note not saved.';}
+ });
+}
+function readText(host,txt,from='en',label='Meaning',auto=false){
+ const box=append(host,'div',undefined,'dict-meaning');
+ append(box,'strong',label);
+ const src=append(box,'p',txt||'No source meaning available.','dict-source');
+ if(!txt)return box;
+ if(from===current()){src.lang=from;return box;}
+ const translation=append(box,'p','','dict-translation');
+ const translate=async()=>{
+  if(!translator?.requestTranslation){translation.textContent='Translation service unavailable; source meaning above.';return;}
+  const lang=current();translation.textContent='⏳ Translating to '+names()+'…';
+  try{const value=await translator.requestTranslation(txt,from,lang);
+   if(box.isConnected&&current()===lang){translation.textContent=value;translation.lang=lang;}}
+  catch(e){if(box.isConnected&&current()===lang){translation.textContent='Translation unavailable for '+lang+'; original meaning is shown above.';}}
+ };
+ button(box,'🌐 '+names(),translate,'dict-translate');
+ if(auto&&current()!=='en')translate();
+ return box;
+}
+async function api(url,ms=11000){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms);
+ try{const r=await fetch(url,{signal:ctl.signal,mode:'cors',credentials:'omit'});
+  if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}
+ finally{clearTimeout(timer);}
+}
+/* Broader Japanese/English/romaji dictionary search. Jotoba exposes a free,
+ * rate-limited JMdict API; it is an optional provider, never a redirect.
+ * A blocked CORS request or outage must never hide local JLPT results. */
+const JOTOBA_LANG={en:'English',es:'Spanish',de:'German',fr:'French',
+ ru:'Russian',sv:'Swedish',nl:'Dutch',hu:'Hungarian',sl:'Slovenian'};
+async function jotobaWordSearch(q,seq){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),13000);
+ try{
+  const response=await fetch('https://jotoba.de/api/search/words',{
+    method:'POST',mode:'cors',credentials:'omit',signal:ctl.signal,
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query:q,language:JOTOBA_LANG[current()]||'English'})
+  });
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  if(seq!==state.seq)return;
+  const root=$('results'),items=arr(data.words);
+  if(!items.length)return;
+  const header=append(root,'h3','📗 More JMdict word matches in NextStep');
+  append(root,'p','Additional Japanese source words from Jotoba/EDRDG; open them here, not at another site.','dict-muted');
+  const seen=new Set([...root.querySelectorAll('.dict-entry-word')].map(x=>x.textContent));
+  let count=0;
+  for(const obj of items.slice(0,35)){
+   const word=String(obj?.reading?.kanji||obj?.reading?.kana||'').trim();
+   if(!word||seen.has(word))continue;seen.add(word);count++;
+   const reading=String(obj?.reading?.kana||'');
+   const meaning=arr(obj.senses).flatMap(s=>arr(s.glosses)).slice(0,8).join('; ');
+   const section=append(root,'article',undefined,'dict-result');
+   const heading=append(section,'div',undefined,'dict-result-heading');
+   button(heading,word,()=>lookup(word,{meaning,read:reading,source:'JMdict via Jotoba'}),'dict-entry-word');
+   speaker(heading,word);
+   if(reading)dl(section,'読み方',reading);
+   if(meaning)readText(section,meaning,'en','Source meaning',false);
+  }
+  if(!count){header.remove();}else announce('status',String($('status').textContent)+' +'+count+' JMdict matches');
+ }catch{
+  // Local results remain unchanged if this optional provider is blocked.
+ }finally{clearTimeout(timer);}
+}
+function dedupe(rows){
+ const m=new Map();
  for(const row of rows){
-  const value=row.value,key=row.type+'|'+japanese(value)+'|'+(value.reading||'');
-  const old=map.get(key);
-  if(!old){map.set(key,{...row,levels:[row.level]});continue}
-  if(!old.levels.includes(row.level))old.levels.push(row.level);
-  if(gloss(value).length>gloss(old.value).length)old.value=value;
+  const v=row.value,k=row.type+'|'+japanese(v)+'|'+String(v.reading||'');
+  if(!m.has(k))m.set(k,{...row,levels:[row.level]});
+  else{const x=m.get(k);if(!x.levels.includes(row.level))x.levels.push(row.level);}
  }
- return [...map.values()];
-};
-async function loadLocal(){
- if(state.dataPromise)return state.dataPromise;
- state.dataPromise=(async()=>{
+ return [...m.values()];
+}
+function script(src){return new Promise((resolve,reject)=>{
+ if(document.querySelector('script[data-n2-book-data]')){resolve();return;}
+ const s=document.createElement('script');s.dataset.n2BookData='1';
+ s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);
+});}
+async function loadStudy(){
+ if(state.load)return state.load;
+ state.load=(async()=>{
   const tasks=[];
-  for(const level of ['N5','N4','N3','N2','N1'])for(const type of ['kanji','vocab','grammar']){
-   const url=new URL('../'+level+'/data/'+type+'.json',location.href);
-   tasks.push(fetch(url).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.json();
-     const rows=Array.isArray(raw)?raw:(raw&&Array.isArray(raw.items)?raw.items:[]);
-     return rows.filter(x=>x&&typeof x==='object').map(value=>({level,type,value}));
+  for(const level of ['N5','N4','N3','N2','N1'])for(const type of ['kanji','grammar','vocab']){
+   const file=new URL('../'+level+'/data/'+type+'.json',location.href);
+   tasks.push(api(file.href,20000).then(obj=>{
+    const rows=Array.isArray(obj)?obj:arr(obj?.items||obj?.words);
+    return rows.filter(x=>x&&typeof x==='object').map(value=>({value,type,level}));
    }).catch(()=>[]));
   }
-  const found=(await Promise.all(tasks)).flat();
-  state.all=unique(found);
+  let rows=(await Promise.all(tasks)).flat();
+  if(!rows.some(r=>r.level==='N2'&&r.type==='vocab')){
+   try{
+    if(!window.NEXTSTEP_N2_DATA)await script(new URL('../N2/data.js',location.href).href);
+    if(window.NEXTSTEP_N2_DATA?.level==='N2')rows.push(...arr(window.NEXTSTEP_N2_DATA.words).map((w,i)=>({
+      level:'N2',type:'vocab',value:{id:w[3]||i,word:w[0],reading:w[1],meanings:[w[2]],
+       examples:[{ja:w[5],en:w[6]},{ja:w[7],en:w[8]}].filter(x=>x.ja)}})));
+   }catch{}
+  }
+  state.all=dedupe(rows);
   return state.all;
  })();
- return state.dataPromise;
+ return state.load;
 }
-function hit(row,q){
- const x=row.value,parts=[japanese(x),x.reading,x.romaji,x.meaning,x.meaning_ne,
-  gloss(x),x.formation,...(x.onyomi||[]),...(x.kunyomi||[])];
- return parts.some(v=>String(v||'').toLowerCase().includes(q));
-}
-function labelLevels(row){return row.levels.join(' · ')}
-function translateMeaning(container,text,from='en'){
- const target=currentLang();if(!text){container.textContent='Meaning not supplied in source.';return}
- if(from===target||!translator?.requestTranslation){container.textContent=text;return}
- container.textContent='⏳ Translating…';
- translator.requestTranslation(text,from,target).then(result=>{
-  if(container.isConnected&&currentLang()===target)container.textContent=result;
- }).catch(()=>{if(container.isConnected&&currentLang()===target)container.textContent='Translation unavailable — English source: '+text;});
-}
-function meaningNode(parent,text,from='en',auto=false){
- const box=el('div',undefined,'meaning');
- const source=el('p','English source: '+(text||'Meaning not supplied in source'));box.append(source);
- const trans=el('p',text||'No meaning available','meaning-translation');box.append(trans);
- if(currentLang()!=='en'&&text){
-  const trigger=el('button','🌐 Translate into '+(language?.names?.[currentLang()]||currentLang()));
-  trigger.type='button';trigger.onclick=()=>translateMeaning(trans,text,from);box.append(trigger);
-  if(auto)translateMeaning(trans,text,from);
- }
- parent.append(box);return box;
-}
-function linkButton(parent,word,label='🔎 Lookup this word'){
- const b=el('button',label);b.type='button';b.onclick=()=>search(word);parent.append(b);return b;
-}
-function recordCard(row,auto=false){
- const {value:x,type,levels}=row,r=card();
- const h=el('h3',japanese(x));h.lang='ja';r.append(h);
- r.append(el('p',type.toUpperCase()+' · '+labelLevels(row),'meta'));
- if(type==='kanji'){appendText(r,'音読み',Array.isArray(x.onyomi)?x.onyomi.join(' · '):'');appendText(r,'訓読み',Array.isArray(x.kunyomi)?x.kunyomi.join(' · '):'');
- appendText(r,'部首 / Radical',x.radical);appendText(r,'画数 / Strokes',x.strokes);}
- else{appendText(r,'読み方',x.reading||'');appendText(r,'Romaji',x.romaji||'');appendText(r,'品詞',Array.isArray(x.pos)?x.pos.join(', '):x.pos||'');}
- if(type==='grammar')appendText(r,'Formation / 接続',x.formation);
- const localNepali=x.meaning_ne;
- if(currentLang()==='ne'&&localNepali)meaningNode(r,String(localNepali),'ne',false);
- else meaningNode(r,gloss(x),'en',auto);
- if(Array.isArray(x.examples)&&x.examples.length){
-  const box=el('div',undefined,'book-examples');
-  for(const e of x.examples.slice(0,2)){
-   if(!e)continue;
-   const p=el('p',typeof e==='string'?e:e.ja||'');p.lang='ja';box.append(p);
-   if(e.en)box.append(el('p',e.en,'meta'));
-  }
-  r.append(box);
- }
- if(type==='kanji'&&Array.isArray(x.words)&&x.words.length){
-  const tags=el('div',undefined,'tags');for(const word of x.words.slice(0,10))linkButton(tags,word,word+' →');r.append(tags);
- }
- r.append(el('p','NextStep '+labelLevels(row)+' lesson data','meta'));return r;
-}
-function apiCard(data,auto=false){
- const r=card(),char=String(data.kanji||'');
- const title=el('h3',char);title.lang='ja';r.append(title);
- r.append(el('p','KanjiAPI · KANJIDIC dictionary','meta'));
- appendText(r,'音読み',Array.isArray(data.on_readings)?data.on_readings.join(' · '):'');
- appendText(r,'訓読み',Array.isArray(data.kun_readings)?data.kun_readings.join(' · '):'');
- appendText(r,'人名読み',Array.isArray(data.name_readings)?data.name_readings.join(' · '):'');
- appendText(r,'画数',data.stroke_count);
- appendText(r,'JLPT (API)',data.jlpt==null?'not specified':'N'+data.jlpt);
- appendText(r,'Grade',data.grade);
- meaningNode(r,(data.meanings||[]).join('; '),'en',auto);
- const actions=el('div',undefined,'dict-actions');
- const btn=el('button','📚 All linked Japanese words');btn.type='button';
- btn.onclick=()=>showRelatedWords(char,r,btn);actions.append(btn);
- r.append(actions);
- return r;
-}
-async function json(url,signal){const resp=await fetch(url,{signal,mode:'cors',credentials:'omit'});if(!resp.ok)throw Error('HTTP '+resp.status);return resp.json()}
-async function showRelatedWords(char,cardEl,button){
- button.disabled=true;button.textContent='Loading real dictionary words…';
- try{
-  const data=await json('https://kanjiapi.dev/v1/words/'+encodeURIComponent(char));
-  const results=el('div',undefined,'dict-result-list');
-  for(const item of (Array.isArray(data)?data:[]).slice(0,35)){
-   const variant=(item.variants||[]).find(v=>v.written?.includes(char))||item.variants?.[0];
-   if(!variant)continue;
-   const p=el('p',variant.written+' — '+(variant.pronounced||'')+' · '+(item.meanings||[]).flatMap(v=>v.glosses||[]).slice(0,2).join('; '));
-   results.append(p);
-  }
-  if(!results.childNodes.length)results.append(el('p','No associated words available.'));
-  cardEl.append(results);button.remove();
- }catch(e){button.textContent='Retry linked words (internet needed)';button.disabled=false;}
-}
-async function onlineKanji(query,requestId){
- if(!singleKanji(query))return;
- const status=$('status');
- try{
-  const data=await json('https://kanjiapi.dev/v1/kanji/'+encodeURIComponent(query));
-  if(requestId!==state.searchNumber)return;
-  $('results').prepend(apiCard(data,true));
- }catch(e){if(requestId===state.searchNumber)status.textContent='Local results shown. Additional KanjiAPI data unavailable (network/API).';}
-}
-async function search(raw){
- const q=String(raw||'').trim().slice(0,80);
- if(!q)return;
- const seq=++state.searchNumber;state.lastQuery=q;$('query').value=q;
- const params=new URLSearchParams(location.search);params.set('q',q);history.replaceState(null,'',location.pathname+'?'+params.toString());
- const out=$('results');out.replaceChildren(el('p','⏳ Searching existing N1–N5 study files…'));
- $('status').textContent='Searching local learning materials…';
- try{
-  const all=await loadLocal();if(seq!==state.searchNumber)return;
-  const needle=q.toLocaleLowerCase(),matches=all.filter(row=>hit(row,needle)).sort((a,b)=>{
-    const s=row=>{const v=japanese(row.value).toLowerCase();return v===needle?0:v.startsWith(needle)?1:2};
-    return s(a)-s(b);
-  });
-  out.replaceChildren();const subset=matches.slice(0,35);
-  for(const [i,row] of subset.entries())out.append(recordCard(row,i<6));
-  if(!subset.length)out.append(el('p','No matching record in the bundled JLPT lists. Single kanji may still be found through KanjiAPI online. For wider words, use the external dictionary link below.'));
-  const ext=el('a','🌐 Find other Japanese words on Jisho.org ↗');
-  ext.href='https://jisho.org/search/'+encodeURIComponent(q);ext.rel='noopener noreferrer';ext.target='_blank';out.append(ext);
-  $('status').textContent=matches.length+' matching source record(s); '+all.length+' unique N1–N5 records loaded. Online kanji data loads separately.';
-  await onlineKanji(q,seq);
- }catch(e){if(seq===state.searchNumber){out.replaceChildren(el('p','Source dictionary unavailable. Reload when your internet connection returns.'));$('status').textContent='Failed to load study data.';}}
-}
-$('searchForm').addEventListener('submit',e=>{e.preventDefault();search($('query').value)});
-langSelect.addEventListener('change',()=>{language?.set?.(langSelect.value);if(state.lastQuery)search(state.lastQuery)});
-window.addEventListener(language?.event||'nextstep-meaning-language',()=>{if(langSelect.value!==language.get('ne')){langSelect.value=language.get('ne');if(state.lastQuery)search(state.lastQuery)}});
-$('dictSpeak').onclick=()=>{
- const q=$('query').value.trim();if(!q)return $('status').textContent='Type a Japanese word to hear its pronunciation.';
- if(!('speechSynthesis' in window))return $('status').textContent='Speech synthesis is not supported by this browser.';
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='ja-JP';u.rate=.82;speechSynthesis.speak(u);
+const matches=(row,q)=>{
+ const v=row.value,parts=[japanese(v),v.reading,v.romaji,v.meaning,v.meaning_ne,v.formation,
+  definition(v),...arr(v.onyomi),...arr(v.kunyomi),...arr(v.words)];
+ return parts.some(x=>String(x||'').toLowerCase().includes(q));
 };
-/* User-requested search for Japan places/names, on demand only (no autocomplete).
- * Wikidata returns general topics and names; do NOT imply that every match is a location.
- */
-$('placeForm').addEventListener('submit',async e=>{
- e.preventDefault();const q=$('placeQuery').value.trim().slice(0,70),area=$('places');if(!q)return;
- area.replaceChildren();$('placeStatus').textContent='Looking up Wikidata items…';
- const languageCode=isKanji(q)||/[\u3040-\u30ff]/.test(q)?'ja':'en';
- const url=new URL('https://www.wikidata.org/w/api.php');
- url.search=new URLSearchParams({action:'wbsearchentities',search:q,language:languageCode,uselang:languageCode,
-  format:'json',origin:'*',limit:'10',type:'item'}).toString();
- try{
-  const data=await json(url.href);const arr=Array.isArray(data.search)?data.search:[];
-  if(!arr.length)area.append(el('p','No matching Wikidata entry found.'));
-  for(const item of arr){
-   if(!/^Q[1-9]\d*$/.test(String(item.id)))continue;
-   const box=card(),heading=el('h3',item.label||item.id);box.append(heading);
-   box.append(el('p',item.description||'No verified description provided','meta'));
-   const a=el('a','Read source on Wikidata ↗');a.href='https://www.wikidata.org/wiki/'+item.id;a.target='_blank';a.rel='noopener noreferrer';box.append(a);
-   area.append(box);
-  }
-  $('placeStatus').textContent=arr.length+' matching topic/name candidate(s). Verify the source before treating it as a specific place.';
- }catch(e){area.append(el('p','Wikidata unavailable. Try again with internet.'));$('placeStatus').textContent='Search unavailable (network/API).';}
-});
-/* Real drawing canvas: no pretend recognition. Recognition is optional, asynchronous
- * and explicitly identifies uncertain suggestions from a Chinese-character engine.
- */
-const canvas=$('kanjiCanvas'),ctx=canvas.getContext('2d');
-function drawBackground(){
- ctx.clearRect(0,0,330,330);ctx.fillStyle='#fffefa';ctx.fillRect(0,0,330,330);
- ctx.strokeStyle='#d9e5e8';ctx.lineWidth=1;ctx.setLineDash([5,6]);ctx.beginPath();
- ctx.moveTo(165,0);ctx.lineTo(165,330);ctx.moveTo(0,165);ctx.lineTo(330,165);ctx.stroke();ctx.setLineDash([]);
+function matchRank(row,q){
+ const k=japanese(row.value).toLowerCase();
+ return k===q?0:k.startsWith(q)?1:k.includes(q)?2:3;
 }
-function repaint(){
- drawBackground();ctx.strokeStyle='#24364c';ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';
- for(const stroke of state.strokes){
-  ctx.beginPath();stroke.forEach(([x,y],i)=>{if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();
-  if(stroke.length===1){ctx.beginPath();ctx.arc(stroke[0][0],stroke[0][1],4,0,2*Math.PI);ctx.fill();}
+function renderExample(ex){
+ const box=node('div',undefined,'dict-sentence');
+ const ja=String(ex.ja||'').trim();if(!ja)return null;
+ const line=append(box,'div',undefined,'dict-japanese-line');
+ // Unicode-aware word segmentation: each visible clickable word opens the same dictionary.
+ let tokens=[];
+ if(typeof Intl?.Segmenter==='function'){
+  try{tokens=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(ja)].map(x=>({text:x.segment,word:x.isWordLike}));}catch{}
+ }
+ if(!tokens.length)tokens=[{text:ja,word:true}];
+ for(const t of tokens){
+  if(t.word&&looksJapanese(t.text)&&Array.from(t.text).length<25)
+   button(line,t.text,()=>lookup(t.text),'dict-token').lang='ja';
+  else append(line,'span',t.text).lang='ja';
+ }
+ speaker(box,ja);
+ if(ex.en)readText(box,String(ex.en),'en','English',false);
+ else if(current()!=='ja')readText(box,ja,'ja','Japanese original',false);
+ append(box,'small',ex.origin||'NextStep JLPT source','dict-muted');
+ return box;
+}
+function sourceExamples(q,cap=240){
+ const found=new Map(),str=String(q||'');
+ for(const row of state.all){
+  const obj=row.value;
+  for(const x of arr(obj.examples)){
+   const ja=typeof x==='string'?x:String(x?.ja||'');
+   if(!ja||!ja.includes(str)||found.has(ja))continue;
+   const en=typeof x==='object'?String(x.en||''):'';
+   found.set(ja,{ja,en,origin:'NextStep '+row.level+' '+row.type});
+   if(found.size>=cap)return [...found.values()];
+  }
+ }
+ return [...found.values()];
+}
+function relatedFromStudy(q){
+ const rows=state.all.filter(r=>{
+  const w=japanese(r.value);return (r.type==='vocab'||r.type==='grammar')&&w!==q&&w.includes(q);
+ });
+ return rows.slice(0,260).map(r=>({word:japanese(r.value),read:r.value.reading||'',meaning:definition(r.value),
+  source:'NextStep '+r.level+' '+r.type}));
+}
+function wordDetails(word,detail){
+ const root=$('wordDetail');root.replaceChildren();show('wordDetail');
+ append(root,'h3','📕 '+word+' · Complete Japanese Entry');
+ const field=append(root,'div',undefined,'dict-actions');speaker(field,word);
+ button(field,'✍️ Search again',()=>lookup(word));
+ if(detail?.source)caption(root,detail.source);
+ if(detail?.reading||detail?.read)dl(root,'読み方 / Reading',detail.reading||detail.read);
+ if(detail?.onn)dl(root,'音読み',detail.onn);
+ if(detail?.kunn)dl(root,'訓読み',detail.kunn);
+ if(detail?.strokes)dl(root,'画数 / Strokes',detail.strokes);
+ if(detail?.radical)dl(root,'部首 / Radical',detail.radical);
+ if(detail?.level)dl(root,'JLPT level',detail.level);
+ if(detail?.formation)dl(root,'接続 / Formation',detail.formation);
+ if(detail?.meaning)readText(root,detail.meaning,'en','Meaning / 意味',true);
+ if(detail?.ne&&current()==='ne')readText(root,detail.ne,'ne','नेपाली',false);
+ localNotes(root,'word:'+word);
+}
+function drawExamples(q,examples,opts={}){
+ const root=$('wordExamples');root.replaceChildren();show('wordExamples');
+ append(root,'h3','💬 Japanese Example Sentences / 例文');
+ caption(root,'Real source sentences containing 「'+q+'」. Tap any Japanese word to open its entry inside NextStep. Translate each sentence to your chosen language.');
+ const all=examples.filter(x=>x?.ja&&x.ja.includes(q));
+ let count=0;
+ function page(){
+  const chunk=all.slice(count,count+12);for(const e of chunk){const block=renderExample(e);if(block)root.append(block);}
+  count+=chunk.length;
+  more.hidden=count>=all.length;more.textContent='More source sentences ('+Math.max(0,all.length-count)+' remaining)';
+ }
+ if(!all.length)caption(root,'No sourced example sentences found for this exact entry. Search a related word or change your query.');
+ const more=button(root,'More source sentences',page,'dict-more');page();
+ if(opts.online){
+  const status=append(root,'p','', 'dict-muted');
+  button(root,'🌐 Find more source sentences inside NextStep',async()=>{
+    status.textContent='Checking Tatoeba sentence database…';
+    try{
+     const url=new URL('https://api.tatoeba.org/v1/sentences');url.search=new URLSearchParams({q,lang:'jpn',limit:'15','showtrans:lang':'eng'}).toString();
+     const data=await api(url.href,14000);
+     const rows=arr(data?.data||data?.results||data?.sentences);
+     let added=0;
+     for(const item of rows){
+      const ja=String(item.text||item.sentence?.text||'');
+      if(!ja.includes(q)||all.some(e=>e.ja===ja))continue;
+      const english=arr(item.translations).flat(2).find(t=>t?.lang==='eng'||t?.language==='eng');
+      all.push({ja,en:english?.text||'',origin:'Tatoeba community (check source)' });added++;
+     }
+     status.textContent=added?added+' more verified Japanese text results loaded.':'No additional sentences returned for this word.';
+     page();
+    }catch{status.textContent='Online sentence provider unavailable; existing JLPT examples remain accessible.';}
+  });
  }
 }
-const coords=event=>{const rect=canvas.getBoundingClientRect();return [
- Math.max(0,Math.min(330,(event.clientX-rect.left)*330/rect.width)),
- Math.max(0,Math.min(330,(event.clientY-rect.top)*330/rect.height))];};
-canvas.addEventListener('pointerdown',event=>{if(event.button!==0&&event.pointerType==='mouse')return;event.preventDefault();
- state.drawing=true;state.points=[coords(event)];canvas.setPointerCapture(event.pointerId);repaint();});
-canvas.addEventListener('pointermove',event=>{if(!state.drawing)return;event.preventDefault();
- const pt=coords(event),last=state.points.at(-1);if(Math.hypot(pt[0]-last[0],pt[1]-last[1])<2)return;
- state.points.push(pt);repaint();ctx.strokeStyle='#24364c';ctx.lineWidth=8;ctx.lineCap='round';ctx.lineJoin='round';
- ctx.beginPath();state.points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();});
-function endStroke(event){if(!state.drawing)return;state.drawing=false;
- if(state.points.length===1)state.points.push([state.points[0][0]+.5,state.points[0][1]+.5]);
- state.strokes.push(state.points);state.points=[];repaint();}
-canvas.addEventListener('pointerup',endStroke);canvas.addEventListener('pointercancel',endStroke);
-$('undoStroke').onclick=()=>{state.strokes.pop();repaint();};
-$('clearCanvas').onclick=()=>{state.strokes=[];state.points=[];repaint();$('candidates').replaceChildren();$('drawStatus').textContent='Canvas cleared.';};
-repaint();
-function worker(){
- if(state.worker)return state.worker;
- if(typeof Worker==='undefined')throw Error('This browser does not support handwriting recognition workers.');
- const w=new Worker('./recognizer.worker.js?v=20261129');state.worker=w;
- w.onmessage=e=>{
-  if(e.data?.type==='ready'){state.workerReady=true;$('drawStatus').textContent='Recognition engine ready. Press Find Kanji again if needed.';if(state.strokes.length)sendDrawing();}
-  else if(e.data?.type==='matches'){
-   const matches=Array.isArray(e.data.matches)?e.data.matches:[],area=$('candidates');area.replaceChildren();
-   for(const x of matches.slice(0,12)){
-    const c=String(x.hanzi||'');if(!singleKanji(c))continue;
-    const b=el('button',c);b.type='button';b.title='Look up '+c;b.onclick=()=>search(c);area.append(b);
+function renderRelated(word,source,opts={}){
+ const root=$('wordRelated');root.replaceChildren();show('wordRelated');
+ append(root,'h3','🧩 Words made with / related to 「'+word+'」');
+ let all=source.filter(x=>x.word&&x.word!==word),shown=0;
+ const list=append(root,'div',undefined,'dict-related-list');
+ function morePage(){
+  for(const x of all.slice(shown,shown+24)){
+   const card=append(list,'article',undefined,'dict-related-item');
+   const top=append(card,'div',undefined,'dict-related-title');
+   button(top,x.word,()=>lookup(x.word,x),'dict-word-button').lang='ja';
+   speaker(top,x.word);
+   if(x.read)append(card,'p','読み方: '+x.read,'dict-muted');
+   if(x.meaning)readText(card,x.meaning,'en','English',false);
+  }
+  shown=Math.min(shown+24,all.length);
+  more.hidden=shown>=all.length;
+  more.textContent='Show more words ('+Math.max(0,all.length-shown)+' left)';
+ }
+ const more=button(root,'Show more related words',morePage,'dict-more');
+ if(all.length)morePage();else caption(root,'No related words in the local JLPT book data.');
+ if(opts.online&&isSingle(word)){
+  const status=append(root,'p','Loading complete available JMdict compound list…','dict-muted');
+  api('https://kanjiapi.dev/v1/words/'+encodeURIComponent(word),15000).then(rows=>{
+   if(state.query!==word)return;
+   const existed=new Set([word,...all.map(x=>x.word)]);
+   const remote=[];
+   for(const x of arr(rows)){
+    const v=arr(x.variants).find(v=>v?.written?.includes(word))||x.variants?.[0];
+    if(!v||!v.written||existed.has(v.written))continue;
+    const gloss=arr(x.meanings).flatMap(m=>arr(m.glosses)).slice(0,5).join('; ');
+    remote.push({word:v.written,read:v.pronounced||'',meaning:gloss,source:'JMdict via KanjiAPI'});
+    existed.add(v.written);
    }
-   $('drawStatus').textContent=area.childNodes.length?'Choose the correct candidate; recognition is approximate.':'No character candidates. Try a neater drawing.';
-  }else if(e.data?.type==='error'){$('drawStatus').textContent='Recognizer unavailable: '+e.data.message+'. You may type/paste the kanji or use your device handwriting keyboard.';}
- };
- w.onerror=()=>{$('drawStatus').textContent='The optional handwriting engine could not load. Please type or use a Japanese handwriting keyboard.';};
- w.postMessage({type:'init'});return w;
+   // Show newly sourced compounds first, not hidden behind hundreds of existing rows.
+   if(remote.length){all=[...remote,...all];shown=0;list.replaceChildren();morePage();}
+   status.textContent=remote.length+' additional unique JMdict words available.';
+   more.hidden=shown>=all.length;more.textContent='Show more words ('+(all.length-shown)+' left)';
+  }).catch(()=>{status.textContent='Remote compound database unavailable. Local words shown.';});
+ }
 }
-function sendDrawing(){if(!state.strokes.length)return;
- const scaled=state.strokes.map(stroke=>stroke.map(([x,y])=>[Math.round(x*255/330),Math.round(y*255/330)]));
- state.worker.postMessage({type:'lookup',strokes:scaled,limit:12});
- $('drawStatus').textContent='Comparing your drawing with known character shapes…';
+async function lookup(raw,detail){
+ const q=String(raw||'').trim().slice(0,80);if(!q)return;
+ const seq=++state.seq;state.query=q;$('query').value=q;
+ const url=new URL(location.href);url.searchParams.set('q',q);history.replaceState(null,'',url.pathname+url.search);
+ $('results').replaceChildren(append(document.createDocumentFragment(),'p','⏳ Searching study records…'));
+ show('wordExamples',false);show('wordRelated',false);show('wordDetail',false);
+ announce('status','Searching real Japanese source data…');
+ try{
+  const items=await loadStudy();if(seq!==state.seq)return;
+  const normalized=q.toLowerCase(),type=$('dictType')?.value||'all';
+  let hits=items.filter(r=>(type==='all'||type===r.type)&&matches(r,normalized));
+  // Search non-Japanese languages by translating query into English, without linking away.
+  if(!hits.length&&!looksJapanese(q)&&translator?.requestTranslation&&current()!=='en'){
+   try{const english=String(await translator.requestTranslation(q,current(),'en')).toLowerCase();
+    if(seq!==state.seq)return;
+    if(english&&english!==normalized)hits=items.filter(r=>(type==='all'||type===r.type)&&matches(r,english));}
+   catch{}
+  }
+  hits.sort((a,b)=>matchRank(a,normalized)-matchRank(b,normalized));
+  const root=$('results');root.replaceChildren();
+  append(root,'h3','🔎 '+q+' · '+hits.length+' matching JLPT records');
+  const cards=hits.slice(0,30);
+  for(const row of cards){
+   const item=row.value,box=append(root,'article',undefined,'dict-result');
+   const heading=append(box,'div',undefined,'dict-result-heading');
+   button(heading,japanese(item),()=>lookup(japanese(item)), 'dict-entry-word').lang='ja';
+   speaker(heading,japanese(item));
+   append(box,'p',row.type.toUpperCase()+' · '+row.levels.join(' · '),'dict-muted');
+   if(item.reading)dl(box,'読み方',item.reading);
+   if(row.type==='kanji'){
+    dl(box,'音読み',arr(item.onyomi));dl(box,'訓読み',arr(item.kunyomi));
+    dl(box,'部首',item.radical);dl(box,'画数',item.strokes);
+   }
+   if(item.formation)dl(box,'接続 / Formation',item.formation);
+   if(definition(item))readText(box,definition(item),'en','Meaning / 意味',false);
+   if(item.meaning_ne&&current()==='ne')readText(box,item.meaning_ne,'ne','नेपाली',false);
+   button(box,'📖 Examples · Related words',()=>lookup(japanese(item),{
+    meaning:definition(item),reading:item.reading,onn:arr(item.onyomi),kunn:arr(item.kunyomi),
+    strokes:item.strokes,radical:item.radical,formation:item.formation,level:row.levels.join(', '),
+    ne:item.meaning_ne,source:'NextStep '+row.levels.join('/')+' '+row.type,
+   }));
+  }
+  if(hits.length>cards.length)caption(root,'Showing '+cards.length+' of '+hits.length+' matches. Narrow your query to see additional entries.');
+  const exact=hits.find(r=>japanese(r.value)===q);
+  let data=detail|| (exact?{meaning:definition(exact.value),read:exact.value.reading,
+    onn:arr(exact.value.onyomi),kunn:arr(exact.value.kunyomi),strokes:exact.value.strokes,
+    radical:exact.value.radical,formation:exact.value.formation,
+    level:exact.levels.join(' · '),source:'NextStep '+exact.levels.join('/'),ne:exact.value.meaning_ne}:null);
+  if(isSingle(q)){
+   try{
+    const apiResult=await api('https://kanjiapi.dev/v1/kanji/'+encodeURIComponent(q));
+    if(seq!==state.seq)return;
+    data={...data,...{
+     onn:arr(apiResult.on_readings),kunn:arr(apiResult.kun_readings),
+     strokes:apiResult.stroke_count,level:apiResult.jlpt?'N'+apiResult.jlpt:(data?.level||'Not listed'),
+     meaning:arr(apiResult.meanings).join('; ')||data?.meaning||'',source:'KANJIDIC2 via KanjiAPI + original NextStep JLPT material'}};
+   }catch{}
+  }
+  if(seq!==state.seq)return;
+  wordDetails(q,data);
+  const samples=sourceExamples(q);
+  drawExamples(q,samples,{online:looksJapanese(q)});
+  renderRelated(q,relatedFromStudy(q),{online:true});
+  announce('status',hits.length+' matching records; '+samples.length+' existing source sentences available. Open any word here. Online sources may add more.');
+  jotobaWordSearch(q,seq).catch(()=>{});
+  $('wordDetail').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch{
+  if(seq===state.seq)announce('status','Source data unavailable. Check internet and try again; no invented entries will be displayed.');
+ }
+}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();lookup($('query').value);});
+$('clearSearch').onclick=()=>{$('query').value='';$('results').replaceChildren(append(document.createDocumentFragment(),'p','Search or draw a Kanji.'));['wordDetail','wordExamples','wordRelated'].forEach(id=>show(id,false));state.query='';announce('status','Search cleared.');};
+$('dictSpeak').onclick=()=>{const q=$('query').value.trim();if(q)speaker(document.createDocumentFragment(),q);if(q&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='ja-JP';speechSynthesis.speak(u);}};
+select.addEventListener('change',()=>{
+ langs?.set?.(current());
+ if(state.query)lookup(state.query);
+ if(state.places.length)renderPlaces(state.places);
+});
+window.addEventListener(langs?.event||'nextstep-meaning-language',()=>{
+ if(langs?.get&&select.value!==langs.get('ne')){
+  select.value=langs.get('ne');if(state.query)lookup(state.query);
+  if(state.places.length)renderPlaces(state.places);
+ }
+});
+/* Handwriting: candidate ranking is an approximation, not a promise that any shape
+ * or every kanji can be recognized. Always allow choosing or manually typing. */
+const canvas=$('kanjiCanvas'),ctx=canvas.getContext('2d');
+const canvasPoint=e=>{const r=canvas.getBoundingClientRect();return [
+ Math.max(0,Math.min(330,(e.clientX-r.left)*330/r.width)),
+ Math.max(0,Math.min(330,(e.clientY-r.top)*330/r.height))];};
+function paint(){
+ ctx.clearRect(0,0,330,330);
+ ctx.fillStyle='#fffefa';ctx.fillRect(0,0,330,330);
+ ctx.beginPath();ctx.lineWidth=1;ctx.setLineDash([6,7]);ctx.strokeStyle='#d1deea';
+ ctx.moveTo(165,0);ctx.lineTo(165,330);ctx.moveTo(0,165);ctx.lineTo(330,165);ctx.stroke();
+ ctx.setLineDash([]);ctx.lineWidth=8;ctx.strokeStyle='#1e334d';ctx.lineCap='round';ctx.lineJoin='round';
+ for(const stroke of [...state.strokes,...(state.activeStroke.length?[state.activeStroke]:[])]){
+  ctx.beginPath();stroke.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+ }
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();state.drawing=true;
+ state.activeStroke=[canvasPoint(e)];canvas.setPointerCapture(e.pointerId);paint();
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!state.drawing)return;e.preventDefault();
+ const p=canvasPoint(e),last=state.activeStroke.at(-1);
+ if(Math.hypot(p[0]-last[0],p[1]-last[1])<1.8)return;
+ state.activeStroke.push(p);paint();
+});
+function finish(){
+ if(!state.drawing)return;state.drawing=false;
+ if(state.activeStroke.length===1)state.activeStroke.push([state.activeStroke[0][0]+.5,state.activeStroke[0][1]+.5]);
+ state.strokes.push(state.activeStroke);state.activeStroke=[];paint();
+}
+canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+$('undoStroke').onclick=()=>{state.strokes.pop();paint();};
+$('clearCanvas').onclick=()=>{state.strokes=[];state.activeStroke=[];state.candidateMatches=[];paint();
+ $('candidates').replaceChildren();show('moreCandidates',false);announce('drawStatus','Canvas cleared. Draw one Japanese character.');};
+paint();
+function drawCandidates(){
+ const root=$('candidates');root.replaceChildren();
+ const all=state.candidateMatches;
+ for(const c of all.slice(0,state.candidateLimit)){
+  button(root,c,()=>lookup(c),'dict-candidate');
+ }
+ show('moreCandidates',all.length>state.candidateLimit);
+ $('moreCandidates').textContent='Show more possible Kanji ('+(all.length-state.candidateLimit)+' remaining)';
+ announce('drawStatus',all.length?all.length+' ranked possible characters; tap the correct Kanji. Shape recognition may be wrong.':
+  'No confident candidates available. Try another stroke shape or use Japanese handwriting keyboard.');
+}
+function worker(){
+ if(state.worker)return;
+ if(!('Worker' in window))throw Error('Handwriting engine unsupported on this browser');
+ state.worker=new Worker('./recognizer.worker.js?v=20261129-v3');
+ state.worker.onmessage=e=>{
+  const data=e.data||{};
+  if(data.type==='ready'){state.ready=true;findDrawing();}
+  if(data.type==='matches'){
+   state.candidateMatches=uniq(arr(data.matches).map(x=>String(x?.hanzi||x?.character||''))
+    .filter(s=>isSingle(s)));state.candidateLimit=20;drawCandidates();
+  }
+  if(data.type==='error')announce('drawStatus','Handwriting model unavailable: '+String(data.message||'unknown')+'. You can type the Kanji into Search.');
+ };
+ state.worker.onerror=()=>announce('drawStatus','Handwriting engine unavailable. Try typing or using device Kanji handwriting input.');
+ state.worker.postMessage({type:'init'});
+}
+function findDrawing(){
+ if(!state.ready)return;
+ const strokes=state.strokes.map(s=>s.map(([x,y])=>[Math.round(x*255/330),Math.round(y*255/330)]));
+ if(!strokes.length)return;
+ announce('drawStatus','Comparing strokes with open-source character shapes…');
+ state.worker.postMessage({type:'lookup',strokes,limit:60});
 }
 $('recognize').onclick=()=>{
- if(!state.strokes.length)return $('drawStatus').textContent='First draw a kanji on the canvas.';
- try{worker();if(state.workerReady)sendDrawing();else $('drawStatus').textContent='Loading optional recognition engine (internet required)…';}
- catch(e){$('drawStatus').textContent=e.message;}
+ if(!state.strokes.length){announce('drawStatus','Please draw a Kanji before searching.');return;}
+ try{worker();if(state.ready)findDrawing();else announce('drawStatus','Loading handwriting model…');}
+ catch(e){announce('drawStatus',String(e.message));}
 };
-const q=new URLSearchParams(location.search).get('q');if(q)search(q.slice(0,80));
+$('moreCandidates').onclick=()=>{state.candidateLimit+=20;drawCandidates();};
+/* Real places only. Wikidata entity search is just candidate discovery;
+ * a place is shown only if verified Japanese country claim and coordinates exist,
+ * or its location parents are verifiably in Japan. Irrelevant names are excluded. */
+const WIKI='https://www.wikidata.org/w/api.php';
+function wikiURL(params){const u=new URL(WIKI);u.search=new URLSearchParams({format:'json',origin:'*',...params}).toString();return u.href;}
+function claimIds(entity,prop){
+ return arr(entity?.claims?.[prop]).map(c=>c?.mainsnak?.datavalue?.value?.id).filter(Boolean);
+}
+function point(entity){
+ const x=arr(entity?.claims?.P625)[0]?.mainsnak?.datavalue?.value;
+ const lat=Number(x?.latitude),lon=Number(x?.longitude);
+ return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=PLACE_LIMITS.minLat&&lat<=PLACE_LIMITS.maxLat&&lon>=PLACE_LIMITS.minLon&&lon<=PLACE_LIMITS.maxLon?{lat,lon}:null;
+}
+async function verifyCountry(entities,id,depth=0,seen=new Set()){
+ const obj=entities[id];if(!obj||seen.has(id)||depth>3)return false;
+ seen.add(id);
+ if(claimIds(obj,'P17').includes('Q17')||id==='Q17')return true;
+ // Unambiguous direct Japan parent; other ancestry requires rechecking records.
+ for(const parent of claimIds(obj,'P131').slice(0,5)){
+  if(parent==='Q17')return true;
+  if(await verifyCountry(entities,parent,depth+1,new Set(seen)))return true;
+ }
+ return false;
+}
+async function enrichWikidata(ids){
+ const map={};
+ let frontier=uniq(ids);
+ for(let depth=0;depth<4&&frontier.length;depth++){
+  const newIds=frontier.filter(id=>/^Q[1-9]\d*$/.test(id)&&!map[id]).slice(0,50);
+  if(!newIds.length)break;
+  const result=await api(wikiURL({action:'wbgetentities',ids:newIds.join('|'),
+   props:'labels|descriptions|claims|aliases',languages:'ja|en|ne|hi|si'}),14000);
+  Object.assign(map,result.entities||{});
+  frontier=uniq(newIds.flatMap(id=>claimIds(map[id],'P131'))).filter(id=>!map[id]);
+ }
+ return map;
+}
+function placeName(obj,search){
+ const lang=current(),langsToTry=[lang==='ja'?'ja':'en','ja','en'];
+ return langsToTry.map(l=>obj.labels?.[l]?.value).find(Boolean)||search?.label||'Unknown place';
+}
+function placeDescription(obj,search){return obj.descriptions?.en?.value||search?.description||'No verified description provided.';}
+function renderPlaces(places){
+ const root=$('places');root.replaceChildren();
+ const detail=$('placeDetail');detail.replaceChildren();show('placeDetail',false);show('placeMap',false);
+ for(const p of places){
+  const box=append(root,'article',undefined,'dict-result');
+  append(box,'h3',placeName(p.item,p.search));
+  const original=placeName(p.item,{label:p.search.label});
+  if(p.item.labels?.ja?.value)caption(box,'日本語: '+p.item.labels.ja.value);
+  caption(box,placeDescription(p.item,p.search));
+  dl(box,'Latitude',p.coord.lat.toFixed(5));dl(box,'Longitude',p.coord.lon.toFixed(5));
+  button(box,'🗾 Open full details & map here',()=>openPlace(p),'dict-place-open');
+ }
+ if(!places.length)caption(root,'No coordinate-verified places located in Japan for this name. Try a more specific Japanese place name.');
+}
+function openPlace(p){
+ const host=$('placeDetail');host.replaceChildren();show('placeDetail');
+ append(host,'h3','🗾 '+placeName(p.item,p.search));
+ const ja=p.item.labels?.ja?.value||'',en=p.item.labels?.en?.value||'';
+ if(ja)dl(host,'日本語',ja);if(en)dl(host,'English',en);
+ dl(host,'Latitude',p.coord.lat.toFixed(6));dl(host,'Longitude',p.coord.lon.toFixed(6));
+ readText(host,placeDescription(p.item,p.search),'en','Place description',true);
+ append(host,'p','This is a real coordinate-verified place in Japan, not an unrelated name match. Map is shown inside NextStep.','dict-muted');
+ const map=$('placeMap');map.replaceChildren();show('placeMap');
+ const {lat,lon}=p.coord;
+ const span=0.025,bbox=[lon-span,lat-span,lon+span,lat+span].join(',');
+ const u=new URL('https://www.openstreetmap.org/export/embed.html');u.search=new URLSearchParams({bbox,layer:'mapnik',marker:lat+','+lon}).toString();
+ const frame=node('iframe');frame.src=u.href;frame.title='Map of '+placeName(p.item,p.search)+' in Japan';
+ frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.setAttribute('allowfullscreen','');
+ map.append(frame,append(document.createDocumentFragment(),'small','Map © OpenStreetMap contributors','dict-muted'));
+ host.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('placeForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const q=$('placeQuery').value.trim().slice(0,70);
+ if(!q)return;const turn=++state.placeSeq;
+ announce('placeStatus','Finding actual Japanese locations and checking country/coordinates…');
+ state.places=[];$('places').replaceChildren();show('placeDetail',false);show('placeMap',false);
+ try{
+  const preferred=current().replace('-CN','');
+  const codes=uniq([preferred,looksJapanese(q)?'ja':'en','ja','en']).slice(0,4);
+  const results=await Promise.allSettled(codes.map(language=>api(wikiURL({
+   action:'wbsearchentities',type:'item',search:q,language,uselang:language,limit:'20'
+  }),12000)));
+  if(turn!==state.placeSeq)return;
+  // If the user searched in a non-English language, try a best-effort English
+  // discovery query inside this app, never a redirect to another dictionary.
+  if(!results.some(x=>x.status==='fulfilled'&&arr(x.value.search).length)&&
+     !looksJapanese(q)&&translator?.requestTranslation&&current()!=='en'){
+    try{
+      const english=await translator.requestTranslation(q,current(),'en');
+      if(turn===state.placeSeq&&english&&english.toLowerCase()!==q.toLowerCase()){
+        results.push({status:'fulfilled',value:await api(wikiURL({
+          action:'wbsearchentities',type:'item',search:String(english).slice(0,70),
+          language:'en',uselang:'en',limit:'20'}),12000)});
+      }
+    }catch{}
+  }
+  const candidates=uniq(results.flatMap(x=>x.status==='fulfilled'?arr(x.value.search):[])
+   .map(x=>x.id)).slice(0,35);
+  const searches=new Map(results.flatMap(x=>x.status==='fulfilled'?arr(x.value.search):[])
+   .filter(x=>x?.id).map(x=>[x.id,x]));
+  let found=[];
+  if(candidates.length){
+   const entities=await enrichWikidata(candidates);
+   if(turn!==state.placeSeq)return;
+   for(const id of candidates){
+    const item=entities[id],coord=point(item);
+    if(!coord||!await verifyCountry(entities,id))continue;
+    found.push({id,item,coord,search:searches.get(id)||{}});
+   }
+  }
+  const query=q.toLowerCase();
+  found.sort((a,b)=>{
+   const score=p=>[p.search.label,p.item.labels?.en?.value,p.item.labels?.ja?.value]
+    .some(s=>String(s||'').toLowerCase()===query)?0:1;
+   return score(a)-score(b);
+  });
+  state.places=found.slice(0,12);
+  renderPlaces(state.places);
+  announce('placeStatus',state.places.length+
+    ' verified Japan location result(s). Unverified names and places outside Japan were excluded.');
+ }catch(e){
+  if(turn!==state.placeSeq)return;
+  announce('placeStatus','Place provider unavailable. Please try again online or enter a more specific Japanese location.');
+ }
+});
+const param=new URLSearchParams(location.search).get('q');
+if(param)lookup(param.slice(0,80));
 })();
