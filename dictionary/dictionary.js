@@ -8,7 +8,7 @@ const $=id=>document.getElementById(id),langs=window.NextStepLanguages,translato
 const select=$('dictLang');
 if(langs?.fill)langs.fill(select,langs.get('ne'));
 else {for(const [k,v] of Object.entries({ne:'नेपाली',en:'English',ja:'日本語'}))select.add(new Option(v,k));select.value='ne';}
-const state={all:[],load:null,query:'',seq:0,words:[],examples:[],candidateMatches:[],candidateLimit:20,worker:null,ready:false,strokes:[],activeStroke:[],drawing:false,placeSeq:0,places:[],notes:{}};
+const state={all:[],load:null,query:'',seq:0,words:[],examples:[],candidateMatches:[],candidateLimit:20,worker:null,ready:false,strokes:[],activeStroke:[],drawing:false,placeSeq:0,placeQuery:'',places:[],notes:{}};
 try{state.notes=JSON.parse(localStorage.getItem('nextstep-dictionary-private-notes-v1')||'{}')||{}}catch{}
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text??'');if(cls)n.className=cls;return n;};
 const append=(host,tag,text,cls)=>{const n=node(tag,text,cls);host.append(n);return n;};
@@ -577,6 +577,7 @@ function placeName(obj,search){
 function placeDescription(obj,search){return obj.descriptions?.en?.value||search?.description||'No verified description provided.';}
 function renderPlaces(places){
  const root=$('places');root.replaceChildren();
+ append(root,'h3','Results for: '+(state.placeQuery||'Japanese location')+' · '+places.length+' verified location(s)');
  const detail=$('placeDetail');detail.replaceChildren();show('placeDetail',false);show('placeMap',false);
  for(const p of places){
   const box=append(root,'article',undefined,'dict-result');
@@ -656,7 +657,7 @@ async function searchJapanesePlacesOSM(q){
 $('placeForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const q=$('placeQuery').value.trim().slice(0,70);
- if(!q)return;const turn=++state.placeSeq;
+ if(!q)return;state.placeQuery=q;const turn=++state.placeSeq;
  announce('placeStatus','Finding actual Japanese locations and checking country/coordinates…');
  state.places=[];$('places').replaceChildren();show('placeDetail',false);show('placeMap',false);
  try{
@@ -690,7 +691,18 @@ $('placeForm').addEventListener('submit',async e=>{
    for(const id of candidates){
     const item=entities[id],coord=point(item);
     if(!coord||!await verifyCountry(entities,id))continue;
-    found.push({id,item,coord,search:searches.get(id)||{}});
+    const normalizedText=s=>String(s||'').toLowerCase()
+      .normalize('NFKC').replace(/[\s‐‑–—-]+/g,'');
+    const expected=normalizedText(q);
+    const searchResult=searches.get(id)||{};
+    const possible=[
+      searchResult.label,searchResult.match?.text,
+      item.labels?.en?.value,item.labels?.ja?.value,
+      ...arr(item.aliases?.en).map(x=>x.value),
+      ...arr(item.aliases?.ja).map(x=>x.value)
+    ];
+    if(!possible.some(name=>normalizedText(name).includes(expected)))continue;
+    found.push({id,item,coord,search:searchResult});
    }
   }
   if(!found.length && turn===state.placeSeq){
