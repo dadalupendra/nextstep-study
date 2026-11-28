@@ -2,6 +2,11 @@
 (function () {
   "use strict";
   if (!document.body || /\/feedback\/(?:admin\/)?$/.test(location.pathname)) return;
+  // A stale cached homepage may still include this script: never add floating
+  // Feedback/Facebook buttons to Home. Keep existing book/feedback routes intact.
+  const scriptRoot = document.currentScript ? new URL("../", document.currentScript.src) : null;
+  if (scriptRoot && (location.pathname === scriptRoot.pathname ||
+      location.pathname === scriptRoot.pathname + "index.html")) return;
   const script = document.currentScript;
   const root = script ? new URL("../", script.src) : new URL("../", location.href);
   const facebook = "https://www.facebook.com/share/1HTRs8SwmG/?mibextid=wwXIfr";
