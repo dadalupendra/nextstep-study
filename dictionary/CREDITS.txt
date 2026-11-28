@@ -22,7 +22,7 @@ NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
    for original source, license, and dataset attribution.
    It covers many shared Chinese/Japanese characters, not every Japanese kanji,
    and may be wrong for uncommon Japanese-only characters.
-   External WASM hosting is not pinned or integrity-verified in this prototype;
+   External WASM hosting uses pinned source commit 01f90c3ab99a8fadf0696c28e5eb097223c500db but is not independently integrity-audited;
    verify and vendor dependencies before security-sensitive production builds.
 
 5. Optional explanations in other languages use NextStep Study's existing
