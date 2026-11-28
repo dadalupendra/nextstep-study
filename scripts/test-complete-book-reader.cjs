@@ -26,8 +26,13 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert((await page.locator('#nsBookLanguage option').count())>=90,'Book should expose 90+ reader language selections');
    assert.equal(await page.locator('.ns-book-actions button').count(),3);
    assert.equal(await page.locator('body.ns-japanese-book').count(),1);
-   const style=await page.evaluate(()=>getComputedStyle(document.querySelector('.workarea')).borderTopStyle);
-   assert.notEqual(style,'none','Textbook layout needs book-like treatment');
+   const style=await page.evaluate(()=>{
+     const paper=document.querySelector('#itemsView');
+     const s=getComputedStyle(paper);
+     return {border:s.borderTopStyle,background:s.backgroundColor,lines:s.backgroundImage};
+   });
+   assert.notEqual(style.border,'none','The learning paper must have a visible notebook border');
+   assert(style.lines.includes('repeating-linear-gradient'),'The original book must show notebook ruling lines');
    console.log('PASS '+level+' direct Complete Books navigation without duplicate collection, textbook reader and language controls');
    await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=kanji',{waitUntil:'domcontentloaded'});
    await page.locator('#levels button', {hasText:level}).click();
