@@ -4,6 +4,10 @@
   if (!document.body || /\/feedback\/(?:admin\/)?$/.test(location.pathname)) return;
   const script = document.currentScript;
   const root = script ? new URL("../", script.src) : new URL("../", location.href);
+  // Keep book feedback intact but never recreate this dock on Home,
+  // including cached branch-published pages that still import this script.
+  const homePath = root.pathname.endsWith("/") ? root.pathname : root.pathname + "/";
+  if (location.pathname === homePath || location.pathname === homePath + "index.html") return;
   const facebook = "https://www.facebook.com/share/1HTRs8SwmG/?mibextid=wwXIfr";
   const dock = document.createElement("nav");
   dock.id = "ns-feedback-dock";
