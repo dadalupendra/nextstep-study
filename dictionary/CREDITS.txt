@@ -66,7 +66,7 @@ Open providers may be rate-limited or inaccessible when offline; results are bes
     coordinates with address.country_code=jp and Japan-range coordinates pass.
     Respect OSM Foundation Nominatim usage policy: no bulk scraping, no
     autocomplete and no repeated automatic polling. Source credits: OSM/ODbL.
-    Map is a sandboxed, non-interactive embedded OSM layer; in-app zoom buttons
+    Map is a sandboxed, non-clickable embedded OSM layer; in-app zoom buttons
     change the viewport without allowing clicks through to other websites.
 
 11. Source Japanese sentences on the current page are translatable on demand
