@@ -161,3 +161,30 @@
 
 /* Cached older Dictionary HTML: hide the redundant introduction even before refresh. */
 .dict-hero{display:none!important}
+
+/* Dictionary reading layout: the selected entry is visible before long search lists.
+   The full Kanji catalog follows the dictionary, never blocks results on a phone. */
+.dict-results{scroll-margin-top:85px}
+.dict-word-detail{scroll-margin-top:85px}
+.dict-word-detail[hidden]{display:none!important}
+.dict-word-detail h3{font:800 clamp(30px,5vw,48px)/1.4 "Noto Sans JP",sans-serif}
+.dict-sentence{background:#fff!important;border:0!important;border-bottom:1px solid #dbe3e9!important;border-radius:0!important;box-shadow:none;margin:0;padding:16px 7px}
+.dict-sentence .dict-speaker{float:none;margin-left:auto}
+.dict-sentence .dict-japanese-line{line-height:2;gap:2px}
+.dict-sentence .dict-japanese-line ruby{ruby-position:over}
+.dict-sentence .dict-japanese-line rt{font-size:12px;font-weight:500;color:#4d6391}
+.dict-sentence .dict-meaning{background:#fff!important;border:0!important;padding:2px 3px;margin:5px 0}
+.dict-sentence .dict-meaning strong{font-size:12px;color:#61718a!important}
+.dict-sentence .dict-muted{margin-top:5px}
+.dict-catalog{margin:16px 0;background:#fffdf7}
+.dict-empty{border:1px dashed #b0bcce;border-radius:14px;background:#fcfdff;padding:17px;color:#304762}
+.dict-empty p{margin:0 0 12px}
+.dict-quick-terms{display:flex;flex-wrap:wrap;gap:9px}
+.dict-quick-terms button{font:750 22px "Noto Sans JP",sans-serif;min-width:70px;background:#fff!important;border:1px solid #cbd9e9!important}
+@media(max-width:770px){
+ .dict-wrap{padding-top:10px}
+ .dict-columns{display:flex;flex-direction:column;gap:15px}
+ .dict-draw,.dict-results{width:100%}
+ .dict-search,.dict-draw,.dict-results{background-image:none;background:#fffefa}
+ .dict-examples,.dict-word-detail,.dict-related{background:#fff}
+}

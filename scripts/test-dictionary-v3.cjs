@@ -50,9 +50,18 @@ let browser;
 
  const base='http://127.0.0.1:8879/dictionary/';
  assert.equal((await page.goto(base,{waitUntil:'domcontentloaded'})).status(),200);
+ assert.equal(await page.getByText('No results yet.').count(),0,'Dictionary should not show a meaningless empty-state warning');
+ assert.equal(await page.locator('#results button[data-dict-example]').count(),3,'Quick real-term lookups must be available');
+ assert((await page.locator('#dictLang option').count())>=90,'All supported explanation languages must be selectable');
+ assert.equal(await page.locator('.dict-catalog').count(),1);
+ assert((await page.locator('.dict-catalog').evaluate(n=>n.compareDocumentPosition(document.querySelector('.dict-results')))) & Node.DOCUMENT_POSITION_PRECEDING, 'Kanji catalog must follow results rather than hide them');
  await page.locator('#query').fill('日');await page.locator('#searchForm button[type=submit]').click();
  await page.locator('#wordDetail h3').waitFor({state:'visible',timeout:60000});
  assert(await page.locator('#results article.dict-result').count()>0);
+ assert(await page.locator('#wordDetail').isVisible(),'Search opens selected definition before the list');
+ await page.locator('#dictLang').selectOption('ne');
+ assert.equal(await page.locator('#dictLang').inputValue(),'ne');
+ assert(await page.locator('#wordDetail').isVisible(),'Changing explanation language preserves selected Kanji');
  assert(await page.locator('#wordExamples h3').count()===1);
  assert.equal(await page.locator('#results a[href^="http"]').count(),0);
  console.log('PASS dictionary in-app real JLPT entries and example section');

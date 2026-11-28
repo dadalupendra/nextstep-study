@@ -159,20 +159,33 @@ function matchRank(row,q){
 function renderExample(ex,autoTranslate=false){
  const box=node('div',undefined,'dict-sentence');
  const ja=String(ex.ja||'').trim();if(!ja)return null;
- const line=append(box,'div',undefined,'dict-japanese-line');
- // Unicode-aware word segmentation: each visible clickable word opens the same dictionary.
- let tokens=[];
- if(typeof Intl?.Segmenter==='function'){
-  try{tokens=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(ja)].map(x=>({text:x.segment,word:x.isWordLike}));}catch{}
+ const line=append(box,'div',undefined,'dict-japanese-line');line.lang='ja';
+ // Preserve verified readings from JLPT source furigana instead of guessing them.
+ function textTokens(text){
+  let tokens=[];
+  if(typeof Intl?.Segmenter==='function'){
+   try{tokens=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(text)].map(x=>({text:x.segment,word:x.isWordLike}));}catch{}
+  }
+  if(!tokens.length)tokens=[{text,word:true}];
+  for(const t of tokens){
+   if(t.word&&looksJapanese(t.text)&&Array.from(t.text).length<25)
+    button(line,t.text,()=>lookup(t.text),'dict-token').lang='ja';
+   else append(line,'span',t.text).lang='ja';
+  }
  }
- if(!tokens.length)tokens=[{text:ja,word:true}];
- for(const t of tokens){
-  if(t.word&&looksJapanese(t.text)&&Array.from(t.text).length<25)
-   button(line,t.text,()=>lookup(t.text),'dict-token').lang='ja';
-  else append(line,'span',t.text).lang='ja';
- }
+ const tagged=String(ex.furigana||''),original=tagged.replace(/\{([^|{}]+)\|([^{}]+)\}/g,(_,kanji)=>kanji);
+ if(tagged.includes('{')&&original===ja){
+  const pattern=/\{([^|{}]+)\|([^{}]+)\}/g;let last=0,match;
+  while((match=pattern.exec(tagged))){
+   if(match.index>last)textTokens(tagged.slice(last,match.index));
+   const term=match[1],read=match[2],b=button(line,'',()=>lookup(term),'dict-token');
+   const ruby=node('ruby');ruby.append(node('span',term),node('rt',read));
+   b.append(ruby);b.lang='ja';b.title=term+' · '+read;last=pattern.lastIndex;
+  }
+  if(last<tagged.length)textTokens(tagged.slice(last));
+ }else textTokens(ja);
  speaker(box,ja);
- if(ex.en)readText(box,String(ex.en),'en','English',autoTranslate);
+ if(ex.en)readText(box,String(ex.en),'en','Meaning',autoTranslate);
  else if(current()!=='ja')readText(box,ja,'ja','Japanese original',autoTranslate);
  append(box,'small',ex.origin||'NextStep JLPT source','dict-muted');
  return box;
@@ -185,7 +198,7 @@ function sourceExamples(q,cap=240){
    const ja=typeof x==='string'?x:String(x?.ja||'');
    if(!ja||!ja.includes(str)||found.has(ja))continue;
    const en=typeof x==='object'?String(x.en||''):'';
-   found.set(ja,{ja,en,origin:'NextStep '+row.level+' '+row.type});
+   found.set(ja,{ja,en,furigana:typeof x==='object'?String(x.furigana||''):'',origin:'NextStep '+row.level+' '+row.type});
    if(found.size>=cap)return [...found.values()];
   }
  }
@@ -200,11 +213,12 @@ function relatedFromStudy(q){
 }
 function wordDetails(word,detail){
  const root=$('wordDetail');root.replaceChildren();show('wordDetail');
- append(root,'h3','📕 '+word+' · Complete Japanese Entry');
+ append(root,'h3',word+' · '+(detail?.read||detail?.reading||'読み方・意味'));
  const field=append(root,'div',undefined,'dict-actions');speaker(field,word);
  button(field,'✍️ Search again',()=>lookup(word));
  if(detail?.source)caption(root,detail.source);
  if(detail?.reading||detail?.read)dl(root,'読み方 / Reading',detail.reading||detail.read);
+ if(detail?.romaji)dl(root,'Romaji',detail.romaji);
  if(detail?.onn)dl(root,'音読み',detail.onn);
  if(detail?.kunn)dl(root,'訓読み',detail.kunn);
  if(detail?.strokes)dl(root,'画数 / Strokes',detail.strokes);
@@ -212,16 +226,18 @@ function wordDetails(word,detail){
  if(detail?.level)dl(root,'JLPT level',detail.level);
  if(detail?.formation)dl(root,'接続 / Formation',detail.formation);
  if(detail?.meaning)readText(root,detail.meaning,'en','Meaning / 意味',true);
+ if(!detail?.meaning&&!detail?.read&&!detail?.reading&&!detail?.onn?.length&&!detail?.kunn?.length)
+  caption(root,'No verified entry for this exact term yet. Try a Kanji from the suggestions or a more specific word.');
  if(detail?.ne&&current()==='ne')readText(root,detail.ne,'ne','नेपाली',false);
  localNotes(root,'word:'+word);
 }
 function drawExamples(q,examples,opts={}){
  const root=$('wordExamples');root.replaceChildren();show('wordExamples');
- append(root,'h3','💬 Japanese Example Sentences / 例文');
+ append(root,'h3','例文 · Example Sentences');
  const all=examples.filter(x=>x?.ja&&x.ja.includes(q));
  let count=0;
  function page(){
-  const chunk=all.slice(count,count+12);for(const [i,e] of chunk.entries()){const block=renderExample(e,count+i<4);if(block)root.append(block);}
+  const chunk=all.slice(count,count+12);for(const [i,e] of chunk.entries()){const block=renderExample(e,count+i<5);if(block)root.append(block);}
   count+=chunk.length;
   more.hidden=count>=all.length;more.textContent='More source sentences ('+Math.max(0,all.length-count)+' remaining)';
  }
@@ -298,6 +314,18 @@ function renderRelated(word,source,opts={}){
 async function lookup(raw,detail){
  const q=String(raw||'').trim().slice(0,80);if(!q)return;
  const seq=++state.seq;state.query=q;$('query').value=q;
+ let localDone=false,localDetail=detail||null,remoteDetail=null;
+ // KanjiAPI can return a real Kanji entry while the much larger study books are loading.
+ // A failed provider must not erase a valid offline or local JLPT match.
+ if(isSingle(q))api('https://kanjiapi.dev/v1/kanji/'+encodeURIComponent(q),10500).then(result=>{
+  if(seq!==state.seq||!result||result.kanji&&result.kanji!==q)return;
+  remoteDetail={onn:arr(result.on_readings),kunn:arr(result.kun_readings),
+   strokes:result.stroke_count,level:result.jlpt?'N'+result.jlpt:undefined,
+   meaning:arr(result.meanings).join('; '),source:'KANJIDIC2 via KanjiAPI'};
+  wordDetails(q,{...localDetail,...remoteDetail});
+  if(!localDone)announce('status','Kanji found. Loading related JLPT words and example sentences…');
+ }).catch(()=>{});
+
  const url=new URL(location.href);url.searchParams.set('q',q);history.replaceState(null,'',url.pathname+url.search);
  $('results').replaceChildren(append(document.createDocumentFragment(),'p','⏳ Searching study records…'));
  show('wordExamples',false);show('wordRelated',false);show('wordDetail',false);
@@ -332,29 +360,23 @@ async function lookup(raw,detail){
    if(definition(item))readText(box,definition(item),'en','Meaning / 意味',false);
    if(item.meaning_ne&&current()==='ne')readText(box,item.meaning_ne,'ne','नेपाली',false);
    button(box,'📖 Examples · Related words',()=>lookup(japanese(item),{
-    meaning:definition(item),reading:item.reading,onn:arr(item.onyomi),kunn:arr(item.kunyomi),
+    meaning:definition(item),reading:item.reading,romaji:item.romaji,onn:arr(item.onyomi),kunn:arr(item.kunyomi),
     strokes:item.strokes,radical:item.radical,formation:item.formation,level:row.levels.join(', '),
     ne:item.meaning_ne,source:'NextStep '+row.levels.join('/')+' '+row.type,
    }));
   }
-  if(hits.length>cards.length)caption(root,'Showing '+cards.length+' of '+hits.length+' matches. Narrow your query to see additional entries.');
+  if(hits.length>cards.length)caption(root,'Showing the first '+cards.length+' of '+hits.length+' matches.');
+  if(!hits.length)caption(root,'No matching JLPT book records for this exact term. The Kanji and online dictionary details above may still be available.');
   const exact=hits.find(r=>japanese(r.value)===q);
   let data=detail|| (exact?{meaning:definition(exact.value),read:exact.value.reading,
-    onn:arr(exact.value.onyomi),kunn:arr(exact.value.kunyomi),strokes:exact.value.strokes,
+    romaji:exact.value.romaji,onn:arr(exact.value.onyomi),kunn:arr(exact.value.kunyomi),strokes:exact.value.strokes,
     radical:exact.value.radical,formation:exact.value.formation,
     level:exact.levels.join(' · '),source:'NextStep '+exact.levels.join('/'),ne:exact.value.meaning_ne}:null);
-  if(isSingle(q)){
-   try{
-    const apiResult=await api('https://kanjiapi.dev/v1/kanji/'+encodeURIComponent(q));
-    if(seq!==state.seq)return;
-    data={...data,...{
-     onn:arr(apiResult.on_readings),kunn:arr(apiResult.kun_readings),
-     strokes:apiResult.stroke_count,level:apiResult.jlpt?'N'+apiResult.jlpt:(data?.level||'Not listed'),
-     meaning:arr(apiResult.meanings).join('; ')||data?.meaning||'',source:'KANJIDIC2 via KanjiAPI + original NextStep JLPT material'}};
-   }catch{}
-  }
   if(seq!==state.seq)return;
-  wordDetails(q,data);
+  localDetail=data;
+  wordDetails(q,{...data,...remoteDetail,meaning:remoteDetail?.meaning||data?.meaning,
+   read:data?.read||data?.reading,source:data?.source||remoteDetail?.source});
+  localDone=true;
   const samples=sourceExamples(q);
   drawExamples(q,samples,{online:looksJapanese(q)});
   renderRelated(q,relatedFromStudy(q),{online:true});
@@ -366,7 +388,11 @@ async function lookup(raw,detail){
  }
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();lookup($('query').value);});
-$('clearSearch').onclick=()=>{$('query').value='';$('results').replaceChildren(append(document.createDocumentFragment(),'p','Search or draw a Kanji.'));['wordDetail','wordExamples','wordRelated'].forEach(id=>show(id,false));state.query='';announce('status','Search cleared.');};
+$('results').addEventListener('click',event=>{
+ const example=event.target.closest('[data-dict-example]');
+ if(example){$('dictType').value='all';lookup(example.dataset.dictExample);}
+});
+$('clearSearch').onclick=()=>{$('query').value='';$('results').replaceChildren(append(document.createDocumentFragment(),'p','Search or draw a Kanji to see meaning, reading and examples.'));['wordDetail','wordExamples','wordRelated'].forEach(id=>show(id,false));state.query='';announce('status','Search cleared.');};
 $('dictSpeak').onclick=()=>{const q=$('query').value.trim();if(q)speaker(document.createDocumentFragment(),q);if(q&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='ja-JP';speechSynthesis.speak(u);}};
 select.addEventListener('change',()=>{
  langs?.set?.(current());
@@ -429,7 +455,7 @@ function paintCatalog(reset=true){
  const end=Math.min(matching.length,catalogState.shown+72);
  for(let i=catalogState.shown;i<end;i++){
   const item=matching[i],k=item.character;
-  const b=button(root,k,()=>lookup(k),'dict-candidate');
+  const b=button(root,k,()=>{$('dictType').value='all';lookup(k);},'dict-candidate');
   b.lang='ja';b.title='Look up '+k+' ('+item.levels.join('/')+
     ', '+(item.value.strokes||'?')+' strokes)';
   b.setAttribute('aria-label',b.title);
@@ -495,7 +521,7 @@ function drawCandidates(){
  const root=$('candidates');root.replaceChildren();
  const all=state.candidateMatches;
  for(const c of all.slice(0,state.candidateLimit)){
-  button(root,c,()=>lookup(c),'dict-candidate');
+  button(root,c,()=>{$('dictType').value='all';lookup(c);},'dict-candidate');
  }
  show('moreCandidates',all.length>state.candidateLimit);
  $('moreCandidates').textContent='Show more possible Kanji ('+(all.length-state.candidateLimit)+' remaining)';

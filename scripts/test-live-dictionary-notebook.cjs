@@ -31,6 +31,8 @@ let browser;
  assert.equal(await page.locator('#kanjiCanvas').count(),1,'Hand-drawn Kanji canvas missing');
  assert.equal(await page.locator('.dict-hero').count(),0,'Redundant dictionary introduction must stay removed');
  assert.equal(await page.locator('#searchTitle').count(),1,'Dictionary needs one clear search title');
+ assert.equal(await page.getByText('No results yet.').count(),0,'Do not display confusing empty-results text before a search');
+ assert.equal(await page.locator('#results button[data-dict-example]').count(),3,'Tappable sample Kanji should guide first search');
  const dictionaryCSS=await page.evaluate(()=>{
   const root=document.querySelector('.dict-search');
   return {background:getComputedStyle(root).backgroundColor,color:getComputedStyle(root).color,link:[...document.styleSheets].map(x=>x.href).filter(Boolean)};
