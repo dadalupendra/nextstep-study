@@ -10,13 +10,10 @@
 </head><body>
 <header class="dict-head"><a href="../" aria-label="NextStep Home">📚 NextStep <span>Study</span></a><a class="dict-pill" href="../mobile-app/learn.html">📖 JLPT Library</a></header>
 <main class="dict-wrap">
-<section class="dict-hero"><p class="eyebrow">日本語辞典 · Japanese Dictionary</p><h1>✍️ Japanese Dictionary</h1>
-<p>Kanji को उच्चारण नथाहा भए पनि लेख्नुहोस्। JLPT N5–N1 का Kanji, शब्द र Grammar को अर्थ छानिएको भाषामा हेर्नुहोस्।</p>
-<p class="dict-hint">All results open inside NextStep. Kanji writing is approximate; choose the correct candidate. Real examples and places depend on available verified sources.</p></section>
 <section class="dict-search" aria-labelledby="searchTitle">
-<h2 id="searchTitle">🔎 Search Kanji · Word · Reading · Meaning</h2>
+<h1 id="searchTitle">🔎 Japanese Dictionary · 検索</h1>
 <form id="searchForm">
-<label for="query">Search Japanese, ひらがな, カタカナ, English meaning or romaji</label>
+<label for="query">Kanji, word or meaning</label>
 <div class="dict-search-row"><input id="query" type="search" autocomplete="off" maxlength="80" placeholder="例: 学校・ねこ・study・猫・しんじゅく" required>
 <button type="submit">🔍 Search</button></div></form>
 <div class="dict-search-row dict-langs">
@@ -25,24 +22,22 @@
 <button type="button" id="dictSpeak">🔊 Hear pronunciation</button>
 </div>
 <div class="dict-search-row"><label for="dictType">Result type</label><select id="dictType"><option value="all">All Japanese results</option><option value="kanji">Kanji</option><option value="vocab">Words</option><option value="grammar">Grammar</option></select><button type="button" id="clearSearch">✕ Clear</button></div>
-<p id="status" role="status" aria-live="polite">Search Japanese words, readings, meanings or another selected language; everything opens here.</p>
+<p id="status" role="status" aria-live="polite">Enter a word or Kanji to search.</p>
 </section>
 <div class="dict-columns">
 <section class="dict-draw" aria-labelledby="drawTitle">
 <h2 id="drawTitle">✍️ Draw Kanji · 手書き</h2>
-<p>आफूलाई थाहा नभएको Kanji यहाँ औँला वा माउसले लेख्नुहोस्। एकपटकमा एउटा अक्षर कोर्नुहोस्।</p>
+<p>Draw one Kanji.</p>
 <canvas id="kanjiCanvas" width="330" height="330" aria-label="Draw one kanji by hand with mouse, touch or stylus."></canvas>
 <div class="dict-actions">
 <button id="undoStroke" type="button">↶ Undo</button><button id="clearCanvas" type="button">🧹 Clear</button>
 <button id="recognize" type="button">✨ Find Kanji</button>
 </div>
-<p class="dict-hint">Draw one character at a time. Multiple best-match candidates are shown (not every possible character). Choose one to see its readings, compounds, example sentences and translations here.</p>
 <p id="drawStatus" role="status" aria-live="polite">Draw a character, then select Find Kanji.</p>
 <div id="candidates" class="dict-candidates" aria-label="Recognized candidate kanji"></div>
 <button type="button" id="moreCandidates" hidden>Show more possible characters</button>
 <section class="dict-catalog" aria-labelledby="catalogTitle">
-<h3 id="catalogTitle">📚 Browse Kanji without knowing its reading</h3>
-<p class="dict-hint">The handwritten character may not appear in the guesses. Browse every Kanji in the existing N5–N1 collection by JLPT level, stroke count or radical, and tap the correct shape.</p>
+<h3 id="catalogTitle">📚 Kanji List</h3>
 <div class="dict-catalog-filters">
 <label for="catalogLevel">JLPT level</label>
 <select id="catalogLevel"><option value="all">All N5–N1</option><option value="N5">N5</option><option value="N4">N4</option><option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option></select>
@@ -60,7 +55,7 @@
 </section>
 <section class="dict-results" aria-labelledby="resultsTitle">
 <h2 id="resultsTitle">📖 Dictionary Results</h2>
-<div id="results" class="dict-result-list" aria-live="polite"><p>Search or draw a Japanese character to see its real meanings and related material.</p></div>
+<div id="results" class="dict-result-list" aria-live="polite"><p>No results yet.</p></div>
 <section id="wordDetail" class="dict-word-detail" aria-label="Selected Japanese word details" hidden></section>
 <section id="wordExamples" class="dict-examples" aria-label="Example sentences for selected Japanese word" hidden></section>
 <section id="wordRelated" class="dict-related" aria-label="Related Japanese words" hidden></section>
@@ -68,7 +63,6 @@
 </div>
 <section class="dict-places" aria-labelledby="placesTitle">
 <h2 id="placesTitle">🗾 Find Real Places in Japan</h2>
-<p>Search Japanese or other-language place names. Only results with Japanese location evidence and real coordinates are shown. Details and map open here — no other website opens. Place coverage is not complete.</p>
 <form id="placeForm" class="dict-search-row"><label for="placeQuery">Japan location / place name</label>
 <input id="placeQuery" type="search" maxlength="70" required placeholder="京都・新宿・Tokyo・日光東照宮">
 <button type="submit">🗾 Find</button></form>
@@ -76,9 +70,9 @@
 <div id="places" class="dict-result-list"></div>
 <section id="placeDetail" class="dict-place-detail" hidden aria-label="Verified Japan location details"></section>
 <div id="placeMap" class="dict-map" hidden></div>
-<p class="dict-hint">Location data: Wikidata contributors (CC0). Map: © OpenStreetMap contributors. External providers supply data inside the app; location accuracy varies.</p>
+<p class="dict-hint">Map © OpenStreetMap contributors · Location data: Wikidata (CC0)</p>
 </section>
-<section class="dict-footer"><p>Sources: existing NextStep N1–N5 open learning data; online KanjiAPI (KANJIDIC/JMdict); verified Japanese location search and volunteer handwriting recognition; example sentences sourced from existing JLPT lessons and optional Tatoeba. Third-party definitions may be incomplete. Never send private data as a dictionary query.</p>
+<section class="dict-footer"><p>Sources: NextStep JLPT, KanjiAPI, JMdict, Wikidata, Tatoeba. See <a href="CREDITS.txt">sources & licenses</a>.</p>
 <p><a href="../">← Home</a> · <a href="../mobile-app/learn.html">JLPT Library</a> · <a href="../privacy/">Privacy</a> · <a href="CREDITS.txt">Data and license notes</a></p></section>
 </main>
 <script defer src="../mobile-app/shared-languages.js"></script>

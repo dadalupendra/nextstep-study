@@ -89,7 +89,6 @@ async function jotobaWordSearch(q,seq){
   const root=$('results'),items=arr(data.words);
   if(!items.length)return;
   const header=append(root,'h3','📗 More JMdict word matches in NextStep');
-  append(root,'p','Additional Japanese source words from Jotoba/EDRDG; open them here, not at another site.','dict-muted');
   const seen=new Set([...root.querySelectorAll('.dict-entry-word')].map(x=>x.textContent));
   let count=0;
   for(const obj of items.slice(0,35)){
@@ -219,7 +218,6 @@ function wordDetails(word,detail){
 function drawExamples(q,examples,opts={}){
  const root=$('wordExamples');root.replaceChildren();show('wordExamples');
  append(root,'h3','💬 Japanese Example Sentences / 例文');
- caption(root,'Real source sentences containing 「'+q+'」. Tap any Japanese word to open its entry inside NextStep. Translate each sentence to your chosen language.');
  const all=examples.filter(x=>x?.ja&&x.ja.includes(q));
  let count=0;
  function page(){
