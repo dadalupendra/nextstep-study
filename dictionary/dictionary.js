@@ -70,6 +70,45 @@ async function api(url,ms=11000){
   if(!r.ok)throw Error('HTTP '+r.status);return await r.json();}
  finally{clearTimeout(timer);}
 }
+/* Broader Japanese/English/romaji dictionary search. Jotoba exposes a free,
+ * rate-limited JMdict API; it is an optional provider, never a redirect.
+ * A blocked CORS request or outage must never hide local JLPT results. */
+const JOTOBA_LANG={en:'English',es:'Spanish',de:'German',fr:'French',
+ ru:'Russian',sv:'Swedish',nl:'Dutch',hu:'Hungarian',sl:'Slovenian'};
+async function jotobaWordSearch(q,seq){
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),13000);
+ try{
+  const response=await fetch('https://jotoba.de/api/search/words',{
+    method:'POST',mode:'cors',credentials:'omit',signal:ctl.signal,
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query:q,language:JOTOBA_LANG[current()]||'English'})
+  });
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const data=await response.json();
+  if(seq!==state.seq)return;
+  const root=$('results'),items=arr(data.words);
+  if(!items.length)return;
+  const header=append(root,'h3','📗 More JMdict word matches in NextStep');
+  append(root,'p','Additional Japanese source words from Jotoba/EDRDG; open them here, not at another site.','dict-muted');
+  const seen=new Set([...root.querySelectorAll('.dict-entry-word')].map(x=>x.textContent));
+  let count=0;
+  for(const obj of items.slice(0,35)){
+   const word=String(obj?.reading?.kanji||obj?.reading?.kana||'').trim();
+   if(!word||seen.has(word))continue;seen.add(word);count++;
+   const reading=String(obj?.reading?.kana||'');
+   const meaning=arr(obj.senses).flatMap(s=>arr(s.glosses)).slice(0,8).join('; ');
+   const section=append(root,'article',undefined,'dict-result');
+   const heading=append(section,'div',undefined,'dict-result-heading');
+   button(heading,word,()=>lookup(word,{meaning,read:reading,source:'JMdict via Jotoba'}),'dict-entry-word');
+   speaker(heading,word);
+   if(reading)dl(section,'読み方',reading);
+   if(meaning)readText(section,meaning,'en','Source meaning',false);
+  }
+  if(!count){header.remove();}else announce('status',String($('status').textContent)+' +'+count+' JMdict matches');
+ }catch{
+  // Local results remain unchanged if this optional provider is blocked.
+ }finally{clearTimeout(timer);}
+}
 function dedupe(rows){
  const m=new Map();
  for(const row of rows){
@@ -313,6 +352,7 @@ async function lookup(raw,detail){
   drawExamples(q,samples,{online:looksJapanese(q)});
   renderRelated(q,relatedFromStudy(q),{online:true});
   announce('status',hits.length+' matching records; '+samples.length+' existing source sentences available. Open any word here. Online sources may add more.');
+  jotobaWordSearch(q,seq).catch(()=>{});
   $('wordDetail').scrollIntoView({behavior:'smooth',block:'start'});
  }catch{
   if(seq===state.seq)announce('status','Source data unavailable. Check internet and try again; no invented entries will be displayed.');
