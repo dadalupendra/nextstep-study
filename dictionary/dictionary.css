@@ -1,0 +1,24 @@
+:root{--dict-ink:#203148;--dict-paper:#fffdf6;--dict-line:#dfd6c3;--dict-blue:#30577f}
+*{box-sizing:border-box}body{margin:0;background:#fff9ef;color:var(--dict-ink);font:16px/1.7 Poppins,"Noto Sans JP","Noto Sans Devanagari",system-ui,sans-serif}
+.dict-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px clamp(14px,4vw,36px);background:#fffdf7;border-bottom:1px solid var(--dict-line)}
+.dict-head a{color:#253c65;text-decoration:none;font-weight:800}.dict-head a span{color:#4338ca}.dict-head .dict-pill{padding:10px 15px;border-radius:14px;background:#f0e7cc;border:1px solid #dfceaa;min-height:44px}
+.dict-wrap{max-width:1250px;margin:0 auto;padding:16px clamp(12px,3vw,25px) 75px}
+.dict-hero,.dict-search,.dict-draw,.dict-results,.dict-places,.dict-footer{background:#fffdf6;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#c2d6e544 32px,transparent 33px);border:1px solid var(--dict-line);border-left:4px solid #e7b0b0;box-shadow:0 8px 25px #302c3010;border-radius:17px;padding:clamp(17px,3vw,25px);margin:13px 0}
+.dict-hero{border-left-color:#c4b2ec}.dict-hero .eyebrow{color:#30577f;font-size:13px}.dict-wrap h1,.dict-wrap h2{font-family:Yomogi,Kalam,"Noto Sans JP",sans-serif;color:#243d59;line-height:1.55}.dict-wrap h1{font-size:clamp(30px,6vw,44px);margin:4px 0}.dict-wrap h2{font-size:clamp(20px,3.5vw,28px);margin:0 0 10px}
+.dict-wrap p{margin:6px 0 13px;overflow-wrap:anywhere}.dict-hint,.dict-footer{font-size:13px;color:#526276}
+.dict-search-row,.dict-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:10px 0}.dict-search-row input{flex:1 1 280px;min-width:0}
+.dict-wrap :is(input,select){font:inherit;min-height:46px;padding:10px 13px;border:1.5px solid #b1b8c5;background:#fff;color:#21354f;border-radius:12px}
+.dict-wrap button{font:700 14px/1.4 Poppins,system-ui,sans-serif;cursor:pointer;min-height:46px;padding:10px 14px;color:#22354c;background:#f1e7cb;border:1.5px solid #d7c598;border-radius:12px}
+.dict-wrap button[type=submit],#recognize{background:#4338ca;color:white;border-color:#4338ca}
+.dict-wrap button:disabled{opacity:.55;cursor:not-allowed}
+.dict-wrap a,.dict-wrap button{touch-action:manipulation}.dict-wrap :is(a,button,input,select):focus-visible{outline:3px solid #3e4fbc;outline-offset:2px}
+.dict-langs{gap:13px}.dict-langs label{font-weight:700}
+.dict-columns{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:15px}
+.dict-draw,.dict-results{margin:0;align-self:start}.dict-draw canvas{display:block;width:min(100%,330px);height:auto;aspect-ratio:1;border-radius:13px;border:2px solid #bbacb0;background:#fffefa;touch-action:none;box-shadow:0 3px 14px #233b4812}
+.dict-candidates{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dict-candidates button{font:700 31px/1.3 "Noto Sans JP",sans-serif;min-width:58px}
+.dict-result-list{display:grid;gap:10px}.dict-result{background:#fffdf9;border:1px solid #dfd9cc;border-radius:13px;padding:14px 15px;word-break:break-word}.dict-result h3{font-size:clamp(23px,4vw,32px);margin:0;color:#253a58;font-family:Yomogi,"Noto Sans JP",sans-serif}.dict-result .meta{color:#57647a;font-size:13px}.dict-result .jp{font-size:1.15em}.dict-result dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:9px 0}.dict-result dt{color:#3d526f;font-weight:800}.dict-result dd{margin:0}.dict-result .meaning{margin:10px 0;background:#fcf6e6;padding:10px;border-radius:8px;border-left:3px solid #e9b574}
+.dict-result button{padding:6px 11px;min-height:44px}.dict-result .tags{display:flex;flex-wrap:wrap;gap:5px}.dict-result .tag{padding:3px 7px;font-size:12px;border-radius:8px;background:#e6eefb;color:#304768}
+.dict-result a{display:inline-flex;padding:8px 2px;color:#344c9f}.dict-result .loading{color:#5a6976;font-size:14px}.dict-result .meaning-translation{white-space:pre-wrap}.dict-result .book-examples{margin:8px 0;border-left:3px solid #a1c4d7;padding-left:9px}.dict-result .book-examples p{margin:4px 0}.dict-places{margin-top:15px}
+@media(max-width:770px){.dict-columns{grid-template-columns:minmax(0,1fr)}.dict-draw canvas{margin:auto}.dict-actions{justify-content:center}.dict-head{padding:12px 14px}.dict-wrap{padding:8px 10px 65px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{.dict-head,.dict-actions,#placeForm,.ns-study-toolbar{display:none!important}.dict-result,.dict-draw{break-inside:avoid}}

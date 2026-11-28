@@ -1,0 +1,33 @@
+NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
+
+1. NextStep original JLPT data: N1–N5/data/kanji.json, vocab.json, grammar.json.
+   Existing licenses and THIRD-PARTY-NOTICE.txt files in each level directory continue to apply.
+   The dictionary loads those files; it does NOT reproduce a second dictionary dataset.
+
+2. Online single-Kanji/compounds: https://kanjiapi.dev
+   Public KANJIDIC2 / JMdict-backed API. Japanese and English data are source-backed;
+   English source definitions may be incomplete, and translations may be approximate.
+   The app only fetches dictionary details for requested characters.
+
+3. Online place/name/topic search: Wikidata search API (https://www.wikidata.org)
+   Returned items are identifiers and descriptions, NOT proof that every record is
+   a geographic location, nor a complete geographic list of Japan. User must verify.
+   Wikidata's structured data is under CC0 (Wikidata community policies apply).
+
+4. Optional handwritten kanji recognition: gugray/hanzi_lookup,
+   https://github.com/gugray/hanzi_lookup , GNU LGPL-3.0 license.
+   Optional JS/WASM is loaded from jsDelivr when user explicitly presses
+   Find Kanji. Template data is based on Make Me a Hanzi and is subject to
+   the Arphic Public License. See https://github.com/gugray/hanzi_lookup
+   for original source, license, and dataset attribution.
+   It covers many shared Chinese/Japanese characters, not every Japanese kanji,
+   and may be wrong for uncommon Japanese-only characters.
+   External WASM hosting uses pinned source commit 01f90c3ab99a8fadf0696c28e5eb097223c500db but is not independently integrity-audited;
+   verify and vendor dependencies before security-sensitive production builds.
+
+5. Optional explanations in other languages use NextStep Study's existing
+   MyMemory-based translation code. It requires network and external providers;
+   the original Japanese and English definitions are authoritative.
+   Never send confidential text to third-party dictionary/translation services.
+
+No data is fabricated to fill a dictionary gap. Missing entries remain missing.
