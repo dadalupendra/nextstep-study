@@ -11,6 +11,7 @@ on:
       - 'nextstep-navigation.js'
       - 'dictionary/**'
       - 'scripts/test-notebook-dictionary.cjs'
+      - 'scripts/test-live-dictionary-notebook.cjs'
       - 'scripts/test-direct-theme.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
@@ -239,6 +240,11 @@ jobs:
 
       - name: Install browser testing dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+
+      - name: Prove Dictionary loads and Japanese notebook is readable in Chromium
+        run: |
+          node --check scripts/test-live-dictionary-notebook.cjs
+          node scripts/test-live-dictionary-notebook.cjs public-site
 
       - name: Check independent N5–N2 kanji vocabulary master books on mobile
         run: node scripts/test-master-books.cjs public-site
