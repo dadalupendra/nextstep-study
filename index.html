@@ -87,8 +87,8 @@ function renderLearner(){
   grammar:'./mobile-app/learn.html?level='+level+'&section=grammar',
   reading:'./mobile-app/learn.html?level='+level+'&section=reading',
   listening:'./mobile-app/learn.html?level='+level+'&section=listening',
-  papers:'./exams/?level='+level,daily:'./daily/?level='+level};
- const labels={kanji:'🧊 Kanji',vocab:'📘 Vocabulary',grammar:'📝 Grammar',reading:'📖 Reading',listening:'🎧 Listening',papers:'⏱ Exams',daily:'🧠 Daily Cards'};
+  papers:'./exams/?level='+level};
+ const labels={kanji:'🧊 Kanji',vocab:'📘 Vocabulary',grammar:'📝 Grammar',reading:'📖 Reading',listening:'🎧 Listening',papers:'⏱ Exams'};
  for(const goal of new Set(prefs.goals||[])){
   if(!paths[goal])continue;
   const link=document.createElement('a');link.href=paths[goal];link.textContent=labels[goal];nav.append(link)
