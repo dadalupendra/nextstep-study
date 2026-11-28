@@ -122,3 +122,25 @@ section.toolbar button,section.toolbar select{min-height:44px;touch-action:manip
 @media print{
  :host,#app,#app .paper,#app .paper .example{background:#fff!important;color:#111!important;box-shadow:none!important}
 }
+
+/* Paper notebook variant inside N3 Shadow DOM (global stylesheet cannot pierce shadow).
+   Keep the original Japanese lesson text, chapter paging and exercises unchanged. */
+:host{--note-ink:#203148;--note-cream:#fffdf6;--note-rule:#b8d5ea60}
+#app :is(.paper,.paper .example,.paper .meaning,.paper .formula,.paper .model,
+.paper .tri,.paper .index,.paper .notes,.paper .revision){
+ color:#203148!important;background-color:#fffdf6!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#b8d5ea60 32px,transparent 33px)!important;
+ border:1px solid #e1d8c7!important;border-left:4px solid #eeb9bc!important;
+ box-shadow:0 6px 17px #24354d12!important;border-radius:14px!important
+}
+#app .paper :is(h1,h2,h3,.entry-head h2){
+ font-family:"Yomogi","Kalam","Noto Sans JP",system-ui,sans-serif!important;
+ color:#223d58!important
+}
+#app .paper :is(.ja,.en,.ne,p,small,b,strong,span,li){
+ color:#23354b!important;text-shadow:none!important;opacity:1!important
+}
+#app :is(.tri,.tri > div,.trans,.translation,.explain){
+ background:#fffdf6!important;color:#203148!important;border-color:#ded6c7!important
+}
+#app :is(.tri,.tri > div,.trans,.translation,.explain) *{color:#203148!important;opacity:1!important}
