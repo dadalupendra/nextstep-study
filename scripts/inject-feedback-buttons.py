@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Add two accessible feedback shortcuts to published HTML only; never edit lesson sources."""
+"""Keep study-book feedback shortcuts; Home and Exam pages must stay uncluttered."""
 from pathlib import Path
 import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "public-site")
-paths = [root / "index.html"]  # Exam papers must stay free of floating Feedback / Facebook buttons.
+paths = []  # No floating Feedback / Facebook controls on Home or Exam pages.
 for level in ("N1", "N2", "N3", "N4", "N5"):
     paths += list((root / level).glob("*.html"))
 for path in paths:

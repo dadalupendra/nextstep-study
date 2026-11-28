@@ -38,7 +38,13 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await page.waitForURL(url=>url.pathname==='/',{timeout:12000});
    assert.equal(await page.locator('#learnerHome').isVisible(),true);
    assert((await page.locator('#learnerSummary').innerText()).includes('60 min'));
-   assert((await page.locator('#learnerShortcuts a').count())>=2,'Goals should produce real study links');
+   assert((await page.locator('#learnerShortcuts a').count())>=1,'Actual learner goal link must be preserved');
+   assert.equal(await page.locator('#learnerShortcuts a[href*="section=reading"]').count(),1,'Selected reading goal must open real study content');
+   assert.equal(await page.getByText('Change preferences',{exact:false}).count(),0,'Removed Home preferences shortcut must stay removed');
+   assert.equal(await page.locator('#homeDailyChallenge').count(),1,'One compact Daily Challenge link required at top');
+   assert.match(await page.locator('#homeDailyChallenge').getAttribute('href'),/daily\/\?level=N3/);
+   assert.equal(await page.locator('.ns-dictionary-feature').count(),0,'Duplicate dictionary promotion must be removed');
+   assert.equal(await page.locator('#daily-reminder-root').count(),0,'Long Daily reminder dashboard must not appear on Home');
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('nextstep-onboarding')));
    assert.equal(saved.level,'N3');assert.equal(saved.lang,'ne');assert(saved.goals.includes('reading'));
    assert.equal(await page.locator('.levels .level').count(),5,'Existing JLPT cards retained');
