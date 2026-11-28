@@ -17,6 +17,7 @@ function count(){return Object.keys(state.answers).filter(k=>Number.isInteger(st
 function time(){if(!state)return;const seconds=Math.max(0,Math.round(minutes[state.level]*60-(Date.now()-state.startedAt)/1000)),m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('studio-timer').textContent='⏱ '+m+':'+s;if(seconds===0)$('studio-timer').setAttribute('title','Suggested practice time elapsed. You may still finish.');}
 function position(i){
  if(!state)return;
+ window.NextStepListeningAudio?.stop();
  state.index=Math.max(0,Math.min(state.questions.length-1,i));
  save();render();
  // Only navigation scrolls to the new question, not choosing an answer.
@@ -66,13 +67,19 @@ function renderQuestion(){
  if(window.NextStepExamLanguage){const helper=window.NextStepExamLanguage.translationSection(q,api(),{includeReview:false});container.append(helper);}
  if(isListening){
   const box=document.createElement('div');box.className='studio-audio';
-  const play=document.createElement('button');play.type='button';play.textContent='▶ 音声を再生 / Play Japanese';play.addEventListener('click',()=>api().speak(q.passage||'',1));
-  const slow=document.createElement('button');slow.type='button';slow.className='studio-secondary';slow.textContent='🐢 Slow';slow.addEventListener('click',()=>api().speak(q.passage||'',0.78));
-  box.append(play,slow);
-  const note=document.createElement('small');note.textContent='Japanese device voice (TTS), not a human exam recording.';box.append(note);container.append(box);
+  const status=document.createElement('small');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  status.textContent='Japanese system voice (not an official JLPT recording)';
+  const play=document.createElement('button');play.type='button';play.textContent='▶ Play Japanese / 音声を聞く';
+  play.addEventListener('click',()=>{if(window.NextStepListeningAudio)window.NextStepListeningAudio.play(q,{questionNumber:state.index+1,onStatus:t=>status.textContent=t});else api().speak(q.passage||'',1);});
+  const stop=document.createElement('button');stop.type='button';stop.className='studio-secondary';stop.textContent='■ Stop';
+  stop.addEventListener('click',()=>{window.NextStepListeningAudio?.stop();status.textContent='Stopped';});
+  box.append(play,stop);
+  if(practiceMode){const slow=document.createElement('button');slow.type='button';slow.className='studio-secondary';slow.textContent='🐢 Slow practice';
+   slow.addEventListener('click',()=>{if(window.NextStepListeningAudio)window.NextStepListeningAudio.play(q,{rate:0.8,questionNumber:state.index+1,onStatus:t=>status.textContent=t});else api().speak(q.passage||'',0.8);});box.append(slow);}
+  box.append(status);container.append(box);
   if(q.visual){const visual=document.createElement('div');visual.className='studio-visual';visual.innerHTML='<strong>🗓 '+esc(q.visual.label)+'</strong><span>日付：'+esc(q.visual.day)+'</span><span>場所：'+esc(q.visual.place)+'</span><span>時間は音声で確認してください。</span>';container.append(visual);}
  }else{
-  const play=document.createElement('button');play.type='button';play.className='studio-secondary studio-speech';play.textContent='🔊 Read Japanese';play.addEventListener('click',()=>api().speak(q.passage||q.prompt||'',0.93));container.append(play);
+  if(practiceMode){const play=document.createElement('button');play.type='button';play.className='studio-secondary studio-speech';play.textContent='🔊 Read Japanese';play.addEventListener('click',()=>api().speak(q.passage||q.prompt||'',0.93));container.append(play);}
  }
  const options=document.createElement('div');options.className='studio-options';options.setAttribute('role','group');options.setAttribute('aria-label','Choose one answer');
  q.options.forEach((option,j)=>{
@@ -185,6 +192,7 @@ function setup(){
  $('studio-return').addEventListener('click',summary);
  const exit=$('studio-exit');
  if(exit)exit.addEventListener('click',()=>{
+  window.NextStepListeningAudio?.stop();
   if('speechSynthesis' in window)speechSynthesis.cancel();
   clearInterval(timerId);timerId=null;started=false;
   $('studio-test').hidden=true;$('studio-results').hidden=true;
@@ -194,7 +202,7 @@ function setup(){
  const classic=$('studio-classic');
  if(classic)classic.addEventListener('click',async()=>{
   if(!state||!window.NextStepClassicExam)return;
-  clearInterval(timerId);timerId=null;started=false;$('studio-test').hidden=true;
+  window.NextStepListeningAudio?.stop();clearInterval(timerId);timerId=null;started=false;$('studio-test').hidden=true;
   const url=new URL(location.href);url.searchParams.set('view','classic');history.replaceState(null,'',url);
   await window.NextStepClassicExam.open(state.level,state.paper);
  });

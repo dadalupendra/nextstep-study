@@ -142,6 +142,7 @@ jobs:
           node --check exams/reading-stories.js
           node --check exams/section-content.js
           node --check exams/app.js
+          node --check exams/listening-audio.js
           node --check exams/full-papers.js
           node --check exams/studio.js
           node --check daily-100.js
