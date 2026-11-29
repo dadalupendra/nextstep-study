@@ -47,6 +47,7 @@ async function main(){
   assert(metrics.trScroll<=metrics.trWidth+2,'N1 multilingual text overflow '+width+': '+JSON.stringify(metrics));
   assert(metrics.meaningScroll<=metrics.meaningWidth+2,'N1 meaning text overflow '+width+': '+JSON.stringify(metrics));
   if(width===390){
+   await page.locator('#ns-reader-options summary').click();
    const size=page.locator('#readerFontSize');await size.selectOption('large');
    assert.equal(await page.locator('body').getAttribute('data-reader-size'),'large');
    await size.selectOption('normal');

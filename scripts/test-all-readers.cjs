@@ -99,6 +99,7 @@ return page.evaluate(sel=>{
       }
     }
     if(level==='N1'&&width===390){
+       await page.locator('#ns-reader-options summary').click();
        await page.locator('#readerFontSize').selectOption('large');
        assert.equal(await page.locator('body').getAttribute('data-reader-size'),'large');
        await page.locator('#readerFontSize').selectOption('normal');
