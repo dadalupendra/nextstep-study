@@ -536,19 +536,59 @@ async function load(){
     particles=source.filter(g=>Array.isArray(g.tags)&&g.tags.includes('particle'));
    }catch(error){console.warn('Particle reference unavailable:',error);}
    const hanabiraParts=distribute(hanabira);
-   const uniquePatterns=rows=>{
-    const seen=new Set();
-    return rows.filter(row=>{
-     const p=String(row.pattern||'').trim().replace(/\s+/g,' ');
-     if(!p||seen.has(p))return false;
-     seen.add(p);return true;
-    });
-   };
+   // Consolidate real source records rather than dropping a duplicate's
+   // examples, formation, reading or explanations. The first source wording
+   // is kept; all distinct supplementary facts and samples are retained.
+   const canonicalPattern=value=>String(value||'').normalize('NFKC')
+    .replace(/[～〜~]/g,'〜').replace(/\s+/g,'').trim();
+   const entries=[];
+   for(let i=0;i<25;i++){
+    const chapterNumber=lessonNum(i);
+    for(const row of [...grammarParts[i],...hanabiraParts[i]]){
+     entries.push({...row,lessonNumbers:[chapterNumber]});
+    }
+   }
+   for(const row of particles){
+    entries.push({...row,lessonNumbers:[],foundation:level!=='N5'});
+   }
+   const merged=new Map();
+   for(const row of entries){
+    const key=canonicalPattern(row.pattern);
+    if(!key)continue;
+    let record=merged.get(key);
+    if(!record){
+     record={...row,pattern:String(row.pattern).trim(),meaning:'',
+      formation:'',notes:'',lessonNumbers:[],examples:[],sourceNames:[]};
+     merged.set(key,record);
+    }
+    for(const [name,fieldSeparator] of [['meaning',' · '],['formation',' / '],['notes','\n\n']]){
+     const value=String(row[name]||'').trim();
+     if(value&&!record[name].split(fieldSeparator).includes(value)){
+      record[name]=record[name]?record[name]+fieldSeparator+value:value;
+     }
+    }
+    for(const ex of row.examples||[]){
+     if(!ex?.ja)continue;
+     const found=record.examples.find(e=>e.ja.trim()===ex.ja.trim());
+     if(!found)record.examples.push({...ex});
+     else{
+      for(const field of ['en','furigana','romaji']){
+       if(!found[field]&&ex[field])found[field]=ex[field];
+      }
+     }
+    }
+    for(const number of row.lessonNumbers||[]){
+     if(!record.lessonNumbers.includes(number))record.lessonNumbers.push(number);
+    }
+    const label=String(row.source||'NextStep / OpenJLPT');
+    if(!record.sourceNames.includes(label))record.sourceNames.push(label);
+    if(row.foundation)record.foundation=true;
+   }
    state.pack=pack;state.kanji=kanji;state.grammar=grammar;
-   state.allGrammar=uniquePatterns([...grammar,...hanabira]);
+   state.allGrammar=[...merged.values()];
    state.lessons=Array.from({length:25},(_,i)=>({
     words:words[i],kanji:kanjiParts[i],
-    grammar:uniquePatterns([...grammarParts[i],...hanabiraParts[i]]),
+    grammar:state.allGrammar.filter(g=>g.lessonNumbers.includes(lessonNum(i))),
     particles:particles.length?[particles[i%particles.length]]:[]
    }));
    state.status='ready';
