@@ -97,6 +97,20 @@ doneLine.append(completion,complete);
 const notice=$('p','ns-course-notice','Learning materials use attributed open/community datasets. This is independent JLPT practice, not an official examination resource. Audio uses device speech synthesis. ');
 notice.append(link('Sources & Credits','../credits/'));
 panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
+// Open illustrated stories in a dedicated reader, not as another large
+// inline card below the lesson subject buttons.
+const storyDialog=$('dialog','ns-course-story-dialog');
+storyDialog.id='nsCourseStoryDialog';
+storyDialog.setAttribute('aria-label','Illustrated Japanese picture story');
+const storyClose=button('✕ Close story',()=>storyDialog.close(),'ns-course-story-close');
+const storyDialogBody=$('div','ns-course-story-dialog-body');
+storyDialog.append(storyClose,storyDialogBody);
+document.body.append(storyDialog);
+storyDialog.addEventListener('close',()=>{
+ if(!panel.hidden&&state.mode==='reading'){
+  state.mode='words';setAddress();render();
+ }
+});
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
@@ -334,12 +348,14 @@ function showGrammar(){
  pager.hidden=true;
 }
 function showReading(){
- // New picture-story book keeps the original sourced reading examples available.
+ // Story content lives only inside the on-demand reader dialog.
+ // Keep original sourced reading examples and listening controls.
+ storyDialogBody.replaceChildren();
  const story=window.NextStepStorybook;
  if(story?.render){
-  story.render(content,{level,lessonNumber:lessonNum(state.lesson),lesson:lessonAt(),words:state.pack?.words||[]});
+  story.render(storyDialogBody,{level,lessonNumber:lessonNum(state.lesson),lesson:lessonAt(),words:state.pack?.words||[]});
  }else{
-  content.append($('p','ns-course-section-intro','Illustrated story is temporarily unavailable. Original practice sentences remain below.'));
+  storyDialogBody.append($('p','ns-course-section-intro','Illustrated story is temporarily unavailable. Original practice sentences remain below.'));
  }
  const extras=$('details','ns-course-reading-extras');
  extras.append($('summary',null,'📚 Extra source example sentences'));
@@ -356,9 +372,13 @@ function showReading(){
   sourceSentence(card,ex);extras.append(card);
  }
  if(!sentences.length)extras.append($('p',null,'No additional source example sentences available for this lesson.'));
- content.append(extras);
+ storyDialogBody.append(extras);
  const exam=link('📖 JLPT Reading practice','../exams/?level='+level+'#paper-collection');
- exam.className='ns-course-translate';content.append(exam);
+ exam.className='ns-course-translate';storyDialogBody.append(exam);
+ if(!storyDialog.open){
+  if(typeof storyDialog.showModal==='function')storyDialog.showModal();
+  else storyDialog.setAttribute('open','');
+ }
  pager.hidden=true;
 }
 function quizItems(){
@@ -412,6 +432,7 @@ function showQuiz(){
 }
 function setMode(mode){
  state.mode=mode;state.page=0;state.grammarPage=0;
+ if(mode!=='reading'&&storyDialog.open)storyDialog.close();
  if(mode==='grammar')state.grammarFilter='all';
  setAddress();activate();
 }
@@ -483,14 +504,6 @@ function render(){
  }));
 
  content.replaceChildren();
- if(state.mode==='words'&&window.NextStepStorybook){
-  const entry=window.NextStepStorybook.storyFor(lessonNum(state.lesson));
-  const promo=$('section','ns-course-story-promo');
-  const title=$('strong',null,entry?'📖 Story '+lessonNum(state.lesson)+' · '+entry[0]:'📖 Story '+lessonNum(state.lesson)+' · Load story');
-  const message=$('span',null,'Illustrated Japanese story · tap each word for a meaning and listen.');
-  const startReading=button('Read story →',()=>setMode('reading'),'ns-course-story-open');
-  promo.append(title,message,startReading);content.append(promo);
- }
  if(state.mode==='words')renderWords();
  else if(state.mode==='kanji')showKanji();
  else if(state.mode==='grammar')showGrammar();
@@ -636,7 +649,8 @@ function activate(){
  setAddress();render();if(state.status==='idle')load();
 }
 function deactivate(){
- panel.hidden=true;document.body.classList.remove('ns-bank-active');
+ panel.hidden=true;
+ if(storyDialog.open)storyDialog.close();document.body.classList.remove('ns-bank-active');
  tab.classList.remove('active');tab.setAttribute('aria-expanded','false');
  native.hidden=false;
 }
