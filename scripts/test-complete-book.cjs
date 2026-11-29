@@ -43,6 +43,8 @@ let browser;
   assert.equal(css.hasLines,false,level+' redesigned Grammar card must not show the former lined-paper background');
   const rgb=(css.background.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
   assert(rgb.length>=3&&rgb[0]>220&&rgb[1]>210&&rgb[2]>195,level+' still shows dark card '+css.background);
+  const readingTools=page.locator('#ns-reader-options');
+  await readingTools.locator('summary').click();
   const select=page.locator('#nsBookLanguage');await select.waitFor({state:'visible'});
   await select.selectOption('en');
   await page.waitForFunction(()=>document.querySelector('.ns-note-language')?.textContent.includes('English'),null,{timeout:15000});
