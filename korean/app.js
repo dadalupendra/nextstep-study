@@ -283,7 +283,12 @@
    if(ui.quizFinished)return heading("연습 결과 · अभ्यास नतिजा","स्वतन्त्र Korean अभ्यास; आधिकारिक TOPIK/EPS स्कोर होइन।")+
      "<div class='card mint'><p class='ko'>"+q.score+" / "+q.questions.length+"</p><p>정답 수 · सही उत्तर</p><p>Session: "+esc(q.mode.toUpperCase())+" · Level "+q.level+"</p>"+
      "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='"+esc(q.mode)+"' data-level='"+q.level+"' type='button'>다시 연습 · फेरि अभ्यास</button>"+
-     "<button class='btn secondary' data-action='end-quiz' type='button'>책으로 돌아가기 · पाठमा फर्किनुहोस्</button></div></div>";
+     "<button class='btn secondary' data-action='end-quiz' type='button'>책으로 돌아가기 · पाठमा फर्किनुहोस्</button></div></div>"+
+     "<section class='card textbook-review'><h3>정답 및 해설 · सबै प्रश्नको उत्तर र व्याख्या</h3>"+q.questions.map((a,i)=>
+       "<details class='exam-review'><summary>문제 "+(i+1)+" · "+(a.picked===a.correct?"✓ 정답 · सही":"✗ 오답 · गलत")+"</summary>"+
+       "<p class='ko' lang='ko'>"+esc(a.ko)+"</p><p><strong>तपाईंको उत्तर:</strong> "+esc(a.picked!=null?a.choices[a.picked]:"(उत्तर छैन)")+"</p>"+
+       "<p><strong>정답 · सही:</strong> "+esc(a.choices[a.correct])+"</p><p><strong>뜻 · अर्थ:</strong> "+esc(meaning(a))+"</p>"+sayButton(a.ko,"발음 듣기 · सुन्नुहोस्")+"</details>"
+     ).join("")+"</section>";
    const item=q.questions[q.current];
    const prompt=item.audio?"잘 듣고 들은 단어를 고르십시오.":item.reverse?"다음 뜻에 맞는 한국어를 고르십시오.":"다음 단어의 뜻을 고르십시오.";
    return heading((q.mode==="eps"?"EPS-TOPIK":q.mode==="daily"?"오늘의 도전":"TOPIK")+" · "+q.level+"급 연습","कोरियन प्रश्न, 4 विकल्प, समयसीमा र उत्तरपछि नेपाली अर्थ। अभ्यास प्रश्नहरू फेरबदल हुन्छन्।")+
