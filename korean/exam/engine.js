@@ -37,7 +37,7 @@
   // Question directions and answer choices use Korean as the test language.
   // In meaning questions, Nepali is the default explanatory language; English is opt-in.
   function makeWordQuestion(w,mode,section,all,rng,idx,lang) {
-    const audio=section==="listening",koreanChoices=audio||(idx%3===0);
+    const audio=section==="listening",koreanChoices=true; // Korean test answer choices throughout
     const answer=koreanChoices?w.ko:w[lang];
     const choices=all.filter(x=>x.ko!==w.ko&&(koreanChoices?x.ko!==answer:x[lang]!==answer))
       .map(x=>koreanChoices?x.ko:x[lang]);
