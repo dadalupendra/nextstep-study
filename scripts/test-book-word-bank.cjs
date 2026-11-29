@@ -70,8 +70,19 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     await page.locator('.ns-course-kanji-item').first().waitFor({state:'visible',timeout:15000});
     await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();
     await page.locator('.ns-course-grammar').first().waitFor({state:'visible',timeout:15000});
-    await page.locator('.ns-course-mode').filter({hasText:'Reading'}).click();
-    await page.locator('.ns-course-reading').first().waitFor({state:'visible',timeout:15000});
+    // The old Reading tab was renamed to Picture Story + Listen. Its content
+    // now opens a five-paragraph original story; source examples remain in a
+    // collapsible appendix rather than cluttering the primary reader.
+    await page.locator('.ns-course-mode').filter({hasText:'Picture Story + Listen'}).click();
+    await page.locator('.ns-picture-story .ns-story-paragraph').first().waitFor({state:'visible',timeout:15000});
+    assert.equal(await page.locator('.ns-picture-story .ns-story-paragraph').count(),5,
+      level+' story must contain all five distinct paragraphs');
+    assert((await page.locator('.ns-picture-story .ns-story-token').count())>20,
+      level+' Japanese story words must be individually clickable');
+    assert.equal(await page.locator('.ns-picture-story .ns-story-speak-all').count(),1,
+      level+' story audio must be available');
+    assert.equal(await page.locator('.ns-course-reading-extras').count(),1,
+      level+' source reading examples must remain available without duplication');
     await page.locator('.ns-course-mode').filter({hasText:'Quiz'}).click();
     assert.equal(await page.locator('.ns-course-question').count(),10);
     await page.locator('.ns-course-question').first().locator('.ns-course-option').first().click();
