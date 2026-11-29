@@ -49,6 +49,7 @@ let browser;
     level+' duplicated chapter subject controls should be hidden in Grammar');
   assert.equal(await page.locator('.ns-course-grammar-scope').count(),0,
     level+' should not have a second This lesson / All Grammar screen');
+  await page.locator('.ns-course-studytools summary').click();
   const select=page.locator('#nsCourseLang');
   await select.waitFor({state:'visible',timeout:15000});
   await select.selectOption('en');
