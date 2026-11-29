@@ -83,14 +83,18 @@ function renderQuestion(){
  }
  const options=document.createElement('div');options.className='studio-options';options.setAttribute('role','group');options.setAttribute('aria-label','Choose one answer');
  q.options.forEach((option,j)=>{
+  const row=document.createElement('div');row.className='studio-choice-row';
   const button=document.createElement('button');button.type='button';button.className='studio-choice';if(state.answers[state.index]===j)button.classList.add('selected');
   if((state.submitted||(practiceMode&&state.answers[state.index]!==undefined))&&j===q.answer)button.classList.add('correct');
   if((state.submitted||practiceMode)&&state.answers[state.index]===j&&j!==q.answer)button.classList.add('incorrect');
-  button.innerHTML='<span class="studio-choice-digit">'+(j+1)+'</span><span>'+esc(option)+'</span>';
+  button.innerHTML='<span class="studio-choice-digit">'+(j+1)+'</span>';
+  button.setAttribute('aria-label','Select answer '+(j+1)+': '+option);
+  const wording=document.createElement('div');wording.className='studio-choice-words';wording.lang='ja';wording.textContent=option;
   button.setAttribute('aria-pressed',String(state.answers[state.index]===j));
   const locked=state.submitted||(practiceMode&&state.answers[state.index]!==undefined);
   button.setAttribute('aria-disabled',String(locked));
-  button.addEventListener('click',()=>{if(locked)return;state.answers[state.index]=j;save();renderQuestion();renderSheet();});options.append(button);
+  button.addEventListener('click',()=>{if(locked)return;state.answers[state.index]=j;save();renderQuestion();renderSheet();});
+  row.append(button,wording);options.append(row);
  });container.append(options);
  // Show source-backed Kanji/word meanings directly under the same question.
  // During the exam, never mine answer choices or a hidden listening script.
@@ -122,7 +126,7 @@ function renderQuestion(){
  if(window.NextStepExamWordTap){
   const targets=[
    ...prompt.querySelectorAll('.studio-prompt>div,.studio-prompt-question'),
-   ...options.querySelectorAll('.studio-choice>span:last-child'),
+   ...options.querySelectorAll('.studio-choice-words'),
    ...container.querySelectorAll('.studio-explanation details p')
   ];
   window.NextStepExamWordTap.decorate({
