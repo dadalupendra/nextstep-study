@@ -308,6 +308,8 @@ jobs:
           node --check mobile-app/reader-lesson-index.js
           node --check mobile-app/full-lesson-library.js
           node --check mobile-app/hanabira-grammar.js
+          node --check scripts/test-hanabira-import.cjs
+          node scripts/test-hanabira-import.cjs public-site
           node --check scripts/test-notebook-dictionary.cjs
           node scripts/test-notebook-dictionary.cjs public-site
 
