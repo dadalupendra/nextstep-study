@@ -12,6 +12,8 @@
    });
  });
  const categories = Object.keys(DATA.categories);
+ const categoryNames={"Greetings & Courtesy":"인사 · अभिवादन","People & Family":"가족 · परिवार","Numbers & Time":"숫자/시간 · संख्या/समय","Food & Drinks":"음식 · खाना","Transport & Directions":"교통 · यातायात","Places & Home":"장소/집 · ठाउँ/घर","Daily Verbs":"동사 · क्रिया","Adjectives & Feelings":"형용사 · विशेषण","Shopping & Money":"쇼핑 · किनमेल","Work & EPS":"직장/EPS · काम","Health & Safety":"건강/안전 · सुरक्षा","Education & Language":"학교/언어 · शिक्षा","Technology & Communication":"기술/통신 · प्रविधि","Intermediate & Advanced":"중급/고급 · मध्यम/उच्च","My Words":"나의 단어 · मेरा शब्द","All":"전체 · सबै"};
+ const labelCategory=name=>categoryNames[name]||name;
  const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook"]);
  function esc(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -73,7 +75,7 @@
    if(!arr.length)return "<p class='notice'>मिल्ने शब्द भेटिएन। नयाँ शब्द थप्नुहोस् वा शब्दकोश हेर्नुहोस्।</p>";
    return "<div class='word-grid'>"+arr.map(function(w){
      const known=store.learned.includes(w.ko);
-     return "<article class='word-card'><div class='row space'><span class='tag'>"+esc(w.category)+" · "+esc(w.level)+"</span>"+
+     return "<article class='word-card'><div class='row space'><span class='tag'>"+esc(labelCategory(w.category))+" · "+esc(w.level)+"</span>"+
        "<button class='btn soft small' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' aria-label='Mark "+esc(w.ko)+" learned' type='button'>"+(known?"✓ 암기 · सिकियो":"+ 암기 · सिकियो")+"</button></div>"+
        "<div class='ko' lang='ko'>"+esc(w.ko)+"</div>"+roman(w.ko)+(pref.showMeaning?"<p class='meaning'>"+esc(meaning(w))+"</p>":"")+"<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+"</div></article>";
    }).join("")+"</div>";
@@ -107,7 +109,7 @@
    const list=allWords().filter(w=>(ui.category==="All"||w.category===ui.category)&&w.level<=ui.level);
    const selections=["All"].concat(categories).concat(["My Words"]);
    return heading("단어 · Korean शब्द","विषय र स्तरअनुसार Korean शब्द पढ्नुहोस्। यो सम्पूर्ण Korean शब्दकोश होइन।")+
-   "<div class='filter'><label>주제 · विषय<select id='topicSelect'>"+selections.map(c=>"<option "+(ui.category===c?"selected":"")+" value='"+esc(c)+"'>"+esc(c)+"</option>").join("")+"</select></label>"+
+   "<div class='filter'><label>주제 · विषय<select id='topicSelect'>"+selections.map(c=>"<option "+(ui.category===c?"selected":"")+" value='"+esc(c)+"'>"+esc(labelCategory(c))+"</option>").join("")+"</select></label>"+
    "<label>최대 단계 · अधिकतम स्तर<select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option "+(ui.level===n?"selected":"")+" value='"+n+"'>"+n+"</option>").join("")+"</select></label>"+
    "<label>검색 · खोज्नुहोस्<input id='wordSearch' type='search' value='"+esc(ui.query)+"' placeholder='한국어 / meaning'></label></div>"+
    "<p class='muted' id='wordCount'></p><div id='wordResults' class='search-results'></div>";
@@ -125,7 +127,7 @@
    return heading("문법 · Korean व्याकरण","Korean वाक्य, नियम र नेपाली उदाहरणसहित व्याकरण सिक्नुहोस्। स्तर अनुमानित अध्ययन श्रेणी हो।")+
    "<div class='filter'><label>단계 · स्तर <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"</option>").join("")+"</select></label></div>"+
    "<div class='grid'>"+DATA.grammar.filter(g=>g.level<=ui.level).map(g=>
-     "<article class='card'><span class='tag'>Study Level "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang])+"</p>"+
+     "<article class='card'><span class='tag'>학습 단계 "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang])+"</p>"+
      "<div class='ko' lang='ko'>"+esc(g.ko)+"</div>"+roman(g.ko)+"<p class='muted'>"+esc(meaningLang==="ne"?(g.exampleNe||g.ne):g.translation)+"</p><div class='actions'>"+sayButton(g.ko,"예문 듣기 · उदाहरण सुन्नुहोस्")+bookmarkButton("grammar",g.form)+"</div></article>"
    ).join("")+"</div>";
  }
@@ -133,8 +135,8 @@
    const d=DATA.dialogues[ui.lesson]||DATA.dialogues[0];
    return heading(listeningMode?"듣기 · Korean सुनाइ":"회화 · Korean संवाद",
       listeningMode?"पहिले Korean आवाज सुन्नुहोस्, त्यसपछि लिपि देखाउनुहोस्। आवाज उपकरणले बोल्छ, आधिकारिक रेकर्डिङ होइन।":"Korean संवाद सुन्नुहोस्, दोहोर्याउनुहोस् र नेपाली अर्थ बुझ्नुहोस्।")+
-   "<div class='filter'><label>상황 · परिस्थिति<select id='dialogueSelect'>"+DATA.dialogues.map((x,i)=>"<option value='"+i+"' "+(i===ui.lesson?"selected":"")+">"+esc(x.title)+"</option>").join("")+"</select></label></div>"+
-   "<div class='card tint'><span class='tag'>Study Level "+d.level+"</span><h3>"+esc(d.title)+"</h3>"+
+   "<div class='filter'><label>상황 · परिस्थिति<select id='dialogueSelect'>"+DATA.dialogues.map((x,i)=>"<option value='"+i+"' "+(i===ui.lesson?"selected":"")+">"+esc(x.titleKo||x.title)+"</option>").join("")+"</select></label></div>"+
+   "<div class='card tint'><span class='tag'>학습 단계 "+d.level+"</span><h3>"+esc(d.titleKo||d.title)+"</h3>"+
    "<div class='actions'>"+sayButton(d.lines.map(l=>l[0]).join(" "),"▶ 대화 듣기 · पूरा संवाद सुन्नुहोस्")+
    (listeningMode?"<button class='btn secondary' type='button' data-action='toggle-meaning'>"+(ui.revealMeaning?"대본 숨기기 · लिपि लुकाउनुहोस्":"대본/뜻 보기 · लिपि/अर्थ")+"</button>":"")+"</div>"+
    (!listeningMode||ui.revealMeaning?d.lines.map(l=>
@@ -190,22 +192,22 @@
    return heading("단어 카드 · Korean फ्ल्यासकार्ड","कार्ड थिचेर अर्थ हेर्नुहोस् र सिकेका शब्द चिन्ह लगाउनुहोस्।")+
    "<p class='muted'>Card "+(ui.card%pool.length+1)+" of "+pool.length+" · Learned "+store.learned.length+"</p>"+
    "<button class='flashcard' type='button' data-action='flip' aria-label='Flip Korean vocabulary card'>"+
-   (ui.cardBack?"<span class='meaning' style='font-size:24px'>"+esc(meaning(w))+"</span><span class='muted'>"+esc(w.en)+" · "+esc(w.category)+"</span>":
-     "<span class='ko large' lang='ko'>"+esc(w.ko)+"</span><span class='muted'>뜻 보기 · अर्थ हेर्न थिच्नुहोस्</span>")+"</button>"+
-   "<div class='actions'>"+sayButton(w.ko,"Pronounce")+
+   (ui.cardBack?"<span class='meaning' style='font-size:24px'>"+esc(meaning(w))+"</span><span class='muted'>"+esc(labelCategory(w.category))+"</span>":
+     "<span class='ko large' lang='ko'>"+esc(w.ko)+"</span>"+roman(w.ko)+"<span class='muted'>뜻 보기 · अर्थ हेर्न थिच्नुहोस्</span>")+"</button>"+
+   "<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+
    "<button class='btn secondary' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' type='button'>"+(store.learned.includes(w.ko)?"✓ Learned":"Mark learned")+"</button>"+
    "<button class='btn' data-action='next-card' type='button'>다음 카드 · अर्को कार्ड →</button></div>";
  }
  function topik() {
    return heading("한국어능력시험 · TOPIK I/II","TOPIK I स्तर 1–2 र TOPIK II स्तर 3–6 का मौलिक Korean प्रश्नहरू। आधिकारिक प्रश्नपत्र होइन।")+
    "<div class='notice'>TOPIK I मा 듣기/읽기, TOPIK II मा 듣기/읽기/쓰기 हुन्छ। वास्तविक TOPIK स्कोर होइन।</div>"+
-   "<div class='grid'>"+[1,2,3,4,5,6].map(n=>"<article class='card "+(n<=2?"mint":"sky")+"'><span class='tag'>"+(n<=2?"TOPIK I":"TOPIK II")+"</span><h3>Level "+n+"</h3><p>10 वटा Korean प्रश्न, उच्चारण र उत्तर व्याख्या।</p>"+
+   "<p class='notice'><a href='./exam/index.html'>📖 한국어 모의시험 · 70/104 Korean प्रश्नको Mock Exam</a></p><div class='grid'>"+[1,2,3,4,5,6].map(n=>"<article class='card "+(n<=2?"mint":"sky")+"'><span class='tag'>"+(n<=2?"TOPIK I":"TOPIK II")+"</span><h3>Level "+n+"</h3><p>10 वटा Korean प्रश्न, उच्चारण र उत्तर व्याख्या।</p>"+
    "<button class='btn' data-action='start-quiz' data-mode='topik' data-level='"+n+"' type='button'>Start Level "+n+" practice</button></article>").join("")+"</div>";
  }
  function eps() {
    return heading("EPS-TOPIK · कामका लागि Korean परीक्षा","काम, उपकरण, सुरक्षा चिन्ह र दैनिक संवादमा Korean अभ्यास गर्नुहोस्।")+
    "<div class='notice'>EPS-TOPIK मा पढाइ र सुनाइ परीक्षण हुन्छ। यी मौलिक अभ्यास हुन्, HRD Korea का आधिकारिक प्रश्न होइनन्।</div>"+
-   "<div class='card mint'><h3>👷 Work & Safety · 10 questions</h3><p>विषय: कारखाना, कामको समय, सुरक्षा उपकरण, निर्देशन र स्वास्थ्य।</p>"+
+   "<div class='card mint'><h3>👷 일과 안전 · काम र सुरक्षा · 10문제</h3><p>विषय: कारखाना, कामको समय, सुरक्षा उपकरण, निर्देशन र स्वास्थ्य।</p>"+
    "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='eps' data-level='2' type='button'>EPS 연습 시작 · अभ्यास सुरु →</button>"+
    "<a class='btn secondary' href='https://epstopik.hrdkorea.or.kr/epstopik/home/main/mainPage.do?lang=en' rel='noopener noreferrer' target='_blank'>공식 EPS 사이트 · आधिकारिक साइट ↗</a></div></div>";
  }
