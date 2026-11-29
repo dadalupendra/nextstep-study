@@ -210,12 +210,12 @@ jobs:
           cp feedback/admin/index.html feedback/admin/admin.js public-site/feedback/admin/
           cp -R exams exam-plus korean public-site/
           test -s public-site/korean/index.html
-          node scripts/test-korean-book.cjs public-site
           test -s public-site/exam-plus/app.js
           cp .nojekyll public-site/
           for level in N1 N2 N3 N4 N5; do
             cp -R "$level" public-site/
           done
+          node scripts/test-korean-book.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
