@@ -35,7 +35,7 @@ const storyFor=(n)=>{
  if(record?.title&&Array.isArray(record.paragraphs)&&record.paragraphs.length===5){
   return [record.title,record.theme,record.paragraphs];
  }
- if(number>25)throw Error('Missing original story chapter '+number);
+ if(number>25)return null; // Never silently repeat a different level's chapter.
  const index=number-1,base=STORIES[index],extra=EXPANSIONS[index];
  return [base[0],base[1],[base[2][0],extra[0],base[2][1],extra[1],base[2][2]]];
 };
@@ -80,6 +80,10 @@ function wordTokens(text,map){
 function render(host,opts={}){
  const number=Number(opts.lessonNumber)||1;
  const story=storyFor(number);
+ if(!story){
+  const notice=el('p','ns-story-load-error','Story chapter '+number+' is temporarily unavailable. Reload this page when connected. Other lesson materials are still accessible.');
+  notice.setAttribute('role','status');host.append(notice);return null;
+ }
  const map=glossary(opts.words||[]);
  const container=el('section','ns-picture-story');
  container.setAttribute('aria-label','Illustrated Japanese story lesson');
