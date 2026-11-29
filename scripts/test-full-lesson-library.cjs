@@ -30,7 +30,7 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert(Number(values[1])>=1001,level+' lacks 1000+ vocabulary entries');
     assert(Number(values[2])>=501,level+' lacks 500+ unique kanji');
     assert(Number(values[3])>0&&Number(values[4])>0,level+' must offer grammar and particles');
-    assert(stats.includes('828 Hanabira grammar points'),level+' needs all credited Hanabira entries');
+    assert(stats.includes('828 additional grammar entries'),level+' needs all imported grammar entries');
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-card').count(),24);
     assert.equal(await page.locator('#nsBankList .ns-bank-word').count(),20,'Original 80-word lesson remains intact');
     await page.locator('.ns-full-library-tab').filter({hasText:'Kanji'}).click();
@@ -39,9 +39,9 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert((await page.locator('.ns-full-library-page').innerText()).includes('Page 2'));
     await page.locator('.ns-full-library-tab').filter({hasText:'Grammar'}).click();
     assert(await page.locator('.ns-full-library-card').count()>0);
-    await page.locator('.ns-full-library-tab').filter({hasText:'Hanabira'}).click();
+    await page.locator('.ns-full-library-tab').filter({hasText:'Additional Grammar'}).click();
     assert.equal(await page.locator('.ns-full-library-card').count(),12);
-    assert((await page.locator('.ns-full-library-card').first().innerText()).includes('Hanabira'),level+' missing credited source label');
+    assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-note a[href="../credits/"]').count(),1,level+' lacks transparent attribution link');
     await page.locator('.ns-full-library-tab').filter({hasText:'Particles'}).click();
     assert(await page.locator('.ns-full-library-card').count()>0);
     const firstParticle=await page.locator('.ns-full-library-card ruby').first().innerText();
@@ -50,8 +50,8 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     await page.locator('.ns-full-library-search').fill('');
     await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();
     assert(await page.locator('.ns-course-grammar').count()>=5,level+' course chapter must include Hanabira grammar');
-    assert((await page.locator('.ns-course-grammar').allTextContents()).some(s=>s.includes('Hanabira')),
-     level+' no Hanabira explanation in lesson');
+    assert.equal(await page.locator('.ns-course-notice a[href="../credits/"]').count(),1,
+     level+' lesson needs accessible source credits');
     await page.locator('.ns-course-mode').filter({hasText:'Particles'}).click();
     assert(await page.locator('.ns-course-grammar').count()>=1,level+' lesson lacks particle focus');
     await page.locator('#nsBankChapter').selectOption('1');
