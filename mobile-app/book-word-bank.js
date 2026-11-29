@@ -240,58 +240,62 @@ function showKanji(){
  pager.hidden=true;
 }
 function showGrammar(){
- const isParticle=state.mode==='particles';
- const title=$('p','ns-course-section-intro',isParticle?
-  '🔹 Particles · one focused reference in this lesson. Select Grammar for the full explanation.':
-  '📙 One Grammar Book · original patterns and additional explanations together, with no duplicate cards.');
+ // All existing level Grammar + extra licensed patterns + foundational
+ // particles are indexed and de-duplicated in this ONE canonical book.
+ const title=$('p','ns-course-section-intro','📙 '+level+' Grammar Book · All patterns, formation, full meanings and examples together. Every pattern appears once.');
  content.append(title);
- if(!isParticle){
-  const controls=$('div','ns-course-grammar-switch');
-  controls.setAttribute('role','group');
-  controls.setAttribute('aria-label','Choose lesson or full-level grammar');
-  for(const [scope,label] of [['lesson','📖 This lesson'],['all','📚 All '+level+' Grammar']]){
-   const b=button(label,()=>{state.grammarScope=scope;state.grammarPage=0;render();},
-    'ns-course-grammar-scope'+(state.grammarScope===scope?' active':''));
-   b.setAttribute('aria-pressed',String(state.grammarScope===scope));
-   controls.append(b);
-  }
-  content.append(controls);
-  const field=$('label','ns-course-grammar-search-label','🔎 Search grammar ');
-  const input=$('input','ns-course-grammar-search');
-  input.type='search';input.placeholder='〜は · meaning · pattern';
-  input.value=state.grammarQuery;input.setAttribute('aria-label','Search grammar patterns and meanings');
-  input.addEventListener('input',()=>{state.grammarQuery=input.value;state.grammarPage=0;updateGrammarList();});
-  field.append(input);content.append(field);
+ const controls=$('div','ns-course-grammar-controls');
+ const field=$('label','ns-course-grammar-search-label','🔎 Search all Grammar');
+ const input=$('input','ns-course-grammar-search');input.type='search';
+ input.placeholder='〜は · meaning · pattern · usage';
+ input.value=state.grammarQuery;input.setAttribute('aria-label','Search every grammar pattern in this level');
+ input.addEventListener('input',()=>{state.grammarQuery=input.value;state.grammarPage=0;updateGrammarList()});
+ field.append(input);controls.append(field);
+ // A lesson selector is only a filter within the same book, not a second
+ // lesson Grammar or a separate "All Grammar" screen.
+ const lab=$('label','ns-course-grammar-filter-label','📖 Find patterns by lesson');
+ const select=$('select','ns-course-grammar-filter');select.id='nsGrammarLessonFilter';
+ select.setAttribute('aria-label','Filter the unified Grammar Book by lesson');
+ select.append(new Option('All '+level+' grammar · one book','all'));
+ for(let i=0;i<25;i++){
+  const number=lessonNum(i);
+  select.append(new Option('Lesson '+number, String(number)));
  }
- const count=$('p','ns-course-grammar-count');
- count.setAttribute('role','status');content.append(count);
+ select.value=state.grammarFilter;
+ select.addEventListener('change',()=>{state.grammarFilter=select.value;state.grammarPage=0;updateGrammarList()});
+ lab.append(select);controls.append(lab);
+ content.append(controls);
+ const count=$('p','ns-course-grammar-count');count.setAttribute('role','status');content.append(count);
  const grid=$('div','ns-course-grammar-grid');content.append(grid);
- const navigation=$('nav','ns-course-grammar-pages');
- navigation.setAttribute('aria-label','Grammar result pages');
- const back=button('← Previous',()=>{state.grammarPage--;updateGrammarList();},'ns-course-grammar-page');
+ const navigation=$('nav','ns-course-grammar-pages');navigation.setAttribute('aria-label','Grammar book pages');
+ const back=button('← Previous',()=>{state.grammarPage--;updateGrammarList()},'ns-course-grammar-page');
  const where=$('span','ns-course-grammar-page-index');
- const forward=button('Next →',()=>{state.grammarPage++;updateGrammarList();},'ns-course-grammar-page');
+ const forward=button('Next →',()=>{state.grammarPage++;updateGrammarList()},'ns-course-grammar-page');
  navigation.append(back,where,forward);content.append(navigation);
  function updateGrammarList(){
-  const source=isParticle?lessonAt().particles:state.grammarScope==='all'?state.allGrammar:lessonAt().grammar;
-  const q=isParticle?'':state.grammarQuery.trim().toLocaleLowerCase();
-  const items=q?source.filter(g=>
+  const source=state.allGrammar;
+  const query=state.grammarQuery.trim().toLocaleLowerCase();
+  const selected=state.grammarFilter==='all'?source:source.filter(g=>g.lessonNumbers?.includes(Number(state.grammarFilter)));
+  const matched=query?selected.filter(g=>
    [g.pattern,g.meaning,g.formation,g.notes,...(g.examples||[]).flatMap(ex=>[ex.ja,ex.en])]
-    .filter(Boolean).join(' ').toLocaleLowerCase().includes(q)):source;
-  const pageSize=state.grammarScope==='all'&&!isParticle?12:100;
-  const total=Math.max(1,Math.ceil(items.length/pageSize));
+    .filter(Boolean).join(' ').toLocaleLowerCase().includes(query)):selected;
+  const pageSize=12,total=Math.max(1,Math.ceil(matched.length/pageSize));
   state.grammarPage=Math.max(0,Math.min(state.grammarPage,total-1));
-  const slice=items.slice(state.grammarPage*pageSize,(state.grammarPage+1)*pageSize);
-  count.textContent=items.length+' unique '+(isParticle?'particle references':'grammar patterns')+
-   (state.grammarScope==='all'&&!isParticle?' in '+level:' in this lesson')+
-   (items.length!==source.length?' · filtered from '+source.length:'');
+  const slice=matched.slice(state.grammarPage*pageSize,(state.grammarPage+1)*pageSize);
+  count.textContent=matched.length+' unique grammar patterns'+
+   (state.grammarFilter==='all'?' · full '+level+' book':' · Lesson '+state.grammarFilter)+
+   (matched.length!==source.length?' · '+source.length+' total in this book':'');
   grid.replaceChildren();
   for(const g of slice){
    const article=$('article','ns-course-grammar ns-course-grammar-paper');
-   article.append($('h4',null,g.pattern||'Grammar'));
+   article.append($('h4',null,g.pattern));
+   const locations=$('p','ns-course-grammar-location');
+   const lessons=(g.lessonNumbers||[]).map(n=>'Lesson '+n);
+   locations.textContent=lessons.length?lessons.join(' · '):'🔹 Fundamental particle / prerequisite';
+   article.append(locations);
    const meaning=$('section','ns-course-grammar-meaning-box');
    meaning.append($('strong',null,'Meaning'));
-   const desc=$('p','ns-course-meaning');desc.append(gloss(g.meaning||'Meaning not in source'));
+   const desc=$('p','ns-course-meaning');desc.append(gloss(g.meaning||'Meaning not available in source'));
    meaning.append(desc);article.append(meaning);
    if(g.formation){
     const formula=$('section','ns-course-formation');
@@ -305,16 +309,23 @@ function showGrammar(){
     const explanation=$('p','ns-course-notes');explanation.append(gloss(g.notes));
     details.append(explanation);article.append(details);
    }
-   const examples=(g.examples||[]).filter(x=>x&&x.ja).slice(0,3);
-   if(examples.length)article.append($('h5','ns-course-grammar-examples-title','例文 · Example sentences'));
+   const examples=(g.examples||[]).filter(x=>x&&x.ja);
+   if(examples.length)article.append($('h5','ns-course-grammar-examples-title','例文 · All '+examples.length+' example'+(examples.length===1?'':'s')));
+   let extra=null;
+   if(examples.length>3){
+    extra=$('details','ns-course-example ns-course-grammar-more-examples');
+    extra.append($('summary',null,'See '+(examples.length-3)+' more examples'));
+   }
    for(const [i,ex] of examples.entries()){
     const sample=$('div','ns-course-grammar-sample');
     sample.append($('span','ns-course-grammar-sample-num','例文 '+String(i+1).padStart(2,'0')));
-    sourceSentence(sample,ex);article.append(sample);
+    sourceSentence(sample,ex);
+    if(i<3)article.append(sample);else extra.append(sample);
    }
+   if(extra)article.append(extra);
    grid.append(article);
   }
-  if(!slice.length)grid.append($('p','ns-course-empty','No matching grammar patterns in this level.'));
+  if(!slice.length)grid.append($('p','ns-course-empty','No matching grammar patterns. Clear the search or choose All grammar.'));
   where.textContent='Page '+(state.grammarPage+1)+' / '+total;
   back.disabled=state.grammarPage===0;forward.disabled=state.grammarPage>=total-1;
   navigation.hidden=total<=1;
