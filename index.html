@@ -35,7 +35,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  .ns-daily-home-icon span{font-size:11px}}
 
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
-</style><link rel="stylesheet" href="nextstep-design.css?v=20261129-target-jlpt-v1" data-ns-current-design="home-pastel-2026">
+</style><link rel="stylesheet" href="nextstep-design.css?v=20261129-home-language-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
 </head>
 <body class="ns-sakura-home">
@@ -93,6 +93,16 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </main>
 <nav class="sakura-bottom" aria-label="Mobile main navigation">
   <a aria-current="page" href="./"><span aria-hidden="true">⌂</span>Home</a>
+  <label class="sakura-nav-language" for="bottomLang">
+    <span class="sakura-nav-icon" aria-hidden="true">🌐</span>
+    <span id="navLangText">Lang</span>
+    <select id="bottomLang" aria-label="Change homepage language">
+      <option value="ja">日本語</option>
+      <option value="ne">नेपाली</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+  </label>
   <a href="./mobile-app/learn.html"><span aria-hidden="true">📖</span>Books</a>
   <a href="./daily/"><span aria-hidden="true">🌸</span>Daily</a>
   <a href="./exams/"><span aria-hidden="true">📝</span>Exam</a>
@@ -211,7 +221,8 @@ function renderSakura(selected){
  if(bookTab)bookTab.href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
 }
 function render(){
- document.documentElement.lang=language;$('lang').value=language;
+ document.documentElement.lang=language;$('lang').value=language;$('bottomLang').value=language;
+ $('navLangText').textContent=({ja:'言語',ne:'भाषा',en:'Lang',hi:'भाषा'})[language];
  const selected=getSelectedLevel();
  $('homeDailyChallenge').href='./daily/?level='+encodeURIComponent(selected);
  renderSakura(selected);
@@ -228,7 +239,14 @@ function render(){
 
 
 }
-$('lang').addEventListener('change',e=>{language=e.target.value;try{localStorage.setItem('nextstep-home-lang',language)}catch{}renderLearner();render()});
+function changeHomeLanguage(value){
+ if(!['ja','ne','en','hi'].includes(value))return;
+ language=value;
+ try{localStorage.setItem('nextstep-home-lang',language)}catch{}
+ renderLearner();render();
+}
+$('lang').addEventListener('change',e=>changeHomeLanguage(e.target.value));
+$('bottomLang').addEventListener('change',e=>changeHomeLanguage(e.target.value));
 renderLearner();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
