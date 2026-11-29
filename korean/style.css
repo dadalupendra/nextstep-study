@@ -39,3 +39,5 @@ body[data-korean-text-size="extra"] #view .quiz-option{font-size:21px}
 .exam-lang-label{display:inline-flex;gap:12px;align-items:center;margin:10px 0 18px;font-size:14px;font-weight:800}
 .exam-lang-label select{border:1px solid #bdb3d6;border-radius:10px;background:#fff;padding:8px;min-height:44px}
 @media(max-width:700px){.korean-reader-tools{padding:12px;gap:9px}.korean-reader-tools strong{width:100%}.korean-reader-tools label{flex:1 1 140px}.korean-reader-tools .korean-check{flex:1 1 190px}}
+
+#view .textbook-review{margin-top:18px}#view .textbook-review details{background:#fff;border:1px solid #ded6ea;border-radius:13px;padding:13px;margin:9px 0;overflow-wrap:anywhere}#view .textbook-review summary{font-weight:850;cursor:pointer;min-height:44px;padding:7px 0}#view .textbook-review .ko{font-size:23px}#view .textbook-review p{margin:7px 0 9px}
