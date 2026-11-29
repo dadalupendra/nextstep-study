@@ -124,7 +124,7 @@ function makeVocabularyLessons(pack){
 function lessonAt(){return state.lessons[state.lesson];}
 function setAddress(){
  const u=new URL(location.href);u.searchParams.set('section','course');u.searchParams.set('lesson',String(lessonNum(state.lesson)));
- if(state.mode==='grammar'||state.mode==='particles')u.searchParams.set('subject',state.mode);
+ if(['grammar','particles','reading'].includes(state.mode))u.searchParams.set('subject',state.mode);
  else u.searchParams.delete('subject');
  history.replaceState(history.state,'',u.href);
 }
@@ -600,6 +600,14 @@ furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')re
 const params=new URLSearchParams(location.search);
 const startSection=params.get('section');
 if(startSection==='grammar')state.mode='grammar';
-else if(['grammar','particles'].includes(params.get('subject')))state.mode=params.get('subject');
+else if(['grammar','particles','reading'].includes(params.get('subject')))state.mode=params.get('subject');
 if(!startSection||['course','wordbank','grammar'].includes(startSection))activate();
+// One canonical Book owns the story view; top navigation merely opens it.
+window.NextStepCourseBook={
+ openStory(){
+  state.mode='reading';activate();
+  panel.scrollIntoView({block:'start',behavior:'smooth'});
+ },
+ currentLesson:()=>lessonNum(state.lesson)
+};
 })();
