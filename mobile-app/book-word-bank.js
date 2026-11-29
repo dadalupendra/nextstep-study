@@ -237,34 +237,86 @@ function showKanji(){
 }
 function showGrammar(){
  const isParticle=state.mode==='particles';
- const items=isParticle?lessonAt().particles:lessonAt().grammar;
- add(content,$('p','ns-course-section-intro',
-  isParticle?'Particle focus for this lesson. All tagged particles are also available in Full Study Library.':
-  items.length+' grammar patterns with formation, meaning, usage explanations and example sentences.'));
- const grid=$('div','ns-course-grammar-grid');
- for(const g of items){
-  const article=$('article','ns-course-grammar');
-  article.append($('h4',null,g.pattern||'Grammar'));
-  const meaning=$('p','ns-course-meaning');
-  meaning.append(gloss(g.meaning||'Meaning not in source'));
-  article.append(meaning);
-  if(g.formation){
-   const formula=$('p','ns-course-formation');
-   formula.append('接続 · ',gloss('Formation'),': ',document.createTextNode(g.formation));
-   article.append(formula);
+ const title=$('p','ns-course-section-intro',isParticle?
+  '🔹 Particles · one focused reference in this lesson. Select Grammar for the full explanation.':
+  '📙 One Grammar Book · original patterns and additional explanations together, with no duplicate cards.');
+ content.append(title);
+ if(!isParticle){
+  const controls=$('div','ns-course-grammar-switch');
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label','Choose lesson or full-level grammar');
+  for(const [scope,label] of [['lesson','📖 This lesson'],['all','📚 All '+level+' Grammar']]){
+   const b=button(label,()=>{state.grammarScope=scope;state.grammarPage=0;render();},
+    'ns-course-grammar-scope'+(state.grammarScope===scope?' active':''));
+   b.setAttribute('aria-pressed',String(state.grammarScope===scope));
+   controls.append(b);
   }
-  if(g.notes){
-   const details=$('details','ns-course-example');
-   details.append($('summary',null,'Usage notes'));
-   const explanation=$('p','ns-course-notes');explanation.append(gloss(g.notes));
-   details.append(explanation);article.append(details);
-  }
-  const examples=(g.examples||[]).filter(x=>x&&x.ja).slice(0,2);
-  examples.forEach(ex=>sourceSentence(article,ex));
-  grid.append(article);
+  content.append(controls);
+  const field=$('label','ns-course-grammar-search-label','🔎 Search grammar ');
+  const input=$('input','ns-course-grammar-search');
+  input.type='search';input.placeholder='〜は · meaning · pattern';
+  input.value=state.grammarQuery;input.setAttribute('aria-label','Search grammar patterns and meanings');
+  input.addEventListener('input',()=>{state.grammarQuery=input.value;state.grammarPage=0;updateGrammarList();});
+  field.append(input);content.append(field);
  }
- if(!items.length)grid.append($('p',null,'No verified grammar patterns are available for this lesson.'));
- content.append(grid);pager.hidden=true;
+ const count=$('p','ns-course-grammar-count');
+ count.setAttribute('role','status');content.append(count);
+ const grid=$('div','ns-course-grammar-grid');content.append(grid);
+ const navigation=$('nav','ns-course-grammar-pages');
+ navigation.setAttribute('aria-label','Grammar result pages');
+ const back=button('← Previous',()=>{state.grammarPage--;updateGrammarList();},'ns-course-grammar-page');
+ const where=$('span','ns-course-grammar-page-index');
+ const forward=button('Next →',()=>{state.grammarPage++;updateGrammarList();},'ns-course-grammar-page');
+ navigation.append(back,where,forward);content.append(navigation);
+ function updateGrammarList(){
+  const source=isParticle?lessonAt().particles:state.grammarScope==='all'?state.allGrammar:lessonAt().grammar;
+  const q=isParticle?'':state.grammarQuery.trim().toLocaleLowerCase();
+  const items=q?source.filter(g=>
+   [g.pattern,g.meaning,g.formation,g.notes,...(g.examples||[]).flatMap(ex=>[ex.ja,ex.en])]
+    .filter(Boolean).join(' ').toLocaleLowerCase().includes(q)):source;
+  const pageSize=state.grammarScope==='all'&&!isParticle?12:100;
+  const total=Math.max(1,Math.ceil(items.length/pageSize));
+  state.grammarPage=Math.max(0,Math.min(state.grammarPage,total-1));
+  const slice=items.slice(state.grammarPage*pageSize,(state.grammarPage+1)*pageSize);
+  count.textContent=items.length+' unique '+(isParticle?'particle references':'grammar patterns')+
+   (state.grammarScope==='all'&&!isParticle?' in '+level:' in this lesson')+
+   (items.length!==source.length?' · filtered from '+source.length:'');
+  grid.replaceChildren();
+  for(const g of slice){
+   const article=$('article','ns-course-grammar ns-course-grammar-paper');
+   article.append($('h4',null,g.pattern||'Grammar'));
+   const meaning=$('section','ns-course-grammar-meaning-box');
+   meaning.append($('strong',null,'Meaning'));
+   const desc=$('p','ns-course-meaning');desc.append(gloss(g.meaning||'Meaning not in source'));
+   meaning.append(desc);article.append(meaning);
+   if(g.formation){
+    const formula=$('section','ns-course-formation');
+    formula.append($('strong',null,'接続 · Formation'));
+    const value=$('p',null,g.formation);value.lang='ja';
+    formula.append(value);article.append(formula);
+   }
+   if(g.notes){
+    const details=$('details','ns-course-example ns-course-grammar-usage');
+    details.append($('summary',null,'📖 Usage explanation'));
+    const explanation=$('p','ns-course-notes');explanation.append(gloss(g.notes));
+    details.append(explanation);article.append(details);
+   }
+   const examples=(g.examples||[]).filter(x=>x&&x.ja).slice(0,3);
+   if(examples.length)article.append($('h5','ns-course-grammar-examples-title','例文 · Example sentences'));
+   for(const [i,ex] of examples.entries()){
+    const sample=$('div','ns-course-grammar-sample');
+    sample.append($('span','ns-course-grammar-sample-num','例文 '+String(i+1).padStart(2,'0')));
+    sourceSentence(sample,ex);article.append(sample);
+   }
+   grid.append(article);
+  }
+  if(!slice.length)grid.append($('p','ns-course-empty','No matching grammar patterns in this level.'));
+  where.textContent='Page '+(state.grammarPage+1)+' / '+total;
+  back.disabled=state.grammarPage===0;forward.disabled=state.grammarPage>=total-1;
+  navigation.hidden=total<=1;
+ }
+ updateGrammarList();
+ pager.hidden=true;
 }
 function showReading(){
  const items=lessonAt();
