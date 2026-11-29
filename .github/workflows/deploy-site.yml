@@ -69,6 +69,8 @@ on:
       - 'scripts/test-all-readers.cjs'
       - 'scripts/test-exams.cjs'
       - 'scripts/test-exam-studio.cjs'
+      - 'scripts/build-extra-vocab.py'
+      - 'scripts/test-build-extra-vocab.py'
       - 'scripts/generate-post-jlpt-packs.cjs'
       - 'scripts/test-post-jlpt-packs.cjs'
       - 'scripts/test-master-books.cjs'
@@ -153,6 +155,8 @@ jobs:
           node --check exams/full-papers.js
           node --check exams/studio.js
           node --check exams/post-jlpt.js
+          node --check mobile-app/extra-words.js
+          python3 scripts/test-build-extra-vocab.py
           node --check scripts/generate-post-jlpt-packs.cjs
           node scripts/test-post-jlpt-packs.cjs
           node --check daily-100.js
@@ -215,6 +219,13 @@ jobs:
 
       - name: Package verified N3 vocabulary for offline-friendly book reading
         run: python3 scripts/fetch-n3-vocab.py public-site/N3/data/vocab.json
+
+      - name: Publish 600 real cross-level review words for every JLPT library
+        run: |
+          python3 scripts/build-extra-vocab.py public-site
+          for level in N1 N2 N3 N4 N5; do
+            test -s "public-site/mobile-app/data/extension-$level.json"
+          done
 
       - name: Apply responsive N3–N5 reader improvements without touching lesson data
         run: python scripts/polish-deployed-site.py public-site
