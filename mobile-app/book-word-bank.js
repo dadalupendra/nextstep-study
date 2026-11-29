@@ -462,6 +462,12 @@ function renderCompletion(){
 }
 function render(){
  if(panel.hidden)return;
+ const isGrammar=state.mode==='grammar';
+ panel.classList.toggle('ns-bank-grammar-view',isGrammar);
+ h.textContent=isGrammar?'JLPT '+level+' · One Grammar Book':'JLPT '+level+' · Lessons '+start+'–'+finish;
+ subtitle.textContent=isGrammar
+  ?'All original JLPT '+level+' patterns, additional explanations, foundational particles, formation and example sentences in one searchable book. No repeated cards.'
+  :'25 NextStep lessons · sourced Japanese · vocabulary, kanji, grammar, readings and practice. Cross-level extra words are clearly labeled; not official JLPT or publisher textbook lessons.';
  if(state.status==='error'){status.textContent='Source files unavailable. Check internet and retry.';content.replaceChildren(button('↻ Retry',()=>{state.status='idle';state.promise=null;load()},'ns-bank-retry'));pager.hidden=true;return;}
  if(state.status!=='ready'){status.textContent='Loading sourced 125-lesson curriculum…';content.replaceChildren();pager.hidden=true;return;}
  const lesson=lessonAt();
@@ -491,11 +497,11 @@ function render(){
  else if(state.mode==='reading')showReading();
  else showQuiz();
  const cross=$('div','ns-course-cross');
- if(state.lesson===0&&tier>0){
+ if(!isGrammar&&state.lesson===0&&tier>0){
   const previous=order[tier-1],last=start-1;
   cross.append(link('← '+previous+' Lesson '+last,'../'+previous+'/'+(previous==='N1'?'':'master.html')+'?section=course&lesson='+last));
  }
- if(state.lesson===24&&tier<4){
+ if(!isGrammar&&state.lesson===24&&tier<4){
   const nextLevel=order[tier+1],num=finish+1;
   cross.append(link('Next level → '+nextLevel+' Lesson '+num,'../'+nextLevel+'/'+(nextLevel==='N1'?'':'master.html')+'?section=course&lesson='+num));
  }
@@ -617,8 +623,12 @@ function activate(){
  if(extras)extras.hidden=true;
  document.body.classList.remove('ns-book-extra-open');
  native.hidden=true;panel.hidden=false;document.body.classList.add('ns-bank-active');
- tab.classList.add('active');tab.setAttribute('aria-expanded','true');
+ tab.setAttribute('aria-expanded','true');
  tabs.querySelectorAll('button.tab.active,#nsBookMoreTab.active').forEach(el=>el.classList.remove('active'));
+ const grammarTop=tabs.querySelector('button.tab[data-section="grammar"]');
+ if(state.mode==='grammar'){
+  tab.classList.remove('active');grammarTop?.classList.add('active');
+ }else tab.classList.add('active');
  const query=new URLSearchParams(location.search);
  const numeric=Number(query.get('lesson'));
  if(numeric>=start&&numeric<=finish)state.lesson=numeric-start;
@@ -629,22 +639,30 @@ function deactivate(){
  tab.classList.remove('active');tab.setAttribute('aria-expanded','false');
  native.hidden=false;
 }
-tab.addEventListener('click',activate);
+tab.addEventListener('click',()=>{state.mode='words';activate();});
 // The native engine may finish loading after the course opens and reactivate
 // its old Grammar tab. Keep only ONE active Book tab at a time.
 const navSync=new MutationObserver(()=>{
  if(panel.hidden)return;
- tabs.querySelectorAll('button.tab.active').forEach(old=>old.classList.remove('active'));
- if(!tab.classList.contains('active'))tab.classList.add('active');
+ const grammarTop=tabs.querySelector('button.tab[data-section="grammar"]');
+ const topGrammar=state.mode==='grammar';
+ tabs.querySelectorAll('button.tab.active').forEach(old=>{
+  if(!topGrammar||old!==grammarTop)old.classList.remove('active');
+ });
+ if(topGrammar){
+  tab.classList.remove('active');
+  if(grammarTop&&!grammarTop.classList.contains('active'))grammarTop.classList.add('active');
+ }else if(!tab.classList.contains('active'))tab.classList.add('active');
 });
 navSync.observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
 tabs.addEventListener('click',event=>{
  const target=event.target.closest('[data-section],#nsBookMoreTab');
  if(!target)return;
  if(target.dataset.section==='grammar'){
-  // Both routes open one canonical Grammar book, not two copies.
-  state.mode='grammar';
+  // The top Grammar tab is the ONLY entry to the merged Grammar Book.
+  state.mode='grammar';state.grammarFilter='all';state.grammarPage=0;
   activate();
+  panel.scrollIntoView({block:'start',behavior:'smooth'});
   return;
  }
  deactivate();
@@ -657,8 +675,8 @@ const furi=document.getElementById('furiganaToggle');
 furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')render();});
 const params=new URLSearchParams(location.search);
 const startSection=params.get('section');
-if(startSection==='grammar')state.mode='grammar';
-else if(['grammar','particles','reading'].includes(params.get('subject')))state.mode=params.get('subject');
+if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject')))state.mode='grammar';
+else if(params.get('subject')==='reading')state.mode='reading';
 if(!startSection||['course','wordbank','grammar'].includes(startSection))activate();
 // One canonical Book owns the story view; top navigation merely opens it.
 window.NextStepCourseBook={
