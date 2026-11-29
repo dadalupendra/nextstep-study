@@ -108,10 +108,11 @@ on:
     - cron: '0 12 * 7,12 0'
 
 concurrency:
-  # PR validation must never cancel (or be cancelled by) a main Pages deploy.
-  # Consecutive pushes to the same PR/main branch still replace stale runs.
+  # PR runs can cancel stale builds, but a main deployment MUST finish.
+  # Otherwise fast successive commits endlessly cancel Pages before upload/deploy,
+  # leaving visitors on an old site (404 for newly introduced routes).
   group: nextstep-pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
