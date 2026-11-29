@@ -39,7 +39,23 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('.level-jump').isVisible(),false,'Duplicate level navigation must be hidden');
    assert.equal(await page.locator('.topbar').isVisible(),false,'Duplicate book header must be hidden');
    assert.equal(await page.locator('.ns-reader-options').count(),1,'All reader settings must remain available');
-   assert.equal(await page.locator('.ns-reader-more').count(),1,'Daily, exams, reading and listening must remain available');
+   // Navigation was deliberately flattened: no old hidden 'More' menu.
+   // Check the actual visible destinations instead of testing the removed UI.
+   const directDestinations=[
+     ['Reading practice','section=reading'],
+     ['Listening practice','section=listening'],
+     ['20 Exam Papers','/exams/?level='+level],
+     ['Daily Challenge','/daily/?level='+level],
+     ['Switch JLPT Level','section=overview']
+   ];
+   for(const [name,expectedRoute] of directDestinations){
+     const link=page.locator('.tabs a.ns-reader-quick-link').filter({hasText:name});
+     assert.equal(await link.count(),1,level+' requires one '+name+' navigation link');
+     assert(await link.isVisible(),level+' '+name+' must be directly visible');
+     const href=await link.getAttribute('href');
+     assert(href?.includes(expectedRoute),level+' '+name+' link must open its correct destination');
+   }
+   assert.equal(await page.locator('.ns-reader-more').count(),0,'Removed More menu must not return');
    await page.locator('#ns-reader-options summary').click();
    assert(await page.locator('#furiganaToggle').isVisible(),'Furigana option must stay available in tools');
    assert(await page.locator('#nsBookLanguage').isVisible(),'All explanation languages must stay available in tools');
