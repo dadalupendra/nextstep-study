@@ -32,6 +32,7 @@ on:
       - 'scripts/test-library-vocabulary-3d.cjs'
       - 'scripts/test-library-grammar-redesign.cjs'
       - 'scripts/test-complete-book-reader.cjs'
+      - 'scripts/test-storybook-125.cjs'
       - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
       - 'native-privacy/**'
@@ -311,6 +312,9 @@ jobs:
           node --check mobile-app/unified-book.js
           node --check mobile-app/reader-clean.js
           node --check mobile-app/book-word-bank.js
+          node --check mobile-app/story-chapters-125.js
+          node --check mobile-app/lesson-storybook.js
+          node scripts/test-storybook-125.cjs public-site
           node --check mobile-app/reader-lesson-index.js
           node --check mobile-app/full-lesson-library.js
           node --check mobile-app/hanabira-grammar.js
@@ -445,3 +449,15 @@ jobs:
             "$SITE/exam/engine.js?revision=${{ github.sha }}" -o /tmp/korean-exam.js
           grep -q 'NextStepKoreanExam' /tmp/korean-exam.js
           echo 'PASS: Korean Book and full exam engine are reachable on GitHub Pages.'
+
+      - name: Confirm all 125 unique illustrated stories reached the live site
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/mobile-app/story-chapters-125.js?revision=${{ github.sha }}" -o /tmp/nextstep-live-stories.js
+          grep -q 'NextStepBookStoryData' /tmp/nextstep-live-stories.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/N4/master.html?revision=${{ github.sha }}" -o /tmp/nextstep-live-n4.html
+          grep -q 'story-chapters-125.js' /tmp/nextstep-live-n4.html
+          echo 'PASS: all 125 story data and N4 reader script references are live.'
