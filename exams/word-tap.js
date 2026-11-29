@@ -1,7 +1,8 @@
 /* NextStep JLPT Exam Studio and Classic view: tap any visible Japanese word
  * for dictionary meaning and pronunciation, without selecting an exam answer.
  * Never inspect hidden listening transcripts, answer keys or correctness.
- * Auto-translations are best-effort; source words remain original Japanese. */
+ * Auto-translations are best-effort; source words remain original Japanese.
+ * Includes generated 2,000-word Complete Book data per JLPT level where available. */
 (function(global){'use strict';
 const JP=/[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff々〆ヶ]/u;
 const HAN=/[\u3400-\u9fff\uf900-\ufaff々]/u;
@@ -10,16 +11,43 @@ const sourceCache=new Map();
 const sourceLink=word=>'../dictionary/?q='+encodeURIComponent(word);
 const make=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=String(value);return n};
 const language=()=>global.NextStepExamLanguage?.getLanguage?.()||global.NextStepLanguages?.get?.('ne')||'ne';
+// Short common Japanese words and particles with independently authored basic glosses.
+// Context decides the final meaning; these entries are hints, not answer keys.
+const COMMON=[["私","わたし","I; me"],["あなた","あなた","you"],["これ","これ","this"],["それ","それ","that"],["あれ","あれ","that over there"],["この","この","this (before a noun)"],["その","その","that (before a noun)"],["あの","あの","that over there (before a noun)"],["ここ","ここ","here"],["そこ","そこ","there"],["どこ","どこ","where"],["どれ","どれ","which one"],["いつ","いつ","when"],["どう","どう","how"],["何","なに／なん","what"],["誰","だれ","who"],["今日","きょう","today"],["明日","あした／あす","tomorrow"],["昨日","きのう","yesterday"],["今","いま","now"],["朝","あさ","morning"],["昼","ひる","daytime; noon"],["夜","よる","night"],["学校","がっこう","school"],["先生","せんせい","teacher"],["学生","がくせい","student"],["です","です","polite copula; is/am/are"],["ます","ます","polite verb ending"],["でした","でした","was/were (polite past)"],["ある","ある","to exist (inanimate)"],["いる","いる","to exist (living things)"],["する","する","to do"],["ない","ない","not; absent"],["もの","もの","thing"],["こと","こと","matter; act"],["ため","ため","for; because of"],["とき","とき","time; when"],["ところ","ところ","place; point"],["だけ","だけ","only"],["から","から","from; because"],["まで","まで","until; up to"],["そして","そして","and then"],["でも","でも","but; however"],["しかし","しかし","however"],["だから","だから","therefore"],["もし","もし","if"],["もう","もう","already; anymore"],["まだ","まだ","still; not yet"],["とても","とても","very"],["は","は","topic particle (pronounced wa)"],["が","が","subject marker"],["を","を","object marker (pronounced o)"],["に","に","time/destination/indirect object marker"],["で","で","location/instrument marker"],["へ","へ","direction marker (pronounced e)"],["と","と","and; with; quotation marker"],["も","も","also; too"],["の","の","possession/linking particle"],["か","か","question marker"],["ね","ね","seeks agreement"],["よ","よ","emphasis/informing particle"]];
 function dictionary(level){
  if(!sourceCache.has(level)){
-  const task=global.NextStepExamGlossary?.load?.(level)?.then(raw=>{
-   const terms=new Map();
-   for(const item of raw.terms||[])if(item.word&&!terms.has(item.word))terms.set(item.word,item);
-   return {terms,kanji:raw.kanji||new Map()};
-  }).catch(()=>({terms:new Map(),kanji:new Map()}))||Promise.resolve({terms:new Map(),kanji:new Map()});
+  const task=(async()=>{
+   const sources=await Promise.allSettled([
+    global.NextStepExamGlossary?.load?.(level)||Promise.reject(Error('JLPT glossary unavailable')),
+    fetch('../mobile-app/data/book-vocab-'+level+'.json',{cache:'force-cache'}).then(async response=>{
+     if(!response.ok)throw Error('Course vocabulary unavailable');
+     const pack=await response.json();
+     if(pack.level!==level||!Array.isArray(pack.words))throw Error('Incorrect vocabulary source');
+     return pack.words;
+    })
+   ]);
+   const terms=new Map(),kanji=new Map();
+   if(sources[0].status==='fulfilled'){
+    const raw=sources[0].value;
+    for(const item of raw.terms||[]){
+     if(typeof item.word==='string'&&item.word&&!terms.has(item.word))terms.set(item.word,item);
+    }
+    for(const [glyph,entry] of raw.kanji||[])kanji.set(glyph,entry);
+   }
+   if(sources[1].status==='fulfilled'){
+    for(const item of sources[1].value){
+     if(typeof item.word!=='string'||!item.word.trim()||!item.reading||!Array.isArray(item.meanings)||!item.meanings.length)continue;
+     if(!terms.has(item.word))terms.set(item.word,item);
+    }
+   }
+   for(const [word,reading,meaning] of COMMON){
+    if(!terms.has(word))terms.set(word,{word,reading,meanings:[meaning],_common:true});
+   }
+   return {terms,kanji,sourceFound:sources.some(x=>x.status==='fulfilled')};
+  })();
   sourceCache.set(level,task);
  }
- return sourceCache.get(level);
+ return sourceCache.get(level)
 }
 function segments(text,source){
  const terms=source?.terms||new Map(),kanji=source?.kanji||new Map();
@@ -131,6 +159,17 @@ function fillPopup(ctx){
 function openWord(term,entry,ctx){
  current={term,entry,review:ctx.review,question:ctx.question,level:ctx.level};
  fillPopup(current);
+ // Tapping before the asynchronously loaded word bank is ready must still
+ // show the verified local meaning when that entry arrives.
+ if(!entry)dictionary(ctx.level).then(source=>{
+  if(!current||current.term!==term||current.level!==ctx.level||current.entry||!popup?.open)return;
+  const match=source.terms.get(term);
+  const glyph=source.kanji.get(term);
+  if(match||glyph){
+   current.entry=match||(glyph?{...glyph,_kanji:true}:null);
+   fillPopup(current);
+  }
+ }).catch(()=>{});
 }
 function decorateNode(node,source,ctx){
  if(!node)return 0;
