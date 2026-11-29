@@ -1,0 +1,61 @@
+'use strict';
+/* Verify real generated sources and browser-rendered chapter lists in all five
+ * Complete Books. No artificial or repeated vocabulary passes this test. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
+const {chromium}=require('playwright-core');
+const root=path.resolve(process.argv[2]||'public-site'),port=8934;
+const executablePath=process.env.CHROME_PATH||
+ ['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium'].find(fs.existsSync);
+if(!executablePath)throw Error('Chromium is required for the word bank acceptance test');
+const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',root],{stdio:'ignore'});
+(async()=>{
+ await new Promise(resolve=>setTimeout(resolve,800));
+ const browser=await chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
+ try{
+  for(const level of ['N5','N4','N3','N2','N1']){
+   const filename=path.join(root,'mobile-app','data','book-vocab-'+level+'.json');
+   const pack=JSON.parse(fs.readFileSync(filename,'utf8'));
+   assert.equal(pack.level,level);
+   assert.equal(pack.count,2000);
+   assert.equal(pack.words.length,2000);
+   assert.equal(new Set(pack.words.map(w=>w.word)).size,2000);
+   assert.equal(pack.nativeCount+pack.reviewCount,2000);
+   assert(pack.words.every((w,i)=>w.word&&w.reading&&Array.isArray(w.meanings)&&w.meanings.length>0&&
+     w.sourceLevel&&(i<pack.nativeCount?w.sourceLevel===level:w.sourceLevel!==level)),
+     level+' bad word or source-level provenance');
+   const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+   const errors=[];page.on('pageerror',err=>errors.push(err.message));
+   try{
+    const entry=level==='N1'?level+'/index.html':level+'/master.html';
+    const response=await page.goto('http://127.0.0.1:'+port+'/'+entry+'?section=vocab',
+      {waitUntil:'domcontentloaded',timeout:60000});
+    assert.equal(response.status(),200);
+    await page.locator('#nsBankTab').waitFor({state:'visible',timeout:16000});
+    await page.locator('#nsBankTab').click();
+    await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===25,
+      null,{timeout:30000});
+    assert.equal(await page.locator('#nsBankPanel').isVisible(),true);
+    assert.equal(await page.locator('#nsBankChapter option').count(),80);
+    const first=await page.locator('#nsBankList .ns-bank-word-top').first().innerText();
+    assert(first.includes(pack.words[0].word),level+' first native/source word missing');
+    assert(await page.locator('#nsBankPanel .ns-bank-kanji-list a').count()>0,
+      level+' Kanji used in first vocabulary lesson are missing');
+    await page.locator('#nsBankChapter').selectOption('1');
+    await page.waitForFunction((expected)=>
+      !!document.querySelector('#nsBankList .ns-bank-word-top')?.textContent.includes(expected),
+      pack.words[25].word,{timeout:12000});
+    await page.locator('#nsBankSearch').fill(pack.words[51].word);
+    await page.waitForFunction(expected=>
+      !!Array.from(document.querySelectorAll('#nsBankList .ns-bank-word-top')).find(el=>el.textContent.includes(expected)),
+      pack.words[51].word,{timeout:15000});
+    await page.locator('.tabs button.tab[data-section="kanji"]').click();
+    await page.waitForFunction(()=>document.querySelectorAll('#nsCurrentLessonIndex .ns-lesson-contents-entry').length>0,
+      null,{timeout:20000});
+    assert.equal(await page.locator('#nsBankPanel').isHidden(),true,'Word bank must close when reading Kanji');
+    assert.equal(errors.length,0,level+' JS runtime exception: '+errors.slice(0,3).join('; '));
+    console.log('PASS '+level+': exactly 2000 unique native/revision words, 80 lessons, per-lesson Kanji, search and original Kanji quick index');
+   } finally {await page.close();}
+  }
+ } finally {await browser.close();}
+})().catch(e=>{console.error('WORD BANK TEST FAILED',e);process.exitCode=1}).finally(()=>server.kill());

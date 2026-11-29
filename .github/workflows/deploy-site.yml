@@ -323,6 +323,11 @@ jobs:
       - name: Verify direct Complete Books navigation and Japanese textbook reader for all levels
         run: node scripts/test-complete-book-reader.cjs public-site
 
+      - name: Verify 2000-word and Kanji lesson lists on mobile in every Complete Book
+        run: |
+          node --check scripts/test-book-word-bank.cjs
+          node scripts/test-book-word-bank.cjs public-site
+
       - name: Verify handwritten Grammar/Kanji/Vocabulary notebooks in all N1–N5 books
         run: |
           node --check mobile-app/japanese-book.js
