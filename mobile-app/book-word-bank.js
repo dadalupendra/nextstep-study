@@ -554,6 +554,14 @@ function deactivate(){
  native.hidden=false;
 }
 tab.addEventListener('click',activate);
+// The native engine may finish loading after the course opens and reactivate
+// its old Grammar tab. Keep only ONE active Book tab at a time.
+const navSync=new MutationObserver(()=>{
+ if(panel.hidden)return;
+ tabs.querySelectorAll('button.tab.active').forEach(old=>old.classList.remove('active'));
+ if(!tab.classList.contains('active'))tab.classList.add('active');
+});
+navSync.observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
 tabs.addEventListener('click',event=>{
  const target=event.target.closest('[data-section],#nsBookMoreTab');
  if(!target)return;
