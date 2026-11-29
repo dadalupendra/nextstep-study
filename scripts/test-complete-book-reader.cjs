@@ -36,6 +36,9 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('.ns-picture-story .ns-story-paragraph').count(),5,
      level+' Book top Story button must open the selected lesson’s five reading paragraphs');
    assert(page.url().includes('subject=reading'),level+' Picture Story deep link must be shareable');
+   assert(await page.locator('#nsCourseStoryDialog').isVisible(),level+' reader must open as dialog');
+   assert.equal(await page.locator('#nsBankList .ns-picture-story').count(),0,level+' no duplicate inline story');
+   await page.locator('#nsCourseStoryDialog .ns-course-story-close').click();
    await page.locator('.tabs button.tab[data-section="kanji"]').click();
    assert(await page.locator('#nsBankPanel').isHidden(),level+' course should close when native book subject is opened');
    await page.locator('#nsBookLanguage').waitFor({state:'attached',timeout:12000});
