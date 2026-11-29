@@ -32,6 +32,8 @@ on:
       - 'scripts/test-library-vocabulary-3d.cjs'
       - 'scripts/test-library-grammar-redesign.cjs'
       - 'scripts/test-complete-book-reader.cjs'
+      - 'scripts/test-book-word-bank.cjs'
+      - 'scripts/test-full-lesson-library.cjs'
       - 'scripts/test-storybook-125.cjs'
       - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
