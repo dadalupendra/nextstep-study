@@ -86,8 +86,8 @@ const doneLine=$('div','ns-course-done');
 const completion=$('p','ns-course-completion');
 const complete=button('✓ Mark lesson studied',markStudied,'ns-course-complete');
 doneLine.append(completion,complete);
-const notice=$('p','ns-course-notice','Data: OpenJLPT/community study sources (CC BY-SA 4.0) and imported Hanabira grammar (Creative Commons; attribution required). Not official JLPT specifications. Audio uses device text-to-speech, not a recorded listening exam. ');
-notice.append(link('Hanabira source / license','https://hanabira.org/about'));
+const notice=$('p','ns-course-notice','Learning materials use attributed open/community datasets. This is independent JLPT practice, not an official examination resource. Audio uses device speech synthesis. ');
+notice.append(link('Sources & Credits','../credits/'));
 panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],lessons:[],lesson:0,mode:'words',page:0,query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
@@ -228,7 +228,7 @@ function showGrammar(){
  const items=isParticle?lessonAt().particles:lessonAt().grammar;
  add(content,$('p','ns-course-section-intro',
   isParticle?'Particle focus for this lesson. All tagged particles are also available in Full Study Library.':
-  items.length+' sourced grammar patterns (OpenJLPT + credited Hanabira). Grammar formation and examples are retained.'));
+  items.length+' grammar patterns with formation, meaning, usage explanations and example sentences.'));
  const grid=$('div','ns-course-grammar-grid');
  for(const g of items){
   const article=$('article','ns-course-grammar');
@@ -237,10 +237,6 @@ function showGrammar(){
   if(g.formation)article.append($('p',null,'接続 · Formation: '+g.formation));
   if(g.notes){
    const details=$('details','ns-course-example');details.append($('summary',null,'Usage notes'),$('p',null,g.notes));article.append(details);
-  }
-  if(g.source==='Hanabira'&&g.sourceUrl){
-   const credit=link('Source: Hanabira · CC',g.sourceUrl);
-   credit.target='_blank';credit.rel='noopener noreferrer';credit.className='ns-course-translate';article.append(credit);
   }
   const examples=(g.examples||[]).filter(x=>x&&x.ja).slice(0,2);
   examples.forEach(ex=>sourceSentence(article,ex));
