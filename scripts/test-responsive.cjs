@@ -59,16 +59,26 @@ async function main(){
  for(const width of [320,390,768,1280]){
   const page=await browser.newPage({viewport:{width,height:850},isMobile:width<768,hasTouch:width<768});
   page.setDefaultTimeout(30000);
-  await page.goto('http://127.0.0.1:'+PORT+'/N2/',{waitUntil:'domcontentloaded',timeout:30000});
-  await page.locator('#viewer .kanji-big').first().waitFor({timeout:30000});
+  // N2/index is a preserved legacy route: it now resolves to ONE Complete
+  // Book with the source notebook available inside its Notes chapter.
+  await page.goto('http://127.0.0.1:'+PORT+'/N2/?book=kanji',{waitUntil:'domcontentloaded',timeout:30000});
+  await page.waitForURL(url=>url.pathname.endsWith('/N2/master.html')&&url.searchParams.get('section')==='extra',{timeout:30000});
+  await page.locator('#nsBookMorePanel').waitFor({state:'visible',timeout:30000});
+  await page.frameLocator('#nsBookLegacyFrame').locator('#viewer .kanji-big').first().waitFor({state:'visible',timeout:30000});
   const metrics=await page.evaluate(()=>{
-   const viewer=document.querySelector('#viewer'),big=document.querySelector('.kanji-big');
+   const iframe=document.querySelector('#nsBookLegacyFrame');
+   const inside=iframe?.contentDocument;
+   const viewer=inside?.querySelector('#viewer'),big=inside?.querySelector('.kanji-big');
    return {vw:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth,
+     iframeRight:iframe?.getBoundingClientRect().right,iframeLeft:iframe?.getBoundingClientRect().left,
+     iframeScroll:inside?.documentElement.scrollWidth,iframeWidth:iframe?.clientWidth,
      viewerRight:viewer?.getBoundingClientRect().right,viewerLeft:viewer?.getBoundingClientRect().left,
      viewerScroll:viewer?.scrollWidth,viewerWidth:viewer?.clientWidth,bigRight:big?.getBoundingClientRect().right};
   });
-  assert(metrics.sw<=width+2,'N2 horizontal overflow '+width+': '+JSON.stringify(metrics));
-  assert(metrics.viewerRight<=width+2,'N2 page card overflow '+width+': '+JSON.stringify(metrics));
+  assert(metrics.sw<=width+2,'N2 Complete Book horizontal overflow '+width+': '+JSON.stringify(metrics));
+  assert(metrics.iframeRight<=width+2,'N2 Notes panel overflow '+width+': '+JSON.stringify(metrics));
+  assert(metrics.iframeScroll<=metrics.iframeWidth+2,'N2 notebook content overflow '+width+': '+JSON.stringify(metrics));
+  assert(metrics.viewerRight<=metrics.iframeWidth+2,'N2 source page clipped '+width+': '+JSON.stringify(metrics));
   console.log('PASS N2',width,'px',JSON.stringify(metrics));
   cases++;
   await page.close();

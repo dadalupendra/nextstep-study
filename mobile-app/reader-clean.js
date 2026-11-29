@@ -51,7 +51,7 @@
  }
  firstRow.append(lessonLabel,allLessons,options,more);
  readerBar.append(firstRow);
- const current=make('p','ns-reader-current','Select a topic to start reading.');
+ const current=make('p','ns-reader-current');
  const chapterSummary=$('chapterSummary');if(chapterSummary)current.append(chapterSummary);
  readerBar.append(current);
  tabbar.insertAdjacentElement('afterend',readerBar);
