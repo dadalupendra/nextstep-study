@@ -540,3 +540,35 @@ body.ns-sakura-app .tabbar button.active b{background:#FAE5EB}
  }
  body.ns-sakura-home .sakura-actions{margin-top:8px}
 }
+
+
+/* Sakura companion home: preserve readable contrast when the learner selects dark mode. */
+body.ns-sakura-app.dark .sakura-mobile-hero{
+ background:linear-gradient(115deg,#302C43,#393249)!important;border-color:#655771!important
+}
+body.ns-sakura-app.dark .sakura-mobile-hero :is(h1,p){color:#F8F3FA!important}
+body.ns-sakura-app.dark .sakura-mobile-hero .sakura-meta{color:#F2C3D5!important}
+body.ns-sakura-app.dark .sakura-mobile-hero .button.ghost{
+ background:#49405D!important;color:#fff!important;border-color:#81758D!important
+}
+body.ns-sakura-app.dark .sakura-mobile-goal{
+ background:#27243C!important;color:#F8F3FA!important;border-color:#655771!important
+}
+body.ns-sakura-app.dark .sakura-mobile-goal .ring span{
+ background:#322E49!important;color:#F8F3FA!important
+}
+body.ns-sakura-app.dark .sakura-mobile-goal p,
+body.ns-sakura-app.dark .sakura-mobile-goal small{color:#E4DDEB!important}
+body.ns-sakura-app.dark .sakura-journey a{
+ background:#2C2943!important;color:#F8F3FA!important;border-color:#675975!important
+}
+body.ns-sakura-app.dark .sakura-journey a[aria-current="step"]{
+ background:#45354F!important;border-color:#D9A0BC!important
+}
+body.ns-sakura-app.dark .sakura-journey a small{color:#DBD0E4!important}
+body.ns-sakura-app.dark .sakura-lesson-grid a{
+ background:#2D2944!important;color:#F8F3FA!important;border-color:#665976!important
+}
+body.ns-sakura-app.dark .tabbar{background:#25203D!important;border-color:#554D6C!important}
+body.ns-sakura-app.dark .tabbar button.active{color:#F4C6DB!important}
+body.ns-sakura-app.dark .tabbar button.active b{background:#55405C!important}
