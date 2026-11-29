@@ -67,3 +67,19 @@
  .ns-grammar-paper,.ns-grammar-detail{background:#fff!important;box-shadow:none!important}
  .ns-notebook-source{display:none!important}
 }
+
+/* 2026 grammar refresh: structured white lesson cards even inside a dark master book.
+ * Source patterns, saved progress and chapter IDs are untouched. */
+.ns-grammar-paper{
+ --paper-ink:#1b2b46;--paper-blue:#274f8c;--paper-red:#5141b8;
+ background:#fff!important;background-image:none!important;
+ border:1px solid #deddf0!important;border-radius:22px!important;
+ box-shadow:0 9px 30px #182a4b17!important;padding:clamp(15px,3vw,24px)!important;
+}
+.ns-grammar-paper .ns-notebook-pattern{color:#31229b!important;letter-spacing:.015em}
+.ns-grammar-paper .ns-notebook-meaning,.ns-grammar-paper .meaning{background:#f0f5ff!important;border-left:4px solid #6255d7!important;border-radius:12px!important}
+.ns-grammar-paper .ns-notebook-example{background:#f8fbff!important;border-radius:14px!important;border:1px solid #e2e9f2!important}
+.ns-grammar-paper .ns-notebook-formation{background:#f9f6ed!important;border:1px solid #eee2ce!important;border-radius:12px!important}
+.ns-grammar-paper .ns-notebook-block{background:#f4f4ff!important;border-left-color:#5f57c7!important;border-radius:12px!important}
+.ns-grammar-paper .ns-notebook-source{background:#f8faff!important;border-radius:12px!important}
+.ns-grammar-paper .badge{display:inline-flex;background:#eae8ff!important;border-radius:999px!important;padding:6px 12px!important}
