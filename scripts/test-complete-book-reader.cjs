@@ -27,6 +27,15 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#nsBankChapter option').count(),25,level+' requires 25 continuous lessons');
    const courseFirst=(['N5','N4','N3','N2','N1'].indexOf(level)*25+1);
    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+courseFirst),level+' first course lesson wrong');
+   const storyControl=page.locator('#ns-reader-story-btn');
+   await storyControl.waitFor({state:'visible',timeout:12000});
+   assert.equal(await page.locator('.tabs .ns-reader-book-info + #ns-reader-story-btn').count(),1,
+     level+' Picture Story button must be directly beside Book info');
+   await storyControl.click();
+   await page.locator('.ns-picture-story .ns-story-paragraph').first().waitFor({state:'visible',timeout:14000});
+   assert.equal(await page.locator('.ns-picture-story .ns-story-paragraph').count(),5,
+     level+' Book top Story button must open the selected lesson’s five reading paragraphs');
+   assert(page.url().includes('subject=reading'),level+' Picture Story deep link must be shareable');
    await page.locator('.tabs button.tab[data-section="kanji"]').click();
    assert(await page.locator('#nsBankPanel').isHidden(),level+' course should close when native book subject is opened');
    await page.locator('#nsBookLanguage').waitFor({state:'attached',timeout:12000});
