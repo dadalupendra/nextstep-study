@@ -21,12 +21,28 @@ const button=(label,fn,cls)=>{
  const el=make('button',cls,label);
  el.type='button';el.addEventListener('click',fn);return el;
 };
+// Translate English explanations only; preserve Japanese originals, furigana and quizzes.
+const gloss=(text,cls=null)=>{
+ const el=make('span',cls,text);
+ if(String(text||'').trim())el.setAttribute('data-book-meaning','');
+ return el;
+};
 const host=make('section','ns-full-library');
 host.id='nsFullLessonLibrary';
 host.setAttribute('aria-label','Full vocabulary kanji grammar and particles reference in this lesson');
 const heading=make('h3',null,'📚 Full study library');
 const intro=make('p','ns-full-library-intro',
  'Every lesson can open the full sourced reference bank. The lesson-focused Kanji, Words, Grammar, Reading and Quiz below remain unchanged.');
+const languageControl=make('label','ns-full-library-language','🌐 Explanation language · ');
+const languageSelect=make('select','ns-full-library-language-select');
+languageSelect.id='nsFullLibraryLanguage';
+languageSelect.setAttribute('aria-label','Choose language for meanings and explanations');
+if(window.NextStepLanguages){
+ window.NextStepLanguages.fill(languageSelect);
+ languageSelect.addEventListener('change',()=>window.NextStepLanguages.set(languageSelect.value));
+ window.addEventListener(window.NextStepLanguages.event,()=>{languageSelect.value=window.NextStepLanguages.get();});
+}else languageSelect.append(new Option('English','en'));
+languageControl.append(languageSelect);
 const status=make('p','ns-full-library-status','Loading verified Japanese source materials…');
 status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 const tabs=make('nav','ns-full-library-tabs');
@@ -46,7 +62,7 @@ const note=make('p','ns-full-library-note',
  'Community and Creative Commons learning sources. Independent JLPT study content. ');
 note.append(make('a','ns-full-library-dictionary','Sources & Credits'));
 note.querySelector('a').href='../credits/';
-host.append(heading,intro,status,tabs,searchLabel,list,pager,note);
+host.append(heading,intro,languageControl,status,tabs,searchLabel,list,pager,note);
 (document.getElementById('nsCourseIndex')||panel.querySelector('.ns-bank-controls')||panel).insertAdjacentElement('afterend',host);
 const state={kind:'words',page:0,loaded:false,loading:null,warning:'',source:{words:[],kanji:[],grammar:[],particles:[],hanabira:[]}};
 const titles={words:'📘 Vocabulary',kanji:'📗 Kanji',grammar:'📙 Grammar (All)',particles:'🔹 Particles',hanabira:'📒 Additional Grammar'};
@@ -75,7 +91,10 @@ function addExample(card,row){
  details.append(make('summary',null,'例文 · Source example'));
  for(const ex of examples.slice(0,2)){
   details.append(make('p','ns-full-library-japanese',ex.ja));
-  if(ex.en)details.append(make('p',null,ex.en));
+  if(ex.en){
+   const translated=make('p','ns-full-library-example-meaning');
+   translated.append(gloss(ex.en));details.append(translated);
+  }
  }
  card.append(details);
 }
@@ -97,11 +116,20 @@ function renderItem(row){
  title.append(ruby,make('small','ns-full-library-level',entryLevel(row)),speechButton(jp));
  card.append(title);
  if(reading&&!document.getElementById('furiganaToggle')?.checked)card.append(make('p','ns-full-library-reading','読み方 · '+reading));
- if(meaning)card.append(make('p','ns-full-library-meaning',meaning));
- if(formation)card.append(make('p',null,'接続 · '+formation));
+ if(meaning){
+  const translated=make('p','ns-full-library-meaning');
+  translated.append(gloss(meaning));card.append(translated);
+ }
+ if(formation){
+  const formula=make('p','ns-full-library-formation');
+  formula.append('接続 · ',gloss('Formation'),': ',document.createTextNode(formation));
+  card.append(formula);
+ }
  if(row.notes){
   const d=make('details','ns-full-library-example');
-  d.append(make('summary',null,'Usage notes'),make('p',null,row.notes));card.append(d);
+  d.append(make('summary',null,'Usage notes'));
+  const explanation=make('p','ns-full-library-usage');
+  explanation.append(gloss(row.notes));d.append(explanation);card.append(d);
  }
  addExample(card,row);
  if(state.kind==='kanji'||state.kind==='words'){
@@ -221,5 +249,8 @@ if(focus)new MutationObserver(lessonTitle).observe(focus,{childList:true,subtree
 document.getElementById('furiganaToggle')?.addEventListener('change',()=>{if(state.loaded)render();});
 lessonTitle();render();
 if(!panel.hidden)load();
-document.getElementById('nsBankTab')?.addEventListener('click',()=>load());
+document.getElementById('nsBankTab')?.addEventListener('click',()=>{
+ if(window.NextStepLanguages)languageSelect.value=window.NextStepLanguages.get();
+ load();
+});
 })();
