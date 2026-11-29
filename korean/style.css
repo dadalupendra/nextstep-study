@@ -10,3 +10,34 @@
 @media(max-width:420px){.hero-mark{display:none}.hero h1{font-size:29px}.glyph-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .korean-upgrades{display:flex;flex-wrap:wrap;gap:11px;align-items:center;margin:0 0 18px;border:1px solid #d2c6e8;border-radius:18px;padding:13px;background:#f3f0ff}.korean-upgrades a{text-decoration:none;display:inline-flex;align-items:center;min-height:48px}.korean-upgrades .helper{width:100%;margin:0}
+
+/* Korean Complete Book · accessible textbook controls and private notebook */
+.korean-reader-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 13px;padding:13px 15px;background:#f9f6ff;border:1px solid #dcd4ed;border-radius:18px}
+.korean-reader-tools strong{font-size:14px;color:#3d3275}
+.korean-reader-tools label{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:800;color:#312b5b}
+.korean-reader-tools select{min-height:44px;border:1px solid #c2b9dd;background:white;border-radius:11px;padding:7px 11px}
+.korean-reader-tools input[type=checkbox]{width:20px;height:20px;accent-color:#4338ca}
+.korean-reader-tools .korean-check{padding:7px 9px;border:1px solid #e2daf1;border-radius:12px;background:white;min-height:44px}
+.romanization{display:block;font-size:12px;line-height:1.5;letter-spacing:.01em;font-weight:500;color:#665c83;margin:3px 0 9px;overflow-wrap:anywhere}
+body[data-korean-text-size="large"] #view .ko{font-size:clamp(29px,4.5vw,40px)}
+body[data-korean-text-size="large"] #view .ko.large{font-size:clamp(37px,7vw,54px)}
+body[data-korean-text-size="large"] #view .reading-text{font-size:25px}
+body[data-korean-text-size="extra"] #view .ko{font-size:clamp(34px,5vw,47px)}
+body[data-korean-text-size="extra"] #view .ko.large{font-size:clamp(42px,8vw,61px)}
+body[data-korean-text-size="extra"] #view .reading-text{font-size:30px}
+body[data-korean-text-size="extra"] #view .quiz-option{font-size:21px}
+#view .card .ko,#view .reading-text{font-family:system-ui,"Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+#view .card .exam-korean-question{font-size:clamp(18px,3vw,23px);font-weight:750;color:#24204e;line-height:1.7}
+#view .card .quiz-option{font-size:clamp(16px,2.3vw,20px);font-family:system-ui,"Noto Sans KR","Noto Sans Devanagari",sans-serif}
+#view .bookmark-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #e8e2f0}
+#view .bookmark-row span{max-width:100%;overflow-wrap:anywhere;line-height:1.6}
+#view #notesChapter{display:block;width:100%;margin:8px 0 17px;min-height:44px;border:1px solid #c6bfde;padding:9px;background:white;border-radius:11px}
+#view #chapterNote{display:block;width:100%;min-height:180px;max-height:440px;resize:vertical;border:1px solid #c6bfde;border-radius:13px;padding:13px;font:inherit;line-height:1.8;margin-top:8px}
+#view .word-card .actions{gap:5px}
+#view .word-card .actions .btn{min-height:44px}
+#view .notice a{font-weight:800}
+.exam-lang-label{display:inline-flex;gap:12px;align-items:center;margin:10px 0 18px;font-size:14px;font-weight:800}
+.exam-lang-label select{border:1px solid #bdb3d6;border-radius:10px;background:#fff;padding:8px;min-height:44px}
+@media(max-width:700px){.korean-reader-tools{padding:12px;gap:9px}.korean-reader-tools strong{width:100%}.korean-reader-tools label{flex:1 1 140px}.korean-reader-tools .korean-check{flex:1 1 190px}}
+
+#view .textbook-review{margin-top:18px}#view .textbook-review details{background:#fff;border:1px solid #ded6ea;border-radius:13px;padding:13px;margin:9px 0;overflow-wrap:anywhere}#view .textbook-review summary{font-weight:850;cursor:pointer;min-height:44px;padding:7px 0}#view .textbook-review .ko{font-size:23px}#view .textbook-review p{margin:7px 0 9px}

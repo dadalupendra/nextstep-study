@@ -22,6 +22,11 @@ for(const [name,L,R,W,minutes,count] of formats){
   for(const q of e.questions){
    if(q.kind==="writing"){assert(q.text&&q.sample&&q.translation);continue;}
    assert(q.options.length===4&&new Set(q.options).size===4,"Invalid four-choice question "+q.id);
+   assert(/[가-힣]/.test(q.text),"Exam question direction must be Korean: "+q.id);
+   assert(!/Choose the|Listen to the|English meaning|Nepali meaning/.test(q.text),"Exam directions must not default to English: "+q.id);
+   if(q.choiceLanguage==="ko")assert(q.options.every(x=>/[가-힣ㄱ-ㅎ]/.test(x)),"Korean-choice question has non-Korean options: "+q.id);
+   if(q.kind==="grammar"||q.kind==="passage")assert(q.choiceLanguage==="ko","Grammar and passage must use Korean answer choices: "+q.id);
+   assert(q.explanationNe&&q.explanationEn,"Explanation languages missing: "+q.id);
    assert(q.correctIndex>=0&&q.correctIndex<4,"Answer key out of range "+q.id);
    assert(q.explanation&&q.source&&q.korean,"Missing Korean source and explanation");
    if(q.section==="listening")assert(q.audio&&q.hiddenKorean,"Listening requires a Korean audio source");

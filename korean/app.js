@@ -12,7 +12,9 @@
    });
  });
  const categories = Object.keys(DATA.categories);
- const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress"]);
+ const categoryNames={"Greetings & Courtesy":"인사 · अभिवादन","People & Family":"가족 · परिवार","Numbers & Time":"숫자/시간 · संख्या/समय","Food & Drinks":"음식 · खाना","Transport & Directions":"교통 · यातायात","Places & Home":"장소/집 · ठाउँ/घर","Daily Verbs":"동사 · क्रिया","Adjectives & Feelings":"형용사 · विशेषण","Shopping & Money":"쇼핑 · किनमेल","Work & EPS":"직장/EPS · काम","Health & Safety":"건강/안전 · सुरक्षा","Education & Language":"학교/언어 · शिक्षा","Technology & Communication":"기술/통신 · प्रविधि","Intermediate & Advanced":"중급/고급 · मध्यम/उच्च","My Words":"나의 단어 · मेरा शब्द","All":"전체 · सबै"};
+ const labelCategory=name=>categoryNames[name]||name;
+ const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook"]);
  function esc(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
  }); }
@@ -24,8 +26,10 @@
        reading:Array.isArray(x.reading)?x.reading:[],
        writings:x.writings && typeof x.writings==="object" && !Array.isArray(x.writings)?x.writings:{},
        mywords:Array.isArray(x.mywords)?x.mywords.filter(validWord):[],
-       lastTab:tabs.has(x.lastTab)?x.lastTab:"overview"};
-   } catch (_) { return {learned:[],quizzes:[],reading:[],writings:{},mywords:[],lastTab:"overview"}; }
+       lastTab:tabs.has(x.lastTab)?x.lastTab:"overview",
+       bookmarks:Array.isArray(x.bookmarks)?x.bookmarks.filter(v=>typeof v==="string"&&v.length<=130):[],
+       notes:x.notes&&typeof x.notes==="object"&&!Array.isArray(x.notes)?x.notes:{}};
+   } catch (_) { return {learned:[],quizzes:[],reading:[],writings:{},mywords:[],lastTab:"overview",bookmarks:[],notes:{}}; }
  }
  function validWord(w) { return w && typeof w.ko==="string" && typeof w.en==="string" && typeof w.ne==="string" && w.ko.length<=80 && w.en.length<=180 && w.ne.length<=180; }
  let store = load();
@@ -35,9 +39,19 @@
  const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:"All",
    level:6,query:"",visible:40,lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
    card:0,cardBack:false,quiz:null,quizFinished:false,speakMessage:"",
-   writingLevel:1,showExample:false};
+   writingLevel:1,showExample:false,notesChapter:"overview"};
  const allWords = () => words.concat(store.mywords.map(function(w){return {ko:w.ko,en:w.en,ne:w.ne,level:1,category:"My Words"};}));
- const meaning = w => w[meaningLang] || w.en;
+ const meaning = w => w[meaningLang] || w.ne || w.en;
+ const preferencesKey="nextstep-korean-reading-options-v1";
+ let pref={textSize:"normal",romanization:false,showMeaning:true};
+ try{const saved=JSON.parse(localStorage.getItem(preferencesKey)||"{}");if(["normal","large","extra"].includes(saved.textSize))pref.textSize=saved.textSize;pref.romanization=saved.romanization===true;pref.showMeaning=saved.showMeaning!==false;}catch(_){}
+ function savePrefs(){try{localStorage.setItem(preferencesKey,JSON.stringify(pref));}catch(_){} applyPrefs();}
+ function applyPrefs(){document.body.dataset.koreanTextSize=pref.textSize;document.body.dataset.koreanRomanization=String(pref.romanization);document.body.dataset.koreanMeaning=String(pref.showMeaning);const a=document.getElementById("koreanTextSize"),b=document.getElementById("koreanRomanization"),c=document.getElementById("koreanShowMeaning");if(a)a.value=pref.textSize;if(b)b.checked=pref.romanization;if(c)c.checked=pref.showMeaning;}
+ // Educational romanization approximates spelling only; connected Korean speech can differ.
+ function romanizeKorean(value){const L=["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"],V=["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"],T=["","k","k","ks","n","nj","nh","t","l","lk","lm","lb","ls","lt","lp","lh","m","p","ps","t","t","ng","t","t","k","t","p","t"];return String(value).split("").map(ch=>{const n=ch.charCodeAt(0)-0xAC00;if(n<0||n>=11172)return ch;return L[Math.floor(n/588)]+V[Math.floor(n%588/28)]+T[n%28];}).join("");}
+ function roman(w){return pref.romanization?"<small class='romanization' aria-label='Approximate Korean romanization'>"+esc(romanizeKorean(w))+" · अनुमानित उच्चारण</small>":"";}
+ function bookmarkButton(kind,key){const id=kind+":"+key,marked=store.bookmarks.includes(id);return "<button class='btn secondary small' data-action='bookmark' data-text='"+esc(encodeURIComponent(id))+"' type='button' aria-pressed='"+String(marked)+"'>"+(marked?"★ 책갈피 · सुरक्षित":"☆ 책갈피 · बुकमार्क")+"</button>";}
+
  function save() { try{localStorage.setItem(KEY,JSON.stringify(store));return true;}catch(_){alert("Device storage is full or disabled. Export your words for a backup.");return false;} }
  function announce(msg) {const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;setTimeout(()=>{t.hidden=true;},2300);}
  function today() {
@@ -55,15 +69,15 @@
      speechSynthesis.speak(u);
    } catch (_) {announce("Korean voice could not start. Check device voice settings.");}
  }
- function sayButton(text,label) {return "<button class='btn secondary small' data-action='say' data-text='"+esc(encodeURIComponent(text))+"' type='button'>🔊 "+esc(label||"Listen")+"</button>";}
+ function sayButton(text,label) {return "<button class='btn secondary small' data-action='say' data-text='"+esc(encodeURIComponent(text))+"' type='button'>🔊 "+esc(label||"듣기 · सुन्नुहोस्")+"</button>";}
  function wordCards(data,opts) {
    const arr = (opts && opts.limit) ? data.slice(0,opts.limit) : data;
-   if(!arr.length)return "<p class='notice'>No words in this local collection match. You can add your own words or consult the official dictionary.</p>";
+   if(!arr.length)return "<p class='notice'>मिल्ने शब्द भेटिएन। नयाँ शब्द थप्नुहोस् वा शब्दकोश हेर्नुहोस्।</p>";
    return "<div class='word-grid'>"+arr.map(function(w){
      const known=store.learned.includes(w.ko);
-     return "<article class='word-card'><div class='row space'><span class='tag'>"+esc(w.category)+" · "+esc(w.level)+"</span>"+
-       "<button class='btn soft small' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' aria-label='Mark "+esc(w.ko)+" learned' type='button'>"+(known?"✓ Learned":"+ Mark learned")+"</button></div>"+
-       "<div class='ko' lang='ko'>"+esc(w.ko)+"</div><p class='meaning'>"+esc(meaning(w))+"</p><div class='actions'>"+sayButton(w.ko,"Pronounce")+"</div></article>";
+     return "<article class='word-card'><div class='row space'><span class='tag'>"+esc(labelCategory(w.category))+" · "+esc(w.level)+"</span>"+
+       "<button class='btn soft small' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' aria-label='Mark "+esc(w.ko)+" learned' type='button'>"+(known?"✓ 암기 · सिकियो":"+ 암기 · सिकियो")+"</button></div>"+
+       "<div class='ko' lang='ko'>"+esc(w.ko)+"</div>"+roman(w.ko)+(pref.showMeaning?"<p class='meaning'>"+esc(meaning(w))+"</p>":"")+"<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+"</div></article>";
    }).join("")+"</div>";
  }
  function heading(name,lead) {return "<h2>"+esc(name)+"</h2><p class='section-lead'>"+esc(lead)+"</p>";}
@@ -79,25 +93,25 @@
      ["👷 EPS-TOPIK Practice","Workplace and safety vocabulary drills. Not official test papers.","eps"],
      ["➕ My Words","Add and back up as many personal words as your device can store.","mywords"]
    ];
-   return heading("Korean Study Roadmap · 한국어 공부","A practical starting library, expandable with more reviewed material. All study tabs are available free without an account.")+
-   "<div class='notice'>Recommended sequence: Hangul → Vocabulary → Grammar → Conversations → Reading/Listening → TOPIK or EPS-TOPIK.</div>"+
-   "<div class='grid'>"+cards.map(c=>"<article class='card course-card'><h3>"+esc(c[0])+"</h3><p>"+esc(c[1])+"</p><button class='btn' data-action='go' data-tab='"+c[2]+"' type='button'>Open chapter →</button></article>").join("")+"</div>";
+   return heading("한국어 완전 학습서 · Korean पढाइको किताब","अक्षर, शब्द, व्याकरण, संवाद, पढाइ, सुनाइ, लेखाइ र परीक्षाका अभ्यास एकै ठाउँमा।")+
+   "<div class='notice'>पढ्ने क्रम: 한글 (अक्षर) → 단어 (शब्द) → 문법 (व्याकरण) → 회화 (संवाद) → 읽기/듣기 → 시험 (परीक्षा)।</div>"+
+   "<div class='grid'>"+cards.map(c=>"<article class='card course-card'><h3>"+esc(c[0])+"</h3><p>"+esc(c[1])+"</p><button class='btn' data-action='go' data-tab='"+c[2]+"' type='button'>단원 열기 · अध्याय खोल्नुहोस् →</button></article>").join("")+"</div>";
  }
  function hangul() {
    function tiles(items) {return "<div class='glyph-grid'>"+items.map(g=>"<button class='glyph' type='button' data-action='say' data-text='"+esc(encodeURIComponent(g[0]))+"'><b lang='ko'>"+esc(g[0])+"</b><small>"+esc(g[1])+" · "+esc(g[2])+"</small></button>").join("")+"</div>";}
-   return heading("Hangul · 한글","Tap each letter to hear it. Romanization is only an approximation; final consonants (받침) and connected speech have different pronunciation rules.")+
-   "<h3>Basic and tense consonants (자음)</h3>"+tiles(DATA.hangul.consonants)+
-   "<h3 style='margin-top:20px'>Vowels (모음)</h3>"+tiles(DATA.hangul.vowels)+
-   "<div class='card tint' style='margin-top:20px'><h3>Combine syllables</h3><p class='ko' lang='ko'>가 · 나 · 다 · 라 · 마 · 바 · 사 · 아 · 자</p><p>Consonant + vowel = one Hangul syllable block. Example: ㄱ + ㅏ = 가. With a final consonant: ㄱ + ㅏ + ㄴ = 간.</p>"+
-   sayButton("가 나 다 라 마 바 사 아 자","Hear syllables")+"</div>";
+   return heading("한글 · Korean अक्षर","अक्षर थिचेर Korean आवाज सुन्नुहोस्। रोमन उच्चारण अनुमानित हो; 받침 र जोडिएर बोल्दा फरक हुन सक्छ।")+
+   "<h3>자음 · व्यञ्जनहरू</h3>"+tiles(DATA.hangul.consonants)+
+   "<h3 style='margin-top:20px'>모음 · स्वरहरू</h3>"+tiles(DATA.hangul.vowels)+
+   "<div class='card tint' style='margin-top:20px'><h3>글자 조합 · अक्षर जोड्ने</h3><p class='ko' lang='ko'>가 · 나 · 다 · 라 · 마 · 바 · 사 · 아 · 자</p><p>व्यञ्जन + स्वर = एक Hangul अक्षर: ㄱ + ㅏ = 가। अन्तिम व्यञ्जनसहित ㄱ + ㅏ + ㄴ = 간।</p>"+
+   sayButton("가 나 다 라 마 바 사 아 자","음절 듣기 · अक्षर सुन्नुहोस्")+"</div>";
  }
  function vocab() {
    const list=allWords().filter(w=>(ui.category==="All"||w.category===ui.category)&&w.level<=ui.level);
    const selections=["All"].concat(categories).concat(["My Words"]);
-   return heading("Vocabulary · 단어","Browse by topic and level. These are real starter entries, not a promise that every Korean word is already loaded.")+
-   "<div class='filter'><label>Topic<select id='topicSelect'>"+selections.map(c=>"<option "+(ui.category===c?"selected":"")+" value='"+esc(c)+"'>"+esc(c)+"</option>").join("")+"</select></label>"+
-   "<label>Max level<select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option "+(ui.level===n?"selected":"")+" value='"+n+"'>"+n+"</option>").join("")+"</select></label>"+
-   "<label>Search<input id='wordSearch' type='search' value='"+esc(ui.query)+"' placeholder='한국어 / meaning'></label></div>"+
+   return heading("단어 · Korean शब्द","विषय र स्तरअनुसार Korean शब्द पढ्नुहोस्। यो सम्पूर्ण Korean शब्दकोश होइन।")+
+   "<div class='filter'><label>주제 · विषय<select id='topicSelect'>"+selections.map(c=>"<option "+(ui.category===c?"selected":"")+" value='"+esc(c)+"'>"+esc(labelCategory(c))+"</option>").join("")+"</select></label>"+
+   "<label>최대 단계 · अधिकतम स्तर<select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option "+(ui.level===n?"selected":"")+" value='"+n+"'>"+n+"</option>").join("")+"</select></label>"+
+   "<label>검색 · खोज्नुहोस्<input id='wordSearch' type='search' value='"+esc(ui.query)+"' placeholder='한국어 / meaning'></label></div>"+
    "<p class='muted' id='wordCount'></p><div id='wordResults' class='search-results'></div>";
  }
  function fillWords() {
@@ -107,62 +121,62 @@
    const selected=allWords().filter(w=>(ui.category==="All"||w.category===ui.category)&&w.level<=ui.level &&
      (!q||(w.ko+" "+w.en+" "+w.ne).toLocaleLowerCase().includes(q)));
    document.getElementById("wordCount").textContent="Showing "+Math.min(ui.visible,selected.length)+" of "+selected.length+" matching entries";
-   wrap.innerHTML=wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>Load next 40 words →</button></div>":"");
+   wrap.innerHTML=wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>다음 40단어 · थप 40 →</button></div>":"");
  }
  function grammar() {
-   return heading("Grammar · 문법","Learn the meaning and formation of each pattern. TOPIK level tags are approximate study stages, not official exhaustive lists.")+
-   "<div class='filter'><label>Up to level <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"</option>").join("")+"</select></label></div>"+
+   return heading("문법 · Korean व्याकरण","Korean वाक्य, नियम र नेपाली उदाहरणसहित व्याकरण सिक्नुहोस्। स्तर अनुमानित अध्ययन श्रेणी हो।")+
+   "<div class='filter'><label>단계 · स्तर <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"</option>").join("")+"</select></label></div>"+
    "<div class='grid'>"+DATA.grammar.filter(g=>g.level<=ui.level).map(g=>
-     "<article class='card'><span class='tag'>Study Level "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang])+"</p>"+
-     "<div class='ko' lang='ko'>"+esc(g.ko)+"</div><p class='muted'>"+esc(g.translation)+"</p>"+sayButton(g.ko,"Hear example")+"</article>"
+     "<article class='card'><span class='tag'>학습 단계 "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang])+"</p>"+
+     "<div class='ko' lang='ko'>"+esc(g.ko)+"</div>"+roman(g.ko)+"<p class='muted'>"+esc(meaningLang==="ne"?(g.exampleNe||g.ne):g.translation)+"</p><div class='actions'>"+sayButton(g.ko,"예문 듣기 · उदाहरण सुन्नुहोस्")+bookmarkButton("grammar",g.form)+"</div></article>"
    ).join("")+"</div>";
  }
  function conversations(listeningMode) {
    const d=DATA.dialogues[ui.lesson]||DATA.dialogues[0];
-   return heading(listeningMode?"Listening · 듣기":"Conversations · 회화",
-      listeningMode?"Listen before revealing the script. Speech uses your device Korean voice, not authentic TOPIK/EPS recording.":"Listen, repeat and compare Korean with Nepali or English.")+
-   "<div class='filter'><label>Situation<select id='dialogueSelect'>"+DATA.dialogues.map((x,i)=>"<option value='"+i+"' "+(i===ui.lesson?"selected":"")+">"+esc(x.title)+"</option>").join("")+"</select></label></div>"+
-   "<div class='card tint'><span class='tag'>Study Level "+d.level+"</span><h3>"+esc(d.title)+"</h3>"+
-   "<div class='actions'>"+sayButton(d.lines.map(l=>l[0]).join(" "),"▶ Play entire dialogue")+
-   (listeningMode?"<button class='btn secondary' type='button' data-action='toggle-meaning'>"+(ui.revealMeaning?"Hide transcript":"Show transcript & meaning")+"</button>":"")+"</div>"+
+   return heading(listeningMode?"듣기 · Korean सुनाइ":"회화 · Korean संवाद",
+      listeningMode?"पहिले Korean आवाज सुन्नुहोस्, त्यसपछि लिपि देखाउनुहोस्। आवाज उपकरणले बोल्छ, आधिकारिक रेकर्डिङ होइन।":"Korean संवाद सुन्नुहोस्, दोहोर्याउनुहोस् र नेपाली अर्थ बुझ्नुहोस्।")+
+   "<div class='filter'><label>상황 · परिस्थिति<select id='dialogueSelect'>"+DATA.dialogues.map((x,i)=>"<option value='"+i+"' "+(i===ui.lesson?"selected":"")+">"+esc(x.titleKo||x.title)+"</option>").join("")+"</select></label></div>"+
+   "<div class='card tint'><span class='tag'>학습 단계 "+d.level+"</span><h3>"+esc(d.titleKo||d.title)+"</h3>"+
+   "<div class='actions'>"+sayButton(d.lines.map(l=>l[0]).join(" "),"▶ 대화 듣기 · पूरा संवाद सुन्नुहोस्")+
+   (listeningMode?"<button class='btn secondary' type='button' data-action='toggle-meaning'>"+(ui.revealMeaning?"대본 숨기기 · लिपि लुकाउनुहोस्":"대본/뜻 보기 · लिपि/अर्थ")+"</button>":"")+"</div>"+
    (!listeningMode||ui.revealMeaning?d.lines.map(l=>
-     "<div class='dialogue-line'><p class='ko' lang='ko'>"+esc(l[0])+"</p><p class='meaning'>"+esc(meaningLang==="ne"?l[2]:l[1])+"</p>"+sayButton(l[0],"Play line")+"</div>"
+     "<div class='dialogue-line'><p class='ko' lang='ko'>"+esc(l[0])+"</p><p class='meaning'>"+esc(meaningLang==="ne"?l[2]:l[1])+"</p>"+sayButton(l[0],"문장 듣기 · वाक्य सुन्नुहोस्")+"</div>"
    ).join(""):"<p class='notice'>Play the dialogue, identify words you know, then reveal the transcript. Audio quality depends on the Korean voice installed on your device.</p>")+"</div>";
  }
  function reading() {
    const d=DATA.readings[ui.reading]||DATA.readings[0];
    const selected=ui.readingAnswer[ui.reading];
-   return heading("Reading · 읽기","Read graded original passages and answer a question. These short exercises do not reproduce official test papers.")+
-   "<div class='filter'><label>Passage<select id='readingSelect'>"+DATA.readings.map((r,i)=>"<option value='"+i+"' "+(i===ui.reading?"selected":"")+">Level "+r.level+" · "+esc(r.title)+"</option>").join("")+"</select></label></div>"+
+   return heading("읽기 · Korean पढाइ","स्तरअनुसार मौलिक Korean अनुच्छेद पढ्नुहोस् र Korean प्रश्नको उत्तर दिनुहोस्। आधिकारिक प्रश्नपत्र होइन।")+
+   "<div class='filter'><label>글 · अनुच्छेद<select id='readingSelect'>"+DATA.readings.map((r,i)=>"<option value='"+i+"' "+(i===ui.reading?"selected":"")+">Level "+r.level+" · "+esc(r.title)+"</option>").join("")+"</select></label></div>"+
    "<article class='card'><span class='tag'>Level "+d.level+"</span><h3>"+esc(d.title)+"</h3><p class='reading-text' lang='ko'>"+esc(d.ko)+"</p>"+
-   "<div class='actions'>"+sayButton(d.ko,"Hear reading")+"<button type='button' class='btn secondary' data-action='toggle-meaning'>"+(ui.revealMeaning?"Hide translation":"Show translation")+"</button></div>"+
+   "<div class='actions'>"+sayButton(d.ko,"본문 듣기 · पाठ सुन्नुहोस्")+"<button type='button' class='btn secondary' data-action='toggle-meaning'>"+(ui.revealMeaning?"뜻 숨기기 · अर्थ लुकाउनुहोस्":"뜻 보기 · अर्थ देखाउनुहोस्")+"</button></div>"+
    (ui.revealMeaning?"<p class='notice'>"+esc(meaningLang==="ne"?d.ne:d.en)+"</p>":"")+
    "<h3 style='margin-top:17px' lang='ko'>"+esc(d.q)+"</h3>"+
    d.options.map((o,i)=>"<button class='quiz-option "+(selected!=null?(i===d.answer?"correct":i===selected?"wrong":""):"")+"' data-action='reading-answer' data-index='"+i+"' type='button' "+(selected!=null?"disabled":"")+">"+(i+1)+". "+esc(o)+"</button>").join("")+
-   (selected!=null?"<p class='answer'>"+(selected===d.answer?"✓ Correct!":"Review this answer.")+" "+esc(d.options[d.answer])+"</p>":"")+"</article>";
+   (selected!=null?"<p class='answer'>"+(selected===d.answer?"✓ 정답 · सही!":"해설 확인 · उत्तर समीक्षा।")+" "+esc(d.options[d.answer])+"</p>":"")+"</article>";
  }
  function speaking() {
    const prompts=DATA.dialogues.flatMap(d=>d.lines.map(l=>l[0])).slice(0,18);
-   return heading("Speaking · 말하기","Tap a phrase to hear it, then use your microphone to try speaking it. Speech recognition is browser-dependent and may be unavailable.")+
-   "<div class='notice'>Speech recognition starts only after you press a microphone button and allow microphone access. Recognition text is not uploaded by this app, but the browser/speech provider may process audio according to its own terms.</div>"+
+   return heading("말하기 · Korean बोलाइ","Korean वाक्य सुन्नुहोस् र माइकबाट बोल्ने अभ्यास गर्नुहोस्। सबै browser मा आवाज पहिचान चल्दैन।")+
+   "<div class='notice'>माइक अनुमति दिएपछि मात्रै आवाज पहिचान सुरु हुन्छ। Browser ले आफ्नो सेवाअनुसार आवाज प्रशोधन गर्न सक्छ।</div>"+
    "<div class='grid'>"+prompts.map((p,i)=>"<article class='card'><span class='tag'>Phrase "+(i+1)+"</span><p class='ko' lang='ko'>"+esc(p)+"</p><div class='actions'>"+
-   sayButton(p,"Listen")+"<button class='btn' data-action='recognize' data-text='"+esc(encodeURIComponent(p))+"' type='button'>🎙️ Try speaking</button></div></article>").join("")+"</div>"+
-   "<p id='speechResult' role='status' class='notice'>Your recognized Korean phrase appears here when supported.</p>";
+   sayButton(p,"Listen")+"<button class='btn' data-action='recognize' data-text='"+esc(encodeURIComponent(p))+"' type='button'>🎙️ 따라 말하기 · बोलेर हेर्नुहोस्</button></div></article>").join("")+"</div>"+
+   "<p id='speechResult' role='status' class='notice'>पहिचान गरिएको Korean वाक्य यहाँ देखिन्छ, उपकरणले समर्थन गरेमा।</p>";
  }
  function writing() {
    const prompt=DATA.writingPrompts.find(p=>p.level===ui.writingLevel)||DATA.writingPrompts[0];
    const text=store.writings[String(ui.writingLevel)]||"";
-   return heading("Writing · 쓰기","Practice typing Korean. Your draft saves privately in this browser. This app does not automatically grade essays.")+
+   return heading("쓰기 · Korean लेखाइ","Korean मा लेख्नुहोस्। ड्राफ्ट यस browser मा सुरक्षित हुन्छ; निबन्धको स्वचालित grading हुँदैन।")+
    "<div class='filter'><label>Level<select id='writingLevel'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(n===ui.writingLevel?"selected":"")+">Level "+n+"</option>").join("")+"</select></label></div>"+
    "<article class='card'><p class='ko' lang='ko'>"+esc(prompt.ko)+"</p><p>"+esc(prompt[meaningLang])+"</p>"+
-   "<div class='field'><label for='writingDraft'>Your Korean answer<textarea id='writingDraft' lang='ko' maxlength='5000' placeholder='한국어로 쓰세요'>"+esc(text)+"</textarea></label></div>"+
-   "<div class='actions'><button class='btn' type='button' data-action='save-writing'>Save draft</button><button class='btn secondary' data-action='example-writing' type='button'>"+(ui.showExample?"Hide sample":"Show sample")+"</button></div>"+
-   (ui.showExample?"<p class='notice'><strong>Example, not a model grade:</strong> "+esc(prompt.sample)+"</p>":"")+"</article>";
+   "<div class='field'><label for='writingDraft'>나의 한국어 답안 · मेरो Korean उत्तर<textarea id='writingDraft' lang='ko' maxlength='5000' placeholder='한국어로 쓰세요'>"+esc(text)+"</textarea></label></div>"+
+   "<div class='actions'><button class='btn' type='button' data-action='save-writing'>글 저장 · लेखाइ सुरक्षित</button><button class='btn secondary' data-action='example-writing' type='button'>"+(ui.showExample?"예시 숨기기 · उदाहरण लुकाउनुहोस्":"예시 보기 · उदाहरण हेर्नुहोस्")+"</button></div>"+
+   (ui.showExample?"<p class='notice'><strong>अभ्यास उदाहरण (अङ्क दिइएको होइन):</strong> "+esc(prompt.sample)+"</p>":"")+"</article>";
  }
  function dictionary() {
-   return heading("Korean Dictionary · 사전","Search the local book and your own added words. For other Korean words, use the linked official Korean Basic Dictionary; no unsupported claim of universal offline coverage.")+
+   return heading("한국어 사전 · Korean शब्दकोश","किताबमा भएका र आफैँ थपेका Korean शब्द खोज्नुहोस्। अन्य शब्दका लागि आधिकारिक शब्दकोश हेर्नुहोस्।")+
    "<div class='filter'><label for='dictSearch'>Korean or meaning<input type='search' id='dictSearch' value='"+esc(ui.query)+"' placeholder='사람 / student / काम'></label>"+
-   "<a class='btn secondary' href='https://krdict.korean.go.kr/m/eng' rel='noopener noreferrer' target='_blank'>Official dictionary ↗</a></div>"+
+   "<a class='btn secondary' href='https://krdict.korean.go.kr/m/eng' rel='noopener noreferrer' target='_blank'>공식 사전 · आधिकारिक शब्दकोश ↗</a></div>"+
    "<p id='dictCount' class='muted'></p><div id='dictResults' class='search-results'></div>";
  }
  function fillDictionary() {
@@ -170,50 +184,83 @@
    const q=ui.query.trim().toLocaleLowerCase();
    const selected=q?allWords().filter(w=>(w.ko+" "+w.en+" "+w.ne).toLocaleLowerCase().includes(q)):[];
    document.getElementById("dictCount").textContent= q ? selected.length+" matches in the local book" : "Enter a word to search.";
-   wrap.innerHTML=q?wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>Load next 40 matches →</button></div>":""):"<p class='notice'>Type any Korean word. If it is not in the starter collection, open the official dictionary or add it to My Words.</p>";
+   wrap.innerHTML=q?wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>다음 40개 · थप 40 →</button></div>":""):"<p class='notice'>Type any Korean word. If it is not in the starter collection, open the official dictionary or add it to My Words.</p>";
  }
  function cards() {
    const pool=allWords();if(!pool.length)return heading("Flashcards","No vocabulary available.");
    const w=pool[((ui.card%pool.length)+pool.length)%pool.length];
-   return heading("Flashcards · 단어 카드","Tap the card to flip. Mark learned words and revisit the others at any time.")+
+   return heading("단어 카드 · Korean फ्ल्यासकार्ड","कार्ड थिचेर अर्थ हेर्नुहोस् र सिकेका शब्द चिन्ह लगाउनुहोस्।")+
    "<p class='muted'>Card "+(ui.card%pool.length+1)+" of "+pool.length+" · Learned "+store.learned.length+"</p>"+
    "<button class='flashcard' type='button' data-action='flip' aria-label='Flip Korean vocabulary card'>"+
-   (ui.cardBack?"<span class='meaning' style='font-size:24px'>"+esc(meaning(w))+"</span><span class='muted'>"+esc(w.en)+" · "+esc(w.category)+"</span>":
-     "<span class='ko large' lang='ko'>"+esc(w.ko)+"</span><span class='muted'>Tap to show meaning</span>")+"</button>"+
-   "<div class='actions'>"+sayButton(w.ko,"Pronounce")+
+   (ui.cardBack?"<span class='meaning' style='font-size:24px'>"+esc(meaning(w))+"</span><span class='muted'>"+esc(labelCategory(w.category))+"</span>":
+     "<span class='ko large' lang='ko'>"+esc(w.ko)+"</span>"+roman(w.ko)+"<span class='muted'>뜻 보기 · अर्थ हेर्न थिच्नुहोस्</span>")+"</button>"+
+   "<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+
    "<button class='btn secondary' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' type='button'>"+(store.learned.includes(w.ko)?"✓ Learned":"Mark learned")+"</button>"+
-   "<button class='btn' data-action='next-card' type='button'>Next card →</button></div>";
+   "<button class='btn' data-action='next-card' type='button'>다음 카드 · अर्को कार्ड →</button></div>";
  }
  function topik() {
-   return heading("TOPIK I & II · 한국어능력시험","TOPIK I covers Levels 1–2; TOPIK II covers Levels 3–6. These are original vocabulary drills, NOT full-format official mock papers.")+
-   "<div class='notice'>TOPIK I tests Listening and Reading. TOPIK II includes Listening, Reading and Writing. Use Writing tab for essay practice. These drills do not produce official TOPIK scores.</div>"+
-   "<div class='grid'>"+[1,2,3,4,5,6].map(n=>"<article class='card "+(n<=2?"mint":"sky")+"'><span class='tag'>"+(n<=2?"TOPIK I":"TOPIK II")+"</span><h3>Level "+n+"</h3><p>10 original rotating vocabulary questions, with an optional synthesized listening question.</p>"+
+   return heading("한국어능력시험 · TOPIK I/II","TOPIK I स्तर 1–2 र TOPIK II स्तर 3–6 का मौलिक Korean प्रश्नहरू। आधिकारिक प्रश्नपत्र होइन।")+
+   "<div class='notice'>TOPIK I मा 듣기/읽기, TOPIK II मा 듣기/읽기/쓰기 हुन्छ। वास्तविक TOPIK स्कोर होइन।</div>"+
+   "<p class='notice'><a href='./exam/index.html'>📖 한국어 모의시험 · 70/104 Korean प्रश्नको Mock Exam</a></p><div class='grid'>"+[1,2,3,4,5,6].map(n=>"<article class='card "+(n<=2?"mint":"sky")+"'><span class='tag'>"+(n<=2?"TOPIK I":"TOPIK II")+"</span><h3>Level "+n+"</h3><p>10 वटा Korean प्रश्न, उच्चारण र उत्तर व्याख्या।</p>"+
    "<button class='btn' data-action='start-quiz' data-mode='topik' data-level='"+n+"' type='button'>Start Level "+n+" practice</button></article>").join("")+"</div>";
  }
  function eps() {
-   return heading("EPS-TOPIK · 고용허가제 한국어능력시험","Practice Korean for workplace communication, tools, safety, signs and daily situations.")+
-   "<div class='notice'>Official EPS-TOPIK evaluates Reading and Listening. This independent set focuses on original vocabulary drills. It is not the HRD Korea test or its official question bank.</div>"+
-   "<div class='card mint'><h3>👷 Work & Safety · 10 questions</h3><p>Topics: factory, schedules, protective equipment, safety instructions and health.</p>"+
-   "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='eps' data-level='2' type='button'>Start EPS practice →</button>"+
-   "<a class='btn secondary' href='https://epstopik.hrdkorea.or.kr/epstopik/home/main/mainPage.do?lang=en' rel='noopener noreferrer' target='_blank'>Official EPS website ↗</a></div></div>";
+   return heading("EPS-TOPIK · कामका लागि Korean परीक्षा","काम, उपकरण, सुरक्षा चिन्ह र दैनिक संवादमा Korean अभ्यास गर्नुहोस्।")+
+   "<div class='notice'>EPS-TOPIK मा पढाइ र सुनाइ परीक्षण हुन्छ। यी मौलिक अभ्यास हुन्, HRD Korea का आधिकारिक प्रश्न होइनन्।</div>"+
+   "<div class='card mint'><h3>👷 일과 안전 · काम र सुरक्षा · 10문제</h3><p>विषय: कारखाना, कामको समय, सुरक्षा उपकरण, निर्देशन र स्वास्थ्य।</p>"+
+   "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='eps' data-level='2' type='button'>EPS 연습 시작 · अभ्यास सुरु →</button>"+
+   "<a class='btn secondary' href='https://epstopik.hrdkorea.or.kr/epstopik/home/main/mainPage.do?lang=en' rel='noopener noreferrer' target='_blank'>공식 EPS 사이트 · आधिकारिक साइट ↗</a></div></div>";
  }
- function shuffle(arr) {const out=arr.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+ function shuffle(arr,rng) {const out=arr.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor((rng?rng():Math.random())*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+ function dailyRng(value){let x=2166136261>>>0;for(const ch of String(value)){x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;}return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
  function startQuiz(mode,level) {
-   const base= mode==="eps"?words.filter(w=>["Work & EPS","Health & Safety","Daily Verbs","Transport & Directions","Shopping & Money"].includes(w.category))
-     :words.filter(w=>w.level<=level && (level<3 || w.level>=Math.max(2,level-2)));
-   const pick=shuffle(base.length>=10?base:words.filter(w=>w.level<=level)).slice(0,10);
+   const daily=mode==="daily",count=daily?20:10;
+   const base=mode==="eps"?words.filter(w=>["Work & EPS","Health & Safety","Daily Verbs","Transport & Directions","Shopping & Money"].includes(w.category))
+     :words.filter(w=>w.level<=level && (daily||level<3||w.level>=Math.max(2,level-2)));
+   const rng=daily?dailyRng(today()+":korean:"+level):Math.random;
+   const sample=base.length>=count?base:words.filter(w=>w.level<=level);
+   const pick=shuffle(sample.length>=count?sample:words,rng).slice(0,count);
    const pool=allWords();
    const questions=pick.map(function(w,idx){
-     const reverse=idx%3===1, audio=idx%4===3;
+     const audio=idx%4===3,reverse=audio||idx%4!==2;
      const answer=reverse?w.ko:meaning(w);
-     const other=shuffle(pool.filter(x=>x.ko!==w.ko && (reverse?x.ko!==answer:meaning(x)!==answer)));
+     const other=shuffle(pool.filter(x=>x.ko!==w.ko && (reverse?x.ko!==answer:meaning(x)!==answer)),rng);
      const values=[answer];
      for(const x of other){const val=reverse?x.ko:meaning(x);if(!values.includes(val))values.push(val);if(values.length===4)break;}
-     const choices=shuffle(values);
+     if(values.length<4)throw Error("Not enough distinct answer choices.");
+     const choices=shuffle(values,rng);
      return {ko:w.ko,en:w.en,ne:w.ne,audio,reverse,choices,correct:choices.indexOf(answer),picked:null};
    });
-   ui.quiz={mode,level,questions,current:0,score:0,startedAt:Date.now(),deadline:Date.now()+10*60*1000};
+   ui.quiz={mode,level,questions,current:0,score:0,startedAt:Date.now(),deadline:Date.now()+(daily?15:10)*60*1000};
    ui.quizFinished=false;render();
+ }
+ function daily(){
+   const completed=store.quizzes.find(x=>x.mode==="daily"&&x.date===today()&&x.level===ui.level);
+   return heading("오늘의 한국어 도전 · आजको Korean अभ्यास","हरेक दिन नयाँ क्रमका 20 वटा मौलिक प्रश्न। Korean मा प्रश्न, नेपालीमा अर्थ; आजको परिणाम यही browser मा सुरक्षित हुन्छ।")+
+   "<article class='card mint'><span class='tag'>📆 "+esc(today())+" · Japan Time</span><h3>오늘의 문제 · 20문제</h3><p>10 शब्द/अर्थ मिलाउने, Korean उच्चारण सुन्ने र Korean विकल्प छान्ने अभ्यासको मिश्रण। स्तर अनुसार अध्ययन गर्न सकिन्छ। यो आधिकारिक प्रश्नपत्र होइन।</p>"+
+   "<div class='filter'><label>학습 단계 · स्तर <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"급</option>").join("")+"</select></label></div>"+
+   (completed?"<p class='answer'>✓ आज अभ्यास पूरा · "+completed.score+"/"+completed.total+" सही</p>":"")+
+   "<button class='btn' type='button' data-action='start-quiz' data-mode='daily' data-level='"+ui.level+"'>도전 시작 · आजको अभ्यास सुरु →</button></article>";
+ }
+ function notebook(){
+   const choices=[["overview","목차"],["hangul","한글"],["vocab","단어"],["grammar","문법"],["dialogue","회화"],["reading","읽기"],["listening","듣기"],["speaking","말하기"],["writing","쓰기"],["daily","오늘의 도전"],["topik","TOPIK"],["eps","EPS"]];
+   const selected=store.notes[ui.notesChapter]||"";
+   const bookmarks=store.bookmarks.map(id=>{
+     const [kind,...parts]=id.split(":");const key=parts.join(":");
+     if(kind==="word"){const w=allWords().find(w=>w.ko===key);return w?{kind,key,text:w.ko+" — "+meaning(w)}:null;}
+     if(kind==="grammar"){const g=DATA.grammar.find(g=>g.form===key);return g?{kind,key,text:g.form+" — "+g[meaningLang]}:null;}
+     return null;
+   }).filter(Boolean);
+   return heading("내 노트 · मेरो Korean नोटबुक","Japanese Complete Book जस्तै अध्यायअनुसार आफ्ना नोट र मनपर्ने Korean शब्द/व्याकरण सुरक्षित राख्न सकिन्छ।")+
+   "<div class='grid'><section class='card tint'><h3>📒 장별 노트 · अध्याय नोट</h3>"+
+   "<label for='notesChapter'>장 선택 · अध्याय</label><select id='notesChapter'>"+choices.map(([id,n])=>"<option value='"+id+"' "+(id===ui.notesChapter?"selected":"")+">"+n+"</option>").join("")+"</select>"+
+   "<label for='chapterNote'>나의 메모 · मेरो नोट</label>"+
+   "<textarea id='chapterNote' maxlength='10000' rows='8' placeholder='여기에 한국어 공부 내용을 쓰세요...'>"+esc(selected)+"</textarea>"+
+   "<div class='actions'><button class='btn' type='button' data-action='save-note'>💾 노트 저장 · नोट सुरक्षित</button></div>"+
+   "<p class='helper'>नोट यही उपकरणको browser मा मात्रै सुरक्षित हुन्छ।</p></section>"+
+   "<section class='card'><h3>★ 책갈피 · बुकमार्क ("+bookmarks.length+")</h3>"+
+   (bookmarks.length?bookmarks.map(x=>"<div class='bookmark-row'><span lang='ko'>"+esc(x.text)+"</span><button type='button' class='btn secondary small' data-action='bookmark' data-text='"+esc(encodeURIComponent(x.kind+":"+x.key))+"'>★ हटाउनुहोस्</button></div>").join(""):"<p class='notice'>अहिलेसम्म बुकमार्क छैन। 단어 वा 문법 मा ★ थिचेर थप्नुहोस्।</p>")+
+   "</section></div>";
  }
  let timer=null;
  function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
@@ -233,78 +280,89 @@
  }
  function quiz() {
    const q=ui.quiz;if(!q)return overview();
-   if(ui.quizFinished)return heading("Practice Results · 결과","Original NextStep Korean practice, not an official exam score.")+
-     "<div class='card mint'><p class='ko'>"+q.score+" / "+q.questions.length+"</p><p>Correct answers</p><p>Session: "+esc(q.mode.toUpperCase())+" · Level "+q.level+"</p>"+
-     "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='"+esc(q.mode)+"' data-level='"+q.level+"' type='button'>Practice again</button>"+
-     "<button class='btn secondary' data-action='end-quiz' type='button'>Return to lessons</button></div></div>";
+   if(ui.quizFinished)return heading("연습 결과 · अभ्यास नतिजा","स्वतन्त्र Korean अभ्यास; आधिकारिक TOPIK/EPS स्कोर होइन।")+
+     "<div class='card mint'><p class='ko'>"+q.score+" / "+q.questions.length+"</p><p>정답 수 · सही उत्तर</p><p>Session: "+esc(q.mode.toUpperCase())+" · Level "+q.level+"</p>"+
+     "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='"+esc(q.mode)+"' data-level='"+q.level+"' type='button'>다시 연습 · फेरि अभ्यास</button>"+
+     "<button class='btn secondary' data-action='end-quiz' type='button'>책으로 돌아가기 · पाठमा फर्किनुहोस्</button></div></div>"+
+     "<section class='card textbook-review'><h3>정답 및 해설 · सबै प्रश्नको उत्तर र व्याख्या</h3>"+q.questions.map((a,i)=>
+       "<details class='exam-review'><summary>문제 "+(i+1)+" · "+(a.picked===a.correct?"✓ 정답 · सही":"✗ 오답 · गलत")+"</summary>"+
+       "<p class='ko' lang='ko'>"+esc(a.ko)+"</p><p><strong>तपाईंको उत्तर:</strong> "+esc(a.picked!=null?a.choices[a.picked]:"(उत्तर छैन)")+"</p>"+
+       "<p><strong>정답 · सही:</strong> "+esc(a.choices[a.correct])+"</p><p><strong>뜻 · अर्थ:</strong> "+esc(meaning(a))+"</p>"+sayButton(a.ko,"발음 듣기 · सुन्नुहोस्")+"</details>"
+     ).join("")+"</section>";
    const item=q.questions[q.current];
-   const prompt=item.reverse?"Choose the Korean word for: "+meaning(item):
-     item.audio?"Listen and choose the correct meaning:":"Choose the meaning:";
-   return heading((q.mode==="eps"?"EPS-TOPIK":"TOPIK")+" · Level "+q.level+" Practice","Vocabulary recognition with 10-minute practice timer. Each attempt shuffles the questions and options.")+
-   "<div class='row space'><strong>Question "+(q.current+1)+" / "+q.questions.length+"</strong><strong>Time <span id='quizTime'>10:00</span></strong></div>"+
+   const prompt=item.audio?"잘 듣고 들은 단어를 고르십시오.":item.reverse?"다음 뜻에 맞는 한국어를 고르십시오.":"다음 단어의 뜻을 고르십시오.";
+   return heading((q.mode==="eps"?"EPS-TOPIK":q.mode==="daily"?"오늘의 도전":"TOPIK")+" · "+q.level+"급 연습","कोरियन प्रश्न, 4 विकल्प, समयसीमा र उत्तरपछि नेपाली अर्थ। अभ्यास प्रश्नहरू फेरबदल हुन्छन्।")+
+   "<div class='row space'><strong>문제 "+(q.current+1)+" / "+q.questions.length+"</strong><strong>남은 시간 <span id='quizTime'>10:00</span></strong></div>"+
    "<div class='quiz-progress'><span style='width:"+Math.round(q.current/q.questions.length*100)+"%'></span></div>"+
-   "<article class='card tint'><p>"+esc(prompt)+"</p>"+
+   "<article class='card tint'><p lang='ko' class='exam-korean-question'>"+esc(prompt)+"</p>"+
+   (item.reverse&&!item.audio?"<p class='notice'>"+(meaningLang==="ne"?"नेपाली अर्थ: ":"Meaning: ")+esc(meaning(item))+"</p>":"")+
    (!item.reverse&&!item.audio?"<p class='ko large' lang='ko'>"+esc(item.ko)+"</p>":"")+
-   (item.audio?sayButton(item.ko,"▶ Play Korean word"):"")+
+   (item.audio?sayButton(item.ko,"▶ 한국어 듣기 · सुन्नुहोस्"):"")+
    item.choices.map((c,i)=>"<button class='quiz-option "+(item.picked!=null?(i===item.correct?"correct":i===item.picked?"wrong":""):"")+"' data-action='quiz-answer' data-index='"+i+"' "+(item.picked!=null?"disabled":"")+" type='button'>"+(i+1)+". "+esc(c)+"</button>").join("")+
-   (item.picked!=null?"<div class='answer'>"+(item.picked===item.correct?"✓ Correct.":"✗ Try reviewing this word.")+
+   (item.picked!=null?"<div class='answer'>"+(item.picked===item.correct?"✓ 정답 · सही":"✗ 오답 · फेरि अध्ययन गर्नुहोस्")+
      " <strong lang='ko'>"+esc(item.ko)+"</strong> — "+esc(meaning(item))+"</div>"+
-     "<div class='actions'><button class='btn' data-action='quiz-next' type='button'>"+(q.current===q.questions.length-1?"Finish & review score":"Next question →")+"</button></div>":"")+"</article>";
+     "<div class='actions'><button class='btn' data-action='quiz-next' type='button'>"+(q.current===q.questions.length-1?"결과 보기 · नतिजा":"다음 문제 · अर्को प्रश्न →")+"</button></div>":"")+"</article>";
  }
  function mywords() {
-   return heading("My Words · 나의 단어","Extend your personal book; storage is device/browser-limited. Export JSON to back up your additions. Imported records must contain ko, en and ne fields.")+
-   "<div class='grid'><form id='addWordForm' class='card'><h3>Add a Korean word</h3>"+
+   return heading("나의 단어 · आफ्ना Korean शब्द","आफ्ना Korean शब्द थप्नुहोस्। JSON फाइलमा backup राख्न सकिन्छ। Korean, English र नेपाली अर्थ राख्नुहोस्।")+
+   "<div class='grid'><form id='addWordForm' class='card'><h3>단어 추가 · Korean शब्द थप्नुहोस्</h3>"+
    "<div class='field'><label for='newKo'>Korean<input id='newKo' name='ko' lang='ko' maxlength='80' required placeholder='예: 연습'></label></div>"+
    "<div class='field'><label for='newEn'>English meaning<input id='newEn' name='en' maxlength='180' required placeholder='practice'></label></div>"+
    "<div class='field'><label for='newNe'>नेपाली अर्थ<input id='newNe' name='ne' maxlength='180' required placeholder='अभ्यास'></label></div>"+
-   "<button class='btn' type='submit'>+ Add to my book</button></form>"+
-   "<div class='card sky'><h3>Personal backup / import</h3><p>"+store.mywords.length+" personal words stored on this device.</p>"+
-   "<div class='actions'><button class='btn secondary' data-action='export' type='button'>Export JSON</button></div>"+
+   "<button class='btn' type='submit'>+ 내 책에 추가 · किताबमा थप्नुहोस्</button></form>"+
+   "<div class='card sky'><h3>단어 백업 · आफ्ना शब्दको backup</h3><p>"+store.mywords.length+" personal words stored on this device.</p>"+
+   "<div class='actions'><button class='btn secondary' data-action='export' type='button'>JSON 내보내기 · Backup निकाल्नुहोस्</button></div>"+
    "<div class='field'><label for='importJson'>Import a JSON file (1 MB max)<input id='importJson' accept='.json,application/json' type='file'></label></div>"+
    "<p class='helper'>Import merges by Korean word; invalid records are ignored. Browser storage can be cleared. This is not cloud sync.</p></div></div>"+
-   "<h3 style='margin-top:22px'>Your vocabulary</h3>"+
+   "<h3 style='margin-top:22px'>나의 단어 · आफ्ना शब्द</h3>"+
    (store.mywords.length?"<div class='word-grid'>"+store.mywords.map((w,i)=>
      "<article class='word-card'><p class='ko' lang='ko'>"+esc(w.ko)+"</p><p>"+esc(meaning(w))+"</p><div class='actions'>"+
      sayButton(w.ko,"Listen")+"<button class='btn danger small' type='button' data-action='delete-word' data-index='"+i+"'>Delete</button></div></article>").join("")+"</div>":
-     "<p class='notice'>No personal words yet. Add the first one above.</p>");
+     "<p class='notice'>अहिलेसम्म आफ्ना शब्द छैनन्। माथि नयाँ शब्द थप्नुहोस्।</p>");
  }
  function progress() {
    const scores=store.quizzes;const avg=scores.length?Math.round(scores.reduce((n,q)=>n+q.score/q.total,0)/scores.length*100):0;
    const days=new Set(scores.map(q=>q.date));
-   return heading("Study Progress · 학습 기록","Only actual completed practice sessions appear here; no example scores or fictional streaks.")+
-   "<div class='grid'><article class='card tint'><h3>Vocabulary learned</h3><p class='ko'>"+store.learned.length+"</p></article>"+
-   "<article class='card sky'><h3>Practice sessions</h3><p class='ko'>"+scores.length+"</p></article>"+
-   "<article class='card mint'><h3>Average practice accuracy</h3><p class='ko'>"+avg+"%</p></article>"+
-   "<article class='card yellow'><h3>Days with completed quizzes</h3><p class='ko'>"+days.size+"</p></article></div>"+
-   "<h3 style='margin-top:25px'>Recent sessions</h3>"+
-   (scores.length?"<div class='grid'>"+scores.slice(-10).reverse().map(q=>"<div class='card'><strong>"+esc(q.date)+" · "+esc(q.mode.toUpperCase())+" L"+q.level+"</strong><p>"+q.score+" / "+q.total+" correct</p></div>").join("")+"</div>":"<p class='notice'>No completed quizzes yet. Start a TOPIK or EPS practice to track progress.</p>")+
-   "<div class='actions'><button class='btn danger' data-action='reset-data' type='button'>Delete this device's Korean study data</button></div>";
+   return heading("학습 기록 · पढाइको प्रगति","वास्तविक पूरा भएका अभ्यास मात्रै देखिन्छन्। नक्कली स्कोर हुँदैन।")+
+   "<div class='grid'><article class='card tint'><h3>암기한 단어 · सिकेका शब्द</h3><p class='ko'>"+store.learned.length+"</p></article>"+
+   "<article class='card sky'><h3>연습 횟수 · अभ्यास संख्या</h3><p class='ko'>"+scores.length+"</p></article>"+
+   "<article class='card mint'><h3>정답률 · सही उत्तर प्रतिशत</h3><p class='ko'>"+avg+"%</p></article>"+
+   "<article class='card yellow'><h3>연습한 날 · अभ्यासका दिन</h3><p class='ko'>"+days.size+"</p></article></div>"+
+   "<h3 style='margin-top:25px'>최근 연습 · हालका अभ्यास</h3>"+
+   (scores.length?"<div class='grid'>"+scores.slice(-10).reverse().map(q=>"<div class='card'><strong>"+esc(q.date)+" · "+esc(q.mode.toUpperCase())+" L"+q.level+"</strong><p>"+q.score+" / "+q.total+" correct</p></div>").join("")+"</div>":"<p class='notice'>अहिलेसम्म अभ्यास पूरा छैन। TOPIK/EPS अभ्यास सुरु गर्नुहोस्।</p>")+
+   "<div class='actions'><button class='btn danger' data-action='reset-data' type='button'>한국어 학습 기록 삭제 · Korean प्रगति मेट्नुहोस्</button></div>";
  }
  function render() {
    nav.querySelectorAll("button[data-tab]").forEach(b=>{b.setAttribute("aria-current",b.dataset.tab===ui.tab?"page":"false");});
    document.getElementById("metrics").innerHTML=[
-     [String(words.length+store.mywords.length),"Vocabulary entries"],
-     [String(DATA.grammar.length),"Grammar patterns"],
-     [String(store.learned.length),"Words learned"],
-     [String(store.quizzes.length),"Quizzes completed"]
+     [String(words.length+store.mywords.length),"단어 · शब्द"],
+     [String(DATA.grammar.length),"문법 · व्याकरण"],
+     [String(store.learned.length),"암기 완료 · सिकेको"],
+     [String(store.quizzes.length),"시험 완료 · पूरा अभ्यास"]
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
    if(ui.quiz && !ui.quizFinished) {view.innerHTML=quiz();ensureTimer();return;}
    stopTimer();
    const sections={overview,hangul,vocab,grammar,dialogue:()=>conversations(false),reading,listening:()=>conversations(true),
-     speaking,writing,dictionary,cards,topik,eps,mywords,progress};
+     speaking,writing,dictionary,cards,topik,eps,mywords,progress,daily,notebook};
    view.innerHTML=(sections[ui.tab]||overview)();
    if(ui.tab==="vocab")fillWords();
    if(ui.tab==="dictionary")fillDictionary();
-   language.value=meaningLang;
+   language.value=meaningLang;applyPrefs();
  }
  function setTab(tab) {
    if(!tabs.has(tab))return;stopTimer();ui.quiz=null;ui.quizFinished=false;ui.tab=tab;ui.revealMeaning=false;ui.query="";ui.visible=40;
    store.lastTab=tab;save();history.replaceState(null,"",location.pathname+"?tab="+encodeURIComponent(tab));
    render();document.getElementById("content").scrollIntoView({block:"start",behavior:"auto"});
  }
+ document.getElementById("koreanTextSize").addEventListener("change",e=>{pref.textSize=e.target.value;savePrefs();});
+ document.getElementById("koreanRomanization").addEventListener("change",e=>{pref.romanization=e.target.checked;savePrefs();render();});
+ document.getElementById("koreanShowMeaning").addEventListener("change",e=>{pref.showMeaning=e.target.checked;savePrefs();render();});
+ applyPrefs();
  nav.addEventListener("click",event=>{const b=event.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab);});
  language.addEventListener("change",()=>{meaningLang=language.value==="en"?"en":"ne";localStorage.setItem("nextstep-korean-meaning",meaningLang);render();});
  view.addEventListener("input",event=>{
+   if(event.target.id==="chapterNote"){store.notes[ui.notesChapter]=event.target.value.slice(0,10000);save();}
+   if(event.target.id==="writingDraft"){store.writings[String(ui.writingLevel)]=event.target.value.slice(0,5000);save();}
    if(event.target.id==="wordSearch"||event.target.id==="dictSearch"){ui.query=event.target.value;event.target.id==="wordSearch"?fillWords():fillDictionary();}
  });
  view.addEventListener("change",async event=>{
@@ -314,6 +372,7 @@
    if(x.id==="dialogueSelect"){ui.lesson=Number(x.value)||0;ui.revealMeaning=false;render();}
    if(x.id==="readingSelect"){ui.reading=Number(x.value)||0;ui.revealMeaning=false;render();}
    if(x.id==="writingLevel"){ui.writingLevel=Number(x.value)||1;ui.showExample=false;render();}
+   if(x.id==="notesChapter"){ui.notesChapter=x.value;render();}
    if(x.id==="importJson"&&x.files&&x.files[0]){
      try{
        const file=x.files[0];if(file.size>1024*1024)throw Error("Maximum import size is 1 MB.");
@@ -340,6 +399,8 @@
    const b=event.target.closest("[data-action]");if(!b)return;
    const action=b.dataset.action,index=Number(b.dataset.index);
    if(action==="go"){setTab(b.dataset.tab);return;}
+   if(action==="bookmark"){const id=decodeURIComponent(b.dataset.text),i=store.bookmarks.indexOf(id);if(i<0)store.bookmarks.push(id);else store.bookmarks.splice(i,1);save();render();return;}
+   if(action==="save-note"){const x=document.getElementById("chapterNote");if(!x)return;store.notes[ui.notesChapter]=x.value.slice(0,10000);save();announce("नोट सुरक्षित भयो।");return;}
    if(action==="load-more"){ui.visible+=40;if(ui.tab==="dictionary")fillDictionary();else fillWords();return;}
    if(action==="say"){speak(decodeURIComponent(b.dataset.text));return;}
    if(action==="learn"){
