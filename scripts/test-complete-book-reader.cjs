@@ -21,6 +21,14 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await entry.click();
    await page.waitForURL(url=>url.pathname.endsWith(expected),{timeout:12000});
    assert(page.url().includes(expected),'Book should open directly, without another menu');
+   assert(new URL(page.url()).searchParams.get('section')==='course',level+' should land in the integrated numbered course');
+   await page.locator('#nsBankTab').waitFor({state:'visible',timeout:16000});
+   await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,null,{timeout:30000});
+   assert.equal(await page.locator('#nsBankChapter option').count(),25,level+' requires 25 continuous lessons');
+   const courseFirst=(['N5','N4','N3','N2','N1'].indexOf(level)*25+1);
+   assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+courseFirst),level+' first course lesson wrong');
+   await page.locator('.tabs button.tab[data-section="kanji"]').click();
+   assert(await page.locator('#nsBankPanel').isHidden(),level+' course should close when native book subject is opened');
    await page.locator('#nsBookLanguage').waitFor({state:'attached',timeout:12000});
    assert.equal(await page.locator('.ns-book-toolbar').count(),1,'Japanese textbook toolbar must exist');
    assert((await page.locator('#nsBookLanguage option').count())>=90,'Book should expose 90+ reader language selections');
