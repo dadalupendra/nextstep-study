@@ -55,5 +55,5 @@ for(const [file,word] of [["korean/exam/index.html","engine.js"],["korean/tutor/
 for(const required of ["N1/index.html","N2/index.html","N3/index.html","N4/index.html","N5/index.html"])
  assert(fs.existsSync(path.join(root,required)),"Original JLPT route missing "+required);
 assert(read("korean/tutor/app.js").includes("LanguageModel"),"Optional on-device AI not wired");
-assert(read("korean/tutor/index.html").includes("Offline Guided Tutor"),"Must not mislabel guided mode as generative AI");
+assert(read("korean/tutor/index.html").includes("Guided Teacher API key बिना चल्छ") && read("korean/tutor/index.html").includes("on-device model समर्थन"),"Must distinguish free guided tutor from optional on-device generative AI");
 console.log("PASS Korean exam and tutor: TOPIK I (70), TOPIK II (104), EPS (40), five randomized seeds each, all answer keys, Korean audio items, real writing disclaimer, original JLPT routes intact.");
