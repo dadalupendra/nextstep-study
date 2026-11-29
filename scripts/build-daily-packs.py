@@ -6,7 +6,6 @@ The N3 vocabulary source is first downloaded by the existing verified build.
 N2 uses its tracked original OpenJLPT data.js when no vocabulary JSON exists.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -52,10 +51,12 @@ def compact_word(entry):
 
 def n2_vocab():
     source = (root / "N2" / "data.js").read_text(encoding="utf-8")
-    match = re.search(r"window\\.NEXTSTEP_N2_DATA=({[\\s\\S]*?});\\s*$", source)
-    if not match:
-        raise ValueError("N2 OpenJLPT vocabulary cannot be parsed")
-    words = json.loads(match.group(1))["words"]
+    marker = "window.NEXTSTEP_N2_DATA="
+    start = source.find(marker)
+    if start < 0:
+        raise ValueError("N2 OpenJLPT vocabulary cannot be found")
+    encoded = source[start+len(marker):].strip().removesuffix(";")
+    words = json.loads(encoded)["words"]
     entries = []
     for entry in words:
         examples = []
