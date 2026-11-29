@@ -67,6 +67,41 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert.equal(await page.locator('.ns-course-grammar-paper').count(),12,
       level+' must paginate the full merged Grammar reference');
     assert((await page.locator('.ns-course-grammar-count').innerText()).includes('unique grammar patterns'));
+    // Verify the full licensed + original Grammar data is present exactly
+    // once, preserving original meanings, formation and all examples.
+    const combined=await page.evaluate(()=>window.NextStepCourseBook.grammarSummary());
+    const normal=value=>String(value||'').normalize('NFKC')
+      .replace(/[～〜~]/g,'〜').replace(/\s+/g,'').trim();
+    const actual=new Map(combined.map(g=>[normal(g.pattern),g]));
+    assert.equal(actual.size,combined.length,level+' must have zero duplicate Grammar cards');
+    const originals=JSON.parse(fs.readFileSync(path.join(root,level,'data','grammar.json'),'utf8'));
+    const extraFile=path.join(root,'mobile-app','data','hanabira-grammar-'+level+'.json');
+    const additional=JSON.parse(fs.readFileSync(extraFile,'utf8'));
+    for(const source of originals){
+      const present=actual.get(normal(source.pattern));
+      assert(present,level+' original pattern missing: '+source.pattern);
+      if(source.meaning)assert(present.meaning.includes(source.meaning),level+' original meaning lost');
+      if(source.formation)assert(present.formation.includes(source.formation),level+' original formation lost');
+      if(source.notes)assert(present.notes.includes(source.notes),level+' original usage notes lost');
+      assert(present.exampleCount>=(source.examples||[]).filter(x=>x.ja).length,
+        level+' source examples missing for '+source.pattern);
+    }
+    for(const extra of additional){
+      const pattern=String(extra.title||'').trim();
+      if(pattern&&extra.short_explanation){
+        const present=actual.get(normal(pattern));
+        assert(present,level+' supplementary pattern missing: '+pattern);
+        assert(present.meaning.includes(String(extra.short_explanation).trim()),
+          level+' supplementary meaning missing: '+pattern);
+      }
+    }
+    const foundation=JSON.parse(fs.readFileSync(path.join(root,'N5','data','grammar.json'),'utf8'));
+    for(const row of foundation.filter(r=>Array.isArray(r.tags)&&r.tags.includes('particle'))){
+      assert(actual.has(normal(row.pattern)),level+' foundational particle missing: '+row.pattern);
+    }
+    assert((await page.locator('.ns-course-grammar-count').innerText()).includes(String(combined.length)),
+      level+' combined Grammar count incorrect');
+
     await page.locator('.ns-course-grammar-pages button').last().click();
     assert((await page.locator('.ns-course-grammar-page-index').innerText()).includes('Page 2'));
     await filter.selectOption(String(tier*25+2));
