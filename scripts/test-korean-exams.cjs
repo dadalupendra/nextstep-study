@@ -22,6 +22,12 @@ for(const [name,L,R,W,minutes,count] of formats){
   for(const q of e.questions){
    if(q.kind==="writing"){assert(q.text&&q.sample&&q.translation);continue;}
    assert(q.options.length===4&&new Set(q.options).size===4,"Invalid four-choice question "+q.id);
+   assert(/[가-힣]/.test(q.text),"Exam question direction must be Korean: "+q.id);
+   assert.equal(q.choiceLanguage,"ko","Every official-style practice option must be Korean: "+q.id);
+   assert(!/Choose the|Listen to the|English meaning|Nepali meaning/.test(q.text),"Exam directions must not default to English: "+q.id);
+   if(q.choiceLanguage==="ko")assert(q.options.every(x=>/[가-힣ㄱ-ㅎ]/.test(x)),"Korean-choice question has non-Korean options: "+q.id);
+   if(q.kind==="grammar"||q.kind==="passage")assert(q.choiceLanguage==="ko","Grammar and passage must use Korean answer choices: "+q.id);
+   assert(q.explanationNe&&q.explanationEn,"Explanation languages missing: "+q.id);
    assert(q.correctIndex>=0&&q.correctIndex<4,"Answer key out of range "+q.id);
    assert(q.explanation&&q.source&&q.korean,"Missing Korean source and explanation");
    if(q.section==="listening")assert(q.audio&&q.hiddenKorean,"Listening requires a Korean audio source");
@@ -49,5 +55,5 @@ for(const [file,word] of [["korean/exam/index.html","engine.js"],["korean/tutor/
 for(const required of ["N1/index.html","N2/index.html","N3/index.html","N4/index.html","N5/index.html"])
  assert(fs.existsSync(path.join(root,required)),"Original JLPT route missing "+required);
 assert(read("korean/tutor/app.js").includes("LanguageModel"),"Optional on-device AI not wired");
-assert(read("korean/tutor/index.html").includes("Offline Guided Tutor"),"Must not mislabel guided mode as generative AI");
+assert(read("korean/tutor/index.html").includes("Guided Teacher API key बिना चल्छ") && read("korean/tutor/index.html").includes("on-device model समर्थन"),"Must distinguish free guided tutor from optional on-device generative AI");
 console.log("PASS Korean exam and tutor: TOPIK I (70), TOPIK II (104), EPS (40), five randomized seeds each, all answer keys, Korean audio items, real writing disclaimer, original JLPT routes intact.");

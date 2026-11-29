@@ -4,44 +4,44 @@
 <meta name="theme-color" content="#FFF8EE">
 <meta name="description" content="Practice Korean with a private guided tutor using curated words and grammar. Optional on-device AI support when available.">
 <title>Korean Tutor | NextStep Study</title>
-<link rel="stylesheet" href="../style.css?v=1">
-<link rel="stylesheet" href="./style.css?v=1">
+<link rel="stylesheet" href="../style.css?v=2">
+<link rel="stylesheet" href="./style.css?v=2">
 <link rel="stylesheet" href="../../nextstep-design.css?v=20261129" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="../../nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
 </head><body>
-<header class="topbar"><a class="brand" href="../../">📚 NextStep <span>Study</span></a><nav class="head-right"><a class="home-link" href="../index.html">← Korean Book</a><a class="home-link" href="../exam/index.html">🎓 Mock Exams</a></nav></header>
+<header class="topbar"><a class="brand" href="../../">📚 NextStep <span>Study</span></a><nav class="head-right"><a class="home-link" href="../index.html">← 한국어 책 · Korean Book</a><a class="home-link" href="../exam/index.html">🎓 모의시험 · अभ्यास परीक्षा</a></nav></header>
 <main class="shell">
-<section class="hero"><div><p class="eyebrow">🇰🇷 NEXTSTEP KOREAN · PERSONAL STUDY ASSISTANT</p><h1>🤖 Korean Teacher</h1>
+<section class="hero"><div><p class="eyebrow">🇰🇷 NEXTSTEP KOREAN · 한국어 학습 선생님</p><h1>🤖 한국어 선생님 · Korean शिक्षक</h1>
 <p class="intro">नेपाली वा English मा Korean शब्द, Grammar, उच्चारण, पढाइ, परीक्षा तयारी र दैनिक अभ्यास सिक्नुहोस्।</p>
-<p class="truth">Offline Guided Tutor works without an API key. Generative AI uses an optional on-device browser model only when supported. No paid cloud AI account is required or secretly connected.</p></div><div class="hero-mark" aria-hidden="true">쌤<br><small>선생님</small></div></section>
+<p class="truth">नि:शुल्क Guided Teacher API key बिना चल्छ। स्वतन्त्र AI उत्तर device/browser ले on-device model समर्थन गरेमा मात्रै उपलब्ध हुन्छ।</p></div><div class="hero-mark" aria-hidden="true">쌤<br><small>선생님</small></div></section>
 <section class="tutor-shell" aria-label="Korean learning chat">
 <div class="tutor-tools">
-<label for="tutorLang">Explanation language<select id="tutorLang"><option value="ne">नेपाली</option><option value="en">English</option></select></label>
-<label for="tutorLevel">Study level<select id="tutorLevel"><option value="1">Beginner 1</option><option value="2">Beginner 2</option><option value="3">Intermediate 3</option><option value="4">Intermediate 4</option><option value="5">Advanced 5</option><option value="6">Advanced 6</option></select></label>
-<button id="enableAI" type="button" class="btn secondary">✨ Enable on-device AI</button>
-<button id="clearChat" type="button" class="btn danger">Clear chat</button>
+<label for="tutorLang">🌐 뜻 · व्याख्याको भाषा<select id="tutorLang"><option value="ne">नेपाली</option><option value="en">English</option></select></label>
+<label for="tutorLevel">학습 단계 · पढाइको स्तर<select id="tutorLevel"><option value="1">초급 1 · सुरुवात</option><option value="2">초급 2 · सुरुवात</option><option value="3">중급 3 · मध्यम</option><option value="4">중급 4 · मध्यम</option><option value="5">고급 5 · उच्च</option><option value="6">고급 6 · उच्च</option></select></label>
+<button id="enableAI" type="button" class="btn secondary">✨ 기기 AI · On-device AI</button>
+<button id="clearChat" type="button" class="btn danger">대화 삭제 · सन्देश मेट्नुहोस्</button>
 </div>
-<p class="notice" id="tutorStatus" role="status">Checking if on-device generative AI is available. Guided lessons work everywhere.</p>
+<p class="notice" id="tutorStatus" role="status">Guided Korean पाठ अहिले चल्छ। On-device AI उपकरणअनुसार उपलब्ध हुन सक्छ।</p>
 <nav class="tutor-suggestions" aria-label="Practice suggestions">
-<button type="button" data-prompt="Teach me Hangul basics">🔤 Hangul</button>
-<button type="button" data-prompt="Teach me 5 Korean words">📘 Five words</button>
-<button type="button" data-prompt="Explain Korean grammar">📝 Grammar</button>
-<button type="button" data-prompt="Practice a Korean conversation">🗣️ Conversation</button>
-<button type="button" data-prompt="Prepare me for EPS-TOPIK">👷 EPS</button>
-<button type="button" data-prompt="Prepare me for TOPIK">🎓 TOPIK</button>
+<button type="button" data-prompt="Teach me Hangul basics">🔤 한글 · अक्षर</button>
+<button type="button" data-prompt="Teach me 5 Korean words">📘 단어 5개 · ५ शब्द</button>
+<button type="button" data-prompt="Explain Korean grammar">📝 문법 · व्याकरण</button>
+<button type="button" data-prompt="Practice a Korean conversation">🗣️ 회화 · संवाद</button>
+<button type="button" data-prompt="Prepare me for EPS-TOPIK">👷 EPS 취업 परीक्षा</button>
+<button type="button" data-prompt="Prepare me for TOPIK">🎓 TOPIK 시험</button>
 </nav>
 <div id="tutorMessages" role="log" aria-live="polite" aria-label="Tutor discussion" class="tutor-messages"></div>
 <form id="tutorForm" class="tutor-compose">
-<label for="tutorInput">Your question / तपाईंको प्रश्न</label>
+<label for="tutorInput">질문 · तपाईंको प्रश्न</label>
 <div class="tutor-compose-row">
 <textarea id="tutorInput" rows="2" maxlength="1200" required placeholder="감사합니다 ko meaning? / Explain -고 싶다..."></textarea>
-<button class="btn" id="sendQuestion" type="submit">Send →</button>
+<button class="btn" id="sendQuestion" type="submit">보내기 · पठाउनुहोस् →</button>
 </div></form>
 <p class="helper">Guided mode only uses the published book's original content and simple rules; it cannot reliably grade free-form writing. For full free-form AI replies, you need a supported local AI-capable browser or a separately configured secure backend.</p>
 </section>
-<footer class="footer"><p>Chat and preferences are stored only in this browser. Browser-provided on-device model availability and model downloads depend on the device and browser. No API key or authentication is collected on this page.</p></footer>
+<footer class="footer"><p>कुराकानी र प्राथमिकता यही browser मा सुरक्षित हुन्छन्। Browser-provided on-device model availability and model downloads depend on the device and browser. No API key or authentication is collected on this page.</p></footer>
 </main>
-<script src="../data.js?v=1"></script>
-<script src="./app.js?v=1"></script>
+<script src="../data.js?v=2"></script>
+<script src="./app.js?v=2"></script>
 <script src="../../nextstep-navigation.js?v=20261129-r2" data-ns-navigation="back-and-dictionary" defer></script>
 </body></html>

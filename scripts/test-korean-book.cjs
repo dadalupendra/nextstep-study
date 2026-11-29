@@ -22,10 +22,18 @@ assert(k.dialogues.length>=5 && k.dialogues.every(d=>d.lines.every(l=>l.length==
 assert(k.writingPrompts.length===6,"Missing written level stages");
 assert(css.includes("@media(max-width:700px)"),"Phone layout missing");
 for(const id of ["navigation","view","metrics","meaningLang"])assert(html.includes('id="'+id+'"'),"Missing control "+id);
-for(const tag of ["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress"])
+for(const tag of ["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook"])
  assert(html.includes('data-tab="'+tag+'"'),"Missing functional learning section "+tag);
 assert(js.includes("SpeechSynthesisUtterance")&&js.includes("validWord")&&js.includes("Math.random")&&js.includes("localStorage"),"Core study engines missing");
-assert(html.includes("Independent learning material") && js.includes("not an official"),"Unverified official claims possible");
+assert(html.includes("आधिकारिक TOPIK/EPS प्रश्नपत्र होइन") && js.includes("आधिकारिक प्रश्नपत्र होइन"),"Practice content must not be presented as an official exam");
+assert(k.grammar.every(g=>typeof g.exampleNe==="string"&&g.exampleNe.trim()),"Every Korean grammar example must include a Nepali explanation");
+assert(k.readings.every(x=>x.titleKo)&&k.dialogues.every(x=>x.titleKo),"Korean passage and dialogue headings must be available");
+assert(html.includes('data-tab="daily"') && html.includes('data-tab="notebook"'),"Daily challenge and personal notebook tabs missing");
+assert(html.includes('id="koreanTextSize"') && html.includes('id="koreanRomanization"') && html.includes('id="koreanShowMeaning"'),"Complete Book reading controls missing");
+assert(js.includes('function daily()') && js.includes('function notebook()') && js.includes('function bookmarkButton(') && js.includes('function romanizeKorean('),"Korean textbook features not functional");
+assert(js.includes("다음 뜻에 맞는 한국어를 고르십시오.") && js.includes("잘 듣고 들은 단어를 고르십시오."),"Short Korean exam questions still use English");
+assert(js.includes("reverse=true; // Korean answer choices"),"Quick Korean quizzes must present Korean answer choices");
+assert(js.includes("explanationLang")===false,"Main textbook should share the saved Nepali/English meaning preference, not duplicate exam language state");
 assert(read("index.html").includes("./korean/index.html"),"Homepage Korean book link missing");
 for(const level of ["N1","N2","N3","N4","N5"])assert(fs.existsSync(path.join(root,level,"index.html")),"Original JLPT route missing "+level);
 console.log("PASS Korean Book: "+wordRows.length+" unique words, "+k.grammar.length+" grammar, "+k.readings.length+" readings, "+k.dialogues.length+" dialogues, 40 Hangul letters, complete tabs and original JLPT routes preserved.");
