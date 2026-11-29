@@ -34,51 +34,59 @@
     const options=shuffle(choices,rng);
     return {options,correctIndex:options.indexOf(correct)};
   }
-  function makeWordQuestion(w,mode,section,all,rng,idx){
-    const lang=(idx%2===0?"ne":"en"),reverse=section==="reading"&&idx%4===2;
-    const answer=reverse?w.ko:w[lang];
-    const others=all.filter(x=>x.ko!==w.ko&&(reverse?x.ko!==answer:x[lang]!==answer))
-      .map(x=>reverse?x.ko:x[lang]);
-    const opt=freshOptions(answer,others,rng);
-    const text=reverse?(lang==="ne"?"यो अर्थ भएको Korean शब्द छान्नुहोस्: ":"Choose the Korean word: ")+w[lang]:
-       section==="listening"?"Listen to the Korean expression and select its meaning.":
-       "Choose the correct meaning of the Korean word.";
+  // Question directions and answer choices use Korean as the test language.
+  // In meaning questions, Nepali is the default explanatory language; English is opt-in.
+  function makeWordQuestion(w,mode,section,all,rng,idx,lang) {
+    const audio=section==="listening",koreanChoices=audio||(idx%3===0);
+    const answer=koreanChoices?w.ko:w[lang];
+    const choices=all.filter(x=>x.ko!==w.ko&&(koreanChoices?x.ko!==answer:x[lang]!==answer))
+      .map(x=>koreanChoices?x.ko:x[lang]);
+    const opt=freshOptions(answer,choices,rng);
+    const text=audio?"들은 한국어 단어와 같은 것을 고르십시오.":
+      koreanChoices?"다음 뜻에 맞는 한국어 단어를 고르십시오.":
+      "다음 한국어 단어의 뜻을 고르십시오.";
     return {id:mode+"-"+section+"-W-"+w.ko,section,kind:"word",text,
-      korean:w.ko,translation:lang==="ne"?w.ne:w.en,audio:section==="listening"?w.ko:null,
-      hiddenKorean:section==="listening",options:opt.options,correctIndex:opt.correctIndex,
-      explanation:"Correct: "+w.ko+" — "+w.en+" / "+w.ne+".",
-      source:"Original NextStep vocabulary"};
+      korean:w.ko,translation:w[lang],hint:koreanChoices&&!audio?w[lang]:null,
+      choiceLanguage:koreanChoices?"ko":lang,audio:audio?w.ko:null,
+      hiddenKorean:audio,options:opt.options,correctIndex:opt.correctIndex,
+      explanationNe:"정답: "+w.ko+" — "+w.ne,explanationEn:"Correct: "+w.ko+" — "+w.en,
+      explanation:"정답: "+w.ko+" — "+w.ne,source:"Original NextStep vocabulary"};
   }
-  function makeDialogueQuestion(d,mode,section,all,rng,index){
+  function makeDialogueQuestion(d,mode,section,all,rng,index,lang){
     const line=d.lines[index%d.lines.length];
-    const answer=line[1],other=all.flatMap(x=>x.lines.map(v=>v[1])).filter(x=>x!==answer);
+    const answer=line[0];
+    const other=all.flatMap(x=>x.lines.map(v=>v[0])).filter(x=>x!==answer);
     const opt=freshOptions(answer,other,rng);
     return {id:mode+"-"+section+"-D-"+index+"-"+d.title,section,kind:"dialogue",
-      text:"Listen to the conversation and choose the matching English meaning.",
-      korean:line[0],translation:line[2],audio:line[0],hiddenKorean:true,
-      options:opt.options,correctIndex:opt.correctIndex,
-      explanation:line[0]+" — "+line[1]+" / "+line[2],
-      source:"Original NextStep conversation"};
+      text:"들은 문장과 같은 것을 고르십시오.",korean:line[0],
+      translation:lang==="ne"?line[2]:line[1],choiceLanguage:"ko",
+      audio:line[0],hiddenKorean:true,hint:null,options:opt.options,correctIndex:opt.correctIndex,
+      explanationNe:line[0]+" — "+line[2],explanationEn:line[0]+" — "+line[1],
+      explanation:line[0]+" — "+line[2],source:"Original NextStep conversation"};
   }
-  function makeReadingQuestion(p,mode,idx,rng){
+  function makeReadingQuestion(p,mode,idx,rng,lang){
     const answer=p.options[p.answer];
     const opt=freshOptions(answer,p.options.filter(x=>x!==answer),rng);
     return {id:mode+"-reading-R-"+idx,section:"reading",kind:"passage",text:p.q,
-      korean:p.ko,translation:p.ne+" / "+p.en,audio:null,hiddenKorean:false,
-      options:opt.options,correctIndex:opt.correctIndex,
-      explanation:"Text: "+p.ko+" | "+p.en,source:"Original NextStep reading"};
-  }
-  function makeGrammarQuestion(g,mode,idx,all,rng){
-    const other=all.filter(x=>x!==g&&x.translation!==g.translation).map(x=>x.translation);
-    const opt=freshOptions(g.translation,other,rng);
-    return {id:mode+"-reading-G-"+idx,section:"reading",kind:"grammar",
-      text:"Choose the meaning of this Korean sentence.",korean:g.ko,translation:g.ne,
+      korean:p.ko,translation:lang==="ne"?p.ne:p.en,hint:null,choiceLanguage:"ko",
       audio:null,hiddenKorean:false,options:opt.options,correctIndex:opt.correctIndex,
-      explanation:g.form+": "+g.en+" / "+g.ne,source:"Original NextStep grammar"};
+      explanationNe:p.ko+" | "+p.ne,explanationEn:p.ko+" | "+p.en,
+      explanation:p.ko+" | "+p.ne,source:"Original NextStep reading"};
   }
-  function build(mode,seed,level){
+  function makeGrammarQuestion(g,mode,idx,all,rng,lang){
+    const other=all.filter(x=>x!==g&&x.form!==g.form).map(x=>x.form);
+    const opt=freshOptions(g.form,other,rng);
+    return {id:mode+"-reading-G-"+idx,section:"reading",kind:"grammar",
+      text:"다음 문장에 사용된 문법 표현을 고르십시오.",korean:g.ko,
+      translation:lang==="ne"?g.ne:g.en,hint:null,choiceLanguage:"ko",
+      audio:null,hiddenKorean:false,options:opt.options,correctIndex:opt.correctIndex,
+      explanationNe:g.form+": "+g.ne,explanationEn:g.form+": "+g.en,
+      explanation:g.form+": "+g.ne,source:"Original NextStep grammar"};
+  }
+  function build(mode,seed,level,language){
     if(!FORMATS[mode])throw Error("Unsupported Korean exam type.");
     const cfg=FORMATS[mode];
+    const lang=language==="en"?"en":"ne";
     const tier=Number.isInteger(Number(level))?Math.max(1,Math.min(6,Number(level))):(mode==="TOPIK-II"?4:2);
     const rng=makeRng(seed);
     const lexicon=words();
@@ -102,31 +110,31 @@
     // Use one original dialogue item for every available dialogue, then unique vocabulary listening tasks.
     const dialogCount=Math.min(listening.length+dialoguePool.length,cfg.sections.listening,dialoguePool.length);
     for(let i=0;i<dialogCount;i++){
-      listening.push(makeDialogueQuestion(dialoguePool[i],mode,"listening",dialogueAll,rng,i));
+      listening.push(makeDialogueQuestion(dialoguePool[i],mode,"listening",dialogueAll,rng,i,lang));
     }
     while(listening.length<cfg.sections.listening){
-      listening.push(makeWordQuestion(nextWord(),mode,"listening",pool,rng,listening.length));
+      listening.push(makeWordQuestion(nextWord(),mode,"listening",pool,rng,listening.length,lang));
     }
     const passages=shuffle(DB.readings.filter(p=>mode==="TOPIK-I"||mode==="EPS"?p.level<=2:p.level>=2),rng);
     for(let i=0;i<Math.min(passages.length,cfg.sections.reading);i++)
-      reading.push(makeReadingQuestion(passages[i],mode,i,rng));
+      reading.push(makeReadingQuestion(passages[i],mode,i,rng,lang));
     const grammars=shuffle(DB.grammar.filter(g=>mode==="TOPIK-I"||mode==="EPS"?g.level<=2:g.level>=2),rng);
     for(let i=0;i<Math.min(grammars.length,mode==="EPS"?7:16,cfg.sections.reading-reading.length);i++){
-      reading.push(makeGrammarQuestion(grammars[i],mode,i,DB.grammar,rng));
+      reading.push(makeGrammarQuestion(grammars[i],mode,i,DB.grammar,rng,lang));
     }
     while(reading.length<cfg.sections.reading){
-      reading.push(makeWordQuestion(nextWord(),mode,"reading",pool,rng,reading.length));
+      reading.push(makeWordQuestion(nextWord(),mode,"reading",pool,rng,reading.length,lang));
     }
     if(cfg.sections.writing){
       const prompts=shuffle(DB.writingPrompts.filter(x=>x.level>=2),rng).slice(0,4);
       for(let i=0;i<prompts.length;i++)
         writing.push({id:mode+"-writing-"+(i+1),section:"writing",kind:"writing",
-          text:prompts[i].ko,translation:prompts[i].ne+" / "+prompts[i].en,
+          text:prompts[i].ko,translation:lang==="ne"?prompts[i].ne:prompts[i].en,
           sample:prompts[i].sample,level:prompts[i].level});
     }
     const questions=listening.concat(reading,writing);
     if(new Set(questions.map(q=>q.id)).size!==questions.length)throw Error("Duplicate question identities.");
-    return {mode,level:tier,seed,minutes:cfg.minutes,sections:{...cfg.sections},questions,
+    return {mode,level:tier,seed,lang,minutes:cfg.minutes,sections:{...cfg.sections},questions,
       disclaimer:"Independent practice based on original items; not official papers, recordings, scoring or calibrated difficulty."};
   }
   function mark(exam,answers) {
