@@ -427,7 +427,7 @@ jobs:
         run: |
           set -eu
           SITE="https://dadalupendra.github.io/nextstep-study"
-          for path in index.html N5/master.html N1/index.html credits/index.html mobile-app/hanabira-grammar.js; do
+          for path in index.html N5/master.html N1/index.html credits/ credits/index.html mobile-app/hanabira-grammar.js; do
             curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
               "$SITE/$path?revision=${{ github.sha }}" -o /tmp/nextstep-verified-page
             test -s /tmp/nextstep-verified-page
