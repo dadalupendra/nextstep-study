@@ -62,3 +62,19 @@
  .ns-exam-word-dialog{display:none!important}
  .ns-exam-tap-word{border-bottom:0!important}
 }
+
+.ns-exam-tap-hint{
+ background:#f0fbf9;color:#17443d;font-size:13px;font-weight:650;
+ line-height:1.65;border:1px solid #bbddd5;padding:11px 14px;
+ border-radius:11px;margin:9px 0 16px
+}
+.ns-exam-browse-words{
+ border:1px solid #d6dce7;border-radius:12px;background:#f8fafc;
+ padding:5px 12px;margin:14px 0
+}
+.ns-exam-browse-words>summary{
+ display:flex;align-items:center;min-height:44px;
+ cursor:pointer;color:#273b5c;font-size:13px;font-weight:750
+}
+.ns-exam-browse-words .ns-exam-glossary{margin:8px 0 12px}
+@media print{.ns-exam-tap-hint,.ns-exam-browse-words{display:none!important}}
