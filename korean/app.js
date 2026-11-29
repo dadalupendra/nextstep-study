@@ -285,7 +285,7 @@
    const pick=shuffle(sample.length>=count?sample:words,rng).slice(0,count);
    const pool=allWords();
    const questions=pick.map(function(w,idx){
-     const audio=idx%4===3,reverse=true; // All exam answer choices Korean; optional Nepali meaning is a clue
+     const audio=idx%4===3,reverse=true; // Korean answer choices throughout; Nepali meaning is an optional study clue
      const answer=reverse?w.ko:meaning(w);
      const other=shuffle(pool.filter(x=>x.ko!==w.ko && (reverse?x.ko!==answer:meaning(x)!==answer)),rng);
      const values=[answer];
