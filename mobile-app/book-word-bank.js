@@ -16,6 +16,12 @@ const start=tier*25+1, finish=start+24;
 const $=(t,c,value)=>{const el=document.createElement(t);if(c)el.className=c;if(value!==undefined)el.textContent=String(value);return el;};
 const add=(parent,...children)=>{parent.append(...children);return parent;};
 const link=(label,url)=>{const el=$('a',null,label);el.href=url;return el;};
+// Translate English explanations without altering original Japanese content.
+const gloss=(text,klass=null)=>{
+ const el=$('span',klass,String(text||''));
+ if(String(text||'').trim())el.setAttribute('data-book-meaning','');
+ return el;
+};
 const sectionTypes=[
  ['words','📘 Vocabulary'],['kanji','📗 Kanji'],['grammar','📙 Grammar'],
  ['particles','🔹 Particles'],['reading','📖 Reading + Listen'],['quiz','📝 Quiz']
@@ -144,7 +150,11 @@ function furigana(parent,source){
 function sourceSentence(parent,example){
  const ja=$('p','ns-bank-example');ja.lang='ja';furigana(ja,example.furigana||example.ja);
  parent.append(ja);
- if(example.en)parent.append($('p','ns-bank-example-en',example.en));
+ if(example.en){
+  const meaning=$('p','ns-bank-example-en');
+  meaning.append(gloss(example.en));
+  parent.append(meaning);
+ }
  parent.append(button('🔊 Hear sentence',()=>speech(example.ja),'ns-course-hear'));
 }
 function renderWord(word,index){
@@ -157,8 +167,8 @@ function renderWord(word,index){
  const tag=$('span','ns-bank-source'+(word.review?' ns-bank-review':''),levelTag(word));
  header.append(wordBox,tag,button('🔊',()=>speech(word.word),'ns-bank-listen'));
  card.append(header);
- const meaning=$('p','ns-bank-meaning',(word.meanings||[]).slice(0,4).join(' · '));
- meaning.setAttribute('data-book-meaning','');
+ const meaning=$('p','ns-bank-meaning');
+ meaning.append(gloss((word.meanings||[]).slice(0,4).join(' · ')));
  card.append(meaning);
  const examples=(Array.isArray(word.examples)?word.examples:[]).filter(x=>x?.ja);
  if(examples.length){
@@ -208,7 +218,7 @@ function showKanji(){
  for(const k of items){
   const details=$('details','ns-course-kanji-item');
   const head=$('summary');
-  head.append($('strong',null,k.character),$('span',null,(k.meanings||[]).slice(0,2).join(' · ')));
+  head.append($('strong',null,k.character),gloss((k.meanings||[]).slice(0,2).join(' · ')));
   details.append(head);
   const readings=[...(k.onyomi||[]),...(k.kunyomi||[])].join(' ・ ');
   details.append($('p',null,'読み方 · '+(readings||'Not supplied')));
@@ -233,10 +243,19 @@ function showGrammar(){
  for(const g of items){
   const article=$('article','ns-course-grammar');
   article.append($('h4',null,g.pattern||'Grammar'));
-  article.append($('p','ns-course-meaning',g.meaning||'Meaning not in source'));
-  if(g.formation)article.append($('p',null,'接続 · Formation: '+g.formation));
+  const meaning=$('p','ns-course-meaning');
+  meaning.append(gloss(g.meaning||'Meaning not in source'));
+  article.append(meaning);
+  if(g.formation){
+   const formula=$('p','ns-course-formation');
+   formula.append('接続 · ',gloss('Formation'),': ',document.createTextNode(g.formation));
+   article.append(formula);
+  }
   if(g.notes){
-   const details=$('details','ns-course-example');details.append($('summary',null,'Usage notes'),$('p',null,g.notes));article.append(details);
+   const details=$('details','ns-course-example');
+   details.append($('summary',null,'Usage notes'));
+   const explanation=$('p','ns-course-notes');explanation.append(gloss(g.notes));
+   details.append(explanation);article.append(details);
   }
   const examples=(g.examples||[]).filter(x=>x&&x.ja).slice(0,2);
   examples.forEach(ex=>sourceSentence(article,ex));
