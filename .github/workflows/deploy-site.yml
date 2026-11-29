@@ -54,6 +54,7 @@ on:
       - 'korean/**'
       - 'scripts/test-korean-book.cjs'
       - 'scripts/test-korean-exams.cjs'
+      - 'scripts/test-korean-ui.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
       - 'N1/**'
@@ -99,6 +100,7 @@ on:
       - 'korean/**'
       - 'scripts/test-korean-book.cjs'
       - 'scripts/test-korean-exams.cjs'
+      - 'scripts/test-korean-ui.cjs'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
   # GitHub cron uses UTC: 12:00 UTC Sunday = 21:00 JST Sunday.
@@ -156,6 +158,7 @@ jobs:
           node --check korean/exam/app.js
           node --check korean/tutor/app.js
           node scripts/test-korean-exams.cjs .
+          node scripts/test-korean-ui.cjs .
           test -s exam-plus/questions.json
           node --check exam-plus/app.js
           node --check exams/fulltest-ui.js
@@ -225,6 +228,7 @@ jobs:
           done
           node scripts/test-korean-book.cjs public-site
           node scripts/test-korean-exams.cjs public-site
+          node scripts/test-korean-ui.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
