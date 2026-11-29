@@ -26,9 +26,11 @@ function countAnswered(){
 }
 function save(){if(current)persist(CURRENT,current);else localStorage.removeItem(CURRENT);}
 function start(mode){
- const seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
+ const selection=document.getElementById("paper-"+mode),paper=selection?Number(selection.value)||0:0;
+ const seed=paper?((Math.imul(paper,2654435761)^(mode==="TOPIK-I"?11:mode==="TOPIK-II"?22:33))>>>0):((Date.now()^Math.floor(Math.random()*0xffffffff))>>>0);
  try{
    const exam=Engine.build(mode,seed,mode==="TOPIK-II"?4:2,explanationLang);
+   exam.paper=paper;
    current={exam,started:Date.now(),deadline:Date.now()+exam.minutes*60000,answers:{},source:"original"};
    position=0;revealed=false;showReview=false;save();render();
  }catch(err){alert("परीक्षा बनाउन सकिएन: "+err.message);}
@@ -37,7 +39,7 @@ function finish(expired=false){
  if(!current)return;
  const {exam,answers}=current;
  const stats=Engine.mark(exam,answers);
- const row={date:new Date().toISOString(),mode:exam.mode,seed:exam.seed,stats,expired};
+ const row={date:new Date().toISOString(),mode:exam.mode,paper:exam.paper||0,seed:exam.seed,stats,expired};
  results.unshift(row);results=results.slice(0,40);
  persist(HISTORY,results);
  const complete={exam,answers,stats,expired};
@@ -50,9 +52,9 @@ function listCards(){
   ["TOPIK-II","🏫 TOPIK II · 3–6급","듣기 50 · 읽기 50 · 쓰기 4","180 मिनेट","중·고급 · मध्यम/उच्च"],
   ["EPS","👷 EPS-TOPIK","듣기 20 · 읽기 20","50 मिनेट","근로 · काम/दैनिक जीवन"]];
  let h="<h2>한국어 모의시험 · कोरियन अभ्यास परीक्षा</h2><p class='section-lead'>TOPIK / EPS ढाँचामा Korean प्रश्नहरू र नेपाली अर्थसहित मौलिक अभ्यास। आधिकारिक सरकारी प्रश्नपत्र होइन।</p>";
- h+="<label for='examLang' class='exam-lang-label'>🌐 अर्थको भाषा <select id='examLang'><option value='ne' "+(explanationLang==="ne"?"selected":"")+">नेपाली</option><option value='en' "+(explanationLang==="en"?"selected":"")+">English</option></select></label><div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p>"+buttons("시험 시작 · परीक्षा सुरु →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
+ h+="<label for='examLang' class='exam-lang-label'>🌐 अर्थको भाषा <select id='examLang'><option value='ne' "+(explanationLang==="ne"?"selected":"")+">नेपाली</option><option value='en' "+(explanationLang==="en"?"selected":"")+">English</option></select></label><div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p><label for='paper-"+id+"' class='exam-paper-label'>📗 연습지 · अभ्यास सेट</label><select id='paper-"+id+"'><option value='0'>🎲 랜덤 · फरक क्रम</option>"+Array.from({length:20},(_,i)=>"<option value='"+(i+1)+"'>"+String(i+1).padStart(2,"0")+"번 · अभ्यास "+(i+1)+"</option>").join("")+"</select>"+buttons("시험 시작 · परीक्षा सुरु →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
  h+="<p class='notice'>अभ्यास दोहोर्याउन सकिन्छ तर प्रश्न सीमित भएकाले दोहोरिन सक्छन्। सुनाइमा उपकरणको Korean आवाज प्रयोग हुन्छ। लेखाइलाई स्वतः विश्वसनीय अङ्क दिइँदैन।</p>";
- if(results.length){h+="<section class='exam-section'><h3>이전 시험 · यस उपकरणमा सुरक्षित नतिजा</h3><ul class='exam-history'>"+results.slice(0,12).map(r=>"<li>"+safe(r.mode)+" — "+safe(r.date.slice(0,10))+" — "+r.stats.correct+"/"+r.stats.total+" सही बहुविकल्पीय"+(r.expired?" (time expired)":"")+"</li>").join("")+"</ul>"+buttons("기록 삭제 · नतिजा मेट्नुहोस्","clear-history","btn danger")+"</section>";}
+ if(results.length){h+="<section class='exam-section'><h3>이전 시험 · यस उपकरणमा सुरक्षित नतिजा</h3><ul class='exam-history'>"+results.slice(0,12).map(r=>"<li>"+safe(r.mode)+(r.paper?" · "+r.paper+"번":"")+" — "+safe(r.date.slice(0,10))+" — "+r.stats.correct+"/"+r.stats.total+" सही बहुविकल्पीय"+(r.expired?" (time expired)":"")+"</li>").join("")+"</ul>"+buttons("기록 삭제 · नतिजा मेट्नुहोस्","clear-history","btn danger")+"</section>";}
  return h;
 }
 function currentQuestion(){
