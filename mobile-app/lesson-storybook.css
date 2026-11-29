@@ -164,3 +164,23 @@ body.ns-reader-clean .ns-story-word-picture figcaption{
  color:#4c5871;background:#f7f7ff;
  padding:7px 10px;font:500 12px/1.45 system-ui,sans-serif
 }
+
+/* One Story entry; open the full illustrated reader only on demand. */
+body.ns-reader-clean .ns-course-story-dialog{
+ box-sizing:border-box;position:fixed;inset:0;
+ width:min(820px,calc(100vw - 16px));max-width:820px;
+ max-height:calc(100dvh - 16px);overflow:auto;padding:12px;
+ border:1px solid #d4d9e6;border-radius:18px;
+ background:#fff;color:#27334d;box-shadow:0 24px 80px #13152b55;
+}
+body.ns-reader-clean .ns-course-story-dialog::backdrop{
+ background:rgba(18,22,44,.72);
+}
+body.ns-reader-clean .ns-course-story-close{
+ display:block;margin:0 0 10px auto;min-height:44px;padding:8px 16px;
+ border:1px solid #c5cada;border-radius:11px;background:#f6f7fb;
+ color:#263350;font:700 14px system-ui,sans-serif;cursor:pointer;
+}
+body.ns-reader-clean .ns-course-story-dialog .ns-picture-story{
+ margin:0 0 16px;
+}
