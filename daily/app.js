@@ -1,5 +1,11 @@
 /* NextStep Daily 3D cards — no demo content, no quiz duplicates. */
 (()=>{'use strict';
+// A missing helper should present a useful retry, not crash before the
+// language chooser is populated or leave "Loading…" on screen forever.
+if(!window.NextStepDailySource||!window.NextStepLanguages||!window.NextStepMeanings||!window.NextStepKanjiCompounds){
+ window.NextStepDailyBoot?.failed('Some required JavaScript files are unavailable.');
+ return;
+}
 const API=window.NextStepDailySource,COMPOUNDS=window.NextStepKanjiCompounds,LEVELS=API.LEVELS;
 const languages=window.NextStepLanguages, NAMES=languages.names, mark=window.NextStepMeanings.mark;
 const $=id=>document.getElementById(id),getName=x=>{try{return new Intl.DisplayNames(['en'],{type:'language'}).of(x)||x}catch{return x}};
@@ -238,6 +244,7 @@ async function load(){
  try{
   loaded=await API.load(level);cards=API.dayCards(level,day,loaded,10);readProgress();render();
   $('ready').hidden=false;$('status').hidden=true;
+  window.NextStepDailyBoot?.done();
   if(url.searchParams.get('ai')==='1'){
     const kanji=cards.find(item=>item.type==='kanji')||cards[0];
     if(kanji){
@@ -248,6 +255,7 @@ async function load(){
     history.replaceState(null,'',url.pathname+url.search);
   }
  }catch(e){
+  window.NextStepDailyBoot?.done();
   loaded=null;$('status').className='placeholder';$('status').replaceChildren();
   $('status').append(text('strong','⚠ Study source unavailable'),text('p',e.message),text('p','No duplicate or demo entries were added. Check your connection and retry.'));
   const retry=text('button','↻ Retry','action');retry.onclick=load;$('status').append(retry)
