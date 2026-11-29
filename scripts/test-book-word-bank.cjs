@@ -37,6 +37,13 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
       null,{timeout:30000});
     assert.equal(await page.locator('#nsBankPanel').isVisible(),true);
     assert.equal(await page.locator('#nsBankChapter option').count(),25);
+    await page.locator('.ns-course-studytools summary').click();
+    assert((await page.locator('#nsCourseLang option').count())>=90,level+' course meaning languages missing');
+    const originalFuri=await page.locator('#furiganaToggle').isChecked();
+    await page.locator('#nsCourseFuri').setChecked(!originalFuri);
+    assert.equal(await page.locator('#furiganaToggle').isChecked(),!originalFuri,level+' course furigana did not sync');
+    await page.locator('#nsCourseFuri').setChecked(originalFuri);
+    await page.locator('.ns-course-studytools summary').click();
     const first=await page.locator('#nsBankList .ns-bank-word-top').first().innerText();
     assert(first.includes(pack.words[0].word),level+' first native/source word missing');
     assert(await page.locator('#nsBankPanel .ns-bank-kanji-list a').count()>0,

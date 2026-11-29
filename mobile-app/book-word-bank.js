@@ -36,6 +36,33 @@ const chapter=$('select');chapter.id='nsBankChapter';chapter.setAttribute('aria-
 const searchLabel=$('label',null,'Search all 2,000 words');
 const search=$('input');search.type='search';search.id='nsBankSearch';search.placeholder='学校 · がっこう · meaning';search.setAttribute('autocomplete','off');searchLabel.append(search);
 controls.append(lab,searchLabel);
+const toolsPanel=$('details','ns-course-studytools');
+toolsPanel.append($('summary',null,'🌐 Meaning language · ふりがな'));
+const toolsBody=$('div','ns-course-studytools-body');
+const languageLabel=$('label',null,'🌐 Meaning language / अर्थको भाषा');
+const languageSelect=$('select');languageSelect.id='nsCourseLang';
+languageSelect.setAttribute('aria-label','Choose explanation language in course');
+if(window.NextStepLanguages){
+ window.NextStepLanguages.fill(languageSelect);
+ languageSelect.addEventListener('change',()=>window.NextStepLanguages.set(languageSelect.value));
+ window.addEventListener(window.NextStepLanguages.event,()=>{
+  languageSelect.value=window.NextStepLanguages.get();
+ });
+}else languageSelect.append(new Option('English','en'));
+languageLabel.append(languageSelect);
+const furiLabel=$('label','ns-course-furi-label','ふりがな / Furigana');
+const courseFuri=$('input');courseFuri.type='checkbox';courseFuri.id='nsCourseFuri';
+courseFuri.checked=!!document.getElementById('furiganaToggle')?.checked;
+courseFuri.addEventListener('change',()=>{
+ const original=document.getElementById('furiganaToggle');
+ if(original&&original.checked!==courseFuri.checked){
+  original.checked=courseFuri.checked;
+  original.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ if(!panel.hidden&&['words','grammar','reading'].includes(state.mode))render();
+});
+furiLabel.append(courseFuri);
+toolsBody.append(languageLabel,furiLabel);toolsPanel.append(toolsBody);
 const status=$('p','ns-bank-summary');status.setAttribute('role','status');
 const lessonTitle=$('h3','ns-course-focus');
 const modeBar=$('nav','ns-course-subjects');modeBar.setAttribute('aria-label','Subjects in this lesson');
@@ -49,7 +76,7 @@ const completion=$('p','ns-course-completion');
 const complete=button('✓ Mark lesson studied',markStudied,'ns-course-complete');
 doneLine.append(completion,complete);
 const notice=$('p','ns-course-notice','Data: existing OpenJLPT/community study sources (CC BY-SA 4.0), not official JLPT specifications. Audio uses device text-to-speech, not a recorded listening exam.');
-panel.append(h,subtitle,controls,status,lessonTitle,modeBar,content,pager,doneLine,notice);
+panel.append(h,subtitle,controls,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,notice);
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],lessons:[],lesson:0,mode:'words',page:0,query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
@@ -113,7 +140,7 @@ function renderWord(word,index){
  const header=$('div','ns-bank-word-header');
  const wordBox=$('div','ns-bank-word-top');
  const ruby=$('ruby',null,word.word);
- if(word.reading&&word.reading!==word.word)ruby.append($('rt',null,word.reading));
+ if(word.reading&&word.reading!==word.word&&document.getElementById('furiganaToggle')?.checked)ruby.append($('rt',null,word.reading));
  wordBox.append(ruby);
  const tag=$('span','ns-bank-source'+(word.review?' ns-bank-review':''),levelTag(word));
  header.append(wordBox,tag,button('🔊',()=>speech(word.word),'ns-bank-listen'));
@@ -355,6 +382,8 @@ async function load(){
  return state.promise;
 }
 function activate(){
+ courseFuri.checked=!!document.getElementById('furiganaToggle')?.checked;
+ if(window.NextStepLanguages)languageSelect.value=window.NextStepLanguages.get();
  const extras=document.getElementById('nsBookMorePanel');
  if(extras)extras.hidden=true;
  document.body.classList.remove('ns-book-extra-open');
