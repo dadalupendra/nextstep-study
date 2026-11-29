@@ -2,7 +2,7 @@
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFF8EE">
-<meta name="description" content="NextStep Study JLPT N5–N1: choose your level, then study its original books, and open today's 3D Kanji and vocabulary challenge.">
+<meta name="description" content="NextStep Study Japanese JLPT N5–N1 and Korean Study Book: choose your level, then study its original books, and open today's 3D Kanji and vocabulary challenge.">
 <script>
 (function(){try{
  const q=new URLSearchParams(location.search),force=q.get('welcome')==='1';
@@ -34,6 +34,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  .ns-daily-home-icon{padding:9px 10px}
  .ns-daily-home-icon span{font-size:11px}}
 
+.korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261129" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
 </head>
@@ -50,6 +51,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 <p class="lead" id="levelIntro">自分のレベルを選択してください。漢字・語彙・文法・読解・聴解・模擬試験をレベル別にまとめています。</p>
 <div class="levels" id="levels"></div>
 </section>
+<section class="korean-feature" aria-labelledby="koreanHeading"><div class="korean-logo" aria-hidden="true">🇰🇷<small>한국어</small></div><div class="korean-content"><h2 id="koreanHeading">🇰🇷 Korean Complete Book · 한국어 공부</h2><p id="koreanIntro">Learn Hangul, Vocabulary, Grammar, Reading, Listening, Speaking, Writing, TOPIK Levels 1–6 and EPS-TOPIK with Nepali and English meanings.</p><a id="koreanOpen" class="korean-open" href="./korean/">Open Korean Book →</a></div></section>
 <section class="other-exams" aria-labelledby="otherExamHeading">
 <h2 id="otherExamHeading">📚 NAT · JFT · BJT Study Books</h2>
 <p id="otherExamIntro" class="other-intro">Japanese study books, examples and original practice questions. Open directly from the homepage.</p>
@@ -111,6 +113,8 @@ function render(){
  en:['📚 NAT · JFT · BJT Study Books','Open these exams’ study books and practice questions directly from the homepage.','Open Book →','Original starter chapters; 600-page specialist books are not yet complete. Translation needs internet.'],
  hi:['📚 NAT · JFT · BJT अध्ययन पुस्तकें','तीनों परीक्षाओं की अध्ययन पुस्तकें और अभ्यास प्रश्न यहीं से खोलें।','पुस्तक खोलें →','मूल शुरुआती अध्याय उपलब्ध हैं। 600-पृष्ठ की विशेष पुस्तकें अभी पूरी नहीं हैं। अनुवाद के लिए इंटरनेट चाहिए।']
  }[language];
+ const kr={ja:['🇰🇷 韓国語 完全学習ブック','ハングル、単語、文法、会話、読解、聴解、作文、TOPIK・EPS-TOPIKを学習。','韓国語ブックを開く →'],ne:['🇰🇷 Korean Complete Book · 한국어 공부','नेपाली अर्थसहित Hangul, शब्दावली, Grammar, Reading, Listening, Speaking, Writing, TOPIK 1–6 र EPS-TOPIK पढ्नुहोस्।','Korean Book खोल्नुहोस् →'],en:['🇰🇷 Korean Complete Book · 한국어 공부','Study Hangul, vocabulary, grammar, conversation, reading, listening, writing, TOPIK 1–6 and EPS-TOPIK.','Open Korean Book →'],hi:['🇰🇷 Korean Complete Book · 한국어 공부','हंगुल, शब्दावली, व्याकरण, बातचीत, पढ़ना, सुनना, लिखना, TOPIK और EPS-TOPIK का अभ्यास करें।','Korean Book खोलें →']}[language];
+ $('koreanHeading').textContent=kr[0];$('koreanIntro').textContent=kr[1];$('koreanOpen').textContent=kr[2];
  $('otherExamHeading').textContent=extra[0];$('otherExamIntro').textContent=extra[1];$('otherExamNote').textContent=extra[3];
  document.querySelectorAll('[data-exam-cta]').forEach(x=>x.textContent=extra[2]);
 
