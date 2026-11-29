@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - '404.html'
       - 'unified-theme.css'
       - 'nextstep-design.css'
       - 'nextstep-notebook.css'
@@ -197,7 +198,9 @@ jobs:
         run: |
           set -eu
           mkdir -p public-site
-          cp index.html unified-theme.css nextstep-design.css nextstep-notebook.css nextstep-navigation.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          cp index.html 404.html unified-theme.css nextstep-design.css nextstep-notebook.css nextstep-navigation.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          test -s public-site/index.html
+          test -s public-site/404.html
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
           mkdir -p public-site/icons
@@ -419,6 +422,17 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Confirm the NextStep homepage, JLPT Book and Credits are published
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          for path in index.html N5/master.html N1/index.html credits/index.html mobile-app/hanabira-grammar.js; do
+            curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+              "$SITE/$path?revision=${{ github.sha }}" -o /tmp/nextstep-verified-page
+            test -s /tmp/nextstep-verified-page
+            echo "PASS: $path published"
+          done
 
       - name: Confirm newly published Korean pages are reachable (catch 404)
         run: |
