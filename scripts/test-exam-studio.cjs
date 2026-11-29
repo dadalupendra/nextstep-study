@@ -53,6 +53,33 @@ let browser;
   assert.equal(await page.locator('#studio-question .ns-glossary-note').innerText().then(x=>x.includes('question only')),true,'Exam glossary must not read hidden choices');
   assert.match(await page.locator('#studio-question .studio-prompt').innerText(),/例文|\u3010文法\u3011/,'Vocabulary/grammar items must display complete Japanese source examples');
   assert.equal(await page.locator('#studio-question .ns-translation-panel').count(),1,'Question must offer translation before answering');
+  // All twenty papers per level: 100 questions, four answer choices and
+  // clickable Japanese word candidates in their source prompts.
+  const coverage=await page.evaluate(async currentLevel=>{
+   const tap=window.NextStepExamWordTap,api=window.NextStepExamAPI;
+   if(!tap?.segments)throw Error('Word-click helper not loaded');
+   let papers=0,questions=0,missing=0;
+   for(let paperNo=1;paperNo<=20;paperNo++){
+    const list=await api.load(currentLevel,paperNo);
+    if(list.length!==100)throw Error(currentLevel+' paper '+paperNo+' is not 100 questions');
+    papers++;
+    for(const q of list){
+     questions++;
+     if(!q.options||q.options.length!==4||!tap.segments(String(q.prompt||''),null).some(w=>w.interactive))missing++;
+    }
+   }
+   return {papers,questions,missing};
+  },level);
+  assert.deepEqual(coverage,{papers:20,questions:2000,missing:0},'All 20 practice papers need tappable Japanese');
+  assert((await page.locator('#studio-question .studio-prompt .ns-exam-tap-word').count())>0,'Question text should be tappable');
+  assert((await page.locator('#studio-question .studio-choice .ns-exam-tap-word').count())>0,'Answer option words should be tappable');
+  await page.locator('#studio-question .studio-choice .ns-exam-tap-word').first().click();
+  assert.equal(await page.locator('.ns-exam-word-dialog[open]').count(),1,'Word meanings must open in a dialog');
+  assert.match(await page.locator('.ns-exam-word-head').innerText(),/[ぁ-んァ-ン一-龯]/);
+  assert.equal(await page.locator('#studio-progress').innerText(),'Answered 0/100','Word click must NOT select an answer');
+  assert.equal(await page.locator('.ns-exam-word-sound').count(),1,'Word pronunciation button must be available');
+  await page.locator('.ns-exam-word-close').click();
+
   await page.locator('#studio-practice-toggle').click();
   assert.equal(await page.locator('#studio-practice-toggle').getAttribute('aria-pressed'),'true');
   await page.locator('#studio-question .studio-choice').first().click();
