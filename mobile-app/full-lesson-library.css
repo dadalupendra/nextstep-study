@@ -90,3 +90,22 @@ body.ns-reader-clean .ns-full-library :is(button,a,input):focus-visible{
  body.ns-reader-clean .ns-full-library-card-title ruby{font-size:22px}
 }
 @media print{body.ns-reader-clean .ns-full-library{display:none!important}}
+
+/* Same global language preference as the core book and onboarding. */
+body.ns-reader-clean .ns-full-library-language{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0;
+ font-size:13px;font-weight:750;color:#2c365b
+}
+body.ns-reader-clean .ns-full-library-language-select{
+ min-height:44px;max-width:100%;min-width:175px;padding:9px 12px;
+ border:1px solid #b5bed6;border-radius:12px;color:#24355e;
+ background:#fff;font:inherit
+}
+body.ns-reader-clean .ns-full-library-language-select:focus-visible{
+ outline:3px solid #5044cb;outline-offset:2px
+}
+body.ns-reader-clean .ns-full-library-meaning [data-book-meaning],
+body.ns-reader-clean .ns-full-library-example-meaning [data-book-meaning],
+body.ns-reader-clean .ns-full-library-usage [data-book-meaning]{
+ unicode-bidi:plaintext;overflow-wrap:anywhere
+}
