@@ -1,0 +1,92 @@
+/* Non-destructive source-backed full reference for all 125 course lessons. */
+body.ns-reader-clean .ns-full-library{
+ margin:14px 0 20px;padding:clamp(12px,2vw,18px);background:#f8faff;
+ border:2px solid #c7d4ea;border-radius:16px;color:#253550;line-height:1.55
+}
+body.ns-reader-clean .ns-full-library h3{
+ margin:0 0 6px;color:#29296b;
+ font:800 clamp(18px,3vw,23px)/1.4 system-ui,"Noto Sans JP",sans-serif
+}
+body.ns-reader-clean .ns-full-library-intro,
+body.ns-reader-clean .ns-full-library-status,
+body.ns-reader-clean .ns-full-library-note{margin:8px 0;font-size:13px;line-height:1.7}
+body.ns-reader-clean .ns-full-library-status{
+ color:#1f4366;font-weight:700;background:#eaf1ff;
+ border-radius:9px;padding:10px
+}
+body.ns-reader-clean .ns-full-library-tabs{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0
+}
+body.ns-reader-clean .ns-full-library-tab{
+ background:#fff;color:#302e74;border:1px solid #b9c5dd;
+ min-height:50px;padding:9px 7px;border-radius:10px;cursor:pointer;
+ font:750 12px/1.4 system-ui,"Noto Sans JP",sans-serif
+}
+body.ns-reader-clean .ns-full-library-tab.active{
+ background:#4338ca;color:#fff;border-color:#4338ca
+}
+body.ns-reader-clean .ns-full-library-searchlabel{
+ display:flex;flex-direction:column;gap:5px;
+ font:700 13px/1.5 system-ui,sans-serif;color:#364967;margin:8px 0 13px
+}
+body.ns-reader-clean .ns-full-library-search{
+ min-height:48px;padding:10px 12px;width:100%;
+ background:#fff;color:#1f324a;border:1px solid #a8b8d2;border-radius:9px;
+ font:600 15px/1.5 system-ui,sans-serif
+}
+body.ns-reader-clean .ns-full-library-list{display:grid;gap:9px}
+body.ns-reader-clean .ns-full-library-card{
+ padding:12px;border-radius:12px;background:#fff;
+ border:1px solid #d5deee;overflow-wrap:anywhere;color:#263952
+}
+body.ns-reader-clean .ns-full-library-card-title{
+ display:flex;align-items:center;flex-wrap:wrap;gap:10px
+}
+body.ns-reader-clean .ns-full-library-card-title ruby{
+ flex:1 1 150px;min-width:0;font:800 24px/1.8 "Noto Sans JP",system-ui,sans-serif;color:#1e2367
+}
+body.ns-reader-clean .ns-full-library-card-title rt{font:550 11px/1.2 "Noto Sans JP",system-ui,sans-serif;color:#58687c}
+body.ns-reader-clean .ns-full-library-level{
+ display:inline-block;padding:4px 7px;border-radius:8px;
+ background:#e7f6ef;color:#21563b;font:700 12px system-ui,sans-serif
+}
+body.ns-reader-clean .ns-full-library-speak,
+body.ns-reader-clean .ns-full-library-retry{
+ min-height:44px;padding:9px 11px;border-radius:9px;
+ border:1px solid #bfc8e6;background:#eeefff;color:#2e2b78;
+ font:750 13px system-ui,sans-serif;cursor:pointer
+}
+body.ns-reader-clean .ns-full-library-card p{margin:6px 0}
+body.ns-reader-clean .ns-full-library-meaning{font-size:15px;color:#30435d}
+body.ns-reader-clean .ns-full-library-reading{font-size:13px;color:#44566c}
+body.ns-reader-clean .ns-full-library-example{margin-top:8px}
+body.ns-reader-clean .ns-full-library-example summary{
+ cursor:pointer;min-height:44px;padding:10px 0;font-weight:700
+}
+body.ns-reader-clean .ns-full-library-japanese{font-family:"Noto Sans JP",system-ui,sans-serif}
+body.ns-reader-clean .ns-full-library-dictionary{
+ display:inline-flex;align-items:center;min-height:44px;margin-top:7px;
+ padding:8px 12px;border:1px solid #c7d2e7;border-radius:9px;
+ text-decoration:none;color:#34318b;background:#fafbff;font-weight:700
+}
+body.ns-reader-clean .ns-full-library-pager{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+ gap:10px;margin:14px 0
+}
+body.ns-reader-clean .ns-full-library-pager button{
+ background:#4338ca;color:#fff;border:0;border-radius:9px;
+ min-height:47px;padding:10px 14px;font-weight:750;cursor:pointer
+}
+body.ns-reader-clean .ns-full-library-pager button:disabled{
+ background:#dadce9;color:#586176;cursor:not-allowed
+}
+body.ns-reader-clean .ns-full-library-page{font-size:13px;font-weight:700;color:#38466a}
+body.ns-reader-clean .ns-full-library-note{color:#536379}
+body.ns-reader-clean .ns-full-library :is(button,a,input):focus-visible{
+ outline:3px solid #149ea5;outline-offset:3px
+}
+@media(max-width:640px){
+ body.ns-reader-clean .ns-full-library-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-reader-clean .ns-full-library-card-title ruby{font-size:22px}
+}
+@media print{body.ns-reader-clean .ns-full-library{display:none!important}}
