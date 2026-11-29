@@ -72,12 +72,13 @@ let browser;
   },level);
   assert.deepEqual(coverage,{papers:20,questions:2000,missing:0},'All 20 practice papers need tappable Japanese');
   assert((await page.locator('#studio-question .studio-prompt .ns-exam-tap-word').count())>0,'Question text should be tappable');
-  assert((await page.locator('#studio-question .studio-choice .ns-exam-tap-word').count())>0,'Answer option words should be tappable');
-  await page.locator('#studio-question .studio-choice .ns-exam-tap-word').first().click();
+  assert((await page.locator('#studio-question .studio-choice-words .ns-exam-tap-word').count())>0,'Answer text beside each selection button should be tappable');
+  await page.locator('#studio-question .studio-choice-words .ns-exam-tap-word').first().click();
   assert.equal(await page.locator('.ns-exam-word-dialog[open]').count(),1,'Word meanings must open in a dialog');
   assert.match(await page.locator('.ns-exam-word-head').innerText(),/[ぁ-んァ-ン一-龯]/);
   assert.equal(await page.locator('#studio-progress').innerText(),'Answered 0/100','Word click must NOT select an answer');
   assert.equal(await page.locator('.ns-exam-word-sound').count(),1,'Word pronunciation button must be available');
+  assert.equal(await page.locator('#studio-question .studio-choice .ns-exam-tap-word').count(),0,'Answer buttons must not contain nested word controls');
   await page.locator('.ns-exam-word-close').click();
 
   await page.locator('#studio-practice-toggle').click();
