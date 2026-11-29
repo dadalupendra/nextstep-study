@@ -45,7 +45,7 @@ let browser;
   // Vocabulary/Kanji reference may remain in the DOM but is hidden here.
   assert(await page.locator('.tabs button.tab[data-section="grammar"]').isVisible(),
     level+' must expose the single top Grammar tab');
-  assert.equal(await page.locator('#nsBankPanel .ns-course-mode').isVisible(),false,
+  assert.equal(await page.locator('#nsBankPanel .ns-course-subjects').isHidden(),true,
     level+' duplicated chapter subject controls should be hidden in Grammar');
   assert.equal(await page.locator('.ns-course-grammar-scope').count(),0,
     level+' should not have a second This lesson / All Grammar screen');
