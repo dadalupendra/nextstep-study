@@ -18,7 +18,7 @@ const add=(parent,...children)=>{parent.append(...children);return parent;};
 const link=(label,url)=>{const el=$('a',null,label);el.href=url;return el;};
 const sectionTypes=[
  ['words','📘 Vocabulary'],['kanji','📗 Kanji'],['grammar','📙 Grammar'],
- ['reading','📖 Reading + Listen'],['quiz','📝 Quiz']
+ ['particles','🔹 Particles'],['reading','📖 Reading + Listen'],['quiz','📝 Quiz']
 ];
 const button=(label,onClick,klass)=>{const b=$('button',klass||null,label);b.type='button';b.addEventListener('click',onClick);return b;};
 const tab=button('📚 Lessons '+start+'–'+finish,()=>activate(),'ns-bank-tab');
@@ -86,7 +86,8 @@ const doneLine=$('div','ns-course-done');
 const completion=$('p','ns-course-completion');
 const complete=button('✓ Mark lesson studied',markStudied,'ns-course-complete');
 doneLine.append(completion,complete);
-const notice=$('p','ns-course-notice','Data: existing OpenJLPT/community study sources (CC BY-SA 4.0), not official JLPT specifications. Audio uses device text-to-speech, not a recorded listening exam.');
+const notice=$('p','ns-course-notice','Data: OpenJLPT/community study sources (CC BY-SA 4.0) and imported Hanabira grammar (Creative Commons; attribution required). Not official JLPT specifications. Audio uses device text-to-speech, not a recorded listening exam. ');
+notice.append(link('Hanabira source / license','https://hanabira.org/about'));
 panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],lessons:[],lesson:0,mode:'words',page:0,query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
@@ -223,8 +224,11 @@ function showKanji(){
  pager.hidden=true;
 }
 function showGrammar(){
- const items=lessonAt().grammar;
- add(content,$('p','ns-course-section-intro',items.length+' sourced '+level+' grammar patterns. Grammar formation and examples are retained.'));
+ const isParticle=state.mode==='particles';
+ const items=isParticle?lessonAt().particles:lessonAt().grammar;
+ add(content,$('p','ns-course-section-intro',
+  isParticle?'Particle focus for this lesson. All tagged particles are also available in Full Study Library.':
+  items.length+' sourced grammar patterns (OpenJLPT + credited Hanabira). Grammar formation and examples are retained.'));
  const grid=$('div','ns-course-grammar-grid');
  for(const g of items){
   const article=$('article','ns-course-grammar');
@@ -233,6 +237,10 @@ function showGrammar(){
   if(g.formation)article.append($('p',null,'接続 · Formation: '+g.formation));
   if(g.notes){
    const details=$('details','ns-course-example');details.append($('summary',null,'Usage notes'),$('p',null,g.notes));article.append(details);
+  }
+  if(g.source==='Hanabira'&&g.sourceUrl){
+   const credit=link('Source: Hanabira · CC',g.sourceUrl);
+   credit.target='_blank';credit.rel='noopener noreferrer';credit.className='ns-course-translate';article.append(credit);
   }
   const examples=(g.examples||[]).filter(x=>x&&x.ja).slice(0,2);
   examples.forEach(ex=>sourceSentence(article,ex));
@@ -365,7 +373,7 @@ function render(){
  chapter.value=String(state.lesson);
  lessonTitle.textContent='Lesson '+lessonNum(state.lesson)+' · '+(lesson.grammar[0]?.pattern||level+' Core Japanese')+' · '+level;
  const core=lesson.words.filter(w=>!w.review).length;
- status.textContent='Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' Grammar';
+ status.textContent='Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' Grammar · '+lesson.particles.length+' Particle';
  modeBar.replaceChildren(...sectionTypes.map(([mode,label])=>{
   const b=button(label,()=>setMode(mode),'ns-course-mode'+(mode===state.mode?' active':''));
   b.setAttribute('aria-pressed',String(mode===state.mode));return b;
@@ -373,7 +381,7 @@ function render(){
  content.replaceChildren();
  if(state.mode==='words')renderWords();
  else if(state.mode==='kanji')showKanji();
- else if(state.mode==='grammar')showGrammar();
+ else if(state.mode==='grammar'||state.mode==='particles')showGrammar();
  else if(state.mode==='reading')showReading();
  else showQuiz();
  const cross=$('div','ns-course-cross');
@@ -404,8 +412,30 @@ async function load(){
       new Set(pack.words.map(w=>w.word)).size!==2000||
       !Array.isArray(kanji)||!kanji.length||!Array.isArray(grammar)||!grammar.length)throw Error('Incomplete or mismatched lesson source');
    const words=makeVocabularyLessons(pack),kanjiParts=distribute(kanji),grammarParts=distribute(grammar);
+   // Hanabira is an additive and optional source. Failure to load it must
+   // never hide the existing book or break the learner's lesson progress.
+   let hanabira=[],particles=[];
+   try{
+    const hr=await fetch('../mobile-app/data/hanabira-grammar-'+level+'.json',{cache:'no-cache'});
+    if(!hr.ok)throw Error('HTTP '+hr.status);
+    const rows=await hr.json();
+    hanabira=window.NextStepHanabiraGrammar?.adapt(rows,level)||[];
+   }catch(error){console.warn('Hanabira grammar unavailable:',error);}
+   try{
+    const source=level==='N5'?grammar:await (async()=>{
+     const pr=await fetch('../N5/data/grammar.json',{cache:'no-cache'});
+     if(!pr.ok)throw Error('HTTP '+pr.status);
+     return pr.json();
+    })();
+    particles=source.filter(g=>Array.isArray(g.tags)&&g.tags.includes('particle'));
+   }catch(error){console.warn('Particle reference unavailable:',error);}
+   const hanabiraParts=distribute(hanabira);
    state.pack=pack;state.kanji=kanji;state.grammar=grammar;
-   state.lessons=Array.from({length:25},(_,i)=>({words:words[i],kanji:kanjiParts[i],grammar:grammarParts[i]}));
+   state.lessons=Array.from({length:25},(_,i)=>({
+    words:words[i],kanji:kanjiParts[i],
+    grammar:[...grammarParts[i],...hanabiraParts[i]],
+    particles:particles.length?[particles[i%particles.length]]:[]
+   }));
    state.status='ready';
    chapter.replaceChildren(...state.lessons.map((lesson,i)=>{
     return new Option('Lesson '+String(lessonNum(i)).padStart(3,'0')+' · '+(lesson.grammar[0]?.pattern||level),String(i));
