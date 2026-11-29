@@ -73,6 +73,10 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
       level+' must not repeat Grammar inside the lesson navigation');
     assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Particles'}).count(),0,
       level+' particles belong inside the same Grammar Book');
+    // Top tabs sit below the sticky Back/Home toolbar on phones. Return to
+    // the top like a learner would instead of clicking through an overlay.
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.waitForTimeout(200);
     await page.locator('.tabs button.tab[data-section="grammar"]').click();
     await page.locator('#nsBankPanel .ns-course-grammar').first().waitFor({state:'visible',timeout:15000});
     assert.equal(await page.locator('#nsGrammarLessonFilter').inputValue(),'all',
