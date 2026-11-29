@@ -33,7 +33,7 @@
  language.value = meaningLang;
  const urlTab = new URLSearchParams(location.search).get("tab");
  const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:"All",
-   level:6,query:"",lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
+   level:6,query:"",visible:40,lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
    card:0,cardBack:false,quiz:null,quizFinished:false,speakMessage:"",
    writingLevel:1,showExample:false};
  const allWords = () => words.concat(store.mywords.map(function(w){return {ko:w.ko,en:w.en,ne:w.ne,level:1,category:"My Words"};}));
@@ -106,8 +106,8 @@
    const q=ui.query.toLocaleLowerCase();
    const selected=allWords().filter(w=>(ui.category==="All"||w.category===ui.category)&&w.level<=ui.level &&
      (!q||(w.ko+" "+w.en+" "+w.ne).toLocaleLowerCase().includes(q)));
-   document.getElementById("wordCount").textContent=selected.length+" matching entries · displaying up to 100; narrow your search for more";
-   wrap.innerHTML=wordCards(selected,{limit:100});
+   document.getElementById("wordCount").textContent="Showing "+Math.min(ui.visible,selected.length)+" of "+selected.length+" matching entries";
+   wrap.innerHTML=wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>Load next 40 words →</button></div>":"");
  }
  function grammar() {
    return heading("Grammar · 문법","Learn the meaning and formation of each pattern. TOPIK level tags are approximate study stages, not official exhaustive lists.")+
@@ -170,7 +170,7 @@
    const q=ui.query.trim().toLocaleLowerCase();
    const selected=q?allWords().filter(w=>(w.ko+" "+w.en+" "+w.ne).toLocaleLowerCase().includes(q)):[];
    document.getElementById("dictCount").textContent= q ? selected.length+" matches in the local book" : "Enter a word to search.";
-   wrap.innerHTML=q?wordCards(selected,{limit:100}):"<p class='notice'>Type any Korean word. If it is not in the starter collection, open the official dictionary or add it to My Words.</p>";
+   wrap.innerHTML=q?wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>Load next 40 matches →</button></div>":""):"<p class='notice'>Type any Korean word. If it is not in the starter collection, open the official dictionary or add it to My Words.</p>";
  }
  function cards() {
    const pool=allWords();if(!pool.length)return heading("Flashcards","No vocabulary available.");
@@ -298,7 +298,7 @@
    language.value=meaningLang;
  }
  function setTab(tab) {
-   if(!tabs.has(tab))return;stopTimer();ui.quiz=null;ui.quizFinished=false;ui.tab=tab;ui.revealMeaning=false;ui.query="";
+   if(!tabs.has(tab))return;stopTimer();ui.quiz=null;ui.quizFinished=false;ui.tab=tab;ui.revealMeaning=false;ui.query="";ui.visible=40;
    store.lastTab=tab;save();history.replaceState(null,"",location.pathname+"?tab="+encodeURIComponent(tab));
    render();document.getElementById("content").scrollIntoView({block:"start",behavior:"auto"});
  }
@@ -340,6 +340,7 @@
    const b=event.target.closest("[data-action]");if(!b)return;
    const action=b.dataset.action,index=Number(b.dataset.index);
    if(action==="go"){setTab(b.dataset.tab);return;}
+   if(action==="load-more"){ui.visible+=40;if(ui.tab==="dictionary")fillDictionary();else fillWords();return;}
    if(action==="say"){speak(decodeURIComponent(b.dataset.text));return;}
    if(action==="learn"){
      const ko=decodeURIComponent(b.dataset.text),n=store.learned.indexOf(ko);
