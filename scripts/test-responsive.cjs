@@ -29,7 +29,12 @@ async function main(){
   page.setDefaultTimeout(30000);
   const url='http://127.0.0.1:'+PORT+'/N1/';
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:30000});
-  await page.locator('#studyView:not([hidden]) .cards .card').first().waitFor({timeout:30000});
+  // Complete Book is the intentional landing screen. Open its original
+  // Kanji subject before checking legacy Kanji card responsiveness.
+  await page.locator('#nsBankTab').waitFor({state:'visible',timeout:30000});
+  await page.locator('.tabs button.tab[data-section="kanji"]').click();
+  await page.locator('#nsBankPanel').waitFor({state:'hidden',timeout:30000});
+  await page.locator('#studyView:not([hidden]) .cards .card').first().waitFor({state:'visible',timeout:30000});
   const metrics=await page.evaluate(()=>{
     const card=document.querySelector('.cards .card');
     const tr=card?.querySelector('.triple-detail>div');
