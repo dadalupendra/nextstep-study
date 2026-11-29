@@ -117,3 +117,91 @@ body.dark .ns-extension-desc,body.dark .ns-extra-count{color:#d4dbed}
 #content .ns-g-card .ns-g-audio{min-height:40px;padding:7px 12px;border-radius:10px;background:#e6f3ff!important;color:#264e82!important}
 @media(max-width:540px){#content .ns-g-card{border-radius:18px!important;padding:15px!important}
 #content .ns-g-card .ns-g-kicker{font-size:11px}#content .ns-g-card .ns-g-meaning,#content .ns-g-card .ns-g-formation,#content .ns-g-card .ns-g-examples{padding:13px!important}}
+
+
+/* Sakura Library: high-contrast book-like reading surfaces.
+   Scope to the existing reader; preserve content, language settings and handlers. */
+body.ns-sakura-reader:not(.dark){--bg:#FFF9F5;--card:#fff;--ink:#262943;
+ --muted:#595969;--stroke:#E7D8E1;--primary:#48416F}
+body.ns-sakura-reader:not(.dark) .top{
+ background:linear-gradient(110deg,#FCE8EE,#FFF2E5)!important;
+ color:#262943!important;border:1px solid #EACDD7!important;
+ border-radius:24px!important;box-shadow:0 10px 24px #67455D12!important
+}
+body.ns-sakura-reader:not(.dark) .top h1{color:#2A2945!important}
+body.ns-sakura-reader:not(.dark) .levels button{
+ background:#fff!important;color:#36344C!important;border-color:#E8D9E1!important
+}
+body.ns-sakura-reader:not(.dark) .levels button.active{
+ background:#F5E0E8!important;border-color:#B67592!important;color:#513C53!important
+}
+body.ns-sakura-reader:not(.dark) .side{
+ background:#FFFEFC!important;color:#262943!important;border:1px solid #E8DAE1!important
+}
+body.ns-sakura-reader:not(.dark) .menu button{
+ background:#FFF9F7!important;color:#3B364F!important;
+ border:1px solid #E8D9E1!important;min-height:58px
+}
+body.ns-sakura-reader:not(.dark) .menu button.active{
+ background:#F7E0E8!important;color:#4E3450!important;
+ border-color:#C98AA4!important;box-shadow:inset 3px 0 #AE6688!important
+}
+body.ns-sakura-reader:not(.dark) .meaning-picker{
+ background:#FFFDFB!important;color:#332D46!important;border:1px solid #E7D8E1!important
+}
+body.ns-sakura-reader:not(.dark) .meaning-picker select{
+ background:white!important;color:#262943!important;border:1px solid #BDABB9!important
+}
+body.ns-sakura-reader:not(.dark) #content{min-width:0;color:#262943!important}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card{
+ background:#FFFDFB!important;color:#262943!important;
+ border:1px solid #E7D5DE!important;box-shadow:0 9px 22px #684D5E14!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card h3{
+ color:#42365C!important;line-height:1.55
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card .ns-g-kicker span:first-child{
+ background:#F8E6ED!important;color:#6C3B58!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card .ns-g-meaning{
+ background:#FDF0F4!important;border:1px solid #EACBD6!important;
+ border-left:5px solid #B66D90!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card .ns-g-formation{
+ background:#F0F8F1!important;border:1px solid #D2E7D9!important;
+ border-left:5px solid #659B7D!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card .ns-g-examples{
+ background:#FFFDFC!important;border:1px solid #E8D9E1!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card :is(.ns-g-meaning,.ns-g-formation,.ns-g-examples) :is(p,li,strong){
+ color:#283148!important;line-height:1.8
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card .ns-g-japanese{
+ color:#202840!important;font-size:clamp(18px,2.5vw,21px);
+ line-height:2!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card .ns-g-english{
+ color:#4A4C60!important;font-size:15px;line-height:1.75
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card footer button:first-child{
+ background:#48416F!important;color:#fff!important
+}
+body.ns-sakura-reader:not(.dark) #content .ns-g-card footer button+button{
+ background:#F6E5EC!important;color:#4B3551!important
+}
+body.ns-sakura-reader:not(.dark) .bottom{
+ background:#FFFEFC!important;border-top:1px solid #E8D9E1!important
+}
+body.ns-sakura-reader:not(.dark) .bottom a.active{
+ background:#F7E4EB!important;color:#85476B!important
+}
+@media(max-width:820px){
+ body.ns-sakura-reader .menu{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.ns-sakura-reader .main-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.ns-sakura-reader .side{min-width:0}
+}
+@media(max-width:390px){
+ body.ns-sakura-reader .menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-sakura-reader .menu button{font-size:12px;overflow-wrap:anywhere}
+}
