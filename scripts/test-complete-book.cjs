@@ -72,7 +72,24 @@ let browser;
  await entry.waitFor({state:'visible',timeout:60000});
  assert(await entry.locator('.ns-g-examples li').count()>0,'New Grammar Studio needs real numbered examples');
  assert(await entry.locator('.ns-g-audio').count()>0,'Grammar examples must have Japanese listening controls');
- assert.equal(await page.locator('.ns-g-card').first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(255, 255, 255)','Grammar Studio is redesigned and readable');
+ // Sakura uses a near-white paper surface (#FFFDFB), not only pure #FFFFFF.
+ // Verify legible paper/text contrast rather than hard-coding the old theme color.
+ const cardColor=await entry.evaluate(el=>{
+  const card=getComputedStyle(el),heading=getComputedStyle(el.querySelector('h3')||el);
+  return {background:card.backgroundColor,foreground:heading.color};
+ });
+ const channels=value=>(value.match(/[\\d.]+/g)||[]).slice(0,3).map(Number);
+ const luminance=color=>{
+  const c=channels(color).map(v=>v/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4));
+  return c.length===3?0.2126*c[0]+0.7152*c[1]+0.0722*c[2]:NaN;
+ };
+ const bg=channels(cardColor.background);
+ assert(bg.length===3&&bg.every(v=>v>=245&&v<=255),
+  'Grammar Studio must have a clean near-white book surface: '+cardColor.background);
+ const lighter=luminance(cardColor.background),darker=luminance(cardColor.foreground);
+ assert(Number.isFinite(lighter)&&Number.isFinite(darker)&&
+  (Math.max(lighter,darker)+0.05)/(Math.min(lighter,darker)+0.05)>=4.5,
+  'Grammar Studio headings must remain readable (WCAG contrast 4.5:1): '+JSON.stringify(cardColor));
  await entry.locator('button[data-detail]').click();
  await page.locator('#detailDialog[open] .ns-grammar-detail').waitFor({state:'visible',timeout:20000});
  assert.equal(errors.length,0,'Unexpected JS errors in books: '+errors.join('; '));
