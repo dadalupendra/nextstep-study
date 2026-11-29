@@ -627,8 +627,9 @@ function activate(){
  tabs.querySelectorAll('button.tab.active,#nsBookMoreTab.active').forEach(el=>el.classList.remove('active'));
  const grammarTop=tabs.querySelector('button.tab[data-section="grammar"]');
  if(state.mode==='grammar'){
-  tab.classList.remove('active');grammarTop?.classList.add('active');
- }else tab.classList.add('active');
+  if(tab.classList.contains('active'))tab.classList.remove('active');
+  if(grammarTop&&!grammarTop.classList.contains('active'))grammarTop.classList.add('active');
+ }else if(!tab.classList.contains('active'))tab.classList.add('active');
  const query=new URLSearchParams(location.search);
  const numeric=Number(query.get('lesson'));
  if(numeric>=start&&numeric<=finish)state.lesson=numeric-start;
@@ -650,7 +651,10 @@ const navSync=new MutationObserver(()=>{
   if(!topGrammar||old!==grammarTop)old.classList.remove('active');
  });
  if(topGrammar){
-  tab.classList.remove('active');
+  // Chromium emits an attribute mutation even for some no-op classList
+  // removals. Only write when the class truly changes, otherwise this
+  // MutationObserver can queue forever and freeze a Grammar tab tap.
+  if(tab.classList.contains('active'))tab.classList.remove('active');
   if(grammarTop&&!grammarTop.classList.contains('active'))grammarTop.classList.add('active');
  }else if(!tab.classList.contains('active'))tab.classList.add('active');
 });
