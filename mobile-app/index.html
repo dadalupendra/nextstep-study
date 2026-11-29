@@ -20,6 +20,7 @@ function home(){
  }catch{}
  const done=dailyLearned(selected);
  const path='./learn.html?level='+selected+'&section=';
+ const bookUrl=selected==='N1'?'../N1/?section=course&lesson=101':'../'+selected+'/master.html?section=course&lesson='+(levels.indexOf(selected)*25+1);
  const japanese=db.settings.lang!=='ne';
  const greeting=japanese?'こんにちは！ 今日も一歩ずつ 🌸':'नमस्ते! आज पनि सँगै पढौँ 🌸';
  const description=japanese?'Your Japanese study, clearly organized in one place.':'तपाईंको जापानी पढाइ — सबै विषय सजिलै भेटिने गरी।';
@@ -27,7 +28,7 @@ function home(){
  return '<section class="sakura-mobile-hero" aria-label="Welcome to NextStep Study">'
  +'<span class="sakura-meta">🌸 さくら先生 · NEXTSTEP STUDY</span>'
  +'<h1>'+greeting+'</h1><p>'+description+'</p>'
- +'<a class="button" href="'+path+'original">📖 '+(japanese?'Continue reading':'पढाइ जारी राख्नुहोस्')+' · '+selected+'</a> '
+ +'<a class="button" href="'+bookUrl+'">📖 '+(japanese?'Continue reading':'पढाइ जारी राख्नुहोस्')+' · '+selected+'</a> '
  +'<a class="button ghost" href="'+openDaily(selected)+'">🎯 Daily Challenge</a>'
  +'</section>'
  +'<div class="sakura-mobile-goal" role="group" aria-label="Daily study progress">'
@@ -45,7 +46,7 @@ function home(){
  +'<a href="'+path+'grammar"><b>文</b>Grammar<small>Rules &amp; examples</small></a>'
  +'</div>'
  +'<section class="card"><h2>📖 Full Japanese textbook</h2><p>Reading, listening, exercises and your selected language remain in the existing book.</p>'
- +'<a class="button" href="'+path+'original">Open '+selected+' Book →</a></section>'
+ +'<a class="button" href="'+bookUrl+'">Open '+selected+' Book →</a></section>'
  +'<section class="card"><h2>🇰🇷 Korean Complete Book · 한국어</h2><p>Hangul, vocabulary, grammar, TOPIK and EPS-TOPIK.</p>'
  +'<a class="button ghost" href="../korean/index.html">Open Korean Book →</a></section>'
  +'<h2>'+t('quick')+'</h2><div class="grid4">'
