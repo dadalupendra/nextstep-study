@@ -24,6 +24,11 @@ let browser;
   await page.locator('.ns-g-card').first().waitFor({state:'visible',timeout:18000});
   assert((await page.locator('.ns-g-card').count())>0,level+': Grammar Studio cards missing');
   assert.equal(await page.locator('.ns-g-card').first().locator('.ns-g-meaning').count(),1,'Meaning is present');
+  const expectedHanabira={N5:136,N4:124,N3:132,N2:191,N1:245};
+  const total=Number((await page.locator('.section-head .pill').first().innerText()).match(/\d+/)?.[0]||0);
+  assert(total>=expectedHanabira[level],level+': imported Hanabira grammar missing from main Library');
+  assert((await page.locator('.ns-g-card').first().innerText()).includes('Hanabira'),
+   level+': first grammar entry needs source attribution');
   assert.equal(await page.locator('.ns-g-card').first().locator('.ns-g-examples li').count()>=1,true,'Verified example is present');
   assert.equal(await page.locator('#extraWords').isVisible(),true,'Shared extra-word section is visible before grammar');
   assert((await page.locator('#lang option').count())>=90,'Language choice must remain');
