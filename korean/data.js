@@ -131,7 +131,7 @@ grammar: [
  {form:'(으)려고 하다',level:3,en:'Express intention or a planned action.',ne:'कुनै काम गर्ने योजना वा उद्देश्य जनाउँछ।',ko:'한국에 가려고 해요.',translation:'I intend to go to Korea.'},
  {form:'는데 / (으)ㄴ데',level:3,en:'Provides background, contrast or context for what follows.',ne:'पछिको वाक्यका लागि पृष्ठभूमि वा विपरीत सन्दर्भ दिन्छ।',ko:'비가 오는데 우산이 없어요.',translation:'It is raining, but I have no umbrella.'},
  {form:'(으)ㄴ 적이 있다',level:3,en:'Express past experience of doing something.',ne:'पहिले कुनै काम गरेको अनुभव जनाउँछ।',ko:'한국에 간 적이 있어요.',translation:'I have been to Korea.'},
- {form:'(으)ㄹ 뿐만 아니라',level:4,en:'Adds a second point: “not only… but also…”.',ne:'“मात्र होइन, साथै” भन्ने थप अर्थ जनाउँछ।',ko:'한국어뿐만 아니라 영어도 공부해요.',translation:'I study not only Korean but also English.'},
+ {form:'-뿐만 아니라',level:4,en:'After a noun: “not only… but also…”.',ne:'नामपछि “मात्र होइन, साथै” भन्ने थप अर्थ जनाउँछ।',ko:'한국어뿐만 아니라 영어도 공부해요.',translation:'I study not only Korean but also English.'},
  {form:'(으)므로',level:4,en:'Formal written reason or cause: “because/since”.',ne:'औपचारिक लिखित कारण जनाउने रूप।',ko:'위험하므로 들어가지 마세요.',translation:'Since it is dangerous, do not enter.'},
  {form:'(으)ㄹ수록',level:4,en:'Expresses “the more… the more…”.',ne:'“जति … त्यति …” सम्बन्ध व्यक्त गर्छ।',ko:'연습할수록 좋아져요.',translation:'The more you practice, the better it gets.'},
  {form:'-는 반면에',level:5,en:'Formal contrast between two situations.',ne:'दुई अवस्थाबीच औपचारिक तुलना/विरोध व्यक्त गर्छ।',ko:'도시는 편리한 반면에 복잡해요.',translation:'The city is convenient but crowded.'}
