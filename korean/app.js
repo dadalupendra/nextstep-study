@@ -91,25 +91,25 @@
      ["👷 EPS-TOPIK Practice","Workplace and safety vocabulary drills. Not official test papers.","eps"],
      ["➕ My Words","Add and back up as many personal words as your device can store.","mywords"]
    ];
-   return heading("Korean Study Roadmap · 한국어 공부","A practical starting library, expandable with more reviewed material. All study tabs are available free without an account.")+
-   "<div class='notice'>Recommended sequence: Hangul → Vocabulary → Grammar → Conversations → Reading/Listening → TOPIK or EPS-TOPIK.</div>"+
-   "<div class='grid'>"+cards.map(c=>"<article class='card course-card'><h3>"+esc(c[0])+"</h3><p>"+esc(c[1])+"</p><button class='btn' data-action='go' data-tab='"+c[2]+"' type='button'>Open chapter →</button></article>").join("")+"</div>";
+   return heading("한국어 완전 학습서 · Korean पढाइको किताब","अक्षर, शब्द, व्याकरण, संवाद, पढाइ, सुनाइ, लेखाइ र परीक्षाका अभ्यास एकै ठाउँमा।")+
+   "<div class='notice'>पढ्ने क्रम: 한글 (अक्षर) → 단어 (शब्द) → 문법 (व्याकरण) → 회화 (संवाद) → 읽기/듣기 → 시험 (परीक्षा)।</div>"+
+   "<div class='grid'>"+cards.map(c=>"<article class='card course-card'><h3>"+esc(c[0])+"</h3><p>"+esc(c[1])+"</p><button class='btn' data-action='go' data-tab='"+c[2]+"' type='button'>단원 열기 · अध्याय खोल्नुहोस् →</button></article>").join("")+"</div>";
  }
  function hangul() {
    function tiles(items) {return "<div class='glyph-grid'>"+items.map(g=>"<button class='glyph' type='button' data-action='say' data-text='"+esc(encodeURIComponent(g[0]))+"'><b lang='ko'>"+esc(g[0])+"</b><small>"+esc(g[1])+" · "+esc(g[2])+"</small></button>").join("")+"</div>";}
-   return heading("Hangul · 한글","Tap each letter to hear it. Romanization is only an approximation; final consonants (받침) and connected speech have different pronunciation rules.")+
-   "<h3>Basic and tense consonants (자음)</h3>"+tiles(DATA.hangul.consonants)+
-   "<h3 style='margin-top:20px'>Vowels (모음)</h3>"+tiles(DATA.hangul.vowels)+
-   "<div class='card tint' style='margin-top:20px'><h3>Combine syllables</h3><p class='ko' lang='ko'>가 · 나 · 다 · 라 · 마 · 바 · 사 · 아 · 자</p><p>Consonant + vowel = one Hangul syllable block. Example: ㄱ + ㅏ = 가. With a final consonant: ㄱ + ㅏ + ㄴ = 간.</p>"+
-   sayButton("가 나 다 라 마 바 사 아 자","Hear syllables")+"</div>";
+   return heading("한글 · Korean अक्षर","अक्षर थिचेर Korean आवाज सुन्नुहोस्। रोमन उच्चारण अनुमानित हो; 받침 र जोडिएर बोल्दा फरक हुन सक्छ।")+
+   "<h3>자음 · व्यञ्जनहरू</h3>"+tiles(DATA.hangul.consonants)+
+   "<h3 style='margin-top:20px'>모음 · स्वरहरू</h3>"+tiles(DATA.hangul.vowels)+
+   "<div class='card tint' style='margin-top:20px'><h3>글자 조합 · अक्षर जोड्ने</h3><p class='ko' lang='ko'>가 · 나 · 다 · 라 · 마 · 바 · 사 · 아 · 자</p><p>व्यञ्जन + स्वर = एक Hangul अक्षर: ㄱ + ㅏ = 가। अन्तिम व्यञ्जनसहित ㄱ + ㅏ + ㄴ = 간।</p>"+
+   sayButton("가 나 다 라 마 바 사 아 자","음절 듣기 · अक्षर सुन्नुहोस्")+"</div>";
  }
  function vocab() {
    const list=allWords().filter(w=>(ui.category==="All"||w.category===ui.category)&&w.level<=ui.level);
    const selections=["All"].concat(categories).concat(["My Words"]);
-   return heading("Vocabulary · 단어","Browse by topic and level. These are real starter entries, not a promise that every Korean word is already loaded.")+
-   "<div class='filter'><label>Topic<select id='topicSelect'>"+selections.map(c=>"<option "+(ui.category===c?"selected":"")+" value='"+esc(c)+"'>"+esc(c)+"</option>").join("")+"</select></label>"+
-   "<label>Max level<select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option "+(ui.level===n?"selected":"")+" value='"+n+"'>"+n+"</option>").join("")+"</select></label>"+
-   "<label>Search<input id='wordSearch' type='search' value='"+esc(ui.query)+"' placeholder='한국어 / meaning'></label></div>"+
+   return heading("단어 · Korean शब्द","विषय र स्तरअनुसार Korean शब्द पढ्नुहोस्। यो सम्पूर्ण Korean शब्दकोश होइन।")+
+   "<div class='filter'><label>주제 · विषय<select id='topicSelect'>"+selections.map(c=>"<option "+(ui.category===c?"selected":"")+" value='"+esc(c)+"'>"+esc(c)+"</option>").join("")+"</select></label>"+
+   "<label>최대 단계 · अधिकतम स्तर<select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option "+(ui.level===n?"selected":"")+" value='"+n+"'>"+n+"</option>").join("")+"</select></label>"+
+   "<label>검색 · खोज्नुहोस्<input id='wordSearch' type='search' value='"+esc(ui.query)+"' placeholder='한국어 / meaning'></label></div>"+
    "<p class='muted' id='wordCount'></p><div id='wordResults' class='search-results'></div>";
  }
  function fillWords() {
@@ -119,39 +119,39 @@
    const selected=allWords().filter(w=>(ui.category==="All"||w.category===ui.category)&&w.level<=ui.level &&
      (!q||(w.ko+" "+w.en+" "+w.ne).toLocaleLowerCase().includes(q)));
    document.getElementById("wordCount").textContent="Showing "+Math.min(ui.visible,selected.length)+" of "+selected.length+" matching entries";
-   wrap.innerHTML=wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>Load next 40 words →</button></div>":"");
+   wrap.innerHTML=wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>다음 40단어 · थप 40 →</button></div>":"");
  }
  function grammar() {
-   return heading("Grammar · 문법","Learn the meaning and formation of each pattern. TOPIK level tags are approximate study stages, not official exhaustive lists.")+
-   "<div class='filter'><label>Up to level <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"</option>").join("")+"</select></label></div>"+
+   return heading("문법 · Korean व्याकरण","Korean वाक्य, नियम र नेपाली उदाहरणसहित व्याकरण सिक्नुहोस्। स्तर अनुमानित अध्ययन श्रेणी हो।")+
+   "<div class='filter'><label>단계 · स्तर <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"</option>").join("")+"</select></label></div>"+
    "<div class='grid'>"+DATA.grammar.filter(g=>g.level<=ui.level).map(g=>
      "<article class='card'><span class='tag'>Study Level "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang])+"</p>"+
-     "<div class='ko' lang='ko'>"+esc(g.ko)+"</div><p class='muted'>"+esc(g.translation)+"</p>"+sayButton(g.ko,"Hear example")+"</article>"
+     "<div class='ko' lang='ko'>"+esc(g.ko)+"</div><p class='muted'>"+esc(g.translation)+"</p>"+sayButton(g.ko,"예문 듣기 · उदाहरण सुन्नुहोस्")+"</article>"
    ).join("")+"</div>";
  }
  function conversations(listeningMode) {
    const d=DATA.dialogues[ui.lesson]||DATA.dialogues[0];
-   return heading(listeningMode?"Listening · 듣기":"Conversations · 회화",
-      listeningMode?"Listen before revealing the script. Speech uses your device Korean voice, not authentic TOPIK/EPS recording.":"Listen, repeat and compare Korean with Nepali or English.")+
-   "<div class='filter'><label>Situation<select id='dialogueSelect'>"+DATA.dialogues.map((x,i)=>"<option value='"+i+"' "+(i===ui.lesson?"selected":"")+">"+esc(x.title)+"</option>").join("")+"</select></label></div>"+
+   return heading(listeningMode?"듣기 · Korean सुनाइ":"회화 · Korean संवाद",
+      listeningMode?"पहिले Korean आवाज सुन्नुहोस्, त्यसपछि लिपि देखाउनुहोस्। आवाज उपकरणले बोल्छ, आधिकारिक रेकर्डिङ होइन।":"Korean संवाद सुन्नुहोस्, दोहोर्याउनुहोस् र नेपाली अर्थ बुझ्नुहोस्।")+
+   "<div class='filter'><label>상황 · परिस्थिति<select id='dialogueSelect'>"+DATA.dialogues.map((x,i)=>"<option value='"+i+"' "+(i===ui.lesson?"selected":"")+">"+esc(x.title)+"</option>").join("")+"</select></label></div>"+
    "<div class='card tint'><span class='tag'>Study Level "+d.level+"</span><h3>"+esc(d.title)+"</h3>"+
-   "<div class='actions'>"+sayButton(d.lines.map(l=>l[0]).join(" "),"▶ Play entire dialogue")+
-   (listeningMode?"<button class='btn secondary' type='button' data-action='toggle-meaning'>"+(ui.revealMeaning?"Hide transcript":"Show transcript & meaning")+"</button>":"")+"</div>"+
+   "<div class='actions'>"+sayButton(d.lines.map(l=>l[0]).join(" "),"▶ 대화 듣기 · पूरा संवाद सुन्नुहोस्")+
+   (listeningMode?"<button class='btn secondary' type='button' data-action='toggle-meaning'>"+(ui.revealMeaning?"대본 숨기기 · लिपि लुकाउनुहोस्":"대본/뜻 보기 · लिपि/अर्थ")+"</button>":"")+"</div>"+
    (!listeningMode||ui.revealMeaning?d.lines.map(l=>
-     "<div class='dialogue-line'><p class='ko' lang='ko'>"+esc(l[0])+"</p><p class='meaning'>"+esc(meaningLang==="ne"?l[2]:l[1])+"</p>"+sayButton(l[0],"Play line")+"</div>"
+     "<div class='dialogue-line'><p class='ko' lang='ko'>"+esc(l[0])+"</p><p class='meaning'>"+esc(meaningLang==="ne"?l[2]:l[1])+"</p>"+sayButton(l[0],"문장 듣기 · वाक्य सुन्नुहोस्")+"</div>"
    ).join(""):"<p class='notice'>Play the dialogue, identify words you know, then reveal the transcript. Audio quality depends on the Korean voice installed on your device.</p>")+"</div>";
  }
  function reading() {
    const d=DATA.readings[ui.reading]||DATA.readings[0];
    const selected=ui.readingAnswer[ui.reading];
-   return heading("Reading · 읽기","Read graded original passages and answer a question. These short exercises do not reproduce official test papers.")+
-   "<div class='filter'><label>Passage<select id='readingSelect'>"+DATA.readings.map((r,i)=>"<option value='"+i+"' "+(i===ui.reading?"selected":"")+">Level "+r.level+" · "+esc(r.title)+"</option>").join("")+"</select></label></div>"+
+   return heading("읽기 · Korean पढाइ","स्तरअनुसार मौलिक Korean अनुच्छेद पढ्नुहोस् र Korean प्रश्नको उत्तर दिनुहोस्। आधिकारिक प्रश्नपत्र होइन।")+
+   "<div class='filter'><label>글 · अनुच्छेद<select id='readingSelect'>"+DATA.readings.map((r,i)=>"<option value='"+i+"' "+(i===ui.reading?"selected":"")+">Level "+r.level+" · "+esc(r.title)+"</option>").join("")+"</select></label></div>"+
    "<article class='card'><span class='tag'>Level "+d.level+"</span><h3>"+esc(d.title)+"</h3><p class='reading-text' lang='ko'>"+esc(d.ko)+"</p>"+
-   "<div class='actions'>"+sayButton(d.ko,"Hear reading")+"<button type='button' class='btn secondary' data-action='toggle-meaning'>"+(ui.revealMeaning?"Hide translation":"Show translation")+"</button></div>"+
+   "<div class='actions'>"+sayButton(d.ko,"본문 듣기 · पाठ सुन्नुहोस्")+"<button type='button' class='btn secondary' data-action='toggle-meaning'>"+(ui.revealMeaning?"뜻 숨기기 · अर्थ लुकाउनुहोस्":"뜻 보기 · अर्थ देखाउनुहोस्")+"</button></div>"+
    (ui.revealMeaning?"<p class='notice'>"+esc(meaningLang==="ne"?d.ne:d.en)+"</p>":"")+
    "<h3 style='margin-top:17px' lang='ko'>"+esc(d.q)+"</h3>"+
    d.options.map((o,i)=>"<button class='quiz-option "+(selected!=null?(i===d.answer?"correct":i===selected?"wrong":""):"")+"' data-action='reading-answer' data-index='"+i+"' type='button' "+(selected!=null?"disabled":"")+">"+(i+1)+". "+esc(o)+"</button>").join("")+
-   (selected!=null?"<p class='answer'>"+(selected===d.answer?"✓ Correct!":"Review this answer.")+" "+esc(d.options[d.answer])+"</p>":"")+"</article>";
+   (selected!=null?"<p class='answer'>"+(selected===d.answer?"✓ 정답 · सही!":"해설 확인 · उत्तर समीक्षा।")+" "+esc(d.options[d.answer])+"</p>":"")+"</article>";
  }
  function speaking() {
    const prompts=DATA.dialogues.flatMap(d=>d.lines.map(l=>l[0])).slice(0,18);
