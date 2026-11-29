@@ -26,9 +26,9 @@ function walk(dir){
   let html=fs.readFileSync(file,'utf8');
   if(!/<head(?:\s[^>]*)?>/i.test(html)||!/<\/head\s*>/i.test(html)){skipped++;continue;}
   const before=html;
-  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129-r2';
+  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129-target-jlpt-v1';
   const noteUrl=path.relative(path.dirname(file),notebook).split(path.sep).join('/')+'?v=20261129-r2';
-  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-r3-one-book';
+  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-sakura-refresh1';
   const isLessonBook=html.includes('complete-book.css');
   const bookUrl=path.relative(path.dirname(file),bookTheme).split(path.sep).join('/')+'?v=20261129-book2';
   // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
@@ -45,7 +45,7 @@ function walk(dir){
   if(/<\/body\s*>/i.test(html))html=html.replace(/<\/body\s*>/i,navTag+'\n</body>');
   const theme=/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/i;
   if(theme.test(html)){
-   html=html.replace(theme,tagText=>tagText.replace(/\bcontent\s*=\s*(["'])[^"']*\1/i,'content="#FFF8EE"'));
+   html=html.replace(theme,tagText=>tagText.replace(/\bcontent\s*=\s*(["'])[^"']*\1/i,'content="#FFF9F5"'));
   }
   if(html!==before){fs.writeFileSync(file,html);total++;}
  }
