@@ -34,7 +34,11 @@ return page.evaluate(sel=>{
    const errors=[];
    page.on('pageerror',e=>{if(errors.length<3)errors.push(String(e).slice(0,130))});
    try{
-    const response=await page.goto('http://127.0.0.1:'+PORT+'/'+level+'/',{waitUntil:'domcontentloaded',timeout:95000});
+    // The public N2–N5 route now opens one Complete Book. Test each preserved
+    // source reader exactly as it is embedded in that book; canonical redirect
+    // behavior is independently covered by test-complete-book-reader.cjs.
+    const legacyMode=level==='N1'?'':'?insideBook=1';
+    const response=await page.goto('http://127.0.0.1:'+PORT+'/'+level+'/'+legacyMode,{waitUntil:'domcontentloaded',timeout:95000});
     assert.equal(response.status(),200,'HTTP 200 '+level);
     if(level==='N3'){
       await page.waitForFunction(()=>!!document.querySelector('.nextstep-n3-root')?.shadowRoot?.querySelector('#app'),{timeout:45000});
