@@ -95,7 +95,7 @@ doneLine.append(completion,complete);
 const notice=$('p','ns-course-notice','Learning materials use attributed open/community datasets. This is independent JLPT practice, not an official examination resource. Audio uses device speech synthesis. ');
 notice.append(link('Sources & Credits','../credits/'));
 panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],lessons:[],lesson:0,mode:'words',page:0,query:'',quiz:null};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarScope:'lesson',grammarPage:0,grammarQuery:'',query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -124,6 +124,8 @@ function makeVocabularyLessons(pack){
 function lessonAt(){return state.lessons[state.lesson];}
 function setAddress(){
  const u=new URL(location.href);u.searchParams.set('section','course');u.searchParams.set('lesson',String(lessonNum(state.lesson)));
+ if(state.mode==='grammar'||state.mode==='particles')u.searchParams.set('subject',state.mode);
+ else u.searchParams.delete('subject');
  history.replaceState(history.state,'',u.href);
 }
 function levelTag(row){
@@ -333,7 +335,8 @@ function showQuiz(){
  const result=$('p','ns-course-score');content.append(check,result);pager.hidden=true;
 }
 function setMode(mode){
- state.mode=mode;state.page=0;render();
+ state.mode=mode;state.page=0;state.grammarPage=0;
+ setAddress();render();
 }
 function shift(amount){
  if(state.mode!=='words')return;
@@ -365,7 +368,7 @@ function refreshLessonNavigation(){
 }
 function setLesson(i){
  state.lesson=Math.min(24,Math.max(0,i));
- state.page=0;state.query='';search.value='';state.quiz=null;
+ state.page=0;state.grammarPage=0;state.grammarQuery='';state.grammarScope='lesson';state.query='';search.value='';state.quiz=null;
  setAddress();render();panel.scrollIntoView({block:'start'});
 }
 function markStudied(){
@@ -445,10 +448,19 @@ async function load(){
     particles=source.filter(g=>Array.isArray(g.tags)&&g.tags.includes('particle'));
    }catch(error){console.warn('Particle reference unavailable:',error);}
    const hanabiraParts=distribute(hanabira);
+   const uniquePatterns=rows=>{
+    const seen=new Set();
+    return rows.filter(row=>{
+     const p=String(row.pattern||'').trim().replace(/\s+/g,' ');
+     if(!p||seen.has(p))return false;
+     seen.add(p);return true;
+    });
+   };
    state.pack=pack;state.kanji=kanji;state.grammar=grammar;
+   state.allGrammar=uniquePatterns([...grammar,...hanabira]);
    state.lessons=Array.from({length:25},(_,i)=>({
     words:words[i],kanji:kanjiParts[i],
-    grammar:[...grammarParts[i],...hanabiraParts[i]],
+    grammar:uniquePatterns([...grammarParts[i],...hanabiraParts[i]]),
     particles:particles.length?[particles[i%particles.length]]:[]
    }));
    state.status='ready';
@@ -476,7 +488,7 @@ function activate(){
  const extras=document.getElementById('nsBookMorePanel');
  if(extras)extras.hidden=true;
  document.body.classList.remove('ns-book-extra-open');
- native.hidden=false;panel.hidden=false;document.body.classList.add('ns-bank-active');
+ native.hidden=true;panel.hidden=false;document.body.classList.add('ns-bank-active');
  tab.classList.add('active');tab.setAttribute('aria-expanded','true');
  tabs.querySelectorAll('button.tab.active,#nsBookMoreTab.active').forEach(el=>el.classList.remove('active'));
  const query=new URLSearchParams(location.search);
@@ -491,7 +503,15 @@ function deactivate(){
 }
 tab.addEventListener('click',activate);
 tabs.addEventListener('click',event=>{
- if(event.target.closest('[data-section],#nsBookMoreTab'))deactivate();
+ const target=event.target.closest('[data-section],#nsBookMoreTab');
+ if(!target)return;
+ if(target.dataset.section==='grammar'){
+  // Both routes open one canonical Grammar book, not two copies.
+  state.mode='grammar';
+  activate();
+  return;
+ }
+ deactivate();
 });
 chapter.addEventListener('change',()=>setLesson(Number(chapter.value)||0));
 search.addEventListener('input',()=>{
@@ -499,6 +519,9 @@ search.addEventListener('input',()=>{
 });
 const furi=document.getElementById('furiganaToggle');
 furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')render();});
-const startSection=new URLSearchParams(location.search).get('section');
-if(!startSection||['course','wordbank'].includes(startSection))activate();
+const params=new URLSearchParams(location.search);
+const startSection=params.get('section');
+if(startSection==='grammar')state.mode='grammar';
+else if(['grammar','particles'].includes(params.get('subject')))state.mode=params.get('subject');
+if(!startSection||['course','wordbank','grammar'].includes(startSection))activate();
 })();
