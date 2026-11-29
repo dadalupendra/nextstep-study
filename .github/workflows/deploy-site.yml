@@ -246,6 +246,14 @@ jobs:
             test -s "public-site/mobile-app/data/extension-$level.json"
           done
 
+      - name: Publish 2000 unique sourced vocabulary words per JLPT Complete Book
+        run: |
+          python3 scripts/test-book-word-bank.py
+          python3 scripts/build-book-word-bank.py public-site
+          for level in N1 N2 N3 N4 N5; do
+            test -s "public-site/mobile-app/data/book-vocab-$level.json"
+          done
+
       - name: Apply responsive N3–N5 reader improvements without touching lesson data
         run: python scripts/polish-deployed-site.py public-site
 
@@ -288,6 +296,8 @@ jobs:
           node --check dictionary/recognizer.worker.js
           node --check mobile-app/unified-book.js
           node --check mobile-app/reader-clean.js
+          node --check mobile-app/book-word-bank.js
+          node --check mobile-app/reader-lesson-index.js
           node --check scripts/test-notebook-dictionary.cjs
           node scripts/test-notebook-dictionary.cjs public-site
 
