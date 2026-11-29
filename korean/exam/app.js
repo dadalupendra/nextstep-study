@@ -2,7 +2,8 @@
 "use strict";
 const Engine=window.NextStepKoreanExam;
 const root=document.getElementById("examRoot");
-const CURRENT="nextstep-korean-exam-current-v1",HISTORY="nextstep-korean-exam-history-v1";
+const CURRENT="nextstep-korean-exam-current-v2",HISTORY="nextstep-korean-exam-history-v1";
+let explanationLang="ne";try{explanationLang=localStorage.getItem("nextstep-korean-meaning")==="en"?"en":"ne";}catch(_){}
 const safe=(x)=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null?def:v;}catch(_){return def;}};
 const persist=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){const x=document.getElementById("examSaveNotice");if(x)x.textContent="Storage is unavailable; this session may not survive reloading.";}}
@@ -11,7 +12,7 @@ let position=0,revealed=false,showReview=false;
 if(!Array.isArray(results))results=[];
 if(current&&(!current.exam||!Array.isArray(current.exam.questions)||!current.answers||!Number.isFinite(current.deadline)))current=null;
 const buttons=(label,action,cls="btn secondary",props="")=>"<button type='button' class='"+cls+"' data-action='"+action+"' "+props+">"+safe(label)+"</button>";
-const pace=q=>q.section==="listening"?"🎧 Listening":q.section==="writing"?"✍️ Writing":"📖 Reading";
+const pace=q=>q.section==="listening"?"🎧 듣기 · सुनाइ":q.section==="writing"?"✍️ 쓰기 · लेखाइ":"📖 읽기 · पढाइ";
 function speech(text){
   if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){alert("This device does not support Korean text-to-speech.");return;}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=.85;
@@ -27,10 +28,10 @@ function save(){if(current)persist(CURRENT,current);else localStorage.removeItem
 function start(mode){
  const seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;
  try{
-   const exam=Engine.build(mode,seed,mode==="TOPIK-II"?4:2);
+   const exam=Engine.build(mode,seed,mode==="TOPIK-II"?4:2,explanationLang);
    current={exam,started:Date.now(),deadline:Date.now()+exam.minutes*60000,answers:{},source:"original"};
    position=0;revealed=false;showReview=false;save();render();
- }catch(err){alert("Could not prepare the exam: "+err.message);}
+ }catch(err){alert("परीक्षा बनाउन सकिएन: "+err.message);}
 }
 function finish(expired=false){
  if(!current)return;
@@ -45,71 +46,74 @@ function finish(expired=false){
 }
 function listCards(){
  const formats=[
-  ["TOPIK-I","🎓 TOPIK I · Level 1–2","Listening 30 · Reading 40","100 minutes","Beginner"],
-  ["TOPIK-II","🏫 TOPIK II · Level 3–6","Listening 50 · Reading 50 · Writing 4","180 minutes","Intermediate / Advanced"],
-  ["EPS","👷 EPS-TOPIK","Listening 20 · Reading 20","50 minutes","Work and daily life"]];
- let h="<h2>Choose a practice exam</h2><p class='section-lead'>Full-length PBT-style question counts and timers. These are independent, repeatable NextStep exercises using an expanding curated item bank, not real government question papers.</p>";
- h+="<div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p>"+buttons("Start new exam →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
- h+="<p class='notice'>Unlimited attempts ≠ unlimited prewritten questions. Each attempt reshuffles verified learning items. Repetitions may occur between attempts. Hearing requires a Korean voice on your device; Writing responses need human feedback for reliable grades.</p>";
- if(results.length){h+="<section class='exam-section'><h3>Previous attempts saved on this device</h3><ul class='exam-history'>"+results.slice(0,12).map(r=>"<li>"+safe(r.mode)+" — "+safe(r.date.slice(0,10))+" — "+r.stats.correct+"/"+r.stats.total+" auto-graded correct"+(r.expired?" (time expired)":"")+"</li>").join("")+"</ul>"+buttons("Clear exam history","clear-history","btn danger")+"</section>";}
+  ["TOPIK-I","🎓 TOPIK I · 1–2급","듣기 30 · 읽기 40","100 मिनेट","초급 · आधारभूत"],
+  ["TOPIK-II","🏫 TOPIK II · 3–6급","듣기 50 · 읽기 50 · 쓰기 4","180 मिनेट","중·고급 · मध्यम/उच्च"],
+  ["EPS","👷 EPS-TOPIK","듣기 20 · 읽기 20","50 मिनेट","근로 · काम/दैनिक जीवन"]];
+ let h="<h2>한국어 모의시험 · कोरियन अभ्यास परीक्षा</h2><p class='section-lead'>TOPIK / EPS ढाँचामा Korean प्रश्नहरू र नेपाली अर्थसहित मौलिक अभ्यास। आधिकारिक सरकारी प्रश्नपत्र होइन।</p>";
+ h+="<label for='examLang' class='exam-lang-label'>🌐 अर्थको भाषा <select id='examLang'><option value='ne' "+(explanationLang==="ne"?"selected":"")+">नेपाली</option><option value='en' "+(explanationLang==="en"?"selected":"")+">English</option></select></label><div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p>"+buttons("시험 시작 · परीक्षा सुरु →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
+ h+="<p class='notice'>अभ्यास दोहोर्याउन सकिन्छ तर प्रश्न सीमित भएकाले दोहोरिन सक्छन्। सुनाइमा उपकरणको Korean आवाज प्रयोग हुन्छ। लेखाइलाई स्वतः विश्वसनीय अङ्क दिइँदैन।</p>";
+ if(results.length){h+="<section class='exam-section'><h3>이전 시험 · यस उपकरणमा सुरक्षित नतिजा</h3><ul class='exam-history'>"+results.slice(0,12).map(r=>"<li>"+safe(r.mode)+" — "+safe(r.date.slice(0,10))+" — "+r.stats.correct+"/"+r.stats.total+" सही बहुविकल्पीय"+(r.expired?" (time expired)":"")+"</li>").join("")+"</ul>"+buttons("기록 삭제 · नतिजा मेट्नुहोस्","clear-history","btn danger")+"</section>";}
  return h;
 }
 function currentQuestion(){
  const {exam,answers}=current;
  const q=exam.questions[position];
  const answered=countAnswered(),remaining=timeleft();
- let h="<div class='exam-tools'><div><strong>"+safe(exam.mode)+" — Original practice</strong><p class='exam-meta'>"+answered+" of "+exam.questions.length+" answered / drafted</p></div><div class='exam-clock "+(remaining<300?"warn":"")+"' id='examClock' aria-label='Time remaining'>"+formatted(remaining)+"</div></div>";
+ let h="<div class='exam-tools'><div><strong>"+safe(exam.mode)+" — 자체 연습</strong><p class='exam-meta'>"+answered+" of "+exam.questions.length+" उत्तर/ड्राफ्ट</p></div><div class='exam-clock "+(remaining<300?"warn":"")+"' id='examClock' aria-label='남은 시간 · बाँकी समय'>"+formatted(remaining)+"</div></div>";
  h+="<div class='exam-jump' aria-label='Jump to exam section'>"+["listening","reading","writing"].filter(s=>exam.sections[s]).map(s=>{
   const first=exam.questions.findIndex(x=>x.section===s);
   return "<button type='button' data-action='jump' data-position='"+first+"' aria-pressed='"+String(q.section===s)+"'>"+safe(pace({section:s}))+" · "+exam.sections[s]+"</button>";
  }).join("")+"</div>";
- h+="<article class='exam-section exam-readable'><span class='exam-q-number'>Question "+(position+1)+" / "+exam.questions.length+" · "+safe(pace(q))+"</span><h2 style='margin-top:10px'>"+safe(q.text)+"</h2>";
+ h+="<article class='exam-section exam-readable'><span class='exam-q-number'>문제 "+(position+1)+" / "+exam.questions.length+" · "+safe(pace(q))+"</span><h2 style='margin-top:10px'>"+safe(q.text)+"</h2>";
  if(q.kind==="writing"){
-  h+="<p class='meaning'>"+safe(q.translation)+"</p><label for='writingAnswer'><strong>Your Korean written answer (not auto-graded)</strong></label>"+
+  h+="<p class='meaning'>"+safe(q.translation)+"</p><label for='writingAnswer'><strong>한국어 답안 · Korean मा लेख्नुहोस् (स्वतः जाँच हुँदैन)</strong></label>"+
     "<textarea id='writingAnswer' lang='ko' maxlength='6000' placeholder='한국어로 글을 쓰세요'>"+safe(answers[q.id]||"")+"</textarea>"+
-    "<p class='exam-hint'>Draft is saved locally. This exam does not claim to evaluate Korean essays automatically.</p>";
+    "<p class='exam-hint'>लेखाइ यहाँ सुरक्षित हुन्छ। स्वतः विश्वसनीय निबन्ध मूल्याङ्कन हुँदैन।</p>";
  }else{
   if(q.audio){
-   h+="<div class='exam-voice-notice'>Listen carefully. Text-to-speech is synthesized on your device, not official exam audio. Korean transcript can be shown after answering.</div>"+
-     buttons("▶ Play Korean audio","play","btn")+ (Number.isInteger(answers[q.id])?buttons("Show / hide transcript","transcript","btn secondary"):"");
+   h+="<div class='exam-voice-notice'>잘 듣고 맞는 답을 고르십시오. उपकरणको Korean आवाज हो, आधिकारिक रेकर्डिङ होइन। उत्तरपछि लिपि हेर्न मिल्छ।</div>"+
+     buttons("▶ 한국어 듣기 · सुन्नुहोस्","play","btn")+ (Number.isInteger(answers[q.id])?buttons("대본 보기/숨기기 · लिपि","transcript","btn secondary"):"");
+   if(q.hint)h+="<p class='exam-hint'><strong>"+(exam.lang==="ne"?"नेपाली अर्थ: ":"Meaning: ")+"</strong>"+safe(q.hint)+"</p>";
    if(revealed&&Number.isInteger(answers[q.id]))h+="<p class='exam-korean' lang='ko'>"+safe(q.korean)+"</p>";
   }else{
-   h+="<p class='exam-korean' lang='ko'>"+safe(q.korean)+"</p>";
+   if(q.hint)h+="<p class='exam-hint'><strong>"+(exam.lang==="ne"?"नेपाली अर्थ: ":"Meaning: ")+"</strong>"+safe(q.hint)+"</p>";
+   else h+="<p class='exam-korean' lang='ko'>"+safe(q.korean)+"</p>";
   }
-  h+="<div role='group' aria-label='Answer choices'>"+q.options.map((choice,i)=>
+  h+="<div role='group' aria-label='정답 선택 · उत्तर विकल्प'>"+q.options.map((choice,i)=>
     "<button type='button' class='exam-choice' aria-pressed='"+String(answers[q.id]===i)+"' data-action='answer' data-index='"+i+"'><span>"+(i+1)+"</span>"+safe(choice)+"</button>"
   ).join("")+"</div>";
  }
- h+="<div class='exam-nav-bottom'>"+buttons("← Previous","previous","btn secondary",position===0?"disabled":"")+
+ h+="<div class='exam-nav-bottom'>"+buttons("← 이전 · अघिल्लो","previous","btn secondary",position===0?"disabled":"")+
  "<span class='exam-pill'>"+safe(q.section.toUpperCase())+"</span>"+
- (position<exam.questions.length-1?buttons("Next →","next","btn"):buttons("Submit exam","finish","btn"))+"</div>";
- h+="<hr class='exam-divider'><div class='exam-tools'>"+buttons("Save & leave session","leave","btn soft")+"<div>"+buttons("Submit all answers","finish","btn")+"</div></div><p id='examSaveNotice' class='exam-hint' role='status'>Your answers auto-save in this browser. You can come back using this URL on the same device.</p></article>";
+ (position<exam.questions.length-1?buttons("다음 → अर्को","next","btn"):buttons("제출 · बुझाउनुहोस्","finish","btn"))+"</div>";
+ h+="<hr class='exam-divider'><div class='exam-tools'>"+buttons("저장하고 나가기","leave","btn soft")+"<div>"+buttons("답안 제출 · उत्तर बुझाउनुहोस्","finish","btn")+"</div></div><p id='examSaveNotice' class='exam-hint' role='status'>उत्तर यही browser मा स्वतः सुरक्षित हुन्छन्। यही उपकरणबाट जारी राख्न सकिन्छ।</p></article>";
  return h;
 }
 function renderResult(s){
  const {exam,answers,stats,expired}=s;
- const status=expired?"Time expired. Your answered questions were checked.":"Session submitted.";
- root.innerHTML="<section class='exam-section'><h2>📊 Practice Exam Review</h2><p class='notice'>"+status+" Not an official TOPIK/EPS score, grade or pass/fail prediction.</p>"+
-  "<div class='exam-stat-grid'><div class='exam-stat'><b>"+stats.correct+" / "+stats.total+"</b><span>Auto-graded correct</span></div>"+
-  "<div class='exam-stat'><b>"+stats.answered+"</b><span>Multiple-choice answered</span></div>"+
-  "<div class='exam-stat'><b>"+stats.accuracy+"%</b><span>Multiple-choice accuracy</span></div>"+
-  "<div class='exam-stat'><b>"+stats.written+" / "+stats.writingTotal+"</b><span>Writing attempted (ungraded)</span></div></div>"+
-  "<div class='actions'>"+buttons("Review every answer","review","btn secondary")+buttons("Start another exam","menu","btn")+"</div>"+
+ const status=expired?"समय सकियो। दिइएका उत्तर जाँचिएका छन्।":"उत्तर बुझाइयो।";
+ root.innerHTML="<section class='exam-section'><h2>📊 시험 결과 · परीक्षा नतिजा</h2><p class='notice'>"+status+" यो आधिकारिक TOPIK/EPS स्कोर वा पास/फेल भविष्यवाणी होइन।</p>"+
+  "<div class='exam-stat-grid'><div class='exam-stat'><b>"+stats.correct+" / "+stats.total+"</b><span>सही बहुविकल्पीय उत्तर</span></div>"+
+  "<div class='exam-stat'><b>"+stats.answered+"</b><span>दिइएका बहुविकल्पीय उत्तर</span></div>"+
+  "<div class='exam-stat'><b>"+stats.accuracy+"%</b><span>सही उत्तर प्रतिशत</span></div>"+
+  "<div class='exam-stat'><b>"+stats.written+" / "+stats.writingTotal+"</b><span>लेखाइ अभ्यास (अङ्क नदिएको)</span></div></div>"+
+  "<div class='actions'>"+buttons("해설 보기 · उत्तर र व्याख्या","review","btn secondary")+buttons("다시 시험 보기 · फेरि परीक्षा","menu","btn")+"</div>"+
   "<div id='examReview'></div></section>";
  window.lastKoreanFinished=s;
 }
 function reviewResult(s) {
  const el=document.getElementById("examReview");if(!el)return;
- el.innerHTML="<h3>Answer explanations</h3>"+s.exam.questions.map((q,i)=>{
+ el.innerHTML="<h3>정답 및 해설 · उत्तर र व्याख्या</h3>"+s.exam.questions.map((q,i)=>{
   const pick=s.answers[q.id];
   if(q.kind==="writing")return "<details class='exam-review'><summary>Writing "+(i+1)+" · "+safe(q.text)+"</summary>"+
-   "<p>Your answer: "+safe(pick||"(not attempted)")+"</p><p>Illustrative model: <span lang='ko'>"+safe(q.sample)+"</span></p><p>This is an example, not a graded model essay.</p></details>";
+   "<p>तपाईंको उत्तर: "+safe(pick||"(लेखिएको छैन)")+"</p><p>अभ्यास उदाहरण: <span lang='ko'>"+safe(q.sample)+"</span></p><p>यो उदाहरण मात्रै हो, मूल्याङ्कन गरिएको निबन्ध होइन।</p></details>";
   const correct=Number.isInteger(pick)&&pick===q.correctIndex;
-  return "<details class='exam-review'><summary>Q"+(i+1)+" "+safe(pace(q))+" · "+(correct?"✓ Correct":"Review answer")+"</summary>"+
-    "<p lang='ko'>"+safe(q.korean)+"</p><p>Your choice: "+safe(Number.isInteger(pick)?q.options[pick]:"(not answered)")+"</p>"+
-    "<p><strong>Correct:</strong> "+safe(q.options[q.correctIndex])+"</p><p>"+safe(q.explanation)+"</p></details>";
+  return "<details class='exam-review'><summary>Q"+(i+1)+" "+safe(pace(q))+" · "+(correct?"✓ 정답":"해설 확인")+"</summary>"+
+    "<p lang='ko'>"+safe(q.korean)+"</p><p>तपाईंको उत्तर: "+safe(Number.isInteger(pick)?q.options[pick]:"(उत्तर छैन)")+"</p>"+
+    "<p><strong>정답 · सही:</strong> "+safe(q.options[q.correctIndex])+"</p><p>"+safe(s.exam.lang==="en"?(q.explanationEn||q.explanation):(q.explanationNe||q.explanation))+"</p></details>";
  }).join("");
 }
+root.addEventListener("change",e=>{if(e.target.id==="examLang"){explanationLang=e.target.value==="en"?"en":"ne";try{localStorage.setItem("nextstep-korean-meaning",explanationLang);}catch(_){}render();}});
 root.addEventListener("input",e=>{
  if(e.target.id!=="writingAnswer"||!current)return;
  const q=current.exam.questions[position];if(q.kind!=="writing")return;
@@ -119,11 +123,11 @@ root.addEventListener("click",e=>{
  const b=e.target.closest("button[data-action]");if(!b)return;
  const action=b.dataset.action;
  if(action==="start"){
-   if(current&&!confirm("Start a new exam? Current unsent answers will be lost."))return;
+   if(current&&!confirm("नयाँ परीक्षा सुरु गर्दा पुरानो नबुझाएको उत्तर हट्छ। सुरु गर्ने?"))return;
    start(b.dataset.format);return;
  }
  if(action==="menu"){render();return;}
- if(action==="clear-history"){if(confirm("Clear only Korean exam history on this browser?")){results=[];persist(HISTORY,results);render();}return;}
+ if(action==="clear-history"){if(confirm("यस browser मा रहेको Korean परीक्षा इतिहास मेट्ने हो?")){results=[];persist(HISTORY,results);render();}return;}
  if(action==="review"){if(window.lastKoreanFinished)reviewResult(window.lastKoreanFinished);return;}
  if(!current)return;
  const q=current.exam.questions[position];
@@ -140,10 +144,10 @@ root.addEventListener("click",e=>{
    revealed=false;render();return;
  }
  if(action==="finish"){
-   if(confirm("Submit the exam now? Writing will remain ungraded, and multiple-choice answers will be checked."))finish(false);
+   if(confirm("अहिले परीक्षा बुझाउने? लेखाइको अङ्क दिइँदैन; बहुविकल्पीय जाँचिन्छ।"))finish(false);
    return;
  }
- if(action==="leave"){save();alert("Session saved. Use this same page and browser to continue.");location.href="../index.html";return;}
+ if(action==="leave"){save();alert("अभ्यास सुरक्षित भयो। यही पेज र browser बाट जारी राख्नुहोस्।");location.href="../index.html";return;}
 });
 function render(){
  if(!current){root.innerHTML=listCards();return;}
