@@ -473,8 +473,23 @@ jobs:
             "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-exams.html
           grep -q 'word-tap-complete3' /tmp/ns-live-jlpt-exams.html
           grep -q 'select-and-lookup-v1' /tmp/ns-live-jlpt-exams.html
-          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
-            "$SITE/word-tap.js?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-wordtap.js
-          grep -q 'Course vocabulary unavailable' /tmp/ns-live-jlpt-wordtap.js
-          node --check /tmp/ns-live-jlpt-wordtap.js
-          echo 'PASS: new JLPT paper word-click behavior published.'
+          # Pages often returns the new HTML before all CDN edge caches serve
+          # the matching JS. Check the actual code, retrying propagation rather
+          # than accepting a stale file or falsely marking the deployment failed.
+          published=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            curl --fail --location --silent --show-error --retry 2 --retry-delay 2 --retry-all-errors \
+              "$SITE/word-tap.js?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-live-jlpt-wordtap.js
+            if grep -Fq 'Course vocabulary unavailable' /tmp/ns-live-jlpt-wordtap.js; then
+              node --check /tmp/ns-live-jlpt-wordtap.js
+              published=true
+              break
+            fi
+            echo "Waiting for latest word-tap.js on Pages CDN (attempt $attempt)"
+            sleep 7
+          done
+          if [ "$published" != true ]; then
+            echo 'Latest JLPT word-tap.js did not propagate; preserve the failure for investigation.'
+            exit 1
+          fi
+          echo 'PASS: latest JLPT paper word-click script published and syntax-checked.'
