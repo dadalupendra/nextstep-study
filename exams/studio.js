@@ -88,12 +88,18 @@ function renderQuestion(){
   if((state.submitted||practiceMode)&&state.answers[state.index]===j&&j!==q.answer)button.classList.add('incorrect');
   button.innerHTML='<span class="studio-choice-digit">'+(j+1)+'</span><span>'+esc(option)+'</span>';
   button.setAttribute('aria-pressed',String(state.answers[state.index]===j));
-  button.disabled=state.submitted||(practiceMode&&state.answers[state.index]!==undefined);
-  button.addEventListener('click',()=>{state.answers[state.index]=j;save();renderQuestion();renderSheet();});options.append(button);
+  const locked=state.submitted||(practiceMode&&state.answers[state.index]!==undefined);
+  button.setAttribute('aria-disabled',String(locked));
+  button.addEventListener('click',()=>{if(locked)return;state.answers[state.index]=j;save();renderQuestion();renderSheet();});options.append(button);
  });container.append(options);
  // Show source-backed Kanji/word meanings directly under the same question.
  // During the exam, never mine answer choices or a hidden listening script.
- if(window.NextStepExamGlossary){container.append(window.NextStepExamGlossary.mount(q,state.level,{review:state.submitted||(practiceMode&&state.answers[state.index]!==undefined)}));}
+ if(window.NextStepExamGlossary){
+  const browse=document.createElement('details');browse.className='ns-exam-browse-words';
+  const toggle=document.createElement('summary');toggle.textContent='📘 Browse verified question words';browse.append(toggle);
+  browse.append(window.NextStepExamGlossary.mount(q,state.level,{review:state.submitted||(practiceMode&&state.answers[state.index]!==undefined)}));
+  container.append(browse);
+ }
  if(state.submitted||(practiceMode&&state.answers[state.index]!==undefined)){
   const explanation=document.createElement('div');explanation.className='studio-explanation';
   const h=document.createElement('h3');h.textContent='解説 / व्याख्या / Explanation';explanation.append(h);
@@ -111,6 +117,18 @@ function renderQuestion(){
   }
   if(isListening){const transcript=document.createElement('details');transcript.open=true;const label=document.createElement('summary');label.textContent='🎧 Listening Script (日本語)';const text=document.createElement('p');text.textContent=q.passage||'';text.style.whiteSpace='pre-wrap';transcript.append(label,text);explanation.append(transcript);}
   if(window.NextStepExamLanguage)explanation.append(window.NextStepExamLanguage.translationSection(q,api(),{includeQuestion:false}));container.append(explanation);
+ }
+ // Tap Japanese words without marking an answer or exposing a hidden script.
+ if(window.NextStepExamWordTap){
+  const targets=[
+   ...prompt.querySelectorAll('.studio-prompt>div,.studio-prompt-question'),
+   ...options.querySelectorAll('.studio-choice>span:last-child'),
+   ...container.querySelectorAll('.studio-explanation details p')
+  ];
+  window.NextStepExamWordTap.decorate({
+   level:state.level,question:q,targets,
+   review:state.submitted||(practiceMode&&state.answers[state.index]!==undefined)
+  });
  }
  $('studio-prev').disabled=state.index===0;
  $('studio-next').disabled=state.index===state.questions.length-1;
