@@ -12,16 +12,21 @@ Official JLPT specifications and unavailable fixed modern word/grammar lists: ht
 
 No publisher-exact lessons, textbook passages or proprietary audio are claimed.
 
-## Full study library visible inside each lesson (29 November 2026)
+## One Grammar Book and Vocabulary/Kanji Reference (29 November 2026)
 
-Every one of the 125 Complete Book lessons now provides a **shared, searchable and paginated** full reference. In addition to the lesson-specific 80-word focus, each lesson can browse its level's generated **2,000 distinct sourced words** (native words and clearly labeled cross-level review), **2,383 unique Kanji** combined from the N5–N1 source JSON files, **526 distinct original grammar patterns**, **828 Hanabira grammar entries** (including some overlapping patterns), and **24 tagged particle patterns** from the original dataset. Counts were checked against the repository data; page content shows actual loaded counts and does not claim an unavailable source is loaded.
+Every one of the 125 NextStep Course lessons has focused Vocabulary, Kanji, Grammar, Particles, Reading and Quiz sections. The main Grammar tab and the Lesson Grammar control now open the **same** canonical source-backed Grammar Book; the legacy native Grammar source arrays are still retained as data and historical notes, but their separate visible Grammar cards are hidden while the course Grammar view is active. The active Grammar Book shows:
 
-A shared reference is **not** 2,383 unique new Kanji assigned to each chapter. N5 has 84 tagged Kanji in its native dataset; adding 500 N5-only characters per chapter would be misleading. The 25 original focused lessons per level, their URLs/IDs, reading/quiz content, notes and saved progress have not been overwritten. The full reference is rendered in pages to keep mobile reading usable, and existing publisher content is not copied.
+- **This lesson:** that chapter's level-specific original Grammar plus allocated additional entries, with exact duplicate pattern strings displayed only once.
+- **All N5/N4/N3/N2/N1 Grammar:** all unique original plus imported patterns for the chosen level, in one paginated and searchable view.
+- **One Formation box per pattern:** meaning, usage notes, Japanese examples, optional text-to-speech and learner-selected-language explanations. Particle focus uses the same component.
+- **No second Grammar Library:** the supplementary reference below the focused lesson contains Vocabulary (2,000 sourced words per level, explicitly labelled cross-level where relevant) and 2,383 source-backed Kanji across N5-N1, but no duplicate Grammar/Particle card collection. Counts in the reference report what actually loaded.
 
-## Hanabira grammar source (29 November 2026)
+No source entries, chapter IDs, study progress, quizzes or original reader source files were deleted. The shared Vocabulary/Kanji reference is not 2,383 different new Kanji taught in one chapter; this is a cross-level dictionary.
 
-NextStep imports the five Hanabira open-content JSON grammar files without editing them: N5 136, N4 124, N3 132, N2 191 and N1 245 = **828** source entries. Each focused lesson receives its own share of that level's entries **in addition to** existing grammar and particles. A shared full-reference panel makes all 828 available with search, paging, example sentences, pattern formation, explanation and visible source credit. The additional Hanabira filter is a view of the same grammar records, not a duplicate book. Shared Grammar (All) omits exact duplicate pattern strings.
+## Added Grammar data and attribution
+
+NextStep retains original JSON from [Hanabira](https://hanabira.org/japanese/grammar-downloads): N5 136, N4 124, N3 132, N2 191 and N1 245 = **828 records**. All are distributed across their respective level's 25 lessons and available through **All [level] Grammar** in the single Grammar Book. Exact duplicate title strings are shown once, without deleting their original source record. Wordings/notes may still need independent Japanese-language review.
 
 **Credit:** [hanabira.org](https://hanabira.org/japanese/grammar-downloads) / [open content repository](https://github.com/tristcoil/hanabira.org-japanese-content). The authors state that grammar data may be reused for personal or commercial purposes with attribution under their Creative Commons terms, without specifying a more detailed license variant on the linked public About page. Original OpenJLPT material retains its existing licensing/attribution. Hanabira itself warns its material may contain errors or unnatural sentences and may require further human review.
 
-Automated source integrity: `scripts/test-hanabira-import.cjs` validates the 828 entries, examples, adapter conversion and N1–N5 page wiring during GitHub Pages builds. Browser regressions: `scripts/test-full-lesson-library.cjs` checks sourced cards, search, pagination, grammar sections and particles. This source-level check does not itself guarantee a successful live deployment or perfect Japanese linguistic correctness.
+Automated source integrity: `scripts/test-hanabira-import.cjs` validates the 828 entries, examples, adapter conversion and N1–N5 page wiring during GitHub Pages builds. Browser regressions: `scripts/test-full-lesson-library.cjs` checks one Grammar Book, deduplicated Grammar navigation, one Formation card, source-backed vocabulary/Kanji reference, lesson/level search, and particles. This source-level check does not itself guarantee a successful live deployment or perfect Japanese linguistic correctness.
