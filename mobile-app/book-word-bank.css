@@ -147,3 +147,16 @@ body.ns-reader-clean .ns-course-studytools-body .ns-course-furi-label{
  flex-direction:row;align-items:center;min-height:46px
 }
 body.ns-reader-clean .ns-course-studytools-body input{width:22px;height:22px}
+
+/* Continuous 125-chapter book navigation. Existing saved state and data remain. */
+body.ns-reader-clean .ns-course-index{border:1px solid #d8dfeb;border-radius:12px;margin:10px 0 14px;background:#f9faff}
+body.ns-reader-clean .ns-course-index>summary{cursor:pointer;min-height:48px;padding:11px 13px;color:#312e79;font:750 14px/1.4 system-ui,sans-serif}
+body.ns-reader-clean .ns-course-index-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:7px;padding:10px}
+body.ns-reader-clean .ns-course-index-item{border:1px solid #d4dbea;min-height:48px;border-radius:10px;background:#fff;color:#2c3c60;padding:9px 11px;font:650 13px/1.5 system-ui,"Noto Sans JP",sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+body.ns-reader-clean .ns-course-index-item.active{background:#4338ca;border-color:#4338ca;color:#fff}
+body.ns-reader-clean .ns-course-index-item.studied:not(.active){background:#e6f4eb;border-color:#b6dfc5;color:#1c5b3f}
+body.ns-reader-clean .ns-course-lesson-turn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0 12px}
+body.ns-reader-clean .ns-course-turn{min-height:50px;padding:11px 13px;color:#fff;background:#4338ca;border:1px solid #4338ca;border-radius:10px;font:750 14px/1.4 system-ui,sans-serif;cursor:pointer}
+body.ns-reader-clean .ns-course-turn:disabled{background:#e6e7ed;border-color:#d6d9e2;color:#666d80;cursor:not-allowed}
+body.ns-reader-clean :is(.ns-course-index-item,.ns-course-turn):focus-visible{outline:3px solid #1396a6;outline-offset:3px}
+@media(max-width:640px){body.ns-reader-clean .ns-course-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

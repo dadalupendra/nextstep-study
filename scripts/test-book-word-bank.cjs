@@ -37,6 +37,9 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
       null,{timeout:30000});
     assert.equal(await page.locator('#nsBankPanel').isVisible(),true);
     assert.equal(await page.locator('#nsBankChapter option').count(),25);
+    await page.locator('#nsCourseIndex summary').click();
+    assert.equal(await page.locator('#nsCourseIndexGrid button').count(),25,level+' needs a 25-chapter table of contents');
+    await page.locator('#nsCourseIndex summary').click();
     await page.locator('.ns-course-studytools summary').click();
     assert((await page.locator('#nsCourseLang option').count())>=90,level+' course meaning languages missing');
     const originalFuri=await page.locator('#furiganaToggle').isChecked();
@@ -60,6 +63,10 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+1)),level+' chapter global numbering mismatch');
     await page.locator('#nsBankChapter').selectOption('24');
     assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+24)),level+' final lesson number wrong');
+    await page.locator('.ns-course-turn').first().click();
+    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+23)),level+' previous chapter failed');
+    await page.locator('.ns-course-turn').last().click();
+    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+24)),level+' next chapter failed');
     await page.locator('.ns-course-mode').filter({hasText:'Kanji'}).click();
     await page.locator('.ns-course-kanji-item').first().waitFor({state:'visible',timeout:15000});
     await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();

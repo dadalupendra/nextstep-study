@@ -36,6 +36,17 @@ const chapter=$('select');chapter.id='nsBankChapter';chapter.setAttribute('aria-
 const searchLabel=$('label',null,'Search all 2,000 words');
 const search=$('input');search.type='search';search.id='nsBankSearch';search.placeholder='学校 · がっこう · meaning';search.setAttribute('autocomplete','off');searchLabel.append(search);
 controls.append(lab,searchLabel);
+// A complete book needs a chapter table of contents and sequential page turns.
+const lessonContents=$('details','ns-course-index');
+lessonContents.id='nsCourseIndex';
+lessonContents.append($('summary',null,'☷ All 25 lessons · Contents'));
+const chapterGrid=$('div','ns-course-index-grid');chapterGrid.id='nsCourseIndexGrid';
+lessonContents.append(chapterGrid);
+const lessonTurn=$('nav','ns-course-lesson-turn');
+lessonTurn.setAttribute('aria-label','Move to the previous or next Complete Book lesson');
+const earlier=button('← Previous lesson',()=>moveLesson(-1),'ns-course-turn');
+const later=button('Next lesson →',()=>moveLesson(1),'ns-course-turn');
+lessonTurn.append(earlier,later);
 const toolsPanel=$('details','ns-course-studytools');
 toolsPanel.append($('summary',null,'🌐 Meaning language · ふりがな'));
 const toolsBody=$('div','ns-course-studytools-body');
@@ -76,7 +87,7 @@ const completion=$('p','ns-course-completion');
 const complete=button('✓ Mark lesson studied',markStudied,'ns-course-complete');
 doneLine.append(completion,complete);
 const notice=$('p','ns-course-notice','Data: existing OpenJLPT/community study sources (CC BY-SA 4.0), not official JLPT specifications. Audio uses device text-to-speech, not a recorded listening exam.');
-panel.append(h,subtitle,controls,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,notice);
+panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],lessons:[],lesson:0,mode:'words',page:0,query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
@@ -306,6 +317,29 @@ function shift(amount){
  state.page=Math.max(0,state.page+amount);render();
  panel.scrollIntoView({behavior:'smooth',block:'start'});
 }
+function moveLesson(direction){
+ if(state.status!=='ready')return;
+ const target=state.lesson+direction;
+ if(target>=0&&target<25){setLesson(target);return;}
+ const adjacent=tier+(direction<0?-1:1);
+ if(adjacent<0||adjacent>=order.length)return;
+ const nextLevel=order[adjacent],globalLesson=direction<0?start-1:finish+1;
+ const path='../'+nextLevel+'/'+(nextLevel==='N1'?'':'master.html');
+ location.assign(path+'?section=course&lesson='+globalLesson);
+}
+function refreshLessonNavigation(){
+ earlier.disabled=(tier===0&&state.lesson===0);
+ later.disabled=(tier===order.length-1&&state.lesson===24);
+ earlier.textContent=state.lesson===0&&tier>0?'← '+order[tier-1]+' Lesson '+(start-1):'← Previous lesson';
+ later.textContent=state.lesson===24&&tier<order.length-1?
+   'Next → '+order[tier+1]+' Lesson '+(finish+1):'Next lesson →';
+ for(const button of chapterGrid.querySelectorAll('button[data-course-lesson]')){
+  const i=Number(button.dataset.courseLesson);
+  button.classList.toggle('active',i===state.lesson);
+  button.classList.toggle('studied',!!saved[String(lessonNum(i))]?.studied);
+  button.setAttribute('aria-current',i===state.lesson?'step':'false');
+ }
+}
 function setLesson(i){
  state.lesson=Math.min(24,Math.max(0,i));
  state.page=0;state.query='';search.value='';state.quiz=null;
@@ -321,6 +355,7 @@ function renderCompletion(){
  const finished=Object.values(saved).filter(v=>v?.studied).length;
  completion.textContent=finished+' / 25 lessons marked studied';
  complete.textContent=isDone?'✓ Studied · Undo':'○ Mark this lesson studied';
+ refreshLessonNavigation();
 }
 function render(){
  if(panel.hidden)return;
@@ -376,6 +411,15 @@ async function load(){
     return new Option('Lesson '+String(lessonNum(i)).padStart(3,'0')+' · '+(lesson.grammar[0]?.pattern||level),String(i));
    }));
    chapter.disabled=false;
+   chapterGrid.replaceChildren(...state.lessons.map((lesson,i)=>{
+    const title=lesson.grammar[0]?.pattern||level+' Japanese';
+    const item=button('Lesson '+lessonNum(i)+' · '+title,()=>{
+     setLesson(i);lessonContents.open=false;
+    },'ns-course-index-item');
+    item.dataset.courseLesson=String(i);
+    item.setAttribute('aria-label','Open Lesson '+lessonNum(i));
+    return item;
+   }));
   }catch(e){console.warn('NextStep Complete Course:',e);state.status='error';}
   finally{state.promise=null;render();}
  })();
