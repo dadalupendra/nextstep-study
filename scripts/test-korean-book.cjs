@@ -25,7 +25,7 @@ for(const id of ["navigation","view","metrics","meaningLang"])assert(html.includ
 for(const tag of ["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress"])
  assert(html.includes('data-tab="'+tag+'"'),"Missing functional learning section "+tag);
 assert(js.includes("SpeechSynthesisUtterance")&&js.includes("validWord")&&js.includes("Math.random")&&js.includes("localStorage"),"Core study engines missing");
-assert(html.includes("Independent learning material") && js.includes("not official"),"Unverified official claims possible");
+assert(html.includes("Independent learning material") && js.includes("not an official"),"Unverified official claims possible");
 assert(read("index.html").includes("./korean/"),"Homepage Korean book link missing");
 for(const level of ["N1","N2","N3","N4","N5"])assert(fs.existsSync(path.join(root,level,"index.html")),"Original JLPT route missing "+level);
 console.log("PASS Korean Book: "+wordRows.length+" unique words, "+k.grammar.length+" grammar, "+k.readings.length+" readings, "+k.dialogues.length+" dialogues, 40 Hangul letters, complete tabs and original JLPT routes preserved.");
