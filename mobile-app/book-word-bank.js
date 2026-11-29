@@ -462,7 +462,7 @@ function render(){
  if(state.mode==='words'&&window.NextStepStorybook){
   const entry=window.NextStepStorybook.storyFor(lessonNum(state.lesson));
   const promo=$('section','ns-course-story-promo');
-  const title=$('strong',null,'📖 Story '+lessonNum(state.lesson)+' · '+entry[0]);
+  const title=$('strong',null,entry?'📖 Story '+lessonNum(state.lesson)+' · '+entry[0]:'📖 Story '+lessonNum(state.lesson)+' · Load story');
   const message=$('span',null,'Illustrated Japanese story · tap each word for a meaning and listen.');
   const startReading=button('Read story →',()=>setMode('reading'),'ns-course-story-open');
   promo.append(title,message,startReading);content.append(promo);
