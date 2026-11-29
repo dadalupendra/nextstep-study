@@ -36,6 +36,12 @@ const PORT=8797,server=spawn('python3',['-m','http.server',String(PORT),'--bind'
    const local=api.dayCards(level,'2026-11-26',source);
    await page.route('**/data/kanji.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(kanji)}));
    await page.route('**/data/vocab.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(vocab)}));
+   // The app now fetches compact, verified per-level packs first. Mock that
+   // entrypoint too; the separate real-pack browser test checks actual data.
+   await page.route('**/daily/packs/*.json*',route=>route.fulfill({
+    status:200,contentType:'application/json',
+    body:JSON.stringify({level,kanji,vocab})
+   }));
    await page.goto('http://127.0.0.1:'+PORT+'/daily/?level='+level,{waitUntil:'domcontentloaded'});
    await page.locator('.flipcard').first().waitFor({timeout:14000});
    assert.equal(await page.locator('.flipcard').count(),20);
