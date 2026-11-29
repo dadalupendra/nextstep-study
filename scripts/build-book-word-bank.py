@@ -85,7 +85,7 @@ def make_pack(level: str, data: dict, target: int = TARGET):
         "count": len(chosen),
         "nativeCount": native,
         "reviewCount": len(chosen) - native,
-        "lessonSize": 25,
+        "lessonSize": 80,
         "source": "OpenJLPT community learning data (CC BY-SA 4.0)",
         "notice": "Level-specific vocabulary first; cross-level revision words are marked. Not an official JLPT vocabulary list.",
         "words": chosen

@@ -33,10 +33,10 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert.equal(response.status(),200);
     await page.locator('#nsBankTab').waitFor({state:'visible',timeout:16000});
     await page.locator('#nsBankTab').click();
-    await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===25,
+    await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,
       null,{timeout:30000});
     assert.equal(await page.locator('#nsBankPanel').isVisible(),true);
-    assert.equal(await page.locator('#nsBankChapter option').count(),80);
+    assert.equal(await page.locator('#nsBankChapter option').count(),25);
     const first=await page.locator('#nsBankList .ns-bank-word-top').first().innerText();
     assert(first.includes(pack.words[0].word),level+' first native/source word missing');
     assert(await page.locator('#nsBankPanel .ns-bank-kanji-list a').count()>0,
@@ -44,17 +44,35 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     await page.locator('#nsBankChapter').selectOption('1');
     await page.waitForFunction((expected)=>
       !!document.querySelector('#nsBankList .ns-bank-word-top')?.textContent.includes(expected),
-      pack.words[25].word,{timeout:12000});
+      pack.words[Math.round(pack.nativeCount/25)].word,{timeout:12000});
     await page.locator('#nsBankSearch').fill(pack.words[51].word);
     await page.waitForFunction(expected=>
       !!Array.from(document.querySelectorAll('#nsBankList .ns-bank-word-top')).find(el=>el.textContent.includes(expected)),
       pack.words[51].word,{timeout:15000});
+    const globalStart=['N5','N4','N3','N2','N1'].indexOf(level)*25+1;
+    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+1)),level+' chapter global numbering mismatch');
+    await page.locator('#nsBankChapter').selectOption('24');
+    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+24)),level+' final lesson number wrong');
+    await page.locator('.ns-course-mode').filter({hasText:'Kanji'}).click();
+    await page.locator('.ns-course-kanji-item').first().waitFor({state:'visible',timeout:15000});
+    await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();
+    await page.locator('.ns-course-grammar').first().waitFor({state:'visible',timeout:15000});
+    await page.locator('.ns-course-mode').filter({hasText:'Reading'}).click();
+    await page.locator('.ns-course-reading').first().waitFor({state:'visible',timeout:15000});
+    await page.locator('.ns-course-mode').filter({hasText:'Quiz'}).click();
+    assert.equal(await page.locator('.ns-course-question').count(),10);
+    await page.locator('.ns-course-question').first().locator('.ns-course-option').first().click();
+    await page.locator('.ns-course-check').click();
+    assert((await page.locator('.ns-course-score').innerText()).includes('Score:'),level+' quiz result missing');
+    await page.locator('.ns-course-complete').click();
+    const stored=await page.evaluate(l=>JSON.parse(localStorage.getItem('nextstep-course-lessons-v1-'+l)||'{}'),level);
+    assert(stored[String(globalStart+24)]?.studied,level+' course progress not saved');
     await page.locator('.tabs button.tab[data-section="kanji"]').click();
     await page.waitForFunction(()=>document.querySelectorAll('#nsCurrentLessonIndex .ns-lesson-contents-entry').length>0,
       null,{timeout:20000});
     assert.equal(await page.locator('#nsBankPanel').isHidden(),true,'Word bank must close when reading Kanji');
     assert.equal(errors.length,0,level+' JS runtime exception: '+errors.slice(0,3).join('; '));
-    console.log('PASS '+level+': exactly 2000 unique native/revision words, 80 lessons, per-lesson Kanji, search and original Kanji quick index');
+    console.log('PASS '+level+': exactly 2000 unique native/revision words, 25 lessons, per-lesson Kanji, search and original Kanji quick index');
    } finally {await page.close();}
   }
  } finally {await browser.close();}
