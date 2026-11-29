@@ -1,0 +1,21 @@
+/* NextStep unified complete textbook: one canonical cover, all existing source lessons. */
+body.ns-japanese-book .ns-unified-book-cover,body .hero.ns-unified-book-cover{
+ background:#f0ecff!important;border:1px solid #d3c5f3!important;border-radius:23px!important;
+ padding:clamp(16px,4vw,28px)!important;box-shadow:none!important;color:#202048!important}
+body .ns-unified-book-cover .ns-book-level{display:inline-block;padding:5px 10px;border-radius:9px;background:#fff!important;color:#4436a5!important;font:750 12px/1.35 system-ui,sans-serif;letter-spacing:.04em}
+body .ns-unified-book-cover h1{font:800 clamp(25px,5vw,38px)/1.25 system-ui,sans-serif!important;letter-spacing:-.025em!important;margin:13px 0 8px!important;color:#222051!important;overflow-wrap:anywhere}
+body .ns-unified-book-cover .ns-book-summary{margin:3px 0 13px!important;font:550 14px/1.6 system-ui,sans-serif!important;color:#514e79!important}
+body .ns-unified-book-cover .ns-book-exam-link{display:inline-flex;align-items:center;min-height:44px;padding:10px 15px;border-radius:12px;background:#4338ca!important;color:#fff!important;text-decoration:none;font:750 14px/1.3 system-ui,sans-serif!important}
+body .ns-unified-book-cover .stats{margin-top:15px!important}
+body .tabs .ns-book-more-tab{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 15px;border:2px solid #b9adea;border-radius:13px;background:#fff!important;color:#352a83!important;font:750 14px/1.35 system-ui,sans-serif;cursor:pointer;white-space:normal}
+body .tabs .ns-book-more-tab.active,body .tabs .ns-book-more-tab[aria-expanded="true"]{background:#4338ca!important;color:#fff!important;border-color:#4338ca!important}
+body .ns-book-more-tab:focus-visible,body .ns-book-exam-link:focus-visible{outline:3px solid #16a3af;outline-offset:3px}
+body .ns-book-more-panel[hidden]{display:none!important}
+body .ns-book-more-panel{max-width:1200px;width:calc(100% - 32px);margin:18px auto 0;padding:15px;border:1px solid #d3cbe9;border-radius:17px;background:#fff!important;color:#242047!important}
+body .ns-book-more-panel h2{margin:0 0 6px!important;font:750 clamp(20px,3vw,25px)/1.4 system-ui,sans-serif!important;color:#27245e!important}
+body .ns-book-more-panel>p{margin:0 0 12px;font:500 13px/1.5 system-ui,sans-serif;color:#51516c}
+body .ns-book-embedded-frame{border:1px solid #dde0e8;border-radius:12px;overflow:hidden;background:#fff}
+body .ns-book-embedded-frame iframe{display:block;width:100%;height:max(640px,78svh);border:0;background:#fff}
+body.ns-book-extra-open .workarea{display:none!important}
+@media(max-width:640px){body .ns-unified-book-cover .stats{gap:8px!important}body .ns-book-more-panel{width:calc(100% - 20px);padding:10px}body .ns-book-embedded-frame iframe{height:76svh;min-height:570px}body .tabs .ns-book-more-tab{flex:1 1 42%;min-width:125px}}
+@media print{body .ns-book-more-panel{display:none!important}}

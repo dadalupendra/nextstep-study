@@ -26,6 +26,21 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert((await page.locator('#nsBookLanguage option').count())>=90,'Book should expose 90+ reader language selections');
    assert.equal(await page.locator('.ns-book-actions button').count(),3);
    assert.equal(await page.locator('body.ns-japanese-book').count(),1);
+   assert.equal(await page.locator('#nsBookMainTitle').count(),1,level+' must present only one Complete Book title');
+   assert.equal(await page.locator('.hero a').filter({hasText:'Original reader'}).count(),0,level+' must not show a separate original reader button');
+   assert.equal(await page.locator('.tabs button.tab[data-section="kanji"]').count(),1,level+' main book must keep native Kanji');
+   if(level!=='N1'){
+     const more=page.locator('#nsBookMoreTab'),inside=page.locator('#nsBookMorePanel');
+     assert.equal(await more.count(),1,level+' needs integrated additional chapters');
+     assert.equal(await inside.isHidden(),true,level+' legacy chapters should load on demand');
+     await more.click();
+     assert(await inside.isVisible(),level+' integrated chapter tab did not open');
+     assert((await page.locator('#nsBookLegacyFrame').getAttribute('src')).includes('./index.html?insideBook=1'),level+' legacy content must be embedded');
+     assert(page.url().includes('section=extra'),level+' must deep-link integrated chapters');
+     await page.locator('.tabs button.tab[data-section="vocab"]').click();
+     assert(await inside.isHidden(),level+' main vocabulary should close embedded chapters');
+     assert(page.url().includes('section=vocab'),level+' must restore native section deep link');
+   }
    const style=await page.evaluate(()=>{
      const paper=document.querySelector('#itemsView');
      const s=getComputedStyle(paper);
