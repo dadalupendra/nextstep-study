@@ -29,10 +29,10 @@ const gloss=(text,cls=null)=>{
 };
 const host=make('section','ns-full-library');
 host.id='nsFullLessonLibrary';
-host.setAttribute('aria-label','Full vocabulary kanji grammar and particles reference in this lesson');
-const heading=make('h3',null,'📚 Full study library');
+host.setAttribute('aria-label','Vocabulary and Kanji reference; Grammar is in one lesson section');
+const heading=make('h3',null,'📚 Vocabulary & Kanji Reference');
 const intro=make('p','ns-full-library-intro',
- 'Every lesson can open the full sourced reference bank. The lesson-focused Kanji, Words, Grammar, Reading and Quiz below remain unchanged.');
+ 'Full word and Kanji lists. Grammar and Particles are in the single Grammar Book below, not duplicated here.');
 const languageControl=make('label','ns-full-library-language','🌐 Explanation language · ');
 const languageSelect=make('select','ns-full-library-language-select');
 languageSelect.id='nsFullLibraryLanguage';
@@ -62,15 +62,19 @@ const note=make('p','ns-full-library-note',
  'Community and Creative Commons learning sources. Independent JLPT study content. ');
 note.append(make('a','ns-full-library-dictionary','Sources & Credits'));
 note.querySelector('a').href='../credits/';
-host.append(heading,intro,languageControl,status,tabs,searchLabel,list,pager,note);
+const grammarShortcut=button('📙 Open the Grammar Book',()=>{
+ const tab=[...panel.querySelectorAll('.ns-course-mode')].find(el=>el.textContent.includes('Grammar'));
+ if(tab){tab.click();panel.querySelector('.ns-course-focus')?.scrollIntoView({block:'start',behavior:'smooth'});}
+},'ns-full-library-open-grammar');
+host.append(heading,intro,languageControl,status,grammarShortcut,tabs,searchLabel,list,pager,note);
 (document.getElementById('nsCourseIndex')||panel.querySelector('.ns-bank-controls')||panel).insertAdjacentElement('afterend',host);
-const state={kind:'words',page:0,loaded:false,loading:null,warning:'',source:{words:[],kanji:[],grammar:[],particles:[],hanabira:[]}};
-const titles={words:'📘 Vocabulary',kanji:'📗 Kanji',grammar:'📙 Grammar (All)',particles:'🔹 Particles',hanabira:'📒 Additional Grammar'};
-const pageSize={words:24,kanji:32,grammar:12,particles:12,hanabira:12};
+const state={kind:'words',page:0,loaded:false,loading:null,warning:'',source:{words:[],kanji:[]}};
+const titles={words:'📘 Vocabulary',kanji:'📗 Kanji'};
+const pageSize={words:24,kanji:32};
 function pageBy(delta){state.page+=delta;render();host.scrollIntoView({block:'start',behavior:'smooth'});}
 function lessonTitle(){
  const index=Number(chapter.value)||0;
- heading.textContent='📚 Lesson '+(start+index)+' · Full Vocabulary, Kanji, Grammar & Particles';
+ heading.textContent='📚 Lesson '+(start+index)+' · Vocabulary & Kanji Reference';
 }
 function voice(text){
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
@@ -168,10 +172,7 @@ function render(){
  if(!slice.length)list.append(make('p',null,'No matching source entries. Try another search.'));
  const label=(state.warning?'⚠ Some sources unavailable. ':'')+
   'Available in this lesson: '+state.source.words.length+' words · '+
-  state.source.kanji.length+' distinct Kanji · '+
-  state.source.grammar.length+' grammar patterns · '+
-  state.source.particles.length+' particle patterns · '+
-  state.source.hanabira.length+' additional grammar entries. ';
+  state.source.kanji.length+' distinct Kanji. ';
  status.textContent=label+(items.length===state.source[state.kind].length?'':'Filtered: '+items.length+'. ')+
   'This is a shared reference library; the focused lesson content follows below.';
  pageText.textContent='Page '+(state.page+1)+' / '+maxPage+' · '+items.length+' entries';
@@ -196,23 +197,16 @@ async function load(){
   const ordered=[level,...levels.filter(l=>l!==level)];
   const jobs=[
    {type:'words',level,url:'../mobile-app/data/book-vocab-'+level+'.json'},
-   ...ordered.flatMap(l=>[
-    {type:'kanji',level:l,url:'../'+l+'/data/kanji.json'},
-    {type:'grammar',level:l,url:'../'+l+'/data/grammar.json'}
-   ]),
-   ...ordered.map(l=>({
-    type:'hanabira',level:l,url:'../mobile-app/data/hanabira-grammar-'+l+'.json'
-   }))
+   ...ordered.map(l=>({type:'kanji',level:l,url:'../'+l+'/data/kanji.json'}))
   ];
   const results=await Promise.allSettled(jobs.map(job=>fetchJson(job.url)));
-  const all={words:[],kanji:[],grammar:[],hanabira:[]};
+  const all={words:[],kanji:[]};
   const failures=[];
   results.forEach((result,i)=>{
    const job=jobs[i];
    if(result.status!=='fulfilled'){failures.push(job.url);return;}
    const data=result.value;
-   const entries=job.type==='words'?data?.words:
-    job.type==='hanabira'?(window.NextStepHanabiraGrammar?.adapt(data,job.level)||[]):data;
+   const entries=job.type==='words'?data?.words:data;
    if(!Array.isArray(entries)){failures.push(job.url);return;}
    for(const item of entries){
     if(!item||typeof item!=='object')continue;
@@ -221,15 +215,10 @@ async function load(){
   });
   state.source.words=uniqueRows(all.words,'word');
   state.source.kanji=uniqueRows(all.kanji,'character');
-  state.source.hanabira=uniqueRows(all.hanabira,'id');
-  // Primary Hanabira explanations are retained; include non-identical original
-  // OpenJLPT grammar as well. Never overwrite the source files themselves.
-  state.source.grammar=uniqueRows([...state.source.hanabira,...all.grammar],'pattern');
-  state.source.particles=uniqueRows(all.grammar,'pattern').filter(g=>Array.isArray(g.tags)&&g.tags.includes('particle'));
   state.warning=failures.join(', ');
   state.loaded=true;
-  if(!state.source.words.length||!state.source.kanji.length||!state.source.grammar.length){
-   status.textContent='⚠ Full library source missing. Original lesson is still available below. Retry loading.';
+  if(!state.source.words.length||!state.source.kanji.length){
+   status.textContent='⚠ Vocabulary or Kanji source missing. Lesson Grammar remains available below. Retry loading.';
    list.replaceChildren(button('↻ Retry',()=>{state.loading=null;state.loaded=false;load()},'ns-full-library-retry'));
    pager.hidden=true;
   }else render();
