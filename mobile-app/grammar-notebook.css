@@ -1,85 +1,86 @@
-/* Shared Japanese notebook presentation for existing N1–N5 grammar lessons. */
+/* NextStep Grammar Studio V4 · new book interface for N1–N5.
+   Pure visual redesign. Preserve existing lesson IDs, content, progress and furigana. */
 .ns-grammar-paper,.ns-grammar-detail{
- --paper-ink:#1c2e45;--paper-blue:#1e467d;--paper-red:#a82f50;
- background-color:#fffdf7!important;
- background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#d5dfed9c 32px,transparent 33px)!important;
- color:var(--paper-ink)!important;border:1px solid #c7d2e3!important;
- border-radius:13px!important;box-shadow:0 5px 18px #24365019!important;
- padding:clamp(14px,3vw,25px)!important;overflow-wrap:anywhere
+ --g-ink:#17263d;--g-muted:#56657b;--g-line:#dbe5f2;--g-purple:#6550d9;
+ color:var(--g-ink)!important;background:#fff!important;background-image:none!important;
+ border:1px solid var(--g-line)!important;border-radius:26px!important;
+ box-shadow:0 12px 34px rgba(30,35,83,.11)!important;
+ padding:clamp(18px,4vw,30px)!important;overflow-wrap:anywhere;
+ position:relative;isolation:isolate;
 }
-.ns-grammar-paper .badge,.ns-grammar-paper .pill,.ns-grammar-detail .pill{color:#1c456d!important}
+.ns-grammar-paper:before{
+ content:"GRAMMAR STUDIO · 文法";display:block;color:#fff;font-size:11px;
+ font-weight:850;letter-spacing:.13em;background:linear-gradient(105deg,#4435b9,#8175e9);
+ border-radius:12px;padding:12px 15px;margin:0 0 17px;
+}
+.ns-grammar-paper>.badge{
+ display:inline-flex!important;align-items:center;background:#edeaff!important;color:#4236a5!important;
+ border:1px solid #d8d0ff!important;border-radius:999px!important;
+ padding:7px 13px!important;font-weight:800;min-height:32px;
+}
 .ns-grammar-paper .ns-notebook-pattern,.ns-grammar-detail .ns-notebook-pattern{
- color:var(--paper-red)!important;font-family:"Noto Sans JP",system-ui,sans-serif;
- font-weight:800;font-size:clamp(24px,4vw,32px)!important;line-height:1.6;margin:10px 0 16px!important
+ display:block;font-family:"Noto Sans JP",system-ui,sans-serif;
+ color:#29217f!important;font-size:clamp(27px,5vw,39px)!important;
+ font-weight:850;letter-spacing:-.025em;line-height:1.5;margin:12px 0 6px!important;
 }
-.ns-grammar-paper .meaning,.ns-grammar-paper .ns-notebook-meaning,.ns-grammar-detail .ns-notebook-meaning{
- padding:12px 14px!important;background:#f3f6fb!important;
- border-left:4px solid #4c73ae!important;border-radius:6px!important;color:var(--paper-ink)!important
+.ns-grammar-paper>.small{color:var(--g-muted)!important;font-size:13px}
+.ns-grammar-paper .ns-notebook-meaning,.ns-grammar-detail .ns-notebook-meaning{
+ display:block!important;background:#f2f0ff!important;color:#28235b!important;
+ border:1px solid #dcd5ff!important;border-left:5px solid #7362e8!important;
+ border-radius:17px!important;padding:17px 18px!important;margin:18px 0!important;
+ line-height:1.75;
 }
-.ns-grammar-paper .field,.ns-grammar-paper .word,.ns-grammar-paper .example,.ns-grammar-detail .detail-section{color:var(--paper-ink)!important}
-.ns-grammar-paper .field b,.ns-grammar-paper .meaning b,.ns-grammar-paper p>b,.ns-grammar-detail .detail-section strong{color:var(--paper-blue)!important}
-.ns-grammar-paper .ns-notebook-formation,.ns-grammar-paper .ns-notebook-examples-heading{
- padding:10px 13px;border-bottom:1px solid #b8c7da;margin:12px 0!important
+.ns-grammar-paper .ns-notebook-meaning b,.ns-grammar-detail .ns-notebook-meaning strong{display:block;color:#4b3ab1!important;font-size:12px;letter-spacing:.05em;margin-bottom:7px}
+.ns-grammar-paper .ns-notebook-meaning [data-book-meaning]{color:#27234f!important;font-weight:650}
+.ns-grammar-paper .ns-notebook-formation,.ns-grammar-detail .ns-notebook-formation{
+ background:#eef8f7!important;border:1px solid #c7e9e4!important;
+ border-left:5px solid #139e8c!important;border-radius:16px!important;
+ padding:14px 17px!important;margin:15px 0!important;color:#153d3c!important;line-height:1.8;
+}
+.ns-grammar-paper .ns-notebook-formation b{color:#08776d!important;display:block;margin-bottom:5px}
+.ns-grammar-paper .ns-notebook-examples-heading{
+ color:#45369c!important;font-size:16px;font-weight:850;
+ margin:22px 0 10px!important;padding:0 0 10px!important;border-bottom:2px solid #e4dfff!important;
 }
 .ns-grammar-paper .ns-notebook-example,.ns-grammar-detail .ns-notebook-example{
- position:relative;background:#f6f9fdeb!important;color:#162b43!important;
- border:1px solid #d4deee!important;border-radius:8px!important;margin:10px 0!important;padding:11px 13px!important
+ background:#fbfcff!important;border:1px solid #e1e8f3!important;
+ border-radius:15px!important;padding:15px 16px!important;margin:10px 0!important;
+ color:#1a2940!important;line-height:1.85;
 }
-.ns-grammar-paper .ns-notebook-example .ja,.ns-grammar-paper .ns-notebook-example [lang=ja]{
- color:#182e53!important;font-weight:700;font-size:1.09em
+.ns-grammar-paper .ns-notebook-example [lang=ja],.ns-grammar-paper .ns-notebook-example .ja{
+ color:#1e2b4c!important;font-size:1.1em;font-weight:760;
 }
-.ns-grammar-paper .ns-notebook-example .en,.ns-grammar-paper .ns-notebook-example [data-book-meaning]{
- color:#364c66!important;font-weight:500;font-size:.94em
+.ns-grammar-paper .ns-notebook-example [data-book-meaning],.ns-grammar-paper .ns-notebook-example .en{
+ color:#526079!important;font-size:.94em
 }
-.ns-grammar-paper ruby rt{font-size:.55em;color:#475d79}
+.ns-grammar-paper ruby rt{font-size:.55em;color:#5b6387}
 .ns-grammar-paper .ns-notebook-block,.ns-grammar-detail .ns-notebook-block{
- background:#f4f7fbec;color:var(--paper-ink)!important;
- border-left:4px solid #c75879;padding:12px 14px;margin:12px 0;border-radius:5px
+ background:#fff9ec!important;border:1px solid #f1e1bd!important;border-left:5px solid #e4a12e!important;
+ border-radius:15px!important;padding:15px 17px!important;margin:14px 0!important;color:#41351d!important;
 }
 .ns-grammar-paper .ns-notebook-subheading,.ns-grammar-detail .ns-notebook-subheading{
- font-size:1rem;color:var(--paper-red)!important;margin:0 0 5px;font-weight:800
+ color:#946118!important;font-size:14px;font-weight:850;margin:0 0 8px
 }
 .ns-grammar-paper .ns-notebook-localized,.ns-grammar-detail .ns-notebook-localized{
- color:#223d5b!important;white-space:pre-wrap;margin:0;line-height:1.75
+ white-space:pre-wrap;line-height:1.8;color:#403820!important;margin:0
 }
 .ns-grammar-paper .ns-notebook-source{
- color:#273b57;background:#edf2f9;border:1px solid #ccd8e8;
- padding:10px 12px;border-radius:8px;margin:12px 0
+ background:#f7f8fc!important;border:1px solid #e0e4ef!important;
+ border-radius:14px!important;padding:11px 14px!important;margin:15px 0!important;color:#2d3956!important
 }
-.ns-grammar-paper .ns-notebook-source summary{
- cursor:pointer;color:var(--paper-blue);font-weight:750;padding:5px 0
-}
-.ns-grammar-paper .ns-notebook-source .triple-detail{color:#1d3250!important}
-.ns-grammar-paper .ns-notebook-source .triple-detail *{color:inherit}
-.ns-grammar-paper .card-actions,.ns-grammar-paper footer{position:relative;z-index:1}
-.ns-grammar-paper .small,.ns-grammar-paper .hint{color:#425575!important}
+.ns-grammar-paper .ns-notebook-source summary{cursor:pointer;color:#4e41a4!important;font-weight:750;padding:7px 0}
+.ns-grammar-paper .ns-notebook-source .triple-detail,.ns-grammar-paper .ns-notebook-source .triple-detail *{color:#26344c!important}
+.ns-grammar-paper .field,.ns-grammar-paper .word,.ns-grammar-paper .example{color:#26344c!important}
+.ns-grammar-paper .card-actions,.ns-grammar-paper footer{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:9px}
 .ns-grammar-paper button,.ns-grammar-paper a{min-height:44px}
 .ns-mobile-grammar footer{display:flex;flex-wrap:wrap;gap:8px}
-#detailDialog:has(.ns-grammar-detail) .detail-inner{background:#fffdf7;color:#1c2e45}
-#detailDialog .ns-grammar-detail{box-shadow:none!important;border:0!important;padding:10px!important}
-#detailDialog .ns-grammar-detail .detail-section{background:#eff4fa!important}
+#detailDialog:has(.ns-grammar-detail) .detail-inner{background:#fff!important;color:#17263d!important}
+#detailDialog .ns-grammar-detail{border:0!important;box-shadow:none!important;padding:12px!important}
+#detailDialog .ns-grammar-detail .detail-section{background:#f6f8ff!important;color:#17263d!important;border-radius:14px;padding:13px}
 @media(max-width:640px){
- .ns-grammar-paper{padding:14px!important}
- .ns-grammar-paper .ns-notebook-pattern{font-size:25px!important}
- .ns-grammar-paper .ns-notebook-example{padding:9px!important}
+ .ns-grammar-paper{padding:17px!important;border-radius:20px!important}
+ .ns-grammar-paper .ns-notebook-pattern{font-size:28px!important}
+ .ns-grammar-paper .ns-notebook-example{padding:12px!important}
 }
-@media print{
- .ns-grammar-paper,.ns-grammar-detail{background:#fff!important;box-shadow:none!important}
- .ns-notebook-source{display:none!important}
-}
-
-/* 2026 grammar refresh: structured white lesson cards even inside a dark master book.
- * Source patterns, saved progress and chapter IDs are untouched. */
-.ns-grammar-paper{
- --paper-ink:#1b2b46;--paper-blue:#274f8c;--paper-red:#5141b8;
- background:#fff!important;background-image:none!important;
- border:1px solid #deddf0!important;border-radius:22px!important;
- box-shadow:0 9px 30px #182a4b17!important;padding:clamp(15px,3vw,24px)!important;
-}
-.ns-grammar-paper .ns-notebook-pattern{color:#31229b!important;letter-spacing:.015em}
-.ns-grammar-paper .ns-notebook-meaning,.ns-grammar-paper .meaning{background:#f0f5ff!important;border-left:4px solid #6255d7!important;border-radius:12px!important}
-.ns-grammar-paper .ns-notebook-example{background:#f8fbff!important;border-radius:14px!important;border:1px solid #e2e9f2!important}
-.ns-grammar-paper .ns-notebook-formation{background:#f9f6ed!important;border:1px solid #eee2ce!important;border-radius:12px!important}
-.ns-grammar-paper .ns-notebook-block{background:#f4f4ff!important;border-left-color:#5f57c7!important;border-radius:12px!important}
-.ns-grammar-paper .ns-notebook-source{background:#f8faff!important;border-radius:12px!important}
-.ns-grammar-paper .badge{display:inline-flex;background:#eae8ff!important;border-radius:999px!important;padding:6px 12px!important}
+@media(prefers-reduced-motion:no-preference){.ns-grammar-paper{transition:box-shadow .2s ease,transform .2s ease}.ns-grammar-paper:focus-within{box-shadow:0 14px 40px #5442bb2a!important}}
+@media print{.ns-grammar-paper,.ns-grammar-detail{box-shadow:none!important;break-inside:avoid}.ns-grammar-paper:before{background:#fff!important;color:#222!important;border:1px solid #bbb}}

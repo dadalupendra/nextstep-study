@@ -80,3 +80,40 @@ body .field input:focus-visible,body .field select:focus-visible{outline:3px sol
 @media(max-width:700px){.ns-extra-list{grid-template-columns:1fr}.ns-extension{padding:13px}}
 body.dark .ns-extension{background:#202e50;color:#f3f6ff;border-color:#4b5476}
 body.dark .ns-extension-desc,body.dark .ns-extra-count{color:#d4dbed}
+
+/* Grammar Studio V4: replace legacy flat cards on mobile Library.
+   Uses existing data and handlers; does not affect vocabulary/kanji cards. */
+#content:has(.ns-g-card){background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#content .ns-g-card{
+ background:#fff!important;color:#1d2b46!important;border:1px solid #dce4f3!important;
+ border-radius:24px!important;padding:clamp(17px,3vw,27px)!important;
+ margin:0 0 17px!important;box-shadow:0 9px 26px #24245a18!important;overflow:hidden;
+}
+#content .ns-g-card .ns-g-kicker{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;
+ color:#6554c9!important;font-size:12px;font-weight:850;letter-spacing:.06em;margin-bottom:12px}
+#content .ns-g-card .ns-g-kicker span:first-child{background:#ece9ff;border-radius:999px;padding:7px 12px}
+#content .ns-g-card h3{font-size:clamp(27px,4vw,37px)!important;color:#302385!important;
+ letter-spacing:-.025em;line-height:1.5;margin:0 0 5px!important;font-weight:850}
+#content .ns-g-card .ns-g-romaji{font-size:13px;color:#66728a!important;margin:0 0 13px}
+#content .ns-g-card .ns-g-meaning,#content .ns-g-card .ns-g-formation,#content .ns-g-card .ns-g-examples{
+ padding:16px!important;border-radius:17px!important;margin:13px 0!important;color:#233450!important
+}
+#content .ns-g-card .ns-g-meaning{background:#f0eeff!important;border:1px solid #ddd7ff!important;border-left:5px solid #7967ec!important}
+#content .ns-g-card .ns-g-formation{background:#eaf8f5!important;border:1px solid #cbece4!important;border-left:5px solid #16a085!important}
+#content .ns-g-card .ns-g-examples{background:#f9fbff!important;border:1px solid #e0e7f1!important}
+#content .ns-g-card .ns-g-meaning strong,#content .ns-g-card .ns-g-formation strong,#content .ns-g-card .ns-g-examples strong{
+ display:block!important;color:#3f328e!important;font-size:13px;margin-bottom:8px;font-weight:850
+}
+#content .ns-g-card .ns-g-meaning p,#content .ns-g-card .ns-g-formation p{margin:0;line-height:1.8;color:#233450!important}
+#content .ns-g-card .ns-g-examples ol{padding-left:24px;margin:8px 0 0}
+#content .ns-g-card .ns-g-examples li{padding:10px 0;border-bottom:1px solid #e5e9f2}
+#content .ns-g-card .ns-g-examples li:last-child{border-bottom:0}
+#content .ns-g-card .ns-g-japanese{color:#1c3152!important;font-weight:750;font-size:1.09em;line-height:1.9}
+#content .ns-g-card .ns-g-english{color:#4b5873!important;font-size:.93em;line-height:1.6}
+#content .ns-g-card footer{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+#content .ns-g-card footer button{flex:1;min-width:130px;min-height:46px;border-radius:12px;
+ background:#4e3dbb!important;color:#fff!important;font-weight:750}
+#content .ns-g-card footer button+button{background:#edeaff!important;color:#4538a6!important}
+#content .ns-g-card .ns-g-audio{min-height:40px;padding:7px 12px;border-radius:10px;background:#e6f3ff!important;color:#264e82!important}
+@media(max-width:540px){#content .ns-g-card{border-radius:18px!important;padding:15px!important}
+#content .ns-g-card .ns-g-kicker{font-size:11px}#content .ns-g-card .ns-g-meaning,#content .ns-g-card .ns-g-formation,#content .ns-g-card .ns-g-examples{padding:13px!important}}
