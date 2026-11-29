@@ -73,7 +73,7 @@ function init(){
  if(level)nav.append(link('📖 '+level+' Library',new URL('mobile-app/learn.html?level='+level+'&section=overview',base)));
  nav.append(el('span','📓 NextStep Notebook','ns-study-title'));
  if(isKorean){
-  nav.append(link('🇰🇷 Korean Dictionary',new URL('korean/?tab=dictionary',base),'ns-study-dictionary'));
+  nav.append(link('🇰🇷 Korean Dictionary',new URL('korean/index.html?tab=dictionary',base),'ns-study-dictionary'));
  }else if(!isDictionary){
   const a=link('🔎 Dictionary · 手書き',dictionary,'ns-study-dictionary');
   a.setAttribute('aria-label','Search Japanese dictionary, type or draw unknown kanji');
