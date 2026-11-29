@@ -95,6 +95,10 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
       level+' story audio must be available');
     assert.equal(await page.locator('.ns-course-reading-extras').count(),1,
       level+' source reading examples must remain available without duplication');
+    assert(await page.locator('#nsCourseStoryDialog').isVisible(),level+' story must open in a dedicated reader');
+    assert.equal(await page.locator('#nsBankList .ns-picture-story').count(),0,level+' no second inline story card');
+    await page.locator('#nsCourseStoryDialog .ns-course-story-close').click();
+    assert(await page.locator('#nsCourseStoryDialog').isHidden(),level+' reader must close cleanly');
     await page.locator('.ns-course-mode').filter({hasText:'Quiz'}).click();
     assert.equal(await page.locator('.ns-course-question').count(),10);
     await page.locator('.ns-course-question').first().locator('.ns-course-option').first().click();
