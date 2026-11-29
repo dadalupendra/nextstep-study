@@ -684,6 +684,13 @@ window.NextStepCourseBook={
   state.mode='reading';activate();
   panel.scrollIntoView({block:'start',behavior:'smooth'});
  },
- currentLesson:()=>lessonNum(state.lesson)
+ currentLesson:()=>lessonNum(state.lesson),
+ // Read-only, source-backed summary for regression checks; no learner
+ // profile, answers, history or private information is exposed.
+ grammarSummary:()=>state.allGrammar.map(g=>({
+  pattern:g.pattern,meaning:g.meaning,formation:g.formation,
+  notes:g.notes,lessonNumbers:[...(g.lessonNumbers||[])],
+  exampleCount:(g.examples||[]).length
+ }))
 };
 })();
