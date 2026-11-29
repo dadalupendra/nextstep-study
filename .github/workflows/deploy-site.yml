@@ -177,6 +177,7 @@ jobs:
           node --check exams/listening-audio.js
           node --check exams/full-papers.js
           node --check exams/studio.js
+          node --check exams/word-tap.js
           node --check exams/post-jlpt.js
           node --check mobile-app/extra-words.js
           python3 scripts/test-build-extra-vocab.py
@@ -461,3 +462,16 @@ jobs:
             "$SITE/N4/master.html?revision=${{ github.sha }}" -o /tmp/nextstep-live-n4.html
           grep -q 'story-chapters-125.js' /tmp/nextstep-live-n4.html
           echo 'PASS: all 125 story data and N4 reader script references are live.'
+
+      - name: Confirm all 100 JLPT practice papers expose word-tap meanings
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study/exams"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-exams.html
+          grep -q 'word-tap-complete2' /tmp/ns-live-jlpt-exams.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/word-tap.js?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-wordtap.js
+          grep -q 'Course vocabulary unavailable' /tmp/ns-live-jlpt-wordtap.js
+          node --check /tmp/ns-live-jlpt-wordtap.js
+          echo 'PASS: new JLPT paper word-click behavior published.'
