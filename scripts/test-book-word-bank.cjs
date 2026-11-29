@@ -68,8 +68,16 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+24)),level+' next chapter failed');
     await page.locator('.ns-course-mode').filter({hasText:'Kanji'}).click();
     await page.locator('.ns-course-kanji-item').first().waitFor({state:'visible',timeout:15000});
-    await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();
-    await page.locator('.ns-course-grammar').first().waitFor({state:'visible',timeout:15000});
+    // Grammar is now ONE top-level book, not a duplicate lesson subject.
+    assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).count(),0,
+      level+' must not repeat Grammar inside the lesson navigation');
+    assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Particles'}).count(),0,
+      level+' particles belong inside the same Grammar Book');
+    await page.locator('.tabs button.tab[data-section="grammar"]').click();
+    await page.locator('#nsBankPanel .ns-course-grammar').first().waitFor({state:'visible',timeout:15000});
+    assert.equal(await page.locator('#nsGrammarLessonFilter').inputValue(),'all',
+      level+' top Grammar tab should open the complete merged reference');
+    await page.locator('#nsBankTab').click();
     // The old Reading tab was renamed to Picture Story + Listen. Its content
     // now opens a five-paragraph original story; source examples remain in a
     // collapsible appendix rather than cluttering the primary reader.
