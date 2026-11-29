@@ -80,8 +80,11 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    if(level!=='N1'){
      const oldReader=level+'/index.html';
      await page.goto('http://127.0.0.1:'+PORT+'/'+oldReader,{waitUntil:'domcontentloaded',timeout:35000});
-     await page.waitForURL(url=>url.pathname.endsWith('/'+level+'/master.html')&&url.searchParams.get('section')==='extra',{timeout:25000});
+     await page.waitForURL(url=>url.pathname.endsWith('/'+level+'/master.html')&&url.searchParams.get('section')==='course',{timeout:25000});
      assert.equal(await page.locator('#nsBookMainTitle').count(),1,level+' old link must open one Complete Book');
+     await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,null,{timeout:30000});
+     assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(['N5','N4','N3','N2','N1'].indexOf(level)*25+1)),level+' canonical course first lesson missing');
+     await page.locator('#nsBookMoreTab').click();
      const framed=page.locator('#nsBookLegacyFrame');
      await framed.waitFor({state:'attached',timeout:15000});
      await page.waitForFunction(()=>document.querySelector('#nsBookLegacyFrame')?.getAttribute('src')?.includes('insideBook=1'),null,{timeout:20000});

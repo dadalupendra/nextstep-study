@@ -14,8 +14,13 @@ const path=location.pathname,relative=path.startsWith(base.pathname)?path.slice(
 const legacy=relative.match(/^(N[2-5])\/(?:index\.html)?$/i);
 if(legacy&&window.top===window.self&&new URLSearchParams(location.search).get('insideBook')!=='1'){
  const main=new URL(legacy[1].toUpperCase()+'/master.html',base);
- main.searchParams.set('section','extra');
- const oldBook=new URLSearchParams(location.search).get('book');
+ const params=new URLSearchParams(location.search);
+ const oldBook=params.get('book');
+ const hasLegacyContext=['kanji','vocab','grammar'].includes(oldBook)||
+   Boolean(location.hash)||params.has('page')||params.has('chapter');
+ // A plain old reader link opens the book at Lesson 1/26/51/76.
+ // Existing bookmarks, notes/deep links still open their original notebook mode.
+ main.searchParams.set('section',hasLegacyContext?'extra':'course');
  if(['kanji','vocab','grammar'].includes(oldBook))main.searchParams.set('legacyBook',oldBook);
  location.replace(main.href+location.hash);
  return;

@@ -28,11 +28,10 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
    const errors=[];page.on('pageerror',err=>errors.push(err.message));
    try{
     const entry=level==='N1'?level+'/index.html':level+'/master.html';
-    const response=await page.goto('http://127.0.0.1:'+port+'/'+entry+'?section=vocab',
+    const response=await page.goto('http://127.0.0.1:'+port+'/'+entry,
       {waitUntil:'domcontentloaded',timeout:60000});
     assert.equal(response.status(),200);
     await page.locator('#nsBankTab').waitFor({state:'visible',timeout:16000});
-    await page.locator('#nsBankTab').click();
     await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,
       null,{timeout:30000});
     assert.equal(await page.locator('#nsBankPanel').isVisible(),true);

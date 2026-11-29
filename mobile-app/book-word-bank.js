@@ -454,5 +454,6 @@ search.addEventListener('input',()=>{
 });
 const furi=document.getElementById('furiganaToggle');
 furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')render();});
-if(['course','wordbank'].includes(new URLSearchParams(location.search).get('section')))activate();
+const startSection=new URLSearchParams(location.search).get('section');
+if(!startSection||['course','wordbank'].includes(startSection))activate();
 })();
