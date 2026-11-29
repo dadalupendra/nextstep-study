@@ -19,3 +19,9 @@ body .ns-book-embedded-frame iframe{display:block;width:100%;height:max(640px,78
 body.ns-book-extra-open .workarea{display:none!important}
 @media(max-width:640px){body .ns-unified-book-cover .stats{gap:8px!important}body .ns-book-more-panel{width:calc(100% - 20px);padding:10px}body .ns-book-embedded-frame iframe{height:76svh;min-height:570px}body .tabs .ns-book-more-tab{flex:1 1 42%;min-width:125px}}
 @media print{body .ns-book-more-panel{display:none!important}}
+
+/* One reader title; the older notebook is a mode, not another book. */
+body .ns-book-more-panel{scroll-margin-top:12px}
+body .ns-book-embedded-frame{background:#fff!important}
+body .ns-book-embedded-frame iframe{color-scheme:light}
+body .ns-book-more-tab{line-height:1.4}

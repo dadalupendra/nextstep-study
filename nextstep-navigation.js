@@ -8,6 +8,18 @@ if(!source)return;
 const base=new URL('./',source),home=new URL('index.html',base);
 const dictionary=new URL('dictionary/',base);
 const path=location.pathname,relative=path.startsWith(base.pathname)?path.slice(base.pathname.length):'';
+// Only ONE standalone reader: legacy N2–N5 index URLs now open the canonical
+// Complete Book. The legacy source is still loaded internally in the notebook
+// tab, without a redirect loop or any change to localStorage/bookmarks.
+const legacy=relative.match(/^(N[2-5])\/(?:index\.html)?$/i);
+if(legacy&&window.top===window.self&&new URLSearchParams(location.search).get('insideBook')!=='1'){
+ const main=new URL(legacy[1].toUpperCase()+'/master.html',base);
+ main.searchParams.set('section','extra');
+ const oldBook=new URLSearchParams(location.search).get('book');
+ if(['kanji','vocab','grammar'].includes(oldBook))main.searchParams.set('legacyBook',oldBook);
+ location.replace(main.href+location.hash);
+ return;
+}
 const isHome=!relative||relative==='index.html';
 const isKorean=(relative.startsWith('korean/'));
 const isDictionary=/^dictionary\/(?:index\.html)?$/.test(relative);

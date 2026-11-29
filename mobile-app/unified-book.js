@@ -15,6 +15,8 @@
   try{
    const doc=frame.contentDocument;if(!doc||!doc.head)return;
    const style=doc.createElement('style');
+   // Hide only redundant global navigation in the embedded notebook. The
+   // original reader controls, chapter search, bookmarks and note editors stay.
    style.textContent='body > .ns-study-toolbar,body > .nextstep-home-link,body > #ns-legacy-kanji-link,body > header.top{display:none!important}';
    doc.head.append(style);
   }catch{ /* Keep reader usable if browser denies same-origin injection. */ }
@@ -23,7 +25,12 @@
   panel.hidden=false;workarea.hidden=true;document.body.classList.add('ns-book-extra-open');
   button.classList.add('active');button.setAttribute('aria-expanded','true');
   tabs.forEach(tab=>tab.classList.remove('active'));
-  if(!frame.getAttribute('src'))frame.src=frame.dataset.originalSrc;
+  if(!frame.getAttribute('src')){
+   const legacyUrl=new URL(frame.dataset.originalSrc,location.href);
+   const chosen=new URLSearchParams(location.search).get('legacyBook');
+   if(['kanji','vocab','grammar'].includes(chosen))legacyUrl.searchParams.set('book',chosen);
+   frame.src=legacyUrl.href;
+  }
   if(updateAddress)setUrl('extra');
   panel.scrollIntoView({block:'start'});
  }

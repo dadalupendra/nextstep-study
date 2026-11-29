@@ -28,7 +28,7 @@ function walk(dir){
   const before=html;
   const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129-r2';
   const noteUrl=path.relative(path.dirname(file),notebook).split(path.sep).join('/')+'?v=20261129-r2';
-  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-r2';
+  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-r3-one-book';
   const isLessonBook=html.includes('complete-book.css');
   const bookUrl=path.relative(path.dirname(file),bookTheme).split(path.sep).join('/')+'?v=20261129-book2';
   // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
