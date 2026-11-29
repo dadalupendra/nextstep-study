@@ -24,7 +24,7 @@ const gloss=(text,klass=null)=>{
 };
 const sectionTypes=[
  ['words','📘 Vocabulary'],['kanji','📗 Kanji'],['grammar','📙 Grammar'],
- ['particles','🔹 Particles'],['reading','📖 Reading + Listen'],['quiz','📝 Quiz']
+ ['particles','🔹 Particles'],['reading','📖 Picture Story + Listen'],['quiz','📝 Quiz']
 ];
 const button=(label,onClick,klass)=>{const b=$('button',klass||null,label);b.type='button';b.addEventListener('click',onClick);return b;};
 const tab=button('📚 Lessons '+start+'–'+finish,()=>activate(),'ns-bank-tab');
@@ -319,23 +319,32 @@ function showGrammar(){
  pager.hidden=true;
 }
 function showReading(){
- const items=lessonAt();
- const sentences=[];
- const seen=new Set();
- for(const g of items.grammar){
-  for(const ex of (g.examples||[])){if(ex?.ja&&!seen.has(ex.ja)){sentences.push(ex);seen.add(ex.ja)}}}
- for(const w of items.words){
-  for(const ex of (w.examples||[])){if(ex?.ja&&!seen.has(ex.ja)){sentences.push(ex);seen.add(ex.ja)}}}
- add(content,$('p','ns-course-section-intro','Original source example sentences · read Japanese, check meanings and use device speech for listening practice.'));
- const limit=sentences.slice(0,12);
- for(let i=0;i<limit.length;i++){
-  const box=$('article','ns-course-reading');
-  box.append($('h4',null,'例文 '+(i+1)));
-  sourceSentence(box,limit[i]);content.append(box);
+ // New picture-story book keeps the original sourced reading examples available.
+ const story=window.NextStepStorybook;
+ if(story?.render){
+  story.render(content,{level,lessonNumber:lessonNum(state.lesson),lesson:lessonAt(),words:state.pack?.words||[]});
+ }else{
+  content.append($('p','ns-course-section-intro','Illustrated story is temporarily unavailable. Original practice sentences remain below.'));
  }
- if(!limit.length)content.append($('p',null,'This source has no example sentences for this lesson. Try the native Reading section.'));
- const readingLink=link('📖 JLPT Reading practice','../exams/?level='+level+'#paper-collection');
- readingLink.className='ns-course-translate';content.append(readingLink);pager.hidden=true;
+ const extras=$('details','ns-course-reading-extras');
+ extras.append($('summary',null,'📚 Extra source example sentences'));
+ const sentences=[],seen=new Set(),items=lessonAt();
+ for(const g of items.grammar){for(const ex of g.examples||[]){
+  if(ex?.ja&&!seen.has(ex.ja)){sentences.push(ex);seen.add(ex.ja)}
+ }}
+ for(const w of items.words){for(const ex of w.examples||[]){
+  if(ex?.ja&&!seen.has(ex.ja)){sentences.push(ex);seen.add(ex.ja)}
+ }}
+ for(const [i,ex] of sentences.slice(0,12).entries()){
+  const card=$('article','ns-course-reading');
+  card.append($('h4',null,'例文 '+(i+1)));
+  sourceSentence(card,ex);extras.append(card);
+ }
+ if(!sentences.length)extras.append($('p',null,'No additional source example sentences available for this lesson.'));
+ content.append(extras);
+ const exam=link('📖 JLPT Reading practice','../exams/?level='+level+'#paper-collection');
+ exam.className='ns-course-translate';content.append(exam);
+ pager.hidden=true;
 }
 function quizItems(){
  const pool=lessonAt().words.filter(w=>w.meanings?.length);
@@ -448,7 +457,16 @@ function render(){
   const b=button(label,()=>setMode(mode),'ns-course-mode'+(mode===state.mode?' active':''));
   b.setAttribute('aria-pressed',String(mode===state.mode));return b;
  }));
+
  content.replaceChildren();
+ if(state.mode==='words'&&window.NextStepStorybook){
+  const entry=window.NextStepStorybook.storyFor(lessonNum(state.lesson));
+  const promo=$('section','ns-course-story-promo');
+  const title=$('strong',null,'📖 Story '+lessonNum(state.lesson)+' · '+entry[0]);
+  const message=$('span',null,'Illustrated Japanese story · tap each word for a meaning and listen.');
+  const startReading=button('Read story →',()=>setMode('reading'),'ns-course-story-open');
+  promo.append(title,message,startReading);content.append(promo);
+ }
  if(state.mode==='words')renderWords();
  else if(state.mode==='kanji')showKanji();
  else if(state.mode==='grammar'||state.mode==='particles')showGrammar();
