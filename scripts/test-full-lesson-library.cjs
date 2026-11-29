@@ -33,6 +33,18 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert(stats.includes('828 additional grammar entries'),level+' needs all imported grammar entries');
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-card').count(),24);
     assert.equal(await page.locator('#nsBankList .ns-bank-word').count(),20,'Original 80-word lesson remains intact');
+    assert(await page.locator('#nsFullLibraryLanguage option').count()>=80,
+      level+' needs the shared multilingual explanation picker');
+    assert(await page.locator('.ns-full-library-meaning [data-book-meaning]').count()>0,
+      level+' full library meanings must be auto-translatable');
+    assert(await page.locator('#nsBankList .ns-bank-meaning [data-book-meaning]').count()>0,
+      level+' original lesson meanings must remain auto-translatable');
+    await page.locator('#nsFullLibraryLanguage').selectOption('en');
+    assert.equal(await page.locator('#nsCourseLang').inputValue(),'en',
+      level+' the library must synchronize with the course language');
+    await page.locator('#nsFullLibraryLanguage').selectOption('ne');
+    assert.equal(await page.locator('#nsCourseLang').inputValue(),'ne',
+      level+' changing back to Nepali must synchronize with the course language');
     await page.locator('.ns-full-library-tab').filter({hasText:'Kanji'}).click();
     assert.equal(await page.locator('.ns-full-library-card').count(),32);
     await page.locator('.ns-full-library-pager button').last().click();
@@ -41,6 +53,8 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert(await page.locator('.ns-full-library-card').count()>0);
     await page.locator('.ns-full-library-tab').filter({hasText:'Additional Grammar'}).click();
     assert.equal(await page.locator('.ns-full-library-card').count(),12);
+    assert(await page.locator('.ns-full-library-usage [data-book-meaning]').count()>0,
+      level+' additional grammar notes are missing automatic translation markers');
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-note a[href="../credits/"]').count(),1,level+' lacks transparent attribution link');
     await page.locator('.ns-full-library-tab').filter({hasText:'Particles'}).click();
     assert(await page.locator('.ns-full-library-card').count()>0);
@@ -49,7 +63,11 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert(await page.locator('.ns-full-library-card').count()>0,'Particle search must work');
     await page.locator('.ns-full-library-search').fill('');
     await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();
-    assert(await page.locator('.ns-course-grammar').count()>=5,level+' course chapter must include Hanabira grammar');
+    assert(await page.locator('.ns-course-grammar').count()>=5,level+' course chapter must contain imported grammar');
+    assert(await page.locator('.ns-course-meaning [data-book-meaning]').count()>=5,
+      level+' course grammar meanings must be translatable');
+    assert(await page.locator('.ns-course-notes [data-book-meaning]').count()>0,
+      level+' course explanation notes must be translatable');
     assert.equal(await page.locator('.ns-course-notice a[href="../credits/"]').count(),1,
      level+' lesson needs accessible source credits');
     await page.locator('.ns-course-mode').filter({hasText:'Particles'}).click();
