@@ -527,3 +527,16 @@ body.ns-sakura-app .tabbar button.active b{background:#FAE5EB}
 @media(prefers-reduced-motion:reduce){
  body.ns-sakura-home .level,body.ns-sakura-app .sakura-journey a{transition:none}
 }
+
+
+/* Narrow screens: keep the Japanese/Nepali heading clear of the goal ring. */
+@media(max-width:480px){
+ body.ns-sakura-home .sakura-overview .sakura-copy{min-width:0}
+ body.ns-sakura-home .sakura-overview h1{
+   max-width:calc(100% - 74px);padding-right:0;overflow-wrap:anywhere
+ }
+ body.ns-sakura-home .sakura-eyebrow{
+   max-width:calc(100% - 75px);white-space:normal;line-height:1.45
+ }
+ body.ns-sakura-home .sakura-actions{margin-top:8px}
+}
