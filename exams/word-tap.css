@@ -1,0 +1,64 @@
+/* Inline word taps across JLPT Exam Studio and Classic practice papers. */
+.ns-exam-tap-word{
+ display:inline;white-space:normal;cursor:pointer;user-select:text;
+ border:0;border-bottom:1.5px dotted currentColor;border-radius:3px;
+ padding:3px 1px;margin:0;line-height:inherit;
+ font:inherit;color:inherit;word-break:normal;
+ text-decoration:none;position:relative
+}
+.ns-exam-tap-word:hover,.ns-exam-tap-word:focus-visible{
+ outline:2px solid #2c998b;outline-offset:2px;
+ background:#e3f7f3;color:#153d50;border-radius:4px;
+ text-decoration:none
+}
+.studio-choice .ns-exam-tap-word,.option .ns-exam-tap-word{
+ position:relative;z-index:1
+}
+.studio-choice[aria-disabled="true"],.option[aria-disabled="true"]{
+ cursor:default
+}
+.ns-exam-word-dialog{
+ position:fixed;inset:auto 12px 16px;
+ box-sizing:border-box;width:min(calc(100% - 24px),480px);
+ max-width:480px;max-height:80dvh;overflow-y:auto;
+ background:#fff;color:#23314c;border:1px solid #b7c5d7;
+ border-radius:19px;padding:0;z-index:2147483640;
+ box-shadow:0 20px 65px #09182770
+}
+.ns-exam-word-dialog:not([open]){display:none!important}
+.ns-exam-word-dialog::backdrop{background:#0d162c92}
+.ns-exam-word-dialog-inner{display:flex;flex-direction:column;gap:10px;padding:20px}
+.ns-exam-word-close{
+ align-self:flex-end;background:#f3f5ff!important;color:#293457!important;
+ border:1px solid #c8d2e5!important;border-radius:10px;min-height:44px
+}
+.ns-exam-word-head{
+ color:#242c65!important;font:800 29px/1.4 system-ui,"Noto Sans JP",sans-serif;
+ margin:0;overflow-wrap:anywhere
+}
+.ns-exam-word-reading,.ns-exam-word-lang{
+ color:#465a73!important;font-size:14px;margin:0;line-height:1.6
+}
+.ns-exam-word-meaning{
+ background:#f0f6ff;border-left:4px solid #5145c1;
+ border-radius:10px;padding:14px;color:#26334d!important;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ font:600 16px/1.65 system-ui,"Noto Sans JP",sans-serif;margin:0
+}
+.ns-exam-word-caution{
+ margin:0;color:#536076!important;font:500 12px/1.6 system-ui,sans-serif
+}
+.ns-exam-word-sound{
+ min-height:48px!important;background:#4338ca!important;color:#fff!important;
+ border:1px solid #4338ca!important;border-radius:10px;padding:10px 14px!important
+}
+.ns-exam-word-sound:disabled{background:#e3e5f2!important;color:#49566e!important;border-color:#d5d8eb!important}
+.ns-exam-word-link{
+ display:flex;align-items:center;min-height:44px;
+ color:#253f92!important;font:700 14px/1.45 system-ui,sans-serif;
+ text-decoration:underline;overflow-wrap:anywhere
+}
+@media print{
+ .ns-exam-word-dialog{display:none!important}
+ .ns-exam-tap-word{border-bottom:0!important}
+}
