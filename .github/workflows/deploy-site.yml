@@ -10,6 +10,7 @@ on:
       - 'nextstep-notebook.css'
       - 'nextstep-navigation.js'
       - 'dictionary/**'
+      - 'credits/**'
       - 'scripts/test-notebook-dictionary.cjs'
       - 'scripts/test-live-dictionary-notebook.cjs'
       - 'scripts/test-dictionary-v3.cjs'
@@ -202,7 +203,9 @@ jobs:
           mkdir -p public-site/icons
           cp icons/icon.svg public-site/icons/
           cp -R install public-site/
-          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary public-site/
+          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary credits public-site/
+          test -s public-site/credits/index.html
+          grep -q 'hanabira.org/japanese/grammar-downloads' public-site/credits/index.html
           test -s public-site/kanji-3d/index.html
           node --check kanji-3d/app.js
           test -s public-site/daily/index.html
