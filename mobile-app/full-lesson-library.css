@@ -15,7 +15,7 @@ body.ns-reader-clean .ns-full-library-status{
  border-radius:9px;padding:10px
 }
 body.ns-reader-clean .ns-full-library-tabs{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0
 }
 body.ns-reader-clean .ns-full-library-tab{
  background:#fff;color:#302e74;border:1px solid #b9c5dd;
