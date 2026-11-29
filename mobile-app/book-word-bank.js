@@ -445,7 +445,7 @@ function refreshLessonNavigation(){
 }
 function setLesson(i){
  state.lesson=Math.min(24,Math.max(0,i));
- state.page=0;state.grammarPage=0;state.grammarQuery='';state.grammarScope='lesson';state.query='';search.value='';state.quiz=null;
+ state.page=0;state.grammarPage=0;state.grammarQuery='';state.grammarFilter='all';state.query='';search.value='';state.quiz=null;
  setAddress();render();panel.scrollIntoView({block:'start'});
 }
 function markStudied(){
