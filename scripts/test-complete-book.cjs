@@ -41,15 +41,29 @@ let browser;
   const rgb=(css.background.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
   assert(rgb.length>=3&&rgb[0]>220&&rgb[1]>210&&rgb[2]>195,level+' unreadable Grammar card '+css.background);
   assert(Number.parseFloat(css.border)>=4,level+' missing visible book-style margin');
-  const select=page.locator('#nsFullLibraryLanguage');
+  // The only visible Grammar is the main top tab. An old secondary
+  // Vocabulary/Kanji reference may remain in the DOM but is hidden here.
+  assert(await page.locator('.tabs button.tab[data-section="grammar"]').isVisible(),
+    level+' must expose the single top Grammar tab');
+  assert.equal(await page.locator('#nsBankPanel .ns-course-mode').isVisible(),false,
+    level+' duplicated chapter subject controls should be hidden in Grammar');
+  assert.equal(await page.locator('.ns-course-grammar-scope').count(),0,
+    level+' should not have a second This lesson / All Grammar screen');
+  const select=page.locator('#nsCourseLang');
   await select.waitFor({state:'visible',timeout:15000});
   await select.selectOption('en');
-  assert.equal(await page.locator('#nsCourseLang').inputValue(),'en',
+  assert.equal(await page.locator('#nsFullLibraryLanguage').inputValue(),'en',
     level+' selected language must synchronize');
-  await page.locator('.ns-course-grammar-scope').filter({hasText:'All '+level}).click();
-  assert.equal(await page.locator('.ns-course-grammar-paper').count(),12,level+' full-level grammar paging missing');
-  await page.locator('.ns-course-grammar-scope').filter({hasText:'This lesson'}).click();
-  assert((await page.locator('.ns-course-grammar-paper').count())>=1,level+' focused lesson grammar missing');
+  const filter=page.locator('#nsGrammarLessonFilter');
+  assert.equal(await filter.inputValue(),'all',level+' single Grammar Book must open all patterns');
+  assert.equal(await page.locator('.ns-course-grammar-paper').count(),12,
+    level+' unified Grammar Book paging missing');
+  await filter.selectOption(String(tier*25+1));
+  assert((await page.locator('.ns-course-grammar-paper').count())>=1,
+    level+' lesson filter must find associated patterns in the same Book');
+  await filter.selectOption('all');
+  assert.equal(await page.locator('.ns-course-grammar-paper').count(),12,
+    level+' returning to all Grammar must not duplicate cards');
   console.log('PASS '+level+': one notebook-style Grammar Book, one Formation, examples and full level source');
  }
  await page.goto(origin+'/mobile-app/learn.html?level=N5&section=grammar',{waitUntil:'domcontentloaded',timeout:45000});
