@@ -340,7 +340,7 @@
      [String(store.learned.length),"암기 완료 · सिकेको"],
      [String(store.quizzes.length),"시험 완료 · पूरा अभ्यास"]
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
-   if(ui.quiz && !ui.quizFinished) {view.innerHTML=quiz();ensureTimer();return;}
+   if(ui.quiz) {view.innerHTML=quiz();if(!ui.quizFinished)ensureTimer();else stopTimer();applyPrefs();return;}
    stopTimer();
    const sections={overview,hangul,vocab,grammar,dialogue:()=>conversations(false),reading,listening:()=>conversations(true),
      speaking,writing,dictionary,cards,topik,eps,mywords,progress,daily,notebook};
