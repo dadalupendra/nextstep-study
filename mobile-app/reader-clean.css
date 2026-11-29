@@ -48,9 +48,7 @@ body.ns-reader-clean .tabs .tab.active,
 body.ns-reader-clean .tabs .ns-book-more-tab.active{
  background:#4338ca!important;border-color:#4338ca!important;color:white!important
 }
-body.ns-reader-clean .tabs button[data-section="daily"],
-body.ns-reader-clean .tabs button[data-section="guide"],
-body.ns-reader-clean .tabs a[href*="/daily/"]{display:none!important}
+body.ns-reader-clean .tabs button[data-section="daily"]{display:none!important}
 body.ns-reader-clean .ns-reader-strip{
  background:#fff!important;border:1px solid #e1e5f1!important;border-radius:15px!important;
  margin:0 12px 12px!important;padding:10px!important;color:#253756!important
@@ -74,37 +72,45 @@ body.ns-reader-clean #ns-reader-jump:focus-visible,
 body.ns-reader-clean .ns-reader-index-btn:focus-visible{
  outline:3px solid #168b95;outline-offset:2px
 }
-body.ns-reader-clean .ns-reader-options,
-body.ns-reader-clean .ns-reader-more{position:relative}
-body.ns-reader-clean .ns-reader-options[open] .ns-reader-options-body,
-body.ns-reader-clean .ns-reader-more[open] .ns-reader-more-links{
+body.ns-reader-clean .ns-reader-options{position:relative}
+body.ns-reader-clean .ns-reader-options[open] .ns-reader-options-body{
  position:relative;z-index:3;display:block;border:1px solid #d5d9e8;
  background:#fff;border-radius:12px;padding:12px;margin-top:10px
 }
-body.ns-reader-clean .ns-reader-options[open],
-body.ns-reader-clean .ns-reader-more[open]{
+body.ns-reader-clean .ns-reader-options[open]{
  flex:1 0 100%;order:3
 }
-body.ns-reader-clean .ns-reader-more-links{display:flex;flex-wrap:wrap;gap:8px}
-body.ns-reader-clean .ns-reader-more-links>a,
-body.ns-reader-clean .ns-reader-more-links>button{
- display:inline-flex;align-items:center;justify-content:center;min-height:44px;
- font:700 13px system-ui,sans-serif;text-decoration:none;background:#f7f7ff!important;
- color:#342c82!important;border:1px solid #d7d5ee;border-radius:9px;padding:10px
+/* Primary actions for each level are visible without opening More. */
+body.ns-reader-clean .tabs .ns-reader-quick-link{
+ text-decoration:none!important;min-height:58px!important;overflow-wrap:anywhere
 }
-body.ns-reader-clean .ns-reader-more-theme{display:flex;align-items:center;gap:10px}
-body.ns-reader-clean .ns-reader-more-theme button{min-height:44px}
-body.ns-reader-clean .ns-reader-about{flex:1 1 100%;color:#42536c}
-body.ns-reader-clean .ns-reader-about summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-body.ns-reader-clean .ns-reader-about .stats{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;padding:8px;background:none!important
+body.ns-reader-clean .tabs .ns-reader-book-info{min-width:0;position:relative}
+body.ns-reader-clean .tabs .ns-reader-book-info>summary{
+ list-style:none;cursor:pointer;min-height:58px!important
 }
-body.ns-reader-clean .ns-reader-about .stats>div{
- padding:11px;border:1px solid #e6e4ef;border-radius:11px;
+body.ns-reader-clean .tabs .ns-reader-book-info>summary::-webkit-details-marker{display:none}
+body.ns-reader-clean .tabs .ns-reader-book-info[open]{
+ grid-column:1/-1;background:#fff;border:1px solid #d9dfee;
+ border-radius:12px;padding:8px
+}
+body.ns-reader-clean .tabs .ns-reader-book-info[open]>summary{min-height:44px!important}
+body.ns-reader-clean .tabs .ns-reader-book-info .stats{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px!important;margin:9px 0 0!important;padding:0!important;background:transparent!important
+}
+body.ns-reader-clean .tabs .ns-reader-book-info .stats>div{
+ padding:11px!important;border:1px solid #e6e4ef!important;border-radius:11px;
  background:#fbfaff!important;color:#343651!important
 }
-body.ns-reader-clean .ns-reader-about .stats b{font-size:20px;color:#393395!important}
+body.ns-reader-clean .tabs .ns-reader-book-info .stats b{
+ display:block;color:#393395!important;font-size:20px!important
+}
+body.ns-reader-clean .tabs .ns-reader-theme-tab::after{
+ content:"Appearance";display:block;font-size:11px;font-weight:650
+}
+body.ns-reader-clean .tabs :is(a,button,summary):focus-visible{
+ outline:3px solid #168b95;outline-offset:2px
+}
 body.ns-reader-clean .ns-reader-current{margin:7px 0 0!important;line-height:1.55;color:#48536c;font-size:13px}
 body.ns-reader-clean .ns-reader-current .summary{
  background:none!important;border:0!important;color:#48536c!important;
@@ -179,6 +185,7 @@ body.ns-reader-clean .ns-book-more-panel{
  width:calc(100% - 24px)!important;max-width:1080px!important;margin:0 auto 16px!important
 }
 @media(max-width:610px){
+ body.ns-reader-clean .tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  body.ns-reader-clean .ns-study-toolbar a[href*="mobile-app/learn.html"]{display:none!important}
  body.ns-reader-clean .ns-reader-chapter-label{flex:1 1 100%}
  body.ns-reader-clean .ns-reader-row>:not(.ns-reader-chapter-label){flex:1 1 auto}
