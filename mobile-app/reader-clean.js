@@ -49,6 +49,23 @@
   info.append(stats);
   tabbar.append(info);
  }
+ // A dedicated Picture Story entry next to Book info, without duplicating
+ // the existing integrated lesson content or resetting study progress.
+ const storyButton=make('button','tab ns-reader-quick-link ns-reader-story-link','📖 Picture Story');
+ storyButton.id='ns-reader-story-btn';storyButton.type='button';
+ storyButton.setAttribute('aria-label','Open picture story for the selected lesson');
+ storyButton.addEventListener('click',()=>{
+  const open=window.NextStepCourseBook?.openStory;
+  if(typeof open==='function'){open();return}
+  const first=(['N5','N4','N3','N2','N1'].indexOf(level)+1)*25-24;
+  const index=Number(document.getElementById('nsBankChapter')?.value)||0;
+  const address=new URL(location.href);
+  address.searchParams.set('section','course');
+  address.searchParams.set('subject','reading');
+  address.searchParams.set('lesson',String(first+Math.max(0,Math.min(24,index))));
+  location.assign(address.href);
+ });
+ tabbar.append(storyButton);
  const theme=$('themeBtn');
  if(theme){
   theme.classList.add('tab','ns-reader-theme-tab');
