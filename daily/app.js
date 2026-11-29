@@ -268,10 +268,9 @@ async function prepareOffline(){
  button.disabled=true;
  const base=new URL('./',location.href);
  const relative=[
-  'index.html','style.css?v=4','data.js?v=4','app.js?v=4','compounds.js?v=4','offline-ai.js?v=1',
-  '../mobile-app/translate.js?v=2',
-  '../'+level+'/data/kanji.json',
-  level==='N2'?'../N2/data.js':'../'+level+'/data/vocab.json'
+  'index.html','style.css?v=4','boot.js?v=1','data.js?v=5','app.js?v=5','compounds.js?v=4','offline-ai.js?v=1',
+  '../mobile-app/shared-languages.js','../mobile-app/translate.js?v=2','../mobile-app/book-meanings.js',
+  './packs/'+level+'.json?v=20261129-packs1'
  ];
  // Cache all possible level-specific entry URLs, but only the selected level's
  // large study data files. A device can download more levels when chosen.
@@ -288,7 +287,7 @@ async function prepareOffline(){
    }catch(error){failed.push(path)}
    status.textContent='Saving offline files: '+success+'/'+relative.length+'…';
   }
-  const essential=['index.html','style.css?v=4','data.js?v=4','app.js?v=4','compounds.js?v=4','offline-ai.js?v=1','../'+level+'/data/kanji.json',level==='N2'?'../N2/data.js':'../'+level+'/data/vocab.json'];
+  const essential=['index.html','style.css?v=4','boot.js?v=1','data.js?v=5','app.js?v=5','compounds.js?v=4','offline-ai.js?v=1','../mobile-app/shared-languages.js','../mobile-app/book-meanings.js','./packs/'+level+'.json?v=20261129-packs1'];
   const done=essential.every(path=>!failed.includes(path));
   status.textContent=done?'✅ '+level+' offline pack saved ('+success+' files). Open this page once while online; use it offline after caching.':
    '⚠ Some required files were not cached ('+failed.join(', ')+'). Please retry with internet.';
