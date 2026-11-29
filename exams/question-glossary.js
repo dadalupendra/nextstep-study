@@ -154,7 +154,11 @@ function mount(q,level,{review=false}={}){
  section.append(detail);
  load(level).then(source=>{
   if(!section.isConnected)return;
-  const matches=recognized(sourceText(q,{review}),source);
+  let matches=recognized(sourceText(q,{review}),source);
+  // Do not reveal a reading-question target's pronunciation before submission.
+  if(!review&&q.mode==='reading'&&q.word?.word){
+   matches=matches.filter(m=>m.word!==q.word.word);
+  }
   area.replaceChildren();
   if(!matches.length){
    area.append(el('p','ns-glossary-status','No verified matching Kanji or vocabulary was found in this question.'));
