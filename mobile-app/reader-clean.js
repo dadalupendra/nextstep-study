@@ -26,30 +26,36 @@
  options.id='ns-reader-options';
  const summary=make('summary',null,'⚙️ Tools');options.append(summary);
  const optionsBody=make('div','ns-reader-options-body');options.append(optionsBody);
- const more=make('details','ns-reader-more');
- const moreTitle=make('summary',null,'⋯ More');more.append(moreTitle);
- const morePanel=make('div','ns-reader-more-links');more.append(morePanel);
- const addLink=(label,href)=>{const a=make('a',null,label);a.href=href;morePanel.append(a);return a};
- addLink('📖 Reading practice','../exams/?level='+level+'#paper-collection');
- addLink('🎧 Listening practice','../exams/?level='+level+'#paper-collection');
- addLink('📝 20 Exam Papers','../exams/?level='+level);
- addLink('📅 Daily Challenge','../daily/?level='+level);
- addLink('📚 Switch JLPT Level','../mobile-app/learn.html?level='+level+'&section=overview');
- const guide=make('button',null,'❔ How to use');guide.type='button';
- guide.addEventListener('click',()=>{document.querySelector('.tabs button[data-section="guide"]')?.click();more.open=false});
- morePanel.append(guide);
+ // Show useful learning destinations as direct top-level controls, not a hidden More menu.
+ const links=[
+  ['📖 Reading practice','../mobile-app/learn.html?level='+level+'&section=reading'],
+  ['🎧 Listening practice','../mobile-app/learn.html?level='+level+'&section=listening'],
+  ['📝 20 Exam Papers','../exams/?level='+level],
+  ['📅 Daily Challenge','../daily/?level='+level],
+  ['📚 Switch JLPT Level','../mobile-app/learn.html?level='+level+'&section=overview']
+ ];
+ links.forEach(([label,href])=>{
+  const link=make('a','tab ns-reader-quick-link',label);
+  link.href=href;
+  tabbar.append(link);
+ });
+ const guide=tabbar.querySelector('button[data-section="guide"]');
+ if(guide){guide.textContent='❔ How to use';guide.hidden=false;guide.removeAttribute('aria-hidden');}
+ // Keep the original statistics in a single accessible location.
  const stats=document.querySelector('.ns-unified-book-cover .stats');
  if(stats){
-  const about=make('details','ns-reader-about');
-  about.append(make('summary',null,'Book contents & counts'));
-  about.append(stats);morePanel.append(about);
+  const info=make('details','ns-reader-book-info');
+  info.append(make('summary','tab ns-reader-book-info-label','📊 Book info'));
+  info.append(stats);
+  tabbar.append(info);
  }
- const theme=$('themeBtn');if(theme){
-  const themeRow=make('div','ns-reader-more-theme');
-  themeRow.append(make('span',null,'Appearance'));
-  themeRow.append(theme);morePanel.append(themeRow);
+ const theme=$('themeBtn');
+ if(theme){
+  theme.classList.add('tab','ns-reader-theme-tab');
+  theme.setAttribute('aria-label','Change appearance');
+  tabbar.append(theme);
  }
- firstRow.append(lessonLabel,allLessons,options,more);
+ firstRow.append(lessonLabel,allLessons,options);
  readerBar.append(firstRow);
  const current=make('p','ns-reader-current');
  const chapterSummary=$('chapterSummary');if(chapterSummary)current.append(chapterSummary);
@@ -115,7 +121,7 @@
  tabbar.addEventListener('click',event=>{
   const target=event.target.closest('[data-section],#nsBookMoreTab');
   if(!target)return;
-  more.open=false;options.open=false;document.body.classList.remove('ns-reader-show-index');
+  options.open=false;document.body.classList.remove('ns-reader-show-index');
   allLessons.setAttribute('aria-expanded','false');allLessons.textContent='☷ Contents';
  });
  const bottom=$('bottomNav');
