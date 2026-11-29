@@ -13,6 +13,21 @@ const dictLink=word=>'../dictionary/?q='+encodeURIComponent(word);
 const googleLink=(word,target)=>'https://translate.google.com/?'+new URLSearchParams({sl:'ja',tl:target,text:word,op:'translate'});
 const isJapanese=piece=>/[ぁ-んァ-ヶ一-龠々]/u.test(piece);
 const photoFor=story=>PHOTOS[story[1]]?'https://images.unsplash.com/'+PHOTOS[story[1]]+'?auto=format&fit=crop&w=1200&q=78':'';
+const WORD_THEMES={
+ '学校':'school','教室':'school','勉強':'school','学生':'school','先生':'school','試験':'school',
+ '電車':'train','駅':'train','新幹線':'train','切符':'train','乗り場':'train',
+ '本':'library','図書館':'library','辞書':'library','教科書':'library','読む':'library',
+ '公園':'park','木':'park','花':'park','池':'park','犬':'park','散歩':'park','動物':'park',
+ '食べ物':'food','ご飯':'food','食事':'food','料理':'food','野菜':'food','米':'food','食べる':'food',
+ '買い物':'market','店':'market','八百屋':'market','売る':'market','商店街':'market',
+ '雨':'rain','傘':'rain','天気':'rain','空':'rain',
+ '仕事':'work','会社':'work','パソコン':'work','計画':'work','働く':'work',
+ '町':'city','道':'city','地図':'city','建物':'city','交通':'city',
+ '祭り':'festival','お祭り':'festival','音楽':'festival',
+ '山':'mountain','雪':'mountain','自然':'mountain','海':'sea','波':'sea','砂浜':'sea',
+ '家':'home','家族':'home','部屋':'home','手紙':'home',
+ '映画':'cinema','映画館':'cinema'
+};
 const storyFor=(n)=>STORIES[((Number(n)||1)-1)%25];
 function glossary(words){
  const map=new Map();
@@ -102,7 +117,19 @@ function render(host,opts={}){
   lookup.href=dictLink(word);
   const back=el('a','ns-story-word-link','🌐 External translation');
   back.href=googleLink(word,lang);back.target='_blank';back.rel='noopener noreferrer';
-  popup.replaceChildren(close,headline,reading,translateOut,speakButton,lookup,back);
+  const category=WORD_THEMES[word]||null;
+  const picture=el('figure','ns-story-word-picture');
+  const illustration=el('img','ns-story-word-photo');
+  illustration.src=category?
+   'https://images.unsplash.com/'+PHOTOS[category]+'?auto=format&fit=crop&w=700&q=72':photoFor(story);
+  illustration.alt=category?('Illustrative theme photograph for '+word):('Contextual story photo for '+story[0]);
+  illustration.loading='lazy';
+  illustration.addEventListener('error',()=>{picture.hidden=true});
+  const pictureCaption=el('figcaption',null,category?
+   '📷 Related theme image · not an exact definition':
+   '📷 Story scene · not a word-specific picture');
+  picture.append(illustration,pictureCaption);
+  popup.replaceChildren(close,headline,reading,picture,translateOut,speakButton,lookup,back);
   if(lang==='en'&&raw){translateOut.textContent=raw;return}
   const source=raw||word,from=raw?'en':'ja';
   if(from===lang){translateOut.textContent=source;return}
@@ -116,17 +143,10 @@ function render(host,opts={}){
  function openWord(word,entry){
   selectedWord=word;selectedEntry=entry;
   meaningLanguage(word,entry);
+  speak(word);
   if(typeof detail.showModal==='function'){if(!detail.open)detail.showModal();}
   else detail.setAttribute('open','');
  }
- if(window.NextStepLanguages)window.addEventListener(window.NextStepLanguages.event,()=>{
-  if(detail.open&&detail.isConnected&&selectedWord)meaningLanguage(selectedWord,selectedEntry)
- },{signal:(()=>{
-  const controller=new AbortController();
-  const originalRemove=container.remove.bind(container);
-  container.remove=()=>{controller.abort();originalRemove()};
-  return controller.signal;
- })()});
  story[2].forEach((paragraph,index)=>{
   const page=el('article','ns-story-paragraph');
   const top=el('div','ns-story-paragraph-top');
