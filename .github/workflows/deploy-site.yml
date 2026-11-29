@@ -37,6 +37,8 @@ on:
       - 'scripts/test-storybook-125.cjs'
       - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
+      - 'scripts/test-daily-real-sources.cjs'
+      - 'scripts/build-daily-packs.py'
       - 'native-privacy/**'
       - 'study-hub/**'
       - 'community-config.js'
@@ -269,6 +271,13 @@ jobs:
             test -s "public-site/mobile-app/data/book-vocab-$level.json"
           done
 
+      - name: Prepare compact source-backed 3D Daily JLPT packs (all five levels)
+        run: |
+          python3 scripts/build-daily-packs.py public-site
+          for level in N1 N2 N3 N4 N5; do
+            test -s "public-site/daily/packs/$level.json"
+          done
+
       - name: Validate all 828 attributed Hanabira JLPT Grammar points
         run: python3 scripts/test-hanabira-grammar.py public-site
 
@@ -382,6 +391,9 @@ jobs:
 
       - name: Test new 3D daily Kanji/Vocabulary decks and source fidelity
         run: node scripts/test-daily-3d.cjs public-site
+
+      - name: Confirm real Daily Challenge source packs work on mobile without mocked API responses
+        run: node scripts/test-daily-real-sources.cjs public-site
 
       - name: Test daily challenge navigation and saved progress in mobile browser
         run: node scripts/test-daily-100-browser.cjs public-site
