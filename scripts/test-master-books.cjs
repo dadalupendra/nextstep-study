@@ -7,7 +7,11 @@ for(const [level,expected] of Object.entries(targets)){
  const dir=path.join(root,level);
  const html=fs.readFileSync(path.join(dir,'master.html'),'utf8'),js=fs.readFileSync(path.join(dir,'master.js'),'utf8');
  assert(html.includes('master.js')&&html.includes('../N1/style.css'),level+' master reader missing');
- assert(html.includes('section=kanji')&&html.includes('section=vocab'),level+' separate links missing');
+ assert(html.includes('data-section="kanji"')&&html.includes('data-section="vocab"'),level+' native Kanji/Vocabulary tabs missing');
+ assert(html.includes('id="nsBookMainTitle"'),level+' canonical Complete Book title missing');
+ assert(!html.includes('↗ Original reader'),level+' must not expose duplicate original reader');
+ assert(html.includes('unified-book.js'),level+' unified book feature script missing');
+ assert(html.includes('id="nsBookMoreTab"')&&html.includes('id="nsBookLegacyFrame"'),level+' extra source chapters must stay inside canonical book');
  new vm.Script(js,{filename:level+'/master.js'});
  for(const type of ['kanji','grammar']){
   const data=JSON.parse(fs.readFileSync(path.join(dir,'data',type+'.json'),'utf8'));
