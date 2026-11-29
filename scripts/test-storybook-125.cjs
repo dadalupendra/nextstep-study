@@ -34,7 +34,7 @@ for(const [idx,level] of ['N5','N4','N3','N2','N1'].entries()){
  if(all.slice(idx*25,idx*25+25).length!==25)fail('Missing level '+level);
 }
 const bank=read('mobile-app/book-word-bank.js');
-if(!bank.includes('NextStepStorybook.storyFor')||!bank.includes('story.render(content'))fail('Course reader not wired to stories');
+if(!bank.includes('story.render(storyDialogBody')||!bank.includes('storyDialog.showModal()')||bank.includes('content.append(promo)'))fail('Story must open in one on-demand reader, not a duplicate inline card');
 const storyCode=read('mobile-app/lesson-storybook.js');
 for(const needle of ['ns-story-token','ns-story-dialog','NextStepTranslate','SpeechSynthesisUtterance','ns-story-word-photo']){
  if(!storyCode.includes(needle))fail('Word popup feature missing: '+needle)
