@@ -12,7 +12,7 @@
    });
  });
  const categories = Object.keys(DATA.categories);
- const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress"]);
+ const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook"]);
  function esc(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
  }); }
@@ -24,8 +24,10 @@
        reading:Array.isArray(x.reading)?x.reading:[],
        writings:x.writings && typeof x.writings==="object" && !Array.isArray(x.writings)?x.writings:{},
        mywords:Array.isArray(x.mywords)?x.mywords.filter(validWord):[],
-       lastTab:tabs.has(x.lastTab)?x.lastTab:"overview"};
-   } catch (_) { return {learned:[],quizzes:[],reading:[],writings:{},mywords:[],lastTab:"overview"}; }
+       lastTab:tabs.has(x.lastTab)?x.lastTab:"overview",
+       bookmarks:Array.isArray(x.bookmarks)?x.bookmarks.filter(v=>typeof v==="string"&&v.length<=130):[],
+       notes:x.notes&&typeof x.notes==="object"&&!Array.isArray(x.notes)?x.notes:{}};
+   } catch (_) { return {learned:[],quizzes:[],reading:[],writings:{},mywords:[],lastTab:"overview",bookmarks:[],notes:{}}; }
  }
  function validWord(w) { return w && typeof w.ko==="string" && typeof w.en==="string" && typeof w.ne==="string" && w.ko.length<=80 && w.en.length<=180 && w.ne.length<=180; }
  let store = load();
@@ -35,9 +37,19 @@
  const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:"All",
    level:6,query:"",visible:40,lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
    card:0,cardBack:false,quiz:null,quizFinished:false,speakMessage:"",
-   writingLevel:1,showExample:false};
+   writingLevel:1,showExample:false,notesChapter:"overview"};
  const allWords = () => words.concat(store.mywords.map(function(w){return {ko:w.ko,en:w.en,ne:w.ne,level:1,category:"My Words"};}));
- const meaning = w => w[meaningLang] || w.en;
+ const meaning = w => w[meaningLang] || w.ne || w.en;
+ const preferencesKey="nextstep-korean-reading-options-v1";
+ let pref={textSize:"normal",romanization:false,showMeaning:true};
+ try{const saved=JSON.parse(localStorage.getItem(preferencesKey)||"{}");if(["normal","large","extra"].includes(saved.textSize))pref.textSize=saved.textSize;pref.romanization=saved.romanization===true;pref.showMeaning=saved.showMeaning!==false;}catch(_){}
+ function savePrefs(){try{localStorage.setItem(preferencesKey,JSON.stringify(pref));}catch(_){} applyPrefs();}
+ function applyPrefs(){document.body.dataset.koreanTextSize=pref.textSize;document.body.dataset.koreanRomanization=String(pref.romanization);document.body.dataset.koreanMeaning=String(pref.showMeaning);const a=document.getElementById("koreanTextSize"),b=document.getElementById("koreanRomanization"),c=document.getElementById("koreanShowMeaning");if(a)a.value=pref.textSize;if(b)b.checked=pref.romanization;if(c)c.checked=pref.showMeaning;}
+ // Educational romanization approximates spelling only; connected Korean speech can differ.
+ function romanizeKorean(value){const L=["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"],V=["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"],T=["","k","k","ks","n","nj","nh","t","l","lk","lm","lb","ls","lt","lp","lh","m","p","ps","t","t","ng","t","t","k","t","p","t"];return String(value).split("").map(ch=>{const n=ch.charCodeAt(0)-0xAC00;if(n<0||n>=11172)return ch;return L[Math.floor(n/588)]+V[Math.floor(n%588/28)]+T[n%28];}).join("");}
+ function roman(w){return pref.romanization?"<small class='romanization' aria-label='Approximate Korean romanization'>"+esc(romanizeKorean(w))+" · अनुमानित उच्चारण</small>":"";}
+ function bookmarkButton(kind,key){const id=kind+":"+key,marked=store.bookmarks.includes(id);return "<button class='btn secondary small' data-action='bookmark' data-text='"+esc(encodeURIComponent(id))+"' type='button' aria-pressed='"+String(marked)+"'>"+(marked?"★ 책갈피 · सुरक्षित":"☆ 책갈피 · बुकमार्क")+"</button>";}
+
  function save() { try{localStorage.setItem(KEY,JSON.stringify(store));return true;}catch(_){alert("Device storage is full or disabled. Export your words for a backup.");return false;} }
  function announce(msg) {const t=document.getElementById("toast");t.textContent=msg;t.hidden=false;setTimeout(()=>{t.hidden=true;},2300);}
  function today() {
@@ -55,15 +67,15 @@
      speechSynthesis.speak(u);
    } catch (_) {announce("Korean voice could not start. Check device voice settings.");}
  }
- function sayButton(text,label) {return "<button class='btn secondary small' data-action='say' data-text='"+esc(encodeURIComponent(text))+"' type='button'>🔊 "+esc(label||"Listen")+"</button>";}
+ function sayButton(text,label) {return "<button class='btn secondary small' data-action='say' data-text='"+esc(encodeURIComponent(text))+"' type='button'>🔊 "+esc(label||"듣기 · सुन्नुहोस्")+"</button>";}
  function wordCards(data,opts) {
    const arr = (opts && opts.limit) ? data.slice(0,opts.limit) : data;
-   if(!arr.length)return "<p class='notice'>No words in this local collection match. You can add your own words or consult the official dictionary.</p>";
+   if(!arr.length)return "<p class='notice'>मिल्ने शब्द भेटिएन। नयाँ शब्द थप्नुहोस् वा शब्दकोश हेर्नुहोस्।</p>";
    return "<div class='word-grid'>"+arr.map(function(w){
      const known=store.learned.includes(w.ko);
      return "<article class='word-card'><div class='row space'><span class='tag'>"+esc(w.category)+" · "+esc(w.level)+"</span>"+
-       "<button class='btn soft small' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' aria-label='Mark "+esc(w.ko)+" learned' type='button'>"+(known?"✓ Learned":"+ Mark learned")+"</button></div>"+
-       "<div class='ko' lang='ko'>"+esc(w.ko)+"</div><p class='meaning'>"+esc(meaning(w))+"</p><div class='actions'>"+sayButton(w.ko,"Pronounce")+"</div></article>";
+       "<button class='btn soft small' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' aria-label='Mark "+esc(w.ko)+" learned' type='button'>"+(known?"✓ 암기 · सिकियो":"+ 암기 · सिकियो")+"</button></div>"+
+       "<div class='ko' lang='ko'>"+esc(w.ko)+"</div>"+roman(w.ko)+(pref.showMeaning?"<p class='meaning'>"+esc(meaning(w))+"</p>":"")+"<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+"</div></article>";
    }).join("")+"</div>";
  }
  function heading(name,lead) {return "<h2>"+esc(name)+"</h2><p class='section-lead'>"+esc(lead)+"</p>";}
@@ -295,13 +307,17 @@
    view.innerHTML=(sections[ui.tab]||overview)();
    if(ui.tab==="vocab")fillWords();
    if(ui.tab==="dictionary")fillDictionary();
-   language.value=meaningLang;
+   language.value=meaningLang;applyPrefs();
  }
  function setTab(tab) {
    if(!tabs.has(tab))return;stopTimer();ui.quiz=null;ui.quizFinished=false;ui.tab=tab;ui.revealMeaning=false;ui.query="";ui.visible=40;
    store.lastTab=tab;save();history.replaceState(null,"",location.pathname+"?tab="+encodeURIComponent(tab));
    render();document.getElementById("content").scrollIntoView({block:"start",behavior:"auto"});
  }
+ document.getElementById("koreanTextSize").addEventListener("change",e=>{pref.textSize=e.target.value;savePrefs();});
+ document.getElementById("koreanRomanization").addEventListener("change",e=>{pref.romanization=e.target.checked;savePrefs();render();});
+ document.getElementById("koreanShowMeaning").addEventListener("change",e=>{pref.showMeaning=e.target.checked;savePrefs();render();});
+ applyPrefs();
  nav.addEventListener("click",event=>{const b=event.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab);});
  language.addEventListener("change",()=>{meaningLang=language.value==="en"?"en":"ne";localStorage.setItem("nextstep-korean-meaning",meaningLang);render();});
  view.addEventListener("input",event=>{
@@ -314,6 +330,7 @@
    if(x.id==="dialogueSelect"){ui.lesson=Number(x.value)||0;ui.revealMeaning=false;render();}
    if(x.id==="readingSelect"){ui.reading=Number(x.value)||0;ui.revealMeaning=false;render();}
    if(x.id==="writingLevel"){ui.writingLevel=Number(x.value)||1;ui.showExample=false;render();}
+   if(x.id==="notesChapter"){ui.notesChapter=x.value;render();}
    if(x.id==="importJson"&&x.files&&x.files[0]){
      try{
        const file=x.files[0];if(file.size>1024*1024)throw Error("Maximum import size is 1 MB.");
@@ -340,6 +357,8 @@
    const b=event.target.closest("[data-action]");if(!b)return;
    const action=b.dataset.action,index=Number(b.dataset.index);
    if(action==="go"){setTab(b.dataset.tab);return;}
+   if(action==="bookmark"){const id=decodeURIComponent(b.dataset.text),i=store.bookmarks.indexOf(id);if(i<0)store.bookmarks.push(id);else store.bookmarks.splice(i,1);save();render();return;}
+   if(action==="save-note"){const x=document.getElementById("chapterNote");if(!x)return;store.notes[ui.notesChapter]=x.value.slice(0,10000);save();announce("नोट सुरक्षित भयो।");return;}
    if(action==="load-more"){ui.visible+=40;if(ui.tab==="dictionary")fillDictionary();else fillWords();return;}
    if(action==="say"){speak(decodeURIComponent(b.dataset.text));return;}
    if(action==="learn"){
