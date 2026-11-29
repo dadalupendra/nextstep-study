@@ -35,7 +35,8 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
      assert.equal(await inside.isHidden(),true,level+' legacy chapters should load on demand');
      await more.click();
      assert(await inside.isVisible(),level+' integrated chapter tab did not open');
-     assert((await page.locator('#nsBookLegacyFrame').getAttribute('src')).includes('./index.html?insideBook=1'),level+' legacy content must be embedded');
+     const integratedSource=await page.locator('#nsBookLegacyFrame').getAttribute('src');
+     assert(integratedSource?.includes('/'+level+'/index.html?insideBook=1'),level+' legacy content must be embedded at its original level-specific path');
      assert(page.url().includes('section=extra'),level+' must deep-link integrated chapters');
      await page.locator('.tabs button.tab[data-section="vocab"]').click();
      assert(await inside.isHidden(),level+' main vocabulary should close embedded chapters');
