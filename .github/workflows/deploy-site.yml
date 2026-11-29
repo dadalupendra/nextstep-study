@@ -302,6 +302,7 @@ jobs:
           node --check mobile-app/reader-clean.js
           node --check mobile-app/book-word-bank.js
           node --check mobile-app/reader-lesson-index.js
+          node --check mobile-app/full-lesson-library.js
           node --check scripts/test-notebook-dictionary.cjs
           node scripts/test-notebook-dictionary.cjs public-site
 
@@ -331,6 +332,8 @@ jobs:
         run: |
           node --check scripts/test-book-word-bank.cjs
           node scripts/test-book-word-bank.cjs public-site
+          node --check scripts/test-full-lesson-library.cjs
+          node scripts/test-full-lesson-library.cjs public-site
 
       - name: Verify handwritten Grammar/Kanji/Vocabulary notebooks in all N1–N5 books
         run: |
