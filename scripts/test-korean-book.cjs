@@ -32,6 +32,7 @@ assert(html.includes('data-tab="daily"') && html.includes('data-tab="notebook"')
 assert(html.includes('id="koreanTextSize"') && html.includes('id="koreanRomanization"') && html.includes('id="koreanShowMeaning"'),"Complete Book reading controls missing");
 assert(js.includes('function daily()') && js.includes('function notebook()') && js.includes('function bookmarkButton(') && js.includes('function romanizeKorean('),"Korean textbook features not functional");
 assert(js.includes("다음 뜻에 맞는 한국어를 고르십시오.") && js.includes("잘 듣고 들은 단어를 고르십시오."),"Short Korean exam questions still use English");
+assert(js.includes("reverse=true; // Korean answer choices"),"Quick Korean quizzes must present Korean answer choices");
 assert(js.includes("explanationLang")===false,"Main textbook should share the saved Nepali/English meaning preference, not duplicate exam language state");
 assert(read("index.html").includes("./korean/index.html"),"Homepage Korean book link missing");
 for(const level of ["N1","N2","N3","N4","N5"])assert(fs.existsSync(path.join(root,level,"index.html")),"Original JLPT route missing "+level);
