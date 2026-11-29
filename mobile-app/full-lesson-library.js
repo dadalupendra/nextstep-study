@@ -43,11 +43,13 @@ const pageText=make('span','ns-full-library-page','');
 const next=button('Next →',()=>pageBy(1));
 pager.append(prev,pageText,next);
 const note=make('p','ns-full-library-note',
- 'Sources: original OpenJLPT/community datasets (CC BY-SA 4.0) and Hanabira grammar (Creative Commons; credit: hanabira.org). This is supplementary practice, not official JLPT test content.');
+ 'Community and Creative Commons learning sources. Independent JLPT study content. ');
+note.append(make('a','ns-full-library-dictionary','Sources & Credits'));
+note.querySelector('a').href='../credits/';
 host.append(heading,intro,status,tabs,searchLabel,list,pager,note);
 (document.getElementById('nsCourseIndex')||panel.querySelector('.ns-bank-controls')||panel).insertAdjacentElement('afterend',host);
 const state={kind:'words',page:0,loaded:false,loading:null,warning:'',source:{words:[],kanji:[],grammar:[],particles:[],hanabira:[]}};
-const titles={words:'📘 Vocabulary',kanji:'📗 Kanji',grammar:'📙 Grammar (All)',particles:'🔹 Particles',hanabira:'🌸 Hanabira'};
+const titles={words:'📘 Vocabulary',kanji:'📗 Kanji',grammar:'📙 Grammar (All)',particles:'🔹 Particles',hanabira:'📒 Additional Grammar'};
 const pageSize={words:24,kanji:32,grammar:12,particles:12,hanabira:12};
 function pageBy(delta){state.page+=delta;render();host.scrollIntoView({block:'start',behavior:'smooth'});}
 function lessonTitle(){
@@ -64,7 +66,7 @@ function speechButton(text){
 }
 function entryLevel(row){
  const src=row.sourceLevel||row.level||level;
- return (row.source==='Hanabira'?'Hanabira · ':'')+(src===level?'Source '+src:'Cross-level '+src);
+ return src===level?'Source '+src:'Cross-level '+src;
 }
 function addExample(card,row){
  const examples=(Array.isArray(row.examples)?row.examples:[]).filter(x=>x&&x.ja);
@@ -102,12 +104,6 @@ function renderItem(row){
   d.append(make('summary',null,'Usage notes'),make('p',null,row.notes));card.append(d);
  }
  addExample(card,row);
- if(row.source==='Hanabira'){
-  const credit=make('a','ns-full-library-dictionary','🌸 Credit: Hanabira');
-  credit.href='https://hanabira.org/japanese/grammar-downloads';
-  credit.target='_blank';credit.rel='noopener noreferrer';
-  card.append(credit);
- }
  if(state.kind==='kanji'||state.kind==='words'){
   const a=make('a','ns-full-library-dictionary','🔎 Dictionary');
   a.href='../dictionary/?q='+encodeURIComponent(jp);card.append(a);
@@ -147,7 +143,7 @@ function render(){
   state.source.kanji.length+' distinct Kanji · '+
   state.source.grammar.length+' grammar patterns · '+
   state.source.particles.length+' particle patterns · '+
-  state.source.hanabira.length+' Hanabira grammar points. ';
+  state.source.hanabira.length+' additional grammar entries. ';
  status.textContent=label+(items.length===state.source[state.kind].length?'':'Filtered: '+items.length+'. ')+
   'This is a shared reference library; the focused lesson content follows below.';
  pageText.textContent='Page '+(state.page+1)+' / '+maxPage+' · '+items.length+' entries';
