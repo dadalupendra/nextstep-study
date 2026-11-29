@@ -9,7 +9,7 @@ const base=new URL('./',source),home=new URL('index.html',base);
 const dictionary=new URL('dictionary/',base);
 const path=location.pathname,relative=path.startsWith(base.pathname)?path.slice(base.pathname.length):'';
 const isHome=!relative||relative==='index.html';
-const isKorean=/^korean\\/(?:index\\.html)?$/.test(relative);
+const isKorean=(relative==='korean/'||relative==='korean/index.html');
 const isDictionary=/^dictionary\/(?:index\.html)?$/.test(relative);
 const hint=relative.match(/(?:^|\/)(N[1-5])(?:\/|$)/i)?.[1]||new URLSearchParams(location.search).get('level')||'';
 const level=/^N[1-5]$/i.test(hint)?hint.toUpperCase():null;
