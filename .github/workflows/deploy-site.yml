@@ -286,6 +286,7 @@ jobs:
           node --check dictionary/dictionary.js
           node --check dictionary/recognizer.worker.js
           node --check mobile-app/unified-book.js
+          node --check mobile-app/reader-clean.js
           node --check scripts/test-notebook-dictionary.cjs
           node scripts/test-notebook-dictionary.cjs public-site
 

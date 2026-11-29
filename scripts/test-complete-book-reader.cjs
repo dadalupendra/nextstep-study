@@ -26,6 +26,21 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert((await page.locator('#nsBookLanguage option').count())>=90,'Book should expose 90+ reader language selections');
    assert.equal(await page.locator('.ns-book-actions button').count(),3);
    assert.equal(await page.locator('body.ns-japanese-book').count(),1);
+   await page.locator('#ns-reader-jump').waitFor({state:'visible',timeout:12000});
+   assert.equal(await page.locator('body.ns-reader-clean').count(),1,'Simplified reading mode must be active on every book');
+   assert.equal(await page.locator('.level-jump').isVisible(),false,'Duplicate level navigation must be hidden');
+   assert.equal(await page.locator('.topbar').isVisible(),false,'Duplicate book header must be hidden');
+   assert.equal(await page.locator('.ns-reader-options').count(),1,'All reader settings must remain available');
+   assert.equal(await page.locator('.ns-reader-more').count(),1,'Daily, exams, reading and listening must remain available');
+   await page.locator('#ns-reader-options summary').click();
+   assert(await page.locator('#furiganaToggle').isVisible(),'Furigana option must stay available in tools');
+   assert(await page.locator('#nsBookLanguage').isVisible(),'All explanation languages must stay available in tools');
+   await page.locator('#ns-reader-options summary').click();
+   await page.locator('#ns-reader-index-btn').click();
+   assert(await page.locator('.sidebar').isVisible(),'Chapter list must be accessible on demand');
+   await page.locator('#ns-reader-index-btn').click();
+   assert.equal(await page.locator('.sidebar').isVisible(),false,'Chapter list must collapse for comfortable reading');
+
    assert.equal(await page.locator('#nsBookMainTitle').count(),1,level+' must present only one Complete Book title');
    assert.equal(await page.locator('.hero a').filter({hasText:'Original reader'}).count(),0,level+' must not show a separate original reader button');
    assert.equal(await page.locator('.tabs button.tab[data-section="kanji"]').count(),1,level+' main book must keep native Kanji');

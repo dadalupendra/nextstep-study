@@ -1,0 +1,193 @@
+/* Streamlined, readable N1–N5 Complete Japanese Book.
+   Source data, chapter controls, tests, offline book data and history remain.
+   Overrides are scoped to the canonical book pages only. */
+body.ns-reader-clean{background:#f7f8fc!important;color:#243450!important}
+body.ns-reader-clean .level-jump,
+body.ns-reader-clean .topbar{display:none!important}
+body.ns-reader-clean .ns-study-toolbar{
+ display:flex;gap:7px;align-items:center;justify-content:flex-start;
+ flex-wrap:wrap;padding:9px 12px!important;margin:0!important;
+ background:#fff!important;border-bottom:1px solid #e0e5ed!important;
+ box-shadow:none!important
+}
+body.ns-reader-clean .ns-study-title{display:none!important}
+body.ns-reader-clean .ns-study-toolbar :is(a,button){
+ min-height:44px!important;border-radius:11px!important;
+ font-size:13px!important;white-space:normal
+}
+body.ns-reader-clean .app-shell{max-width:1120px;margin:0 auto!important;overflow:visible!important}
+body.ns-reader-clean .hero.ns-unified-book-cover{
+ padding:12px 18px!important;margin:12px 12px 8px!important;
+ background:#fff!important;border:1px solid #e0e4f0!important;
+ border-radius:15px!important;box-shadow:none!important
+}
+body.ns-reader-clean .hero .ns-book-level,
+body.ns-reader-clean .hero .ns-book-summary,
+body.ns-reader-clean .hero .ns-book-exam-link{display:none!important}
+body.ns-reader-clean .ns-unified-book-cover h1{
+ font:800 clamp(21px,4.8vw,29px)/1.35 system-ui,"Noto Sans JP",sans-serif!important;
+ letter-spacing:-.02em!important;color:#272a53!important;margin:0!important
+}
+body.ns-reader-clean .tabs{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(72px,1fr))!important;
+ gap:7px!important;position:static!important;overflow:visible!important;
+ margin:0 12px 10px!important;padding:0!important;background:transparent!important;
+ border:0!important;box-shadow:none!important
+}
+body.ns-reader-clean .tabs .tab,
+body.ns-reader-clean .tabs .ns-book-more-tab{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+ min-width:0!important;min-height:52px!important;gap:2px!important;padding:8px 4px!important;
+ background:#fff!important;color:#303b60!important;border:1px solid #d9dfee!important;
+ border-radius:12px!important;box-shadow:none!important;
+ font:750 13px/1.25 system-ui,"Noto Sans JP",sans-serif!important;
+ white-space:normal!important;text-align:center!important
+}
+body.ns-reader-clean .tabs .tab span{font-size:11px!important;font-weight:600}
+body.ns-reader-clean .tabs .tab.active,
+body.ns-reader-clean .tabs .ns-book-more-tab.active{
+ background:#4338ca!important;border-color:#4338ca!important;color:white!important
+}
+body.ns-reader-clean .tabs button[data-section="daily"],
+body.ns-reader-clean .tabs button[data-section="guide"],
+body.ns-reader-clean .tabs a[href*="/daily/"]{display:none!important}
+body.ns-reader-clean .ns-reader-strip{
+ background:#fff!important;border:1px solid #e1e5f1!important;border-radius:15px!important;
+ margin:0 12px 12px!important;padding:10px!important;color:#253756!important
+}
+body.ns-reader-clean .ns-reader-row{display:flex;gap:7px;align-items:end;flex-wrap:wrap}
+body.ns-reader-clean .ns-reader-chapter-label{flex:1 1 160px;min-width:130px;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#4f5d73}
+body.ns-reader-clean #ns-reader-jump{height:46px;min-height:46px;width:100%;max-width:100%;border:1px solid #aebad2;border-radius:10px;background:#fff;color:#213657;padding:8px;font:650 14px system-ui,"Noto Sans JP",sans-serif}
+body.ns-reader-clean .ns-reader-index-btn,
+body.ns-reader-clean .ns-reader-row summary{
+ min-height:46px;display:flex;align-items:center;justify-content:center;
+ font:750 13px/1.3 system-ui,sans-serif;
+ background:#f7f6ff!important;color:#37318b!important;border:1px solid #d2cee8!important;
+ border-radius:10px;padding:8px 11px;cursor:pointer
+}
+body.ns-reader-clean .ns-reader-index-btn[hidden],
+body.ns-reader-clean .ns-reader-chapter-label[hidden]{display:none!important}
+body.ns-reader-clean .ns-reader-row summary{list-style:none}
+body.ns-reader-clean .ns-reader-row summary::-webkit-details-marker{display:none}
+body.ns-reader-clean .ns-reader-row summary:focus-visible,
+body.ns-reader-clean #ns-reader-jump:focus-visible,
+body.ns-reader-clean .ns-reader-index-btn:focus-visible{
+ outline:3px solid #168b95;outline-offset:2px
+}
+body.ns-reader-clean .ns-reader-options,
+body.ns-reader-clean .ns-reader-more{position:relative}
+body.ns-reader-clean .ns-reader-options[open] .ns-reader-options-body,
+body.ns-reader-clean .ns-reader-more[open] .ns-reader-more-links{
+ position:relative;z-index:3;display:block;border:1px solid #d5d9e8;
+ background:#fff;border-radius:12px;padding:12px;margin-top:10px
+}
+body.ns-reader-clean .ns-reader-options[open],
+body.ns-reader-clean .ns-reader-more[open]{
+ flex:1 0 100%;order:3
+}
+body.ns-reader-clean .ns-reader-more-links{display:flex;flex-wrap:wrap;gap:8px}
+body.ns-reader-clean .ns-reader-more-links>a,
+body.ns-reader-clean .ns-reader-more-links>button{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+ font:700 13px system-ui,sans-serif;text-decoration:none;background:#f7f7ff!important;
+ color:#342c82!important;border:1px solid #d7d5ee;border-radius:9px;padding:10px
+}
+body.ns-reader-clean .ns-reader-more-theme{display:flex;align-items:center;gap:10px}
+body.ns-reader-clean .ns-reader-more-theme button{min-height:44px}
+body.ns-reader-clean .ns-reader-about{flex:1 1 100%;color:#42536c}
+body.ns-reader-clean .ns-reader-about summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+body.ns-reader-clean .ns-reader-about .stats{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;padding:8px;background:none!important
+}
+body.ns-reader-clean .ns-reader-about .stats>div{
+ padding:11px;border:1px solid #e6e4ef;border-radius:11px;
+ background:#fbfaff!important;color:#343651!important
+}
+body.ns-reader-clean .ns-reader-about .stats b{font-size:20px;color:#393395!important}
+body.ns-reader-clean .ns-reader-current{margin:7px 0 0!important;line-height:1.55;color:#48536c;font-size:13px}
+body.ns-reader-clean .ns-reader-current .summary{
+ background:none!important;border:0!important;color:#48536c!important;
+ margin:0!important;padding:0!important;font-size:13px!important;display:inline!important
+}
+body.ns-reader-clean .workarea{
+ display:block!important;max-width:1120px;margin:0 12px 25px!important;
+ padding:0!important;border:0!important;box-shadow:none!important
+}
+body.ns-reader-clean .sidebar{display:none!important;margin-bottom:12px!important}
+body.ns-reader-clean.ns-reader-show-index .sidebar{
+ display:block!important;width:100%!important;max-width:none!important;
+ background:#fff!important;border:1px solid #dce1ec!important;border-radius:13px!important
+}
+body.ns-reader-clean .sidebar-note{display:none!important}
+body.ns-reader-clean .lesson-nav{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px}
+body.ns-reader-clean .workarea .content{
+ width:100%!important;max-width:100%!important;margin:0!important;
+ padding:0!important;background:transparent!important;border:0!important
+}
+body.ns-reader-clean #itemsView{
+ background:#fffefa!important;color:#20344d!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 38px,#a5baca18 39px,transparent 40px)!important;
+ border:1px solid #e1e6ee!important;border-radius:15px!important;
+ border-left:3px solid #c8c6e9!important;box-shadow:none!important;
+ padding:clamp(13px,3vw,22px)!important;scroll-margin-top:14px
+}
+body.ns-reader-clean #itemsView::before{display:none!important}
+body.ns-reader-clean #itemsView .section-title h2{
+ font:800 clamp(20px,4vw,25px)/1.4 system-ui,"Noto Sans JP",sans-serif!important;
+ color:#2e316d!important
+}
+body.ns-reader-clean #itemsView .cards{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+body.ns-reader-clean #itemsView article.card{
+ padding:clamp(13px,2vw,20px)!important;
+ background:#fff!important;background-image:none!important;
+ border:1px solid #e0e5ee!important;border-left:4px solid #a09bdc!important;
+ border-radius:13px!important;box-shadow:none!important;
+ line-height:1.8!important
+}
+body.ns-reader-clean #itemsView article.card::before{display:none!important}
+body.ns-reader-clean #itemsView article.card .meaning,
+body.ns-reader-clean #itemsView article.card .ns-notebook-meaning{padding:10px 12px!important}
+body.ns-reader-clean #itemsView article.card .example,
+body.ns-reader-clean #itemsView article.card .ns-notebook-example{padding:9px 11px!important;margin:8px 0!important}
+body.ns-reader-clean #itemsView article.card :is(.ja,.en){line-height:1.8!important}
+body.ns-reader-clean #itemsView .bottom-nav button,
+body.ns-reader-clean #bottomNav button,
+body.ns-reader-clean #itemsView article.card button{min-height:44px}
+body.ns-reader-clean .controlbar,
+body.ns-reader-clean .ns-book-toolbar{
+ box-shadow:none!important;border:0!important;border-radius:0!important;
+ background:#fff!important;padding:10px 0!important;margin:0!important
+}
+body.ns-reader-clean .ns-book-toolbar .ns-book-title,
+body.ns-reader-clean .ns-book-toolbar .ns-book-subtitle{display:none!important}
+body.ns-reader-clean .ns-reader-internal-lang{display:none!important}
+body.ns-reader-clean .controlbar .controlrow{gap:8px}
+body.ns-reader-clean .controlbar :is(input,select,button){max-width:100%!important}
+body.ns-reader-clean .ns-book-actions{display:flex;flex-wrap:wrap;gap:8px}
+body.ns-reader-clean .ns-book-actions label{min-width:170px;flex:1}
+body.ns-reader-clean .ns-book-actions select{max-width:100%}
+body.ns-reader-clean .ns-book-state{font-size:12px!important}
+body.ns-reader-clean #bottomNav{
+ margin:12px 0!important;display:flex!important;flex-wrap:wrap;
+ gap:8px!important;align-items:center;justify-content:center;
+ background:#fff!important;border:1px solid #e0e4ee!important;border-radius:12px!important;
+ padding:10px!important
+}
+body.ns-reader-clean #bottomNav button{min-height:48px}
+body.ns-reader-clean .ns-book-more-panel{
+ width:calc(100% - 24px)!important;max-width:1080px!important;margin:0 auto 16px!important
+}
+@media(max-width:610px){
+ body.ns-reader-clean .ns-study-toolbar a[href*="mobile-app/learn.html"]{display:none!important}
+ body.ns-reader-clean .ns-reader-chapter-label{flex:1 1 100%}
+ body.ns-reader-clean .ns-reader-row>:not(.ns-reader-chapter-label){flex:1 1 auto}
+ body.ns-reader-clean #itemsView article.card .card-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-reader-clean #itemsView article.card .card-actions button{min-width:0!important;white-space:normal}
+ body.ns-reader-clean .hero.ns-unified-book-cover{margin-top:8px!important}
+}
+@media print{
+ body.ns-reader-clean .ns-reader-strip,body.ns-reader-clean .tabs,
+ body.ns-reader-clean .ns-study-toolbar{display:none!important}
+ body.ns-reader-clean #itemsView{box-shadow:none!important}
+}
