@@ -60,9 +60,11 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
      assert.equal(await page.locator('#nsBookMainTitle').count(),1,level+' old link must open one Complete Book');
      const framed=page.locator('#nsBookLegacyFrame');
      await framed.waitFor({state:'attached',timeout:15000});
+     await page.waitForFunction(()=>document.querySelector('#nsBookLegacyFrame')?.getAttribute('src')?.includes('insideBook=1'),null,{timeout:20000});
      assert((await framed.getAttribute('src'))?.includes('insideBook=1'),level+' original lessons must stay available inside canonical book');
      await page.goto('http://127.0.0.1:'+PORT+'/'+oldReader+'?book=grammar',{waitUntil:'domcontentloaded',timeout:35000});
      await page.waitForURL(url=>url.pathname.endsWith('/'+level+'/master.html')&&url.searchParams.get('legacyBook')==='grammar',{timeout:25000});
+     await page.waitForFunction(()=>document.querySelector('#nsBookLegacyFrame')?.getAttribute('src')?.includes('book=grammar'),null,{timeout:20000});
      assert((await page.locator('#nsBookLegacyFrame').getAttribute('src'))?.includes('book=grammar'),level+' legacy grammar deep link must be preserved');
    }
    await ctx.close();
