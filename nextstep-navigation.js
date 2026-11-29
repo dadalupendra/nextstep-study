@@ -9,7 +9,7 @@ const base=new URL('./',source),home=new URL('index.html',base);
 const dictionary=new URL('dictionary/',base);
 const path=location.pathname,relative=path.startsWith(base.pathname)?path.slice(base.pathname.length):'';
 const isHome=!relative||relative==='index.html';
-const isKorean=(relative==='korean/'||relative==='korean/index.html');
+const isKorean=(relative.startsWith('korean/'));
 const isDictionary=/^dictionary\/(?:index\.html)?$/.test(relative);
 const hint=relative.match(/(?:^|\/)(N[1-5])(?:\/|$)/i)?.[1]||new URLSearchParams(location.search).get('level')||'';
 const level=/^N[1-5]$/i.test(hint)?hint.toUpperCase():null;
@@ -73,7 +73,7 @@ function init(){
  if(level)nav.append(link('📖 '+level+' Library',new URL('mobile-app/learn.html?level='+level+'&section=overview',base)));
  nav.append(el('span','📓 NextStep Notebook','ns-study-title'));
  if(isKorean){
-  nav.append(link('🇰🇷 Korean Dictionary',new URL('korean/?tab=dictionary',base),'ns-study-dictionary'));
+  nav.append(link('🇰🇷 Korean Dictionary',new URL('korean/index.html?tab=dictionary',base),'ns-study-dictionary'));
  }else if(!isDictionary){
   const a=link('🔎 Dictionary · 手書き',dictionary,'ns-study-dictionary');
   a.setAttribute('aria-label','Search Japanese dictionary, type or draw unknown kanji');

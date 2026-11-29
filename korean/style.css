@@ -9,3 +9,4 @@
 @media(max-width:700px){.topbar,.shell{padding:12px}.hero{padding:19px;gap:10px}.hero-mark{font-size:55px;min-width:95px;padding:12px}.hero-mark small{font-size:13px}.metrics{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.navigation{margin:0 -3px}.navigation button{padding:9px 11px}.view{padding:16px}.head-right{width:100%;justify-content:space-between}.ko{font-size:25px}}
 @media(max-width:420px){.hero-mark{display:none}.hero h1{font-size:29px}.glyph-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.korean-upgrades{display:flex;flex-wrap:wrap;gap:11px;align-items:center;margin:0 0 18px;border:1px solid #d2c6e8;border-radius:18px;padding:13px;background:#f3f0ff}.korean-upgrades a{text-decoration:none;display:inline-flex;align-items:center;min-height:48px}.korean-upgrades .helper{width:100%;margin:0}

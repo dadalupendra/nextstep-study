@@ -53,6 +53,7 @@ on:
       - 'exam-plus/**'
       - 'korean/**'
       - 'scripts/test-korean-book.cjs'
+      - 'scripts/test-korean-exams.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
       - 'N1/**'
@@ -97,6 +98,7 @@ on:
       - 'mobile-app/**'
       - 'korean/**'
       - 'scripts/test-korean-book.cjs'
+      - 'scripts/test-korean-exams.cjs'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
   # GitHub cron uses UTC: 12:00 UTC Sunday = 21:00 JST Sunday.
@@ -149,6 +151,10 @@ jobs:
           node --check korean/data.js
           node --check korean/app.js
           node scripts/test-korean-book.cjs .
+          node --check korean/exam/engine.js
+          node --check korean/exam/app.js
+          node --check korean/tutor/app.js
+          node scripts/test-korean-exams.cjs .
           test -s exam-plus/questions.json
           node --check exam-plus/app.js
           node --check exams/fulltest-ui.js
@@ -217,6 +223,7 @@ jobs:
             cp -R "$level" public-site/
           done
           node scripts/test-korean-book.cjs public-site
+          node scripts/test-korean-exams.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
@@ -378,3 +385,15 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Confirm newly published Korean pages are reachable (catch 404)
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study/korean"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/korean-index.html
+          grep -q 'Korean Complete Book' /tmp/korean-index.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/exam/engine.js?revision=${{ github.sha }}" -o /tmp/korean-exam.js
+          grep -q 'NextStepKoreanExam' /tmp/korean-exam.js
+          echo 'PASS: Korean Book and full exam engine are reachable on GitHub Pages.'

@@ -69,7 +69,7 @@ const addDays = (days:number) => {const d=new Date();d.setDate(d.getDate()+days)
 const minText = (mins:number) => Math.floor(mins/60)+'h '+(mins%60)+'m';
 const newId = () => String(Date.now())+'-'+Math.random().toString(36).slice(2,8);
 const studyUrl='https://dadalupendra.github.io/nextstep-study/mobile-app/learn.html?level=';
-const koreanUrl='https://dadalupendra.github.io/nextstep-study/korean/';
+const koreanUrl='https://dadalupendra.github.io/nextstep-study/korean/index.html';
 const quizQuestions = [
   {q:'「大切」の読み方は？',o:['たいせつ','だいせつ','おおせつ','だいきり'],a:0,
    why:'大切（たいせつ） means important. / 大切 को अर्थ महत्त्वपूर्ण हो।'},
