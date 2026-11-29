@@ -273,3 +273,11 @@ body.ns-reader-clean .ns-course-grammar-paper .ns-course-notes{white-space:pre-l
 body.ns-reader-clean .ns-course-grammar-more-examples{margin-top:12px}
 body.ns-reader-clean .ns-course-grammar-more-examples summary{font-weight:700;cursor:pointer;min-height:44px;padding:10px 12px}
 @media(max-width:600px){body.ns-reader-clean .ns-course-grammar-controls{grid-template-columns:1fr}body.ns-reader-clean .ns-course-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Prevent the fixed Back/Home/Dictionary bar from covering book buttons
+   when mobile browsers scroll to them or when Playwright taps a top subject. */
+body.ns-reader-clean .tabs :is(button,a,summary),
+body.ns-reader-clean #nsBankPanel,
+body.ns-reader-clean .ns-course-grammar-controls :is(input,select){
+ scroll-margin-top:120px!important
+}
