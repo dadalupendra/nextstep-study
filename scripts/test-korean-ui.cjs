@@ -51,8 +51,7 @@ function action(name,args={}){
 for(const name of ["overview","units","hangul","vocab","grammar","dialogue","reading",
   "listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook"]){
   const view=tab(name);
-  assert(view.includes("한국")||view.includes("단어")||view.includes("문법")||name==="dictionary"||
-    name==="mywords"||name==="writing"||name==="cards"||name==="speaking","Korean chapter heading missing "+name);
+  assert(/[가-힣]/.test(view),"Korean chapter content missing "+name);
 }
 assert(tab("units").includes("제1과"),"Korean textbook lesson 1 must be visible");
 assert(tab("units").includes("교과서"),"Textbook chapter list missing");
