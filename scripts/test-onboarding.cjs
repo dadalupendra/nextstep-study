@@ -47,7 +47,13 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#daily-reminder-root').count(),0,'Long Daily reminder dashboard must not appear on Home');
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('nextstep-onboarding')));
    assert.equal(saved.level,'N3');assert.equal(saved.lang,'ne');assert(saved.goals.includes('reading'));
-   assert.equal(await page.locator('.levels .level').count(),5,'Existing JLPT cards retained');
+   assert.equal(await page.locator('.levels .level').count(),0,'JLPT level cards must not appear on main Home');
+   assert.equal(await page.locator('#sakuraWelcome').innerText(),'JLPT N3','The learner’s chosen level must appear as their Home target');
+   assert.equal(await page.locator('#sakuraDailyValue').innerText(),'60 min','Target must use actual onboarding choice, not fake progress');
+   assert.equal(await page.locator('#sakuraProgressPercent').innerText(),'0%','Unsaved focus time must not be fabricated');
+   assert.equal(await page.locator('#sakuraExam').getAttribute('href'),'./exams/?level=N3','Mock exam must follow the chosen target');
+   assert.equal(await page.locator('#sakuraBooks').count(),1,'Home must open the JLPT level chooser in Books');
+   assert.equal(await page.locator('footer a[href*="credits"]').count(),0,'Sources & Credits footer link must be hidden on Home');
    await page.goto('http://127.0.0.1:'+PORT+'/account/',{waitUntil:'domcontentloaded'});
    assert((await page.locator('#status').innerText()).includes('Guest Mode'),'Guest should never appear as verified login');
    await page.goto('http://127.0.0.1:'+PORT+'/admin-users/',{waitUntil:'domcontentloaded'});
