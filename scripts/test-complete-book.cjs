@@ -78,7 +78,7 @@ let browser;
   const card=getComputedStyle(el),heading=getComputedStyle(el.querySelector('h3')||el);
   return {background:card.backgroundColor,foreground:heading.color};
  });
- const channels=value=>(value.match(/[\\d.]+/g)||[]).slice(0,3).map(Number);
+ const channels=value=>(value.match(/[0-9.]+/g)||[]).slice(0,3).map(Number);
  const luminance=color=>{
   const c=channels(color).map(v=>v/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4));
   return c.length===3?0.2126*c[0]+0.7152*c[1]+0.0722*c[2]:NaN;
