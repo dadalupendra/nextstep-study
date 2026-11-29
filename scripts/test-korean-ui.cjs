@@ -125,4 +125,10 @@ assert.equal(data.NextStepKoreanExam.build("EPS",55,2,"ne").questions.length,40)
 assert.equal(data.NextStepKoreanExam.build("TOPIK-I",55,2,"ne").questions.length,70);
 assert.equal(data.NextStepKoreanExam.build("TOPIK-II",55,4,"ne").questions.length,104);
 assert(![...store.keys()].some(k=>/^nextstep-(N[1-5]|jlpt)/i.test(k)),"Korean tests must not modify JLPT storage");
+const mobile=read("mobile-app/index.html");
+assert.equal(mobile.split('href="../korean/index.html"').length-1,2,
+  "Mobile Home and Study must each link directly to the Korean Complete Book");
+assert(read("index.html").includes('href="./korean/index.html"'),
+  "Public homepage must link directly to the Korean Complete Book");
+
 console.log("PASS Korean Book UI: 18 sections, 15 lessons, Korean questions, quizzes/results, notes, bookmarks, text-size/romanization, daily challenge, full exams and review.");
