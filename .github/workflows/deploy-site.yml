@@ -28,6 +28,7 @@ on:
       - 'scripts/test-kanji-3d.cjs'
       - 'scripts/test-library-kanji-3d.cjs'
       - 'scripts/test-library-vocabulary-3d.cjs'
+      - 'scripts/test-library-grammar-redesign.cjs'
       - 'scripts/test-complete-book-reader.cjs'
       - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
@@ -302,6 +303,11 @@ jobs:
 
       - name: Check first-run welcome, personalization and account security without fake logins
         run: node scripts/test-onboarding.cjs public-site
+
+      - name: Verify modern Grammar Studio and 600 sourced extra words in every JLPT Library
+        run: |
+          node --check scripts/test-library-grammar-redesign.cjs
+          node scripts/test-library-grammar-redesign.cjs public-site
 
       - name: Test 3D vocabulary POS categories and related words in all five Library levels
         run: node scripts/test-library-vocabulary-3d.cjs public-site
