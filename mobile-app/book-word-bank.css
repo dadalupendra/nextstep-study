@@ -163,3 +163,97 @@ body.ns-reader-clean :is(.ns-course-index-item,.ns-course-turn):focus-visible{ou
 
 /* Six lesson subjects: Vocabulary, Kanji, Grammar, Particles, Reading, Quiz. */
 @media(max-width:420px){body.ns-reader-clean .ns-course-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* One notebook-style Grammar Book for both the old Grammar tab and Lessons. */
+body.ns-reader-clean .ns-course-grammar-switch{
+ display:flex;flex-wrap:wrap;gap:9px;margin:12px 0
+}
+body.ns-reader-clean .ns-course-grammar-scope{
+ min-height:44px;border-radius:12px;border:1px solid #b8c2df;
+ padding:9px 14px;background:#f4f5fc;color:#30365e;font-weight:750;cursor:pointer
+}
+body.ns-reader-clean .ns-course-grammar-scope.active{
+ background:#4338ca!important;color:#fff!important;border-color:#4338ca
+}
+body.ns-reader-clean .ns-course-grammar-search-label{
+ display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:13px;
+ color:#344667;margin:12px 0
+}
+body.ns-reader-clean .ns-course-grammar-search{
+ box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;
+ border:1px solid #b9c5dd;background:#fff;color:#253653;font:inherit
+}
+body.ns-reader-clean .ns-course-grammar-count{
+ margin:12px 0;color:#4e6181;font-weight:650;font-size:13px
+}
+body.ns-reader-clean .ns-course-grammar-grid{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:14px 0
+}
+body.ns-reader-clean .ns-course-grammar-paper{
+ border:1px solid #d7dff0;border-left:6px solid #604bd1;border-radius:19px;
+ padding:clamp(16px,3vw,24px);background:#fff;box-shadow:0 5px 14px #30235b0c;
+ color:#293953;overflow-wrap:anywhere
+}
+body.ns-reader-clean .ns-course-grammar-paper h4{
+ color:#302688;font:800 clamp(23px,4vw,31px)/1.4 "Noto Sans JP",system-ui,sans-serif;
+ margin:0 0 17px
+}
+body.ns-reader-clean .ns-course-grammar-meaning-box{
+ padding:14px 17px;margin:0 0 12px;background:#f0f1ff;
+ border-left:5px solid #6350d6;border-radius:13px
+}
+body.ns-reader-clean .ns-course-grammar-meaning-box strong{
+ display:block;margin:0 0 7px;color:#2d3f58
+}
+body.ns-reader-clean .ns-course-grammar-meaning-box .ns-course-meaning{
+ margin:0;padding:0;background:transparent;border:0;color:#263851;font-size:16px
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-formation{
+ padding:14px 17px;border-left:5px solid #bf9a42;background:#fff9ed;
+ border-radius:13px;margin:0 0 16px
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-formation strong{
+ display:block;margin:0 0 8px;color:#36597f
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-formation p{
+ margin:0;font-size:16px;color:#263c59
+}
+body.ns-reader-clean .ns-course-grammar-examples-title{
+ font-size:16px;color:#315d90;font-weight:800;margin:18px 0 12px
+}
+body.ns-reader-clean .ns-course-grammar-sample{
+ padding:13px 16px;border:1px solid #dce3f3;border-left:5px solid #98abd9;
+ background:#f7faff;border-radius:14px;margin:10px 0
+}
+body.ns-reader-clean .ns-course-grammar-sample-num{
+ display:inline-block;background:#eaf1ff;border-radius:8px;padding:5px 8px;
+ color:#2d578c;font-size:12px;font-weight:850
+}
+body.ns-reader-clean .ns-course-grammar-sample .ns-bank-example{
+ font:550 clamp(18px,3vw,22px)/1.8 "Noto Sans JP",sans-serif;margin:7px 0 4px
+}
+body.ns-reader-clean .ns-course-grammar-sample .ns-bank-example-en{
+ color:#465b7a;margin:4px 0 9px
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-grammar-usage{
+ border-radius:11px;background:#f6f4ff;padding:8px 13px;margin:11px 0
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-grammar-usage summary{
+ color:#4338a5;cursor:pointer;font-weight:750
+}
+body.ns-reader-clean .ns-course-grammar-pages{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:14px 0
+}
+body.ns-reader-clean .ns-course-grammar-pages[hidden]{display:none!important}
+body.ns-reader-clean .ns-course-grammar-page{
+ min-height:44px;padding:9px 15px;border:1px solid #b5c4e4;border-radius:11px;
+ background:#f5f6fc;color:#302b80;font-weight:750;cursor:pointer
+}
+body.ns-reader-clean .ns-course-grammar-page:disabled{
+ opacity:.48;cursor:default
+}
+@media(max-width:560px){
+ body.ns-reader-clean .ns-course-grammar-paper{padding:15px}
+ body.ns-reader-clean .ns-course-grammar-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-reader-clean .ns-course-grammar-scope{padding:9px 6px;font-size:12px}
+}
