@@ -14,7 +14,7 @@
  const categories = Object.keys(DATA.categories);
  const categoryNames={"Greetings & Courtesy":"인사 · अभिवादन","People & Family":"가족 · परिवार","Numbers & Time":"숫자/시간 · संख्या/समय","Food & Drinks":"음식 · खाना","Transport & Directions":"교통 · यातायात","Places & Home":"장소/집 · ठाउँ/घर","Daily Verbs":"동사 · क्रिया","Adjectives & Feelings":"형용사 · विशेषण","Shopping & Money":"쇼핑 · किनमेल","Work & EPS":"직장/EPS · काम","Health & Safety":"건강/안전 · सुरक्षा","Education & Language":"학교/언어 · शिक्षा","Technology & Communication":"기술/통신 · प्रविधि","Intermediate & Advanced":"중급/고급 · मध्यम/उच्च","My Words":"나의 단어 · मेरा शब्द","All":"전체 · सबै"};
  const labelCategory=name=>categoryNames[name]||name;
- const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook"]);
+ const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook","units"]);
  function esc(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
  }); }
@@ -28,8 +28,9 @@
        mywords:Array.isArray(x.mywords)?x.mywords.filter(validWord):[],
        lastTab:tabs.has(x.lastTab)?x.lastTab:"overview",
        bookmarks:Array.isArray(x.bookmarks)?x.bookmarks.filter(v=>typeof v==="string"&&v.length<=130):[],
-       notes:x.notes&&typeof x.notes==="object"&&!Array.isArray(x.notes)?x.notes:{}};
-   } catch (_) { return {learned:[],quizzes:[],reading:[],writings:{},mywords:[],lastTab:"overview",bookmarks:[],notes:{}}; }
+       notes:x.notes&&typeof x.notes==="object"&&!Array.isArray(x.notes)?x.notes:{},
+       unitsDone:Array.isArray(x.unitsDone)?x.unitsDone.filter(v=>Number.isInteger(v)&&v>=0&&v<15):[]};
+   } catch (_) { return {learned:[],quizzes:[],reading:[],writings:{},mywords:[],lastTab:"overview",bookmarks:[],notes:{},unitsDone:[]}; }
  }
  function validWord(w) { return w && typeof w.ko==="string" && typeof w.en==="string" && typeof w.ne==="string" && w.ko.length<=80 && w.en.length<=180 && w.ne.length<=180; }
  let store = load();
@@ -39,7 +40,7 @@
  const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:"All",
    level:6,query:"",visible:40,lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
    card:0,cardBack:false,quiz:null,quizFinished:false,speakMessage:"",
-   writingLevel:1,showExample:false,notesChapter:"overview"};
+   writingLevel:1,showExample:false,notesChapter:"overview",unit:0,unitPage:"vocab"};
  const allWords = () => words.concat(store.mywords.map(function(w){return {ko:w.ko,en:w.en,ne:w.ne,level:1,category:"My Words"};}));
  const meaning = w => w[meaningLang] || w.ne || w.en;
  const preferencesKey="nextstep-korean-reading-options-v1";
@@ -94,9 +95,71 @@
      ["➕ My Words","Add and back up as many personal words as your device can store.","mywords"]
    ];
    return heading("한국어 완전 학습서 · Korean पढाइको किताब","अक्षर, शब्द, व्याकरण, संवाद, पढाइ, सुनाइ, लेखाइ र परीक्षाका अभ्यास एकै ठाउँमा।")+
-   "<div class='notice'>पढ्ने क्रम: 한글 (अक्षर) → 단어 (शब्द) → 문법 (व्याकरण) → 회화 (संवाद) → 읽기/듣기 → 시험 (परीक्षा)।</div>"+
+   "<div class='notice'>पढ्ने क्रम: 한글 (अक्षर) → 단어 (शब्द) → 문법 (व्याकरण) → 회화 (संवाद) → 읽기/듣기 → 시험 (परीक्षा)।</div>"+   "<div class='textbook-feature'><strong>📚 한국어 교과서 · पाठ्यपुस्तक</strong><p>"+categories.length+" विषयगत पाठ, Korean शब्द, आवाज, व्याकरण र पाठसँग जोडिएका अभ्यास।</p><button class='btn' data-action='go' data-tab='units' type='button'>제1과 시작 · पहिलो पाठ पढ्नुहोस् →</button></div>"+
    "<div class='grid'>"+cards.map(c=>"<article class='card course-card'><h3>"+esc(c[0])+"</h3><p>"+esc(c[1])+"</p><button class='btn' data-action='go' data-tab='"+c[2]+"' type='button'>단원 열기 · अध्याय खोल्नुहोस् →</button></article>").join("")+"</div>";
  }
+
+ const unitGrammarIndex={
+   0:[0,8],1:[1,21],2:[7,12,16],3:[3],4:[4,19],5:[5],
+   6:[6,9,10],7:[2,15],8:[3,13],9:[13,18],10:[14,23],11:[11,17,22],
+   12:[6],13:[20,24,25],14:[20,24,25]
+ };
+ const unitDialogueIndexes={0:[0],3:[1],4:[2],8:[3],9:[4,5],11:[6]};
+ const unitReadingIndexes={2:[0],8:[1],11:[2,4],9:[3],4:[5],13:[6,7],14:[6,7]};
+ function units(){
+   const chapter=categories[ui.unit]||categories[0],currentIndex=ui.unit;
+   const unitWords=words.filter(w=>w.category===chapter);
+   const relatedGrammar=(unitGrammarIndex[currentIndex]||[]).map(i=>DATA.grammar[i]).filter(Boolean);
+   const relatedDialogs=(unitDialogueIndexes[currentIndex]||[]).map(i=>DATA.dialogues[i]).filter(Boolean);
+   const relatedReadings=(unitReadingIndexes[currentIndex]||[]).map(i=>DATA.readings[i]).filter(Boolean);
+   const section=(title,text)=>"<div class='unit-page-card'><h3>"+title+"</h3>"+text+"</div>";
+   let pageContent="";
+   if(ui.unitPage==="vocab"){
+     pageContent=section("📘 단어 · शब्द "+unitWords.length+"개",
+      "<p class='muted'>Korean शब्द थिचेर उच्चारण सुन्नुहोस्। अर्थ लुकाउने/देखाउने विकल्प माथि छ।</p>"+
+      wordCards(unitWords));
+   }else if(ui.unitPage==="grammar"){
+     pageContent=section("📝 문법 · व्याकरण "+relatedGrammar.length+"개",
+       relatedGrammar.length?relatedGrammar.map(g=>"<article class='unit-grammar'><h4 lang='ko'>"+esc(g.form)+"</h4>"+
+         "<p>"+esc(g[meaningLang])+"</p><p class='ko' lang='ko'>"+esc(g.ko)+"</p>"+roman(g.ko)+
+         (pref.showMeaning?"<p>"+esc(meaningLang==="ne"?g.exampleNe:g.translation)+"</p>":"")+
+         "<div class='actions'>"+sayButton(g.ko,"🔊 예문 듣기 · उदाहरण सुन्नुहोस्")+bookmarkButton("grammar",g.form)+"</div></article>").join(""):
+         "<p class='notice'>यस अध्यायमा छुट्टै व्याकरण उदाहरण छैन। मुख्य 문법 अध्यायमा अन्य सबै नियम हेर्नुहोस्।</p>");
+   }else if(ui.unitPage==="dialogue"){
+     pageContent=section("🗣️ 회화 · संवाद "+relatedDialogs.length+"개",
+       relatedDialogs.length?relatedDialogs.map(d=>"<article class='unit-grammar'><h4 lang='ko'>"+esc(d.titleKo||d.title)+"</h4>"+
+         sayButton(d.lines.map(line=>line[0]).join(" "),"▶ 전체 대화 듣기 · पूरा संवाद सुन्नुहोस्")+
+         d.lines.map(l=>"<p class='ko' lang='ko'>"+esc(l[0])+"</p>"+roman(l[0])+
+           (pref.showMeaning?"<p>"+esc(meaningLang==="ne"?l[2]:l[1])+"</p>":"")).join("")+"</article>").join(""):
+       "<p class='notice'>यस विषयको छुट्टै संवाद छैन। 회화 अध्यायमा सबै संवाद उपलब्ध छन्।</p>");
+   }else if(ui.unitPage==="reading"){
+     pageContent=section("📖 읽기 · पढाइ "+relatedReadings.length+"개",
+       relatedReadings.length?relatedReadings.map(p=>"<article class='unit-grammar'><h4 lang='ko'>"+esc(p.titleKo||p.title)+"</h4>"+
+       "<p class='reading-text' lang='ko'>"+esc(p.ko)+"</p>"+roman(p.ko)+
+       "<div class='actions'>"+sayButton(p.ko,"▶ 읽기 듣기 · सुन्नुहोस्")+"</div>"+
+       (pref.showMeaning?"<p>"+esc(meaningLang==="ne"?p.ne:p.en)+"</p>":"")+
+       "<h4 lang='ko'>"+esc(p.q)+"</h4>"+p.options.map((o,i)=>"<p lang='ko' class='unit-option'>"+(i+1)+". "+esc(o)+"</p>").join("")+
+       "<details><summary>정답 보기 · उत्तर हेर्नुहोस्</summary><p lang='ko'>"+esc(p.options[p.answer])+"</p></details></article>").join(""):
+       "<p class='notice'>यस अध्यायसँग सम्बन्धित पढाइ छैन। 읽기 अध्यायमा अन्य Korean पाठहरू उपलब्ध छन्।</p>");
+   }
+   const menu=categories.map((name,i)=>"<button type='button' data-action='unit-open' data-unit='"+i+"' class='unit-chapter-link' aria-current='"+(i===currentIndex?"page":"false")+"'>"+
+      "<span class='unit-chapter-number'>"+String(i+1).padStart(2,"0")+"</span><span>"+esc(labelCategory(name))+"</span>"+
+      (store.unitsDone.includes(i)?"<span aria-label='Completed'>✓</span>":"")+"</button>").join("");
+   return heading("📚 한국어 교과서 · Korean पाठ्यपुस्तक","प्रकाशित मौलिक सामग्रीबाट बनाइएका "+categories.length+" विषयगत अध्याय। प्रत्येक अध्यायमा शब्द, सम्बन्धित व्याकरण/संवाद/पढाइ र अभ्यास उपलब्ध छन्। सबै अध्यायमा हरेक प्रकारको सामग्री अझै छैन।")+
+   "<div class='unit-layout'><aside class='unit-sidebar' aria-label='Korean book chapter list'><h3>목차 · अध्याय सूची</h3>"+menu+"</aside>"+
+   "<div class='unit-content'><p class='unit-counter'>제"+(currentIndex+1)+"과 · Lesson "+(currentIndex+1)+" / "+categories.length+
+   " "+(store.unitsDone.includes(currentIndex)?" · ✓ अभ्यास पूरा":"")+"</p>"+
+   "<h2>"+esc(labelCategory(chapter))+"</h2>"+
+   "<nav class='unit-page-nav' aria-label='Chapter pages'>"+
+     [["vocab","📘 단어"],["grammar","📝 문법"],["dialogue","🗣️ 회화"],["reading","📖 읽기"]]
+     .map(([id,label])=>"<button type='button' data-action='unit-page' data-page='"+id+"' aria-current='"+(ui.unitPage===id?"page":"false")+"'>"+label+"</button>").join("")+"</nav>"+
+   pageContent+"<div class='actions unit-footer'>"+
+     "<button type='button' class='btn secondary' data-action='unit-previous' "+(ui.unit===0?"disabled":"")+">← 이전 과 · अघिल्लो</button>"+
+     "<button type='button' class='btn' data-action='start-quiz' data-mode='unit' data-level='"+Math.max(1,Math.min(6,Math.ceil((currentIndex+1)/3)))+"'>✏️ 연습 문제 · "+Math.min(10,unitWords.length)+" प्रश्न</button>"+
+     "<button type='button' class='btn secondary' data-action='unit-next' "+(ui.unit===categories.length-1?"disabled":"")+">다음 과 · अर्को →</button>"+
+     "</div></div></div>";
+ }
+
  function hangul() {
    function tiles(items) {return "<div class='glyph-grid'>"+items.map(g=>"<button class='glyph' type='button' data-action='say' data-text='"+esc(encodeURIComponent(g[0]))+"'><b lang='ko'>"+esc(g[0])+"</b><small>"+esc(g[1])+" · "+esc(g[2])+"</small></button>").join("")+"</div>";}
    return heading("한글 · Korean अक्षर","अक्षर थिचेर Korean आवाज सुन्नुहोस्। रोमन उच्चारण अनुमानित हो; 받침 र जोडिएर बोल्दा फरक हुन सक्छ।")+
@@ -215,14 +278,14 @@
  function dailyRng(value){let x=2166136261>>>0;for(const ch of String(value)){x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;}return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
  function startQuiz(mode,level) {
    const daily=mode==="daily",count=daily?20:10;
-   const base=mode==="eps"?words.filter(w=>["Work & EPS","Health & Safety","Daily Verbs","Transport & Directions","Shopping & Money"].includes(w.category))
+   const base=mode==="unit"?words.filter(w=>w.category===categories[ui.unit]):mode==="eps"?words.filter(w=>["Work & EPS","Health & Safety","Daily Verbs","Transport & Directions","Shopping & Money"].includes(w.category))
      :words.filter(w=>w.level<=level && (daily||level<3||w.level>=Math.max(2,level-2)));
    const rng=daily?dailyRng(today()+":korean:"+level):Math.random;
-   const sample=base.length>=count?base:words.filter(w=>w.level<=level);
+   const sample=mode==="unit"?words.filter(w=>w.category===categories[ui.unit]):base.length>=count?base:words.filter(w=>w.level<=level);
    const pick=shuffle(sample.length>=count?sample:words,rng).slice(0,count);
    const pool=allWords();
    const questions=pick.map(function(w,idx){
-     const audio=idx%4===3,reverse=true; // Korean answer choices, with optional Nepali or English meaning cues
+     const audio=idx%4===3,reverse=true; // Korean answer choices throughout; Nepali meaning is an optional study clue
      const answer=reverse?w.ko:meaning(w);
      const other=shuffle(pool.filter(x=>x.ko!==w.ko && (reverse?x.ko!==answer:meaning(x)!==answer)),rng);
      const values=[answer];
@@ -231,7 +294,7 @@
      const choices=shuffle(values,rng);
      return {ko:w.ko,en:w.en,ne:w.ne,audio,reverse,choices,correct:choices.indexOf(answer),picked:null};
    });
-   ui.quiz={mode,level,questions,current:0,score:0,startedAt:Date.now(),deadline:Date.now()+(daily?15:10)*60*1000};
+   ui.quiz={mode,level,unit:mode==="unit"?ui.unit:null,questions,current:0,score:0,startedAt:Date.now(),deadline:Date.now()+(daily?15:10)*60*1000};
    ui.quizFinished=false;render();
  }
  function daily(){
@@ -276,7 +339,9 @@
    if(!ui.quiz||ui.quizFinished)return;
    stopTimer();ui.quizFinished=true;
    store.quizzes.push({date:today(),mode:ui.quiz.mode,level:ui.quiz.level,score:ui.quiz.score,total:ui.quiz.questions.length});
-   store.quizzes=store.quizzes.slice(-200);save();render();
+   store.quizzes=store.quizzes.slice(-200);
+   if(ui.quiz.mode==="unit"&&Number.isInteger(ui.quiz.unit)&&!store.unitsDone.includes(ui.quiz.unit))store.unitsDone.push(ui.quiz.unit);
+   save();render();
  }
  function quiz() {
    const q=ui.quiz;if(!q)return overview();
@@ -340,9 +405,9 @@
      [String(store.learned.length),"암기 완료 · सिकेको"],
      [String(store.quizzes.length),"시험 완료 · पूरा अभ्यास"]
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
-   if(ui.quiz && !ui.quizFinished) {view.innerHTML=quiz();ensureTimer();return;}
+   if(ui.quiz) {view.innerHTML=quiz();if(!ui.quizFinished)ensureTimer();else stopTimer();applyPrefs();return;}
    stopTimer();
-   const sections={overview,hangul,vocab,grammar,dialogue:()=>conversations(false),reading,listening:()=>conversations(true),
+   const sections={overview,units,hangul,vocab,grammar,dialogue:()=>conversations(false),reading,listening:()=>conversations(true),
      speaking,writing,dictionary,cards,topik,eps,mywords,progress,daily,notebook};
    view.innerHTML=(sections[ui.tab]||overview)();
    if(ui.tab==="vocab")fillWords();
@@ -399,6 +464,10 @@
    const b=event.target.closest("[data-action]");if(!b)return;
    const action=b.dataset.action,index=Number(b.dataset.index);
    if(action==="go"){setTab(b.dataset.tab);return;}
+   if(action==="unit-open"){ui.unit=Math.max(0,Math.min(categories.length-1,Number(b.dataset.unit)||0));ui.unitPage="vocab";setTab("units");return;}
+   if(action==="unit-page"){if(["vocab","grammar","dialogue","reading"].includes(b.dataset.page)){ui.unitPage=b.dataset.page;render();}return;}
+   if(action==="unit-next"){ui.unit=Math.min(categories.length-1,ui.unit+1);ui.unitPage="vocab";render();return;}
+   if(action==="unit-previous"){ui.unit=Math.max(0,ui.unit-1);ui.unitPage="vocab";render();return;}
    if(action==="bookmark"){const id=decodeURIComponent(b.dataset.text),i=store.bookmarks.indexOf(id);if(i<0)store.bookmarks.push(id);else store.bookmarks.splice(i,1);save();render();return;}
    if(action==="save-note"){const x=document.getElementById("chapterNote");if(!x)return;store.notes[ui.notesChapter]=x.value.slice(0,10000);save();announce("नोट सुरक्षित भयो।");return;}
    if(action==="load-more"){ui.visible+=40;if(ui.tab==="dictionary")fillDictionary();else fillWords();return;}
