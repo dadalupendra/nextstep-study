@@ -52,9 +52,19 @@ const PORT=8797,server=spawn('python3',['-m','http.server',String(PORT),'--bind'
    assert.equal(await page.locator('dialog[open]').count(),1,'Tapping a kanji directly opens related vocabulary');
    await page.locator('.compound-entry').first().waitFor({timeout:14000});
    assert.equal(await page.locator('#offlineAI').count(),1,'Offline tutor should be available in card details');
+   // Daily now loads real verified source packs ahead of the old mocked
+   // vocab.json route, so the chosen Kanji/example changes. Validate the
+   // actual selected entry instead of requiring a hard-coded demo sentence.
+   const selected=await page.locator('#aiTopic').innerText();
+   const chosenWord=selected.replace(/^📖\s*/u,'').split(' · ')[0].trim();
+   assert(chosenWord.length>0,level+' selected Kanji must be shown in tutor heading');
    await page.locator('#aiQuick button').first().click();
-   await page.waitForFunction(()=>document.querySelector('#aiAnswer')?.textContent?.includes('毎日')||document.querySelector('#aiAnswer')?.textContent?.includes('Example'),null,{timeout:9000});
-   assert.equal(await page.locator('#aiAnswer').innerText().then(x=>x.length>20),true,'Offline tutor returns useful source-backed answer');
+   await page.waitForFunction(word=>{
+     const answer=document.querySelector('#aiAnswer')?.textContent||'';
+     return answer.length>20&&answer.includes(word);
+   },chosenWord,{timeout:14000});
+   assert((await page.locator('#aiAnswer').innerText()).includes(chosenWord),
+     level+' offline tutor must answer about the selected, real-source Kanji');
 
    assert.equal(await page.locator('.compound-entry').count()>=1,true,'Related compounds must come from source data');
    assert.equal(await page.locator('.compound-example p:lang(ja)').count()>=1,true,'Full Japanese source examples are shown');
