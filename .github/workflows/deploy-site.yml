@@ -470,6 +470,7 @@ jobs:
           curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
             "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-exams.html
           grep -q 'word-tap-complete3' /tmp/ns-live-jlpt-exams.html
+          grep -q 'select-and-lookup-v1' /tmp/ns-live-jlpt-exams.html
           curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
             "$SITE/word-tap.js?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-wordtap.js
           grep -q 'Course vocabulary unavailable' /tmp/ns-live-jlpt-wordtap.js
