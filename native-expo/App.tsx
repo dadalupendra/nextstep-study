@@ -69,6 +69,7 @@ const addDays = (days:number) => {const d=new Date();d.setDate(d.getDate()+days)
 const minText = (mins:number) => Math.floor(mins/60)+'h '+(mins%60)+'m';
 const newId = () => String(Date.now())+'-'+Math.random().toString(36).slice(2,8);
 const studyUrl='https://dadalupendra.github.io/nextstep-study/mobile-app/learn.html?level=';
+const koreanUrl='https://dadalupendra.github.io/nextstep-study/korean/';
 const quizQuestions = [
   {q:'「大切」の読み方は？',o:['たいせつ','だいせつ','おおせつ','だいきり'],a:0,
    why:'大切（たいせつ） means important. / 大切 को अर्थ महत्त्वपूर्ण हो।'},
@@ -456,6 +457,14 @@ export default function App() {
           </View><ChevronRight size={23} color={PALETTE.ink}/>
         </Pressable>
       })}
+      <Pressable onPress={()=>{setSubject('Korean · TOPIK / EPS-TOPIK');openLevel('KOREAN')}}
+        accessibilityRole="button" accessibilityLabel="Open Korean Complete Book for TOPIK and EPS-TOPIK"
+        style={{backgroundColor:'#DDF5E8',borderRadius:22,padding:16,flexDirection:'row',alignItems:'center',marginBottom:16,minHeight:88}}>
+        <BookOpen size={25} color={PALETTE.ink}/><View style={{flex:1,marginHorizontal:13}}>
+          <Text style={font(18,'bold',PALETTE.ink)}>🇰🇷 Korean Complete Book</Text>
+          <Text style={font(11,'regular',PALETTE.ink)}>Hangul · Grammar · Listening · TOPIK 1–6 · EPS-TOPIK</Text>
+        </View><ChevronRight size={23} color={PALETTE.ink}/>
+      </Pressable>
       {section('Study tools')}
       <View style={{flexDirection:'row',gap:9,marginBottom:10}}>
         {tile('Timer',Timer,PALETTE.sky,()=>startTool('timer'))}
@@ -643,14 +652,14 @@ export default function App() {
   return <View style={{flex:1,backgroundColor:theme.bg,paddingTop:Platform.OS==='android'?(NativeStatusBar.currentHeight||24):52}}>
     <StatusBar style={data.dark?'light':'dark'}/>
     {webLevel&&tab==='Study'?<View style={{flex:1,paddingBottom:83}}>
-      <Pressable onPress={()=>setWebLevel(null)} accessibilityRole="button" accessibilityLabel="Return to JLPT levels" style={{minHeight:52,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:18,backgroundColor:theme.card}}>
-        <ArrowLeft size={20} color={theme.ink}/><Text style={font(14,'semi')}>JLPT {webLevel} · All subjects</Text>
+      <Pressable onPress={()=>setWebLevel(null)} accessibilityRole="button" accessibilityLabel="Return to language books" style={{minHeight:52,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:18,backgroundColor:theme.card}}>
+        <ArrowLeft size={20} color={theme.ink}/><Text style={font(14,'semi')}>{webLevel==='KOREAN'?'🇰🇷 Korean Complete Book':'JLPT '+webLevel+' · All subjects'}</Text>
       </Pressable>
-      <WebView source={{uri:studyUrl+webLevel}} originWhitelist={['https://*']} startInLoadingState
+      <WebView source={{uri:webLevel==='KOREAN'?koreanUrl:studyUrl+webLevel}} originWhitelist={['https://*']} startInLoadingState
         renderLoading={()=> <ActivityIndicator style={{flex:1}} color={PALETTE.indigo}/>}
         onShouldStartLoadWithRequest={(req)=>{if(req.url.startsWith('https://dadalupendra.github.io/nextstep-study/'))return true;
           if(req.url==='about:blank')return true;openUrl(req.url);return false}}
-        onError={()=>notify('Could not open JLPT library. Check internet.')} />
+        onError={()=>notify('Could not open study book. Check internet.')} />
     </View>:<ScrollView key={tab+'-'+tool} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:17,paddingTop:13,paddingBottom:110,maxWidth:760,width:'100%',alignSelf:'center'}}>
       {tab==='Home'?HomeView():tab==='Study'?StudyView():tab==='Planner'?PlannerView():tab==='Stats'?StatsView():ProfileView()}
     </ScrollView>}

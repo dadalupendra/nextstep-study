@@ -11,7 +11,7 @@ const pages=['index.html','N1/index.html','N2/index.html','N2/master.html','N2/q
  'daily/index.html','kanji-3d/index.html','exams/index.html','exam-plus/index.html',
  'feedback/index.html','feedback/admin/index.html','account/index.html',
  'admin-users/index.html','privacy/index.html','study-hub/index.html',
- 'install/index.html','native-privacy/index.html','dictionary/index.html'];
+ 'install/index.html','native-privacy/index.html','dictionary/index.html','korean/index.html'];
 for(const name of pages){
  const text=fs.readFileSync(path.join(root,name),'utf8');
  const base='../'.repeat(name.split('/').length-1);

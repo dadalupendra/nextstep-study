@@ -51,6 +51,8 @@ on:
       - 'scripts/build-app-icons.py'
       - 'exams/**'
       - 'exam-plus/**'
+      - 'korean/**'
+      - 'scripts/test-korean-book.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
       - 'N1/**'
@@ -93,6 +95,8 @@ on:
       - 'N4/**'
       - 'N5/**'
       - 'mobile-app/**'
+      - 'korean/**'
+      - 'scripts/test-korean-book.cjs'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
   # GitHub cron uses UTC: 12:00 UTC Sunday = 21:00 JST Sunday.
@@ -141,6 +145,10 @@ jobs:
           test -s N4/data/vocab.json
           test -s exam-plus/index.html
           test -s exam-plus/books.json
+          test -s korean/index.html
+          node --check korean/data.js
+          node --check korean/app.js
+          node scripts/test-korean-book.cjs .
           test -s exam-plus/questions.json
           node --check exam-plus/app.js
           node --check exams/fulltest-ui.js
@@ -201,12 +209,14 @@ jobs:
           mkdir -p public-site/feedback/admin
           cp feedback/index.html feedback/feedback.css feedback/feedback.js feedback/feedback-upgrade.js feedback/feedback-buttons.js public-site/feedback/
           cp feedback/admin/index.html feedback/admin/admin.js public-site/feedback/admin/
-          cp -R exams exam-plus public-site/
+          cp -R exams exam-plus korean public-site/
+          test -s public-site/korean/index.html
           test -s public-site/exam-plus/app.js
           cp .nojekyll public-site/
           for level in N1 N2 N3 N4 N5; do
             cp -R "$level" public-site/
           done
+          node scripts/test-korean-book.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
