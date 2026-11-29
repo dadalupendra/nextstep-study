@@ -67,7 +67,10 @@ const grammarShortcut=button('📙 Open the Grammar Book',()=>{
  if(tab){tab.click();panel.querySelector('.ns-course-focus')?.scrollIntoView({block:'start',behavior:'smooth'});}
 },'ns-full-library-open-grammar');
 host.append(heading,intro,languageControl,status,grammarShortcut,tabs,searchLabel,list,pager,note);
-(document.getElementById('nsCourseIndex')||panel.querySelector('.ns-bank-controls')||panel).insertAdjacentElement('afterend',host);
+// Reference material belongs AFTER the focused lesson, not before it.
+const endOfLesson=panel.querySelector('.ns-course-lesson-turn')||panel.querySelector('.ns-course-done');
+if(endOfLesson)endOfLesson.insertAdjacentElement('afterend',host);
+else panel.append(host);
 const state={kind:'words',page:0,loaded:false,loading:null,warning:'',source:{words:[],kanji:[]}};
 const titles={words:'📘 Vocabulary',kanji:'📗 Kanji'};
 const pageSize={words:24,kanji:32};
