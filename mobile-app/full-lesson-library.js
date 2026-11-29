@@ -32,7 +32,7 @@ host.id='nsFullLessonLibrary';
 host.setAttribute('aria-label','Vocabulary and Kanji reference; Grammar is in one lesson section');
 const heading=make('h3',null,'📚 Vocabulary & Kanji Reference');
 const intro=make('p','ns-full-library-intro',
- 'Full word and Kanji lists. Grammar and Particles are in the single Grammar Book below, not duplicated here.');
+ 'Full Kanji and Vocabulary lists. All grammar patterns and foundational particles are combined in the single top-level Grammar tab, with no duplicate lesson cards.');
 const languageControl=make('label','ns-full-library-language','🌐 Explanation language · ');
 const languageSelect=make('select','ns-full-library-language-select');
 languageSelect.id='nsFullLibraryLanguage';
