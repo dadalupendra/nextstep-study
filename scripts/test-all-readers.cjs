@@ -44,14 +44,19 @@ return page.evaluate(sel=>{
       await page.waitForFunction(()=>!!document.querySelector('.nextstep-n3-root')?.shadowRoot?.querySelector('#app'),{timeout:45000});
       await page.waitForFunction(()=>!!document.querySelector('.nextstep-n3-root')?.shadowRoot?.querySelector('.paper'),{timeout:45000});
     }else if(level==='N1'){
-      await page.locator('.cards .card').first().waitFor();
+      // N1 now opens its Complete Book first. Test original Kanji cards only
+      // after selecting the Kanji subject, not while its old view is hidden.
+      await page.locator('#nsBankTab').waitFor({state:'visible',timeout:30000});
+      await page.locator('.tabs button.tab[data-section="kanji"]').click();
+      await page.locator('#nsBankPanel').waitFor({state:'hidden',timeout:30000});
+      await page.locator('#studyView .cards .card').first().waitFor({state:'visible',timeout:30000});
     }else if(level==='N2'){
       await page.locator('#viewer .kanji-big').waitFor();
     }else{
       await page.locator('#main .card').first().waitFor();
       await page.waitForTimeout(280);
     }
-    const selector=level==='N3'?'shadow':level==='N1'?'.card':level==='N2'?'#viewer':'#main';
+    const selector=level==='N3'?'shadow':level==='N1'?'#studyView .cards .card':level==='N2'?'#viewer':'#main';
     const v=await pageState(page,selector);
     assert(v.hasContent&&v.contentLength>75,'Missing book content '+level+' '+width+': '+JSON.stringify(v));
     assert(v.scroll<=width+2,'Document overflows on '+level+'/'+width+': '+JSON.stringify(v));
