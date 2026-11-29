@@ -143,7 +143,7 @@ root.addEventListener("click",e=>{
    if(confirm("Submit the exam now? Writing will remain ungraded, and multiple-choice answers will be checked."))finish(false);
    return;
  }
- if(action==="leave"){save();alert("Session saved. Use this same page and browser to continue.");location.href="../";return;}
+ if(action==="leave"){save();alert("Session saved. Use this same page and browser to continue.");location.href="../index.html";return;}
 });
 function render(){
  if(!current){root.innerHTML=listCards();return;}
