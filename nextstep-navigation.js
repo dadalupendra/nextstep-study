@@ -51,23 +51,40 @@ function addSafeUpdateCheck(){
  const button=el('button','↻ Update Design','ns-update-action');
  button.type='button';button.title='Check the published notebook assets and reload without clearing saved progress';
  button.addEventListener('click',async()=>{
-  button.disabled=true;button.textContent='Checking…';
+  button.disabled=true;button.textContent='Checking Sakura design…';
   try{
-   if(!navigator.onLine)throw Error('Offline — connect to internet first.');
-   const asset=new URL('nextstep-notebook.css',base);
-   asset.searchParams.set('update_check',String(Date.now()));
-   const response=await fetch(asset,{cache:'no-store'});
-   if(!response.ok)throw Error('The latest notebook CSS is not published (HTTP '+response.status+').');
-   const stylesheet=await response.text();
-   if(!stylesheet.includes('--note-paper'))throw Error('GitHub Pages returned an older stylesheet.');
-   const registration=await navigator.serviceWorker?.getRegistration?.(base.href);
-   if(registration)await registration.update();
-   const next=new URL(location.href);next.searchParams.set('refresh',String(Date.now()));
-   location.assign(next.href);
+   if(!navigator.onLine)throw Error('Internet connection is required.');
+   const homeURL=new URL('index.html',base);
+   homeURL.searchParams.set('sakura_check',String(Date.now()));
+   const response=await fetch(homeURL,{cache:'no-store',redirect:'follow'});
+   if(!response.ok)throw Error('Published homepage unavailable (HTTP '+response.status+').');
+   const html=await response.text();
+   if(!html.includes('class="sakura-overview"')||!html.includes('ns-sakura-home')){
+    throw Error('GitHub Pages is still serving the old homepage. Wait for the latest successful deployment.');
+   }
+   const cssURL=new URL('nextstep-design.css',base);
+   cssURL.searchParams.set('sakura_check',String(Date.now()));
+   const style=await fetch(cssURL,{cache:'no-store'});
+   if(!style.ok||!(await style.text()).includes('Sakura Sensei 2026')){
+    throw Error('The latest Sakura stylesheet is not yet published.');
+   }
+   // Keep learning progress, notes and preferences (localStorage / IndexedDB).
+   // Only old PWA shell caches are discarded; no personal data is deleted.
+   if('serviceWorker' in navigator){
+    const reg=await navigator.serviceWorker.getRegistration(base.href);
+    if(reg)await reg.update();
+   }
+   if('caches' in window){
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(k=>k.startsWith('nextstep-shell-')).map(k=>caches.delete(k)));
+   }
+   const next=new URL('index.html',base);
+   next.searchParams.set('sakura',String(Date.now()));
+   location.replace(next.href);
   }catch(error){
-   button.disabled=false;button.textContent='↻ Retry Update';
-   const notice=el('span',String(error.message||'Unable to check published site.'),'ns-update-status');
-   notice.setAttribute('role','status');notice.style.cssText='font-size:12px;max-width:240px;color:#8b3349';
+   button.disabled=false;button.textContent='↻ Retry Sakura Design';
+   const notice=el('span',String(error.message||'Unable to update published site.'),'ns-update-status');
+   notice.setAttribute('role','status');notice.style.cssText='font-size:12px;max-width:260px;color:#8b3349';
    header.querySelector('.ns-update-status')?.remove();header.append(notice);
   }
  });
