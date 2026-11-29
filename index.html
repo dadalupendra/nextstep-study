@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFF8EE">
+<meta name="theme-color" content="#FFF9F5">
 <meta name="description" content="NextStep Study Japanese JLPT N5–N1 and Korean Study Book: choose your level, then study its original books, and open today's 3D Kanji and vocabulary challenge.">
 <script>
 (function(){try{
@@ -38,17 +38,33 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261129" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
 </head>
-<body>
+<body class="ns-sakura-home">
 <header>
 <a class="brand" href="./" aria-label="NextStep Study Home">📚 NextStep <span>Study</span></a>
 <div class="header-actions"><label for="lang" class="language">🌐 Language
 <select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label><a class="feedback-link ns-dict-home-header" href="./dictionary/" aria-label="Japanese Dictionary — search or draw Kanji">✍️ Dictionary</a><a class="feedback-link ns-daily-home-icon" id="homeDailyChallenge" href="./daily/?level=N2" aria-label="Daily Challenge — open your selected JLPT level">🧊 <span>Daily Challenge</span></a><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
 </header>
 <main>
+<section class="sakura-overview" aria-labelledby="sakuraWelcome">
+  <div class="sakura-copy">
+    <span class="sakura-eyebrow">🌸 さくら先生 · NEXTSTEP STUDY</span>
+    <h1 id="sakuraWelcome">こんにちは！ 今日も一歩ずつ。</h1>
+    <p id="sakuraIntro">漢字・語彙・文法・読解・聴解・試験を、あなたのペースで。</p>
+    <nav class="sakura-actions" aria-label="Start studying">
+      <a id="sakuraResume" href="./N2/master.html">📖 学習を続ける</a>
+      <a id="sakuraChallenge" href="./daily/?level=N2">🎯 今日のチャレンジ</a>
+    </nav>
+  </div>
+  <div class="sakura-goal" id="sakuraGoal" role="progressbar" aria-label="Today focus minutes" aria-valuemin="0" aria-valuemax="180" aria-valuenow="0">
+    <b id="sakuraGoalValue">0 / 180</b>
+    <span id="sakuraGoalLabel">今日の学習（分）</span>
+  </div>
+</section>
 <section id="learnerHome" class="learner-box" hidden aria-label="Personal study plan"><h2 id="learnerWelcome">👋 Your study plan</h2><p id="learnerSummary"></p><nav class="learner-shortcuts" id="learnerShortcuts" aria-label="Start your selected study"></nav></section>
 <section aria-labelledby="levelHeading">
 <h1 id="levelHeading">🎓 JLPTレベルを選ぶ</h1>
 <p class="lead" id="levelIntro">自分のレベルを選択してください。漢字・語彙・文法・読解・聴解・模擬試験をレベル別にまとめています。</p>
+<p class="sakura-start" id="sakuraPathIntro">🌿 あなたのレベルを選んで学習を始めよう</p>
 <div class="levels" id="levels"></div>
 </section>
 <section class="korean-feature" aria-labelledby="koreanHeading"><div class="korean-logo" aria-hidden="true">🇰🇷<small>한국어</small></div><div class="korean-content"><h2 id="koreanHeading">🇰🇷 Korean Complete Book · 한국어 공부</h2><p id="koreanIntro">Learn Hangul, Vocabulary, Grammar, Reading, Listening, Speaking, Writing, TOPIK Levels 1–6 and EPS-TOPIK with Nepali and English meanings.</p><a id="koreanOpen" class="korean-open" href="./korean/index.html">Open Korean Book →</a></div></section>
@@ -64,6 +80,13 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </section>
 
 </main>
+<nav class="sakura-bottom" aria-label="Mobile main navigation">
+  <a aria-current="page" href="./"><span aria-hidden="true">⌂</span>Home</a>
+  <a href="./mobile-app/learn.html"><span aria-hidden="true">📖</span>Books</a>
+  <a href="./daily/"><span aria-hidden="true">🌸</span>Daily</a>
+  <a href="./exams/"><span aria-hidden="true">📝</span>Exam</a>
+  <a href="./account/"><span aria-hidden="true">👤</span>Profile</a>
+</nav>
 <footer style="max-width:1110px;margin:0 auto;padding:12px 20px 26px;text-align:center;font:600 12px/1.6 system-ui,sans-serif;color:#57516f"><a href="./credits/" style="text-decoration:underline;color:#383481;display:inline-flex;align-items:center;min-height:44px">Sources &amp; Credits</a></footer>
 <script>
 (()=>{'use strict';
@@ -97,6 +120,30 @@ function renderLearner(){
   const link=document.createElement('a');link.href=paths[goal];link.textContent=labels[goal];nav.append(link)
  }
 }
+function renderSakura(selected){
+ const text={
+  ja:['こんにちは！ 今日も一歩ずつ。','漢字・語彙・文法・読解・聴解・試験を、あなたのペースで。','📖 学習を続ける','🎯 今日のチャレンジ','🌿 あなたのレベルを選んで学習を始めよう','今日の学習（分）'],
+  ne:['नमस्ते! आज पनि सँगै पढौँ 🌸','Kanji, Vocabulary, Grammar, Reading, Listening र Exam — सबै स्पष्ट, एउटै ठाउँमा।','📖 पढाइ जारी राख्नुहोस्','🎯 आजको Challenge','🌿 आफ्नो JLPT स्तर छानेर पढ्न सुरु गर्नुहोस्','आज पढेको (मिनेट)'],
+  en:['Welcome back! Keep learning 🌸','Kanji, vocabulary, grammar, reading, listening and exams, all clearly organized.','📖 Continue learning','🎯 Today’s challenge','🌿 Choose a JLPT level to start your journey','Focus today (min)'],
+  hi:['नमस्ते! आज भी पढ़ते हैं 🌸','Kanji, शब्दावली, Grammar, Reading, Listening और Exam एक ही जगह।','📖 पढ़ाई जारी रखें','🎯 आज की चुनौती','🌿 अपना JLPT स्तर चुनकर शुरू करें','आज की पढ़ाई (मिनट)']
+ }[language];
+ ['sakuraWelcome','sakuraIntro','sakuraPathIntro','sakuraGoalLabel'].forEach((id,i)=>$(id).textContent=text[[0,1,4,5][i]]);
+ $('sakuraResume').textContent=text[2];
+ $('sakuraResume').href=selected==='N1'?'./N1/':'./'+selected+'/master.html';
+ $('sakuraChallenge').textContent=text[3];
+ $('sakuraChallenge').href='./daily/?level='+selected;
+ let mins=0;
+ try{
+  const data=JSON.parse(localStorage.getItem('nextstep-mobile-v1')||'{}');
+  const today=new Date().toLocaleDateString('en-CA');
+  mins=Array.isArray(data.sessions)?data.sessions.filter(s=>s.date===today).reduce((sum,s)=>sum+Math.max(0,Number(s.min)||0),0):0;
+ }catch{}
+ mins=Math.max(0,Math.round(mins));
+ const goal=$('sakuraGoal');
+ goal.style.setProperty('--sakura-pct',Math.min(100,mins/180*100)+'%');
+ goal.setAttribute('aria-valuenow',String(Math.min(180,mins)));
+ $('sakuraGoalValue').textContent=mins+' / 180';
+}
 function render(){
  const c=strings[language];document.documentElement.lang=language;$('lang').value=language;
  $('levelHeading').textContent=c[0];$('levelIntro').textContent=c[1];
@@ -108,6 +155,7 @@ function render(){
   if(levels.includes(value))selected=value;
  }catch{}
  $('homeDailyChallenge').href='./daily/?level='+encodeURIComponent(selected);
+ renderSakura(selected);
  const extra={
  ja:['📚 NAT・JFT・BJT の学習ブック','ホームから各試験の教材と練習問題を直接開けます。','本を開く →','独自の入門教材です。600ページの専門教材は未完成です。翻訳にはインターネットが必要です。'],
  ne:['📚 NAT · JFT · BJT अध्ययन किताब','यी तीनवटै परीक्षाका किताब र अभ्यास प्रश्न Homepage बाटै खोल्नुहोस्।','किताब खोल्नुहोस् →','मौलिक सुरुवाती पाठहरू उपलब्ध छन्। 600 पृष्ठका विशेषज्ञ किताबहरू अझै पूरा भएका छैनन्। अनुवादका लागि इन्टरनेट चाहिन्छ।'],
@@ -125,7 +173,7 @@ function render(){
   const title=document.createElement('b');title.textContent=level;
   const subtitle=document.createElement('small');subtitle.textContent='JLPT '+level;
   const action=document.createElement('strong');action.textContent=c[2];
-  a.append(title,subtitle,action);a.addEventListener('click',()=>{try{localStorage.setItem('nextstep-selected-level',level)}catch{}});$('levels').append(a);
+  a.append(title,subtitle,action);if(level===selected)a.setAttribute('aria-current','step');a.addEventListener('click',()=>{try{localStorage.setItem('nextstep-selected-level',level)}catch{}});$('levels').append(a);
  }
 }
 $('lang').addEventListener('change',e=>{language=e.target.value;try{localStorage.setItem('nextstep-home-lang',language)}catch{}render()});
