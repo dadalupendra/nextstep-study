@@ -32,44 +32,52 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-tab').count(),2,
      level+' must have only Vocabulary and Kanji reference tabs');
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-tab').filter({hasText:'Grammar'}).count(),0);
-    const stats=await page.locator('#nsFullLessonLibrary .ns-full-library-status').innerText();
+    // The reference vocabulary and kanji still exist but stay hidden while
+    // the learner uses the top-level Grammar Book.
+    const stats=await page.locator('#nsFullLessonLibrary .ns-full-library-status').textContent();
     const counts=stats.match(/(\d+) words · (\d+) distinct Kanji/);
-    assert(counts,level+' missing source-backed reference counts: '+stats);
-    assert(Number(counts[1])>=1001&&Number(counts[2])>=501,level+' reference materials incomplete');
+    assert(counts,level+' missing original source-backed reference counts: '+stats);
+    assert(Number(counts[1])>=1001&&Number(counts[2])>=501,
+      level+' reference materials incomplete');
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-card').count(),24);
-    assert(await page.locator('.ns-course-grammar-paper').count()>=3,level+' needs grammar in each lesson');
+    assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).count(),0,
+      level+' must not duplicate Grammar inside the numbered Lessons');
+    assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Particles'}).count(),0,
+      level+' particle references belong to the single Grammar Book');
+    assert.equal(await page.locator('.ns-course-grammar-scope').count(),0,
+      level+' no second This lesson / All Grammar navigation');
+    assert(await page.locator('.ns-course-grammar-paper').count()>=3,level+' all grammar must remain');
     const first=page.locator('.ns-course-grammar-paper').first();
-    assert.equal(await first.locator('.ns-course-formation').count(),1,
-     level+' must show Formation once, never twice');
+    assert.equal(await first.locator('.ns-course-formation').count(),1);
     assert.equal(await first.locator('.ns-course-meaning').count(),1);
     assert(await page.locator('.ns-course-meaning [data-book-meaning]').count()>=3,
-     level+' explanations must support chosen language');
+      level+' grammar explanations must support chosen language');
     assert(await page.locator('.ns-course-grammar-sample').count()>=1,
-     level+' Japanese example sentences must be retained');
-    assert.equal(await page.locator('#nsFullLibraryLanguage option').count()>=80,true,
-     level+' needs language choices');
-    await page.locator('#nsFullLibraryLanguage').selectOption('en');
-    assert.equal(await page.locator('#nsCourseLang').inputValue(),'en');
-    await page.locator('#nsFullLibraryLanguage').selectOption('ne');
-    assert.equal(await page.locator('#nsCourseLang').inputValue(),'ne');
-    await page.locator('.ns-course-grammar-scope').filter({hasText:'All '+level}).click();
+      level+' original Japanese examples must be kept');
+    await page.locator('.ns-course-studytools summary').click();
+    const lang=page.locator('#nsCourseLang');
+    assert.equal(await lang.locator('option').count()>=80,true,
+      level+' needs all languages in the canonical Grammar Book');
+    await lang.selectOption('en');
+    assert.equal(await page.locator('#nsFullLibraryLanguage').inputValue(),'en');
+    await lang.selectOption('ne');
+    assert.equal(await page.locator('#nsFullLibraryLanguage').inputValue(),'ne');
+    const filter=page.locator('#nsGrammarLessonFilter');
+    assert.equal(await filter.inputValue(),'all');
     assert.equal(await page.locator('.ns-course-grammar-paper').count(),12,
-     level+' must paginate one full level Grammar catalog');
+      level+' must paginate the full merged Grammar reference');
     assert((await page.locator('.ns-course-grammar-count').innerText()).includes('unique grammar patterns'));
     await page.locator('.ns-course-grammar-pages button').last().click();
     assert((await page.locator('.ns-course-grammar-page-index').innerText()).includes('Page 2'));
-    await page.locator('.ns-course-grammar-scope').filter({hasText:'This lesson'}).click();
-    await page.locator('.ns-course-mode').filter({hasText:'Particles'}).click();
+    await filter.selectOption(String(tier*25+2));
     assert(await page.locator('.ns-course-grammar-paper').count()>=1,
-     level+' must keep particles within the same Book');
-    await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).click();
-    await page.locator('#nsBankChapter').selectOption('1');
-    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(tier*25+2)));
-    await page.locator('.tabs button.tab[data-section="grammar"]').click();
-    assert(await page.locator('#nsBankPanel').isVisible(),
-     level+' original Grammar tab must open the same one Book');
-    assert(await page.locator('.workarea').isHidden(),
-     level+' old Grammar layout must not appear beside the Book');
+      level+' filtering must keep associated patterns in the same Book');
+    await filter.selectOption('all');
+    assert.equal(await page.locator('.ns-course-grammar-paper').count(),12);
+    assert(await page.locator('.tabs button.tab[data-section="grammar"].active').isVisible(),
+      level+' top Grammar tab should remain the single selected entry');
+    assert(await page.locator('#nsBankPanel').isVisible());
+    assert(await page.locator('.workarea').isHidden());
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-note a[href="../credits/"]').count(),1);
     assert.equal(errors.length,0,level+' JS exceptions: '+errors.slice(0,4).join('; '));
     console.log('PASS '+level+': one Grammar Book, one Formation, full source catalog, and synchronized language choice');
