@@ -32,8 +32,8 @@
  let meaningLang = localStorage.getItem("nextstep-korean-meaning") === "en" ? "en":"ne";
  language.value = meaningLang;
  const urlTab = new URLSearchParams(location.search).get("tab");
- const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:categories[0],
-   level:1,query:"",lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
+ const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:"All",
+   level:6,query:"",lesson:0,reading:0,readingAnswer:{},revealMeaning:false,
    card:0,cardBack:false,quiz:null,quizFinished:false,speakMessage:"",
    writingLevel:1,showExample:false};
  const allWords = () => words.concat(store.mywords.map(function(w){return {ko:w.ko,en:w.en,ne:w.ne,level:1,category:"My Words"};}));
