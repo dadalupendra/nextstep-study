@@ -21,7 +21,7 @@ for(const [level,count] of Object.entries(expected)){
  const converted=adapt(raw,level);
  assert.equal(converted.length,count,'Hanabira adapter lost '+level+' records');
  assert.equal(new Set(converted.map(row=>row.id)).size,count,'Duplicate source IDs');
- assert(converted.every((row,i)=>row.pattern===raw[i].title&&
+ assert(converted.every((row,i)=>row.pattern===raw[i].title.trim()&&
    row.meaning===raw[i].short_explanation&&
    row.notes===String(raw[i].long_explanation||'').trim()&&
    row.source==='Hanabira'&&row.level===level&&
