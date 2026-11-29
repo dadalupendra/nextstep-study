@@ -22,9 +22,11 @@ const gloss=(text,klass=null)=>{
  if(String(text||'').trim())el.setAttribute('data-book-meaning','');
  return el;
 };
+// Grammar (including particles) lives in exactly ONE top-level Grammar Book.
+// Do not repeat it as a second set of chapter cards.
 const sectionTypes=[
- ['words','📘 Vocabulary'],['kanji','📗 Kanji'],['grammar','📙 Grammar'],
- ['particles','🔹 Particles'],['reading','📖 Picture Story + Listen'],['quiz','📝 Quiz']
+ ['words','📘 Vocabulary'],['kanji','📗 Kanji'],
+ ['reading','📖 Picture Story + Listen'],['quiz','📝 Quiz']
 ];
 const button=(label,onClick,klass)=>{const b=$('button',klass||null,label);b.type='button';b.addEventListener('click',onClick);return b;};
 const tab=button('📚 Lessons '+start+'–'+finish,()=>activate(),'ns-bank-tab');
@@ -95,7 +97,7 @@ doneLine.append(completion,complete);
 const notice=$('p','ns-course-notice','Learning materials use attributed open/community datasets. This is independent JLPT practice, not an official examination resource. Audio uses device speech synthesis. ');
 notice.append(link('Sources & Credits','../credits/'));
 panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarScope:'lesson',grammarPage:0,grammarQuery:'',query:'',quiz:null};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -123,8 +125,10 @@ function makeVocabularyLessons(pack){
 }
 function lessonAt(){return state.lessons[state.lesson];}
 function setAddress(){
- const u=new URL(location.href);u.searchParams.set('section','course');u.searchParams.set('lesson',String(lessonNum(state.lesson)));
- if(['grammar','particles','reading'].includes(state.mode))u.searchParams.set('subject',state.mode);
+ const u=new URL(location.href);
+ u.searchParams.set('section',state.mode==='grammar'?'grammar':'course');
+ u.searchParams.set('lesson',String(lessonNum(state.lesson)));
+ if(state.mode==='reading')u.searchParams.set('subject','reading');
  else u.searchParams.delete('subject');
  history.replaceState(history.state,'',u.href);
 }
@@ -397,7 +401,8 @@ function showQuiz(){
 }
 function setMode(mode){
  state.mode=mode;state.page=0;state.grammarPage=0;
- setAddress();render();
+ if(mode==='grammar')state.grammarFilter='all';
+ setAddress();activate();
 }
 function shift(amount){
  if(state.mode!=='words')return;
@@ -452,7 +457,9 @@ function render(){
  chapter.value=String(state.lesson);
  lessonTitle.textContent='Lesson '+lessonNum(state.lesson)+' · '+(lesson.grammar[0]?.pattern||level+' Core Japanese')+' · '+level;
  const core=lesson.words.filter(w=>!w.review).length;
- status.textContent='Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' Grammar · '+lesson.particles.length+' Particle';
+ status.textContent=state.mode==='grammar'
+  ?level+' Grammar Book · '+state.allGrammar.length+' unique patterns, all chapters and foundational particles in one place'
+  :'Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' grammar patterns available in the single Grammar Book';
  modeBar.replaceChildren(...sectionTypes.map(([mode,label])=>{
   const b=button(label,()=>setMode(mode),'ns-course-mode'+(mode===state.mode?' active':''));
   b.setAttribute('aria-pressed',String(mode===state.mode));return b;
@@ -469,7 +476,7 @@ function render(){
  }
  if(state.mode==='words')renderWords();
  else if(state.mode==='kanji')showKanji();
- else if(state.mode==='grammar'||state.mode==='particles')showGrammar();
+ else if(state.mode==='grammar')showGrammar();
  else if(state.mode==='reading')showReading();
  else showQuiz();
  const cross=$('div','ns-course-cross');
