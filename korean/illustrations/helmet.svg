@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">safety helmet (안전모) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M30 83q-5-44 35-49 36 3 34 49z" fill="#ffd26a" stroke="#ab7b36" stroke-width="5"/><rect x="25" y="82" width="80" height="12" rx="5" fill="#e9a83f" stroke="#ab7b36" stroke-width="3"/><path d="M64 36v44" stroke="#ffe8a2" stroke-width="10"/><path d="M41 61h45" stroke="#cf923d" stroke-width="3" opacity=".7"/>
+ </svg>
