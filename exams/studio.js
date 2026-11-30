@@ -200,7 +200,8 @@ function setup(){
  if(!$('studio-start'))return;
  window.NextStepExamStudio={
   open(level,paper){return start(level,paper);},
-  getState(){return state?{level:state.level,paper:state.paper,question:state.index+1,answered:count(),submitted:state.submitted}:null;}
+  getState(){return state?{level:state.level,paper:state.paper,question:state.index+1,answered:count(),submitted:state.submitted}:null;},
+  getWorksheetData(){return state?{level:state.level,paper:state.paper,questions:state.questions.map(q=>({...q,options:[...q.options]}))}:null;}
  };
  const query=new URLSearchParams(location.search);
  const level=(query.get('level')||'N5').toUpperCase();
