@@ -7,6 +7,18 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
         && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
     }
+    function isOwner() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'owner';
+    }
+    function validDelegate() {
+      return request.resource.data.keys().hasOnly(
+        ['uid','role','enabled','createdAt','updatedAt','grantedBy'])
+        && request.resource.data.role in ['editor','viewer']
+        && request.resource.data.enabled is bool;
+    }
     function allowedFields() {
       return ['uid','displayName','email','provider','createdAt','updatedAt','lastSignInAt','lastActiveAt'];
     }
@@ -32,11 +44,35 @@ service cloud.firestore {
         && request.resource.data.lastActiveAt == request.time;
       allow delete: if signedIn() && request.auth.uid == uid;
     }
-    // Create the admin document manually from the trusted Firebase console.
-    // No client, including a signed-in user, can promote themselves.
+    // Bootstrap the ONE owner manually in Firebase Console after verified login:
+    // admins/<OWNER_FIREBASE_UID> = { uid: '<UID>', role: 'owner', enabled: true }.
+    // Never identify the owner by an editable email, user profile or client flag.
+    // Only the authenticated owner may add/revoke delegated admins; the owner
+    // cannot create another owner, transfer ownership or revoke themselves.
     match /admins/{uid} {
-      allow get: if signedIn() && request.auth.uid == uid;
-      allow list, create, update, delete: if false;
+      allow get: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create: if isOwner()
+        && uid != request.auth.uid
+        && exists(/databases/$(database)/documents/profiles/$(uid))
+        && validDelegate()
+        && request.resource.data.uid == uid
+        && request.resource.data.grantedBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        && uid != request.auth.uid
+        && resource.data.role in ['editor','viewer']
+        && validDelegate()
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.uid == uid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.grantedBy == resource.data.grantedBy
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+             ['role','enabled','updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+      // Keep role records for access review; revoke by setting enabled=false.
+      allow delete: if false;
     }
     match /{document=**} {
       allow read, write: if false;
