@@ -36,6 +36,16 @@ assert(home.includes('href="./korean/index.html"'),'Korean book link missing');
 assert(home.includes('id="ns-language-toggle"') && home.includes('id="ns-language-panel"'),'Circular language menu is missing');
 assert(home.includes('id="nsSidebarMin"') && home.includes('id="nsSidebarStreak"'),'Factual progress values missing');
 assert(design.includes('ns-header-circle') && design.includes('ns-language-panel'),'Circular header styles missing');
+const globalCssPos=home.lastIndexOf('nextstep-design.css');
+const homeCssPos=home.lastIndexOf('nextstep-home-refresh.css');
+assert(homeCssPos>globalCssPos,'Homepage-specific CSS must load AFTER global theme in published HTML');
+const koreanHtml=read('korean/index.html');
+assert(koreanHtml.includes('book-polish.css'),'Korean textbook polish CSS not loaded');
+assert(koreanHtml.lastIndexOf('book-polish.css')>koreanHtml.lastIndexOf('nextstep-design.css'),
+ 'Korean book CSS must load AFTER global theme in published HTML');
+assert(!read('nextstep-navigation.js').includes('Update Design'),
+ 'Broken old Update Design shortcut is still injected into header');
+
 for(const level of ['N5','N4','N3','N2','N1'])assert(home.includes('data-level="'+level+'"'),'Homepage level missing: '+level);
 assert(home.includes('id="nsTodayLink"'),'Daily challenge entry missing');
 for(let paper=1;paper<=20;paper++)assert(exams.includes('<option value="'+paper+'">Paper '+String(paper).padStart(2,'0')+'</option>'),'Missing legacy paper '+paper);
