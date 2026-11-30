@@ -286,3 +286,35 @@ body.ns-sakura-home .ns-language-panel-title{display:block;margin-bottom:10px;fo
 body.ns-sakura-home .ns-language-search-label{display:block;margin:0 0 5px;font-size:12px;font-weight:650;color:#455b79}
 body.ns-sakura-home #ns-language-search{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #b8c9e1;border-radius:10px;background:#fff;color:#1c2d45;font-size:15px;padding:9px 12px;margin:0 0 10px}
 body.ns-sakura-home #ns-language-results{display:block;margin:8px 0 0;font-size:12px;color:#215c74;font-weight:800}
+
+/* Direct-language globe dropdown: show EN NP JP HI immediately, 165 behind More. */
+body.ns-sakura-home .ns-language-panel[hidden],
+body.ns-sakura-home #ns-language-all[hidden]{display:none!important}
+body.ns-sakura-home .ns-language-panel{
+ width:max-content!important;min-width:228px!important;max-width:min(90vw,315px)!important;
+ padding:12px!important;border:1px solid #d6e2f2!important;border-radius:16px!important;
+ box-shadow:0 14px 30px #14346025!important;background:#fff!important;
+}
+body.ns-sakura-home .ns-language-quick{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:6px;width:100%}
+body.ns-sakura-home .ns-language-quick button{
+ display:flex;align-items:center;justify-content:center;min-height:46px!important;min-width:0;
+ border:1px solid #d4dff0!important;border-radius:11px!important;
+ color:#1a3766!important;background:#f5f8ff!important;font:800 14px/1 system-ui,sans-serif!important;
+ cursor:pointer;padding:6px!important;
+}
+body.ns-sakura-home .ns-language-quick button:hover{background:#e3efff!important;border-color:#5a8dcf!important}
+body.ns-sakura-home .ns-more-languages{
+ display:block;width:100%;min-height:39px!important;margin:10px 0 0;padding:8px!important;
+ border:0!important;border-radius:9px!important;background:transparent!important;
+ color:#2860a3!important;text-align:center;font:700 12px/1.3 system-ui,sans-serif!important;cursor:pointer;
+}
+body.ns-sakura-home .ns-more-languages:hover{background:#e8f2ff!important}
+body.ns-sakura-home #ns-language-all{padding-top:10px;border-top:1px solid #dce6f4}
+body.ns-sakura-home #ns-language-all #lang{
+ display:block!important;position:static!important;visibility:visible!important;
+ min-height:150px!important;height:180px!important;min-width:0!important;width:100%!important;max-width:100%!important;
+ background:white!important;color:#142744!important;border:1px solid #c9d8e8!important;
+ border-radius:10px!important;padding:7px!important;font-size:14px!important;
+}
+body.ns-sakura-home .ns-language-quick button:focus-visible,
+body.ns-sakura-home .ns-more-languages:focus-visible{outline:3px solid #155fba!important;outline-offset:2px}
