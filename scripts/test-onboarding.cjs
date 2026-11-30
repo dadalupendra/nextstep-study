@@ -61,9 +61,10 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.match(await page.locator('.sakura-bottom > a').first().innerText(),/\bHome\b/,'First bottom tab must remain Home, regardless of its icon');
    assert.equal(await page.locator('.sakura-bottom > a').count(),5,'Bottom navigation must have five tabs only');
    assert.equal(await page.locator('#bottomLang').count(),0,'Language picker must no longer be at the bottom');
-   assert.equal(await page.locator('header .ns-header-korean').count(),1,'Korean Book must be a single top circle');
-   assert.equal(await page.locator('header .ns-header-korean').getAttribute('href'),'./korean/index.html','Circle must lead directly to Korean Book');
-   assert.equal(await page.locator('main .ns-korean-side').count(),0,'Korean large home sidebar must be removed');
+   assert.equal(await page.locator('header .ns-header-korean').count(),0,'No duplicate Korean circle in the top header');
+   assert.equal(await page.locator('main .ns-korean-banner').count(),1,'Korean Book has exactly one illustrated sidebar banner');
+   assert.equal(await page.locator('main .ns-korean-banner-link').getAttribute('href'),'./korean/index.html','Korean banner opens the actual book');
+   assert.equal(await page.locator('main .ns-korean-banner img').count(),1,'Banner must include an illustrated graphic');
    assert.equal(await page.locator('header #lang').inputValue(),'ne','Chosen language must persist in the compact top picker');
    assert.equal(await page.locator('#ns-language-toggle').innerText(),'🌐','Circular language button must display only the globe symbol');
    assert.equal(await page.locator('#ns-language-panel').isVisible(),false,'Language options should stay compact until opened');
