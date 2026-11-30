@@ -2,6 +2,9 @@
 
 **App name:** NEXTSTEP Study  
 **Category:** Education / Learning  
+**Developer account type:** Individual / Personal  
+**Initial pricing:** Free (future paid features not activated)  
+**Target markets:** Worldwide, pending eligibility and store setup  
 **Developer name:** [Owner must provide verified Google Play / Apple seller name]
 **Support email:** [Owner to provide real public support email]  
 **Privacy policy:** https://dadalupendra.github.io/nextstep-study/native-privacy/  
