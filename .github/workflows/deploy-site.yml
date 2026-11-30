@@ -64,6 +64,7 @@ on:
       - 'scripts/build-app-icons.py'
       - 'exams/**'
       - 'scripts/test-home-exams-smoke.cjs'
+      - 'scripts/check-stack-integrity.cjs'
       - 'scripts/audit-duplicate-resources.cjs'
       - 'exam-plus/**'
       - 'korean/**'
@@ -141,6 +142,9 @@ jobs:
     steps:
       - name: Checkout public reading material
         uses: actions/checkout@v4
+
+      - name: Verify app, language catalog and offline PWA asset integrity
+        run: node scripts/check-stack-integrity.cjs
 
       - name: Verify real source HTML already exposes Dictionary and notebook
         run: |
