@@ -410,6 +410,15 @@
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
    const packStatus=document.getElementById("koreanWordBankStatus");
    if(packStatus)packStatus.textContent="📚 "+words.length.toLocaleString()+" real Korean vocabulary headwords loaded · goal 20,000 · "+DATA.grammar.length+" original grammar patterns · "+Object.keys(window.NextStepKoreanPictures||{}).length+" illustrated words.";
+   // The 20K display is a learning goal, never a fabricated corpus count.
+   const wordCount=words.length;
+   const bannerCount=document.getElementById("koreanBannerLoaded");
+   const bannerProgress=document.getElementById("koreanBannerProgress");
+   if(bannerCount)bannerCount.textContent=wordCount.toLocaleString();
+   if(bannerProgress){
+     bannerProgress.value=Math.min(20000,wordCount);
+     bannerProgress.setAttribute("aria-label",wordCount.toLocaleString()+" actual Korean words currently available out of a 20,000-word learning goal");
+   }
    if(ui.quiz) {view.innerHTML=quiz();if(!ui.quizFinished)ensureTimer();else stopTimer();applyPrefs();return;}
    stopTimer();
    const sections={overview,units,hangul,vocab,grammar,dialogue:()=>conversations(false),reading,listening:()=>conversations(true),
