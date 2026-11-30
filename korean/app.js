@@ -76,14 +76,17 @@
    if(!arr.length)return "<p class='notice'>मिल्ने शब्द भेटिएन। नयाँ शब्द थप्नुहोस् वा शब्दकोश हेर्नुहोस्।</p>";
    return "<div class='word-grid'>"+arr.map(function(w){
      const known=store.learned.includes(w.ko);
+     const picture=window.NextStepKoreanPictures?.[w.ko];
+     const illustration=picture?"<img class='korean-vocab-picture' loading='lazy' src='./illustrations/"+esc(picture.file)+".svg' alt='"+esc(picture.alt)+"'>":"";
      return "<article class='word-card'><div class='row space'><span class='tag'>"+esc(labelCategory(w.category))+" · "+esc(w.level)+"</span>"+
        "<button class='btn soft small' data-action='learn' data-text='"+esc(encodeURIComponent(w.ko))+"' aria-label='Mark "+esc(w.ko)+" learned' type='button'>"+(known?"✓ 암기 · सिकियो":"+ 암기 · सिकियो")+"</button></div>"+
-       "<div class='ko' lang='ko'>"+esc(w.ko)+"</div>"+roman(w.ko)+(pref.showMeaning?"<p class='meaning'>"+esc(meaning(w))+"</p>":"")+"<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+"</div></article>";
+       "<div class='korean-word-visual'>"+illustration+"<div class='ko' lang='ko'>"+esc(w.ko)+"</div></div>"+roman(w.ko)+(pref.showMeaning?"<p class='meaning'>"+esc(meaning(w))+"</p>":"")+"<div class='actions'>"+sayButton(w.ko,"발음 · उच्चारण")+bookmarkButton("word",w.ko)+"</div></article>";
    }).join("")+"</div>";
  }
  function heading(name,lead) {return "<h2>"+esc(name)+"</h2><p class='section-lead'>"+esc(lead)+"</p>";}
  function overview() {
    const cards=[
+     ["🖼️ Picture Vocabulary",Object.keys(window.NextStepKoreanPictures||{}).length+" original illustrated entries. 20,000 verified Korean words are a future expansion goal; current entries are counted honestly.","vocab"],
      ["🔤 Hangul","19 consonants + 21 vowels; learn sounds and syllables.","hangul"],
      ["📘 Vocabulary",words.length+" original starter words across everyday and work topics.","vocab"],
      ["📝 Grammar",DATA.grammar.length+" patterns with real examples and Nepali/English explanations.","grammar"],
