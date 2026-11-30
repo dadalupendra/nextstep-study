@@ -95,3 +95,82 @@ body:not(.dark) .korean-format-cards span{font-size:12px;line-height:1.5}
 body:not(.dark) .korean-format-cards b{font-size:13px;color:#4338ca}
 body:not(.dark) .korean-exam-format-summary>a{display:inline-flex;min-height:44px;align-items:center;padding:7px 0;color:#3731a4}
 @media(max-width:720px){body:not(.dark) .korean-format-cards{grid-template-columns:1fr}}
+
+/* Korean vocabulary 20K goal banner: prominent goal, verifiable live count. */
+body:not(.dark) .korean-vocab-goal-banner{
+ display:grid;grid-template-columns:minmax(0,1.45fr) minmax(170px,.55fr);
+ gap:18px;align-items:center;overflow:hidden;position:relative;
+ margin:18px 0 16px;padding:clamp(20px,3.2vw,34px);
+ border:1px solid #5663d3;border-radius:23px;
+ background:linear-gradient(115deg,#10295f 0%,#2a3ca7 61%,#6b4ad4 100%);
+ box-shadow:0 17px 35px #17265e2f;color:white
+}
+body:not(.dark) .korean-vocab-goal-banner::after{
+ content:"";position:absolute;right:-65px;bottom:-175px;width:350px;height:350px;
+ border:1px solid #ffffff24;border-radius:50%;pointer-events:none
+}
+body:not(.dark) .korean-vocab-banner-content{position:relative;z-index:1;min-width:0}
+body:not(.dark) .korean-vocab-banner-tag{
+ display:inline-flex;align-items:center;padding:7px 11px;border-radius:99px;
+ background:#ffffff20;border:1px solid #ffffff44;color:#f0f4ff;
+ font:750 10px/1.35 system-ui,sans-serif;letter-spacing:.075em
+}
+body:not(.dark) .korean-vocab-goal-banner h2{
+ display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 13px;
+ margin:14px 0 4px!important;line-height:1.03!important;
+ font-family:system-ui,"Noto Sans KR",sans-serif!important;color:#fff!important
+}
+body:not(.dark) .korean-vocab-goal-banner h2 strong{
+ font-weight:900;font-size:clamp(42px,6.5vw,79px);letter-spacing:-.075em;
+ color:#fff;text-shadow:0 3px 20px #0d174a55
+}
+body:not(.dark) .korean-vocab-goal-banner h2 span{
+ font-weight:850;font-size:clamp(19px,2.6vw,33px);letter-spacing:-.035em;color:#f5f4ff
+}
+body:not(.dark) .korean-vocab-banner-subtitle{
+ margin:5px 0 10px;font-weight:750;color:#dce8ff;font-size:13px
+}
+body:not(.dark) .korean-vocab-banner-note{
+ max-width:610px;margin:0 0 16px;color:#edf2ff;font-size:12px;line-height:1.65
+}
+body:not(.dark) .korean-vocab-banner-track{max-width:600px;margin-bottom:17px}
+body:not(.dark) .korean-vocab-banner-numbers{
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;
+ margin-bottom:7px;color:#fff;font-size:12px;font-weight:600
+}
+body:not(.dark) .korean-vocab-banner-numbers b{color:#fff;font-size:14px;font-weight:850}
+body:not(.dark) #koreanBannerProgress{
+ display:block;appearance:none;-webkit-appearance:none;width:100%;height:9px;
+ border-radius:9px;background:#ffffff45;overflow:hidden;border:0
+}
+body:not(.dark) #koreanBannerProgress::-webkit-progress-bar{background:#ffffff45;border-radius:9px}
+body:not(.dark) #koreanBannerProgress::-webkit-progress-value{background:linear-gradient(90deg,#70f3df,#bff8dc);border-radius:9px}
+body:not(.dark) #koreanBannerProgress::-moz-progress-bar{background:#8cefd8;border-radius:9px}
+body:not(.dark) .korean-vocab-banner-actions{display:flex;flex-wrap:wrap;gap:9px}
+body:not(.dark) .korean-vocab-banner-actions a{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:46px;padding:10px 16px;border-radius:12px;font:800 13px/1.4 system-ui,sans-serif;
+ text-decoration:none!important
+}
+body:not(.dark) .korean-vocab-banner-start{background:#fff;color:#233c8d!important}
+body:not(.dark) .korean-vocab-banner-exams{background:#ffffff17;color:#fff!important;border:1px solid #ffffff7a}
+body:not(.dark) .korean-vocab-banner-actions a:hover{filter:brightness(.95)}
+body:not(.dark) .korean-vocab-banner-art{
+ display:grid;place-content:center;justify-items:center;position:relative;
+ min-height:225px;border-radius:50%;aspect-ratio:1;
+ background:radial-gradient(circle at 40% 36%,#ffffff26,#ffffff08 67%);
+ border:1px solid #ffffff35;transform:rotate(-8deg)
+}
+body:not(.dark) .korean-vocab-art-hangul{font:900 clamp(75px,9vw,120px)/1 "Noto Sans KR",system-ui,sans-serif;color:#fff;text-shadow:0 8px 18px #11184d60}
+body:not(.dark) .korean-vocab-art-ring{margin-top:7px;font-weight:800;color:#cef7f6}
+body:not(.dark) .korean-vocab-art-caption{font-size:9px;letter-spacing:.19em;margin-top:13px;color:#deebff}
+@media(max-width:760px){
+ body:not(.dark) .korean-vocab-goal-banner{grid-template-columns:minmax(0,1fr);padding:20px 17px}
+ body:not(.dark) .korean-vocab-banner-art{display:none}
+}
+@media(max-width:420px){
+ body:not(.dark) .korean-vocab-goal-banner{border-radius:16px}
+ body:not(.dark) .korean-vocab-banner-actions a{width:100%}
+ body:not(.dark) .korean-vocab-goal-banner h2 strong{font-size:51px}
+}
+@media(prefers-reduced-motion:reduce){body:not(.dark) .korean-vocab-banner-actions a{transition:none}}
