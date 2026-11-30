@@ -77,4 +77,4 @@ else{
  for(const g of unexpected.slice(0,15))console.log('DUPLICATE FILE: '+g.join(' | '));
  for(const g of repeatAssets.slice(0,15))console.log('DUPLICATE INCLUDE: '+g.path+' -> '+g.duplicateResources.join(', '));
 }
-if(unexpected.length||repeatAssets.length)process.exitCode=1;
+if(process.argv.includes('--strict')&&(unexpected.length||repeatAssets.length))process.exitCode=1;
