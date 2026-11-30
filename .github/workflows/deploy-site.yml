@@ -54,6 +54,9 @@ on:
       - 'scripts/test-daily-100-browser.cjs'
       - 'manifest.webmanifest'
       - 'sw.js'
+      - 'updates/**'
+      - 'updates.json'
+      - 'scripts/write-release-marker.py'
       - 'icons/**'
       - 'install/**'
       - 'scripts/build-app-icons.py'
@@ -217,7 +220,11 @@ jobs:
           mkdir -p public-site/icons
           cp icons/icon.svg public-site/icons/
           cp -R install public-site/
-          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary credits public-site/
+          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary credits updates public-site/
+          cp updates.json public-site/
+          python3 scripts/write-release-marker.py public-site/release-info.json
+          node --check public-site/updates/updates.js
+          test -s public-site/release-info.json
           test -s public-site/credits/index.html
           grep -q 'hanabira.org/japanese/grammar-downloads' public-site/credits/index.html
           test -s public-site/kanji-3d/index.html
@@ -418,6 +425,11 @@ jobs:
       - name: Verify new homepage and printable JLPT exam assets are complete
         run: |
           node scripts/test-home-exams-smoke.cjs public-site
+          test -s public-site/updates/index.html
+          test -s public-site/updates/updates.css
+          node --check public-site/updates/updates.js
+          python3 -m json.tool public-site/updates.json >/dev/null
+          python3 -m json.tool public-site/release-info.json >/dev/null
 
       - name: Test timed one-question exam studio and answer review on every JLPT level
         run: node scripts/test-exam-studio.cjs public-site
@@ -455,7 +467,7 @@ jobs:
         run: |
           set -eu
           SITE="https://dadalupendra.github.io/nextstep-study"
-          for path in index.html N5/master.html N1/index.html credits/ credits/index.html mobile-app/hanabira-grammar.js; do
+          for path in index.html updates/ updates/index.html release-info.json updates.json N5/master.html N1/index.html credits/ credits/index.html mobile-app/hanabira-grammar.js; do
             curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
               "$SITE/$path?revision=${{ github.sha }}" -o /tmp/nextstep-verified-page
             test -s /tmp/nextstep-verified-page
