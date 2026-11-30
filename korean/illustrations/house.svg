@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">house (집) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M26 57L64 24l38 33v48H26z" fill="#fff0dc" stroke="#99674f" stroke-width="4"/><path d="M19 61l45-41 45 41" fill="none" stroke="#cb7d70" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="54" y="72" width="20" height="33" rx="3" fill="#ae7e62"/><rect x="35" y="65" width="14" height="15" rx="2" fill="#9ed9fa"/><rect x="81" y="65" width="14" height="15" rx="2" fill="#9ed9fa"/>
+ </svg>
