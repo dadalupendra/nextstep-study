@@ -77,3 +77,9 @@ body:not(.dark) .korean-multilingual-result:not(:empty){
  body:not(.dark) .korean-book-expansion{padding:15px}
  body:not(.dark) .korean-book-expansion .actions a{width:100%;justify-content:center}
 }
+
+/* Original licensed-to-project vocabulary pictures; no third-party image scraping. */
+body:not(.dark) .korean-word-visual{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+body:not(.dark) .korean-vocab-picture{width:72px;height:72px;object-fit:contain;border-radius:14px;background:#f6f8ff;border:1px solid #e0e8f4}
+body:not(.dark) .word-card:has(.korean-vocab-picture){background:linear-gradient(135deg,#fff,#f7fbff)}
+@media(max-width:390px){body:not(.dark) .korean-word-visual{grid-template-columns:58px minmax(0,1fr)}body:not(.dark) .korean-vocab-picture{width:58px;height:58px}}
