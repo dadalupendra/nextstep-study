@@ -39,6 +39,14 @@ for(const [mode,n]of [["TOPIK-I",70],["TOPIK-II",104],["EPS",40]]){
  }
 }
 const main=read("korean/index.html"),examHtml=read("korean/exam/index.html");
+assert(main.includes('id="koreanVocabGoalTitle"')&&main.includes('20,000')&&
+ main.includes('id="koreanBannerProgress"')&&main.includes('id="koreanBannerLoaded"'),
+ "20,000 vocabulary goal banner and honest count/progress controls missing");
+assert(main.includes('href="./index.html?tab=vocab"'),
+ "20K vocabulary banner must link to study cards");
+assert(read("korean/app.js").includes('bannerProgress.value=Math.min(20000,wordCount)'),
+ "20K vocabulary progress must reflect verified loaded data, not a fake count");
+
 for(const html of [main,examHtml]){
  assert(html.includes("picture-map.js"),"Korean page missing original pictures");
  assert(html.includes("word-pack-loader.js"),"Korean page missing scalable word importer");
