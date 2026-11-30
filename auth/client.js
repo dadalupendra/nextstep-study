@@ -72,6 +72,7 @@ async function watchProfiles(onData,onError){
 async function ownerContext(){
  const x=await sdk(),user=await waitForUser();
  if(!user)throw Error('Sign in to your verified owner account first.');
+ if(!user.emailVerified)throw Error('Verify your Firebase account email before managing administrators.');
  const doc=await x.store.getDoc(x.store.doc(x.db,'admins',user.uid));
  if(!doc.exists()||doc.data().enabled!==true||doc.data().role!=='owner')
   throw Error('Owner role is not activated for this Firebase account. Bootstrap it securely in Firebase Console.');
