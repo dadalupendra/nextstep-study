@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">hospital (병원) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <rect x="30" y="26" width="68" height="81" rx="5" fill="#fff" stroke="#617fa5" stroke-width="4"/><path d="M55 38h18m-9-9v18" stroke="#e05269" stroke-width="8" stroke-linecap="round"/><rect x="52" y="77" width="24" height="30" fill="#c3dffc"/><path d="M40 62h12m25 0h12" stroke="#9bc8ee" stroke-width="8" stroke-linecap="round"/>
+ </svg>
