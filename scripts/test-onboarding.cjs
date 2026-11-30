@@ -29,7 +29,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await page.waitForURL(url=>url.pathname.endsWith('/onboarding/'),{timeout:11000});
    assert.equal(await page.locator('.screen:not([hidden])').count(),1);
    await page.locator('#welcomeNext').click();
-   assert((await page.locator('#lang option').count())>=90,'Onboarding must offer 90+ language options');
+   assert((await page.locator('#lang option').count())>=150,'Onboarding must offer 150+ shared language choices');
    await page.locator('#lang').selectOption('ne');
    await page.locator('#languageNext').click();
    await page.locator('input[name=level][value=N3]').check();
@@ -69,6 +69,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#ns-language-panel').isVisible(),false,'Language options should stay compact until opened');
    await page.locator('#ns-language-toggle').click();
    assert.equal(await page.locator('#ns-language-panel').isVisible(),true,'Language circle must open its selector');
+   assert((await page.locator('header #lang option').count())>=150,'Homepage globe menu must offer 150+ language choices');
    await page.locator('header #lang').selectOption('en');
    assert.equal(await page.locator('#sakuraDailyLabel').innerText(),'Daily target','Home UI must change to English');
    assert.equal(await page.locator('#ns-language-panel').isVisible(),false,'Language menu must close after selection');
