@@ -72,11 +72,13 @@ function addReviewControls(root){
  wrap.append(node('strong',null,'🧠 Smart Review · spaced learning'));
  wrap.append(node('p',null,'📅 '+stats.due+' due · 🆕 '+stats.new+' new · 🔁 '+stats.weak+' hard/again · '+stats.scheduled+' scheduled'));
  const tabs=node('div','ns-review-filters');
- for(const [value,label] of [['all','All Kanji'],['due','Due now'],['new','New'],['weak','Hard / Again']]){
+ for(const [value,label] of [['all','All Kanji'],['due','Due now'],['new','New'],['weak','Rated Hard / Again']]){
   const btn=node('button',null,label);btn.type='button';btn.setAttribute('aria-pressed',String(state.reviewMode===value));
   btn.onclick=()=>{state.reviewMode=value;state.difficulty='all';state.page=0;draw()};tabs.append(btn)
  }
- wrap.append(tabs);root.append(wrap)
+ wrap.append(tabs);
+ wrap.append(node('small','ns-review-hint','These Smart Review filters depend on your previous ratings. Easy / Medium / Hard Kanji groups appear below even before you review anything.'));
+ root.append(wrap)
 }
 function addDifficultyControls(root){
  const wrap=node('section','ns-kanji-difficulty');
