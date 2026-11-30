@@ -12,6 +12,7 @@
 }catch(e){/* Local storage can be unavailable. Keep public study site accessible. */}})();
 </script>
 <link rel="manifest" href="./manifest.webmanifest">
+<script src="./language-options.js?v=20261130-165"></script>
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +38,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261130-language-compact-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
-<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-globe-only-v5">
+<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-165-languages-v6">
 </head>
 <body class="ns-sakura-home">
 <header>
@@ -157,7 +158,7 @@ let language='ja';
 try{
  const onboard=JSON.parse(localStorage.getItem('nextstep-onboarding')||'null');
  const wanted=localStorage.getItem('nextstep-home-lang')||onboard?.lang||'ja';
- if(['ja','ne','en','hi'].includes(wanted))language=wanted;
+ if(window.NextStepLanguages?.has(wanted))language=wanted;
 }catch{}
 function renderLearner(){
  let prefs;try{prefs=JSON.parse(localStorage.getItem('nextstep-onboarding')||'null')}catch{}
@@ -225,7 +226,7 @@ function renderSakura(selected){
   hi:{intro:'Kanji, Vocabulary, Grammar, Reading और Listening एक जगह।',daily:'रोज़ का लक्ष्य',studied:'आज पढ़ा',streak:'लगातार पढ़ाई',
    progress:'आज की प्रगति',note:'केवल इस डिवाइस पर सहेजे गए Focus sessions गिने गए हैं।',continue:'📖 पढ़ाई जारी रखें',
    challenge:'🌸 Daily Challenge',exam:'📝 Mock Exam',books:'📚 लेवल बदलने के लिए Books खोलें',days:'दिन',target:'लक्ष्य'}
- }[language];
+ }[window.NextStepLanguages?.ui(language)||'en'];
  let prefs={};
  try{prefs=JSON.parse(localStorage.getItem('nextstep-onboarding')||'{}')||{}}catch{}
  const requested=Number(prefs.minutes);
@@ -270,7 +271,7 @@ function renderSakura(selected){
  if(bookTab)bookTab.href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
 }
 function render(){
- document.documentElement.lang=language;$('lang').value=language;
+ document.documentElement.lang=window.NextStepLanguages?.ui(language)||'en';$('lang').value=language;
 
  const selected=getSelectedLevel();
  $('homeDailyChallenge').href='./daily/?level='+encodeURIComponent(selected);
@@ -280,7 +281,7 @@ function render(){
  ne:['📚 NAT · JFT · BJT अध्ययन किताब','यी तीनवटै परीक्षाका किताब र अभ्यास प्रश्न Homepage बाटै खोल्नुहोस्।','किताब खोल्नुहोस् →','मौलिक सुरुवाती पाठहरू उपलब्ध छन्। 600 पृष्ठका विशेषज्ञ किताबहरू अझै पूरा भएका छैनन्। अनुवादका लागि इन्टरनेट चाहिन्छ।'],
  en:['📚 NAT · JFT · BJT Study Books','Open these exams’ study books and practice questions directly from the homepage.','Open Book →','Original starter chapters; 600-page specialist books are not yet complete. Translation needs internet.'],
  hi:['📚 NAT · JFT · BJT अध्ययन पुस्तकें','तीनों परीक्षाओं की अध्ययन पुस्तकें और अभ्यास प्रश्न यहीं से खोलें।','पुस्तक खोलें →','मूल शुरुआती अध्याय उपलब्ध हैं। 600-पृष्ठ की विशेष पुस्तकें अभी पूरी नहीं हैं। अनुवाद के लिए इंटरनेट चाहिए।']
- }[language];
+ }[window.NextStepLanguages?.ui(language)||'en'];
  $('otherExamHeading').textContent=extra[0];$('otherExamIntro').textContent=extra[1];$('otherExamNote').textContent=extra[3];
  document.querySelectorAll('[data-exam-cta]').forEach(x=>x.textContent=extra[2]);
 
@@ -303,14 +304,15 @@ function renderExamDate(){
 }
 renderExamDate();
 function changeHomeLanguage(value){
- if(!['ja','ne','en','hi'].includes(value))return;
+ if(!window.NextStepLanguages?.has(value))return;
  language=value;
- try{localStorage.setItem('nextstep-home-lang',language)}catch{}
+ try{localStorage.setItem('nextstep-home-lang',language);const old=JSON.parse(localStorage.getItem('nextstep-unified-prefs')||'{}')||{};localStorage.setItem('nextstep-unified-prefs',JSON.stringify({...old,lang:language}));}catch{}
  renderLearner();render();
 }
+window.NextStepLanguages?.fill($('lang'));
 const langToggle=$('ns-language-toggle');
 const langPanel=$('ns-language-panel');
-const langLabels={ja:'JA',ne:'NE',en:'EN',hi:'HI'};
+
 function closeLanguage(){langPanel.hidden=true;langToggle.setAttribute('aria-expanded','false')}
 function openLanguage(){langPanel.hidden=false;langToggle.setAttribute('aria-expanded','true');$('lang').focus()}
 langToggle.addEventListener('click',()=>langPanel.hidden?openLanguage():closeLanguage());
