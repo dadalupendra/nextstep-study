@@ -50,3 +50,30 @@ body:not(.dark) .footer{font-size:12px;color:#667589;line-height:1.7}
  body:not(.dark) .head-right{width:100%;justify-content:space-between}
 }
 @media(prefers-reduced-motion:reduce){body:not(.dark) .navigation button{transition:none}}
+
+/* Expanded Korean textbook discovery and translation controls */
+body:not(.dark) .korean-book-expansion{
+ margin:20px 0;background:linear-gradient(110deg,#f3fbff,#fff8f2);
+ border:1.5px solid #d7e5f1;padding:22px;border-radius:23px;
+ box-shadow:0 8px 26px #192c5410
+}
+body:not(.dark) .korean-book-expansion h2{
+ margin:0 0 11px;font-size:clamp(21px,3vw,27px);color:#17365d
+}
+body:not(.dark) .korean-book-expansion p{font-size:14px;line-height:1.7;color:#495d78}
+body:not(.dark) .korean-book-expansion .actions{display:flex;gap:9px;flex-wrap:wrap}
+body:not(.dark) .korean-book-expansion .actions a{min-height:46px}
+body:not(.dark) .korean-translation-tools{
+ padding:12px 17px;margin:15px 0;border-radius:16px;
+ background:#f0f4ff;border:1px solid #dce6fa
+}
+body:not(.dark) .korean-translation-tools p{margin:8px 0 0;font-size:12px}
+body:not(.dark) .korean-multilingual-tools{margin-top:10px;display:grid;gap:7px}
+body:not(.dark) .korean-multilingual-result:not(:empty){
+ margin:0;padding:10px;border:1px solid #d9e3f1;border-radius:11px;
+ background:#fff;color:#213859;font-size:13px;white-space:pre-wrap
+}
+@media(max-width:620px){
+ body:not(.dark) .korean-book-expansion{padding:15px}
+ body:not(.dark) .korean-book-expansion .actions a{width:100%;justify-content:center}
+}
