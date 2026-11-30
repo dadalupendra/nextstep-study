@@ -22,7 +22,7 @@ try{for(const level of ['N5','N4','N3','N2','N1']){
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/data/vocab.json',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(vocab)}));
  await page.route('**/N2/data.js',r=>r.fulfill({status:200,contentType:'text/javascript',body:'window.NEXTSTEP_N2_DATA='+JSON.stringify(n2)+';'}));
- await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=vocab',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=vocab&view=3d',{waitUntil:'domcontentloaded'});
  await page.locator('#content .v3-card').first().waitFor({timeout:16000});
  assert(page.url().includes('/mobile-app/learn.html'),'Vocabulary must stay INSIDE Library');
  assert.equal(await page.locator('#content .v3-card').count(),24);
