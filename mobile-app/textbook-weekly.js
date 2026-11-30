@@ -110,7 +110,7 @@
   const allGrammar=uniqueBy([...(ctx.lesson.grammar||[]),...(ctx.allGrammar||[])].filter(g=>g?.pattern&&meaning(g)),'pattern');
   const allWords=(ctx.sourceWords||words).filter(w=>w?.word&&meaning(w));
   function fill(pool,all,number,type){
-   const ordered=pool.length?pool:all;
+   const ordered=uniqueBy([...pool,...all],type==='word'?'word':'pattern');
    for(let i=0;i<ordered.length&&number>0;i++){
     const answer=ordered[(i*7+offset)%ordered.length];
     const correct=meaning(answer);
@@ -227,7 +227,7 @@
   const key=String(number);
   const record=store[key]&&typeof store[key]==='object'?store[key]:{done:{},scores:{},day:1};
   if(!store[key])store[key]=record;
-  let current=Math.min(7,Math.max(1,Number(record.day)||1));
+  let current=Math.min(7,Math.max(1,Number(ctx.day)||Number(record.day)||1));
   const save=()=>saveStore(level,store);
   const main=pick('section','ns-weekbook');
   main.setAttribute('aria-label','Seven-day textbook practice for Lesson '+number);
@@ -236,17 +236,21 @@
   header.append(pick('h3',null,'7日間の日本語トレーニング'));
   header.append(pick('p',null,level+' · Lesson '+number+' · Original textbook-style practice using your existing course materials'));
   main.append(header);
-  const nav=pick('nav','ns-week-nav');nav.setAttribute('aria-label','Choose practice day');
+  const nav=pick('nav','ns-week-nav');nav.setAttribute('aria-label','Choose practice day');nav.hidden=!!ctx.externalNav;
   const body=pick('div','ns-week-body');
   const progress=pick('p','ns-week-progress');progress.setAttribute('role','status');
   main.append(nav,progress,body);
   host.append(main);
+  function navigate(day){
+   if(typeof ctx.onDayChange==='function'){ctx.onDayChange(day);return;}
+   current=day;displayDay();
+  }
   function displayDay(){
    record.day=current;save();
    nav.replaceChildren();
    DAYS.forEach(([jp,icon,en],i)=>{
     const day=i+1;
-    const b=button(icon+' '+day+'日目',()=>{current=day;displayDay();},'ns-week-day'+(day===current?' active':''));
+    const b=button(icon+' '+day+'日目',()=>navigate(day),'ns-week-day'+(day===current?' active':''));
     b.setAttribute('aria-label','Day '+day+' · '+en);
     b.setAttribute('aria-pressed',String(day===current));
     b.title=jp+' / '+en;
@@ -308,7 +312,7 @@
    }else if(current===6){
     renderQuiz(section,ctx,'grammar',5,6,record,save,updateProgress);
    }else{
-    renderQuiz(section,ctx,'mixed',10,7,record,save,updateProgress);
+    renderQuiz(section,ctx,'mixed',20,7,record,save,updateProgress);
    }
    if(current<=4){
     const finish=button(record.done?.[current]?'✓ 学習済み · Undo':'○ この日の学習を完了',()=>{
@@ -318,8 +322,8 @@
     section.append(finish);
    }
    const bottom=pick('div','ns-week-bottom');
-   const previous=button('← 前の日',()=>{current=Math.max(1,current-1);displayDay();},'ns-week-previous');
-   const next=button('次の日 →',()=>{current=Math.min(7,current+1);displayDay();},'ns-week-next');
+   const previous=button('← 前の日',()=>navigate(Math.max(1,current-1)),'ns-week-previous');
+   const next=button('次の日 →',()=>navigate(Math.min(7,current+1)),'ns-week-next');
    previous.disabled=current===1;next.disabled=current===7;
    bottom.append(previous,next);body.append(bottom);
   }
