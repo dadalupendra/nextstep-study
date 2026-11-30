@@ -14,11 +14,8 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
    const page=await ctx.newPage();
    const expected=level==='N1'?'/N1/':'/'+level+'/master.html';
-   await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=kanji',{waitUntil:'domcontentloaded'});
-   const entry=page.locator('#menu button').filter({hasText:'Complete Japanese Textbook'});
-   await entry.waitFor({timeout:14000});
-   assert.equal(await page.locator('#content').getByText('Complete Study Collection').count(),0,'No duplicate Complete Study Collection section');
-   await entry.click();
+   // Normal Library links must go straight to the one canonical Book.
+   await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=original',{waitUntil:'domcontentloaded'});
    await page.waitForURL(url=>url.pathname.endsWith(expected),{timeout:12000});
    assert(page.url().includes(expected),'Book should open directly, without another menu');
    assert(new URL(page.url()).searchParams.get('section')==='course',level+' should land in the integrated numbered course');
@@ -55,8 +52,8 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
      level+' Day 1 must show original lesson words');
    const storyControl=page.locator('#ns-reader-story-btn');
    await storyControl.waitFor({state:'visible',timeout:12000});
-   assert.equal(await page.locator('.tabs .ns-reader-book-info + #ns-reader-story-btn').count(),1,
-     level+' Picture Story button must be directly beside Book info');
+   assert.equal(await page.locator('.tabs #ns-reader-story-btn').count(),1,
+     level+' exactly one Picture Story entry is present in the primary Book navigation');
    await storyControl.click();
    await page.locator('.ns-picture-story .ns-story-paragraph').first().waitFor({state:'visible',timeout:14000});
    assert.equal(await page.locator('.ns-picture-story .ns-story-paragraph').count(),5,
@@ -66,7 +63,8 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#nsBankList .ns-picture-story').count(),0,level+' no duplicate inline story');
    await page.locator('#nsCourseStoryDialog .ns-course-story-close').click();
    await page.locator('.tabs button.tab[data-section="kanji"]').click();
-   assert(await page.locator('#nsBankPanel').isHidden(),level+' course should close when native book subject is opened');
+   assert(await page.locator('#nsBankPanel').isVisible(),level+' Kanji must remain in the same canonical Book');
+   assert((await page.locator('#nsBankList .ns-course-kanji-item').count())>0,level+' source-backed Kanji cards must appear');
    await page.locator('#nsBookLanguage').waitFor({state:'attached',timeout:12000});
    assert.equal(await page.locator('.ns-book-toolbar').count(),1,'Japanese textbook toolbar must exist');
    assert((await page.locator('#nsBookLanguage option').count())>=90,'Book should expose 90+ reader language selections');
@@ -79,29 +77,36 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('.ns-reader-options').count(),1,'All reader settings must remain available');
    // Navigation was deliberately flattened: no old hidden 'More' menu.
    // Check the actual visible destinations instead of testing the removed UI.
-   const directDestinations=[
-     ['Reading practice','section=reading'],
-     ['Listening practice','section=listening'],
-     ['20 Exam Papers','/exams/?level='+level],
-     ['Daily Challenge','/daily/?level='+level],
-     ['Switch JLPT Level','section=overview']
-   ];
-   for(const [name,expectedRoute] of directDestinations){
-     const link=page.locator('.tabs a.ns-reader-quick-link').filter({hasText:name});
-     assert.equal(await link.count(),1,level+' requires one '+name+' navigation link');
-     assert(await link.isVisible(),level+' '+name+' must be directly visible');
-     const href=await link.getAttribute('href');
-     assert(href?.includes(expectedRoute),level+' '+name+' link must open its correct destination');
+   // Exactly one entry for each subject, plus one compact level/language toolbar.
+   for(const name of ['kanji','vocab','grammar','quiz']){
+    assert.equal(await page.locator('.tabs button.tab[data-section="'+name+'"]').count(),1,
+      level+' duplicated '+name+' subject button');
    }
+   assert.equal(await page.locator('.tabs .ns-single-listening').count(),1,
+      level+' needs one Listening destination');
+   assert.equal(await page.locator('.tabs .ns-single-daily').count(),1,
+      level+' needs one Daily Challenge destination');
+   assert.equal(await page.locator('.tabs #ns-reader-story-btn').count(),1,
+      level+' needs one Reading destination');
+   assert.equal(await page.locator('#nsSingleLevel option').count(),5,
+      level+' needs N5–N1 level switcher');
+   assert((await page.locator('#nsSingleLanguage option').count())>=90,
+      level+' needs selected-language explanations in the single Book');
+   assert.equal(await page.locator('#nsSingleTextSize option').count(),3,
+      level+' reader size option missing');
+   assert.equal(await page.locator('.ns-reader-quick-link').count(),1,
+      level+' old duplicated shortcut links must be removed');
    assert.equal(await page.locator('.ns-reader-more').count(),0,'Removed More menu must not return');
-   await page.locator('#ns-reader-options summary').click();
+   await page.locator('#ns-reader-options > summary').click();
    assert(await page.locator('#furiganaToggle').isVisible(),'Furigana option must stay available in tools');
    assert(await page.locator('#nsBookLanguage').isVisible(),'All explanation languages must stay available in tools');
-   await page.locator('#ns-reader-options summary').click();
-   await page.locator('#ns-reader-index-btn').click();
-   assert(await page.locator('.sidebar').isVisible(),'Chapter list must be accessible on demand');
-   await page.locator('#ns-reader-index-btn').click();
-   assert.equal(await page.locator('.sidebar').isVisible(),false,'Chapter list must collapse for comfortable reading');
+   await page.locator('#ns-reader-options > summary').click();
+   await page.locator('#nsBankTab').click();
+   const contents=page.locator('#nsCourseIndex');
+   await contents.locator('summary').click();
+   assert.equal(await page.locator('#nsCourseIndexGrid button').count(),25,
+     level+' must have exactly 25 lesson entries');
+   await contents.locator('summary').click();
 
    assert.equal(await page.locator('#nsBookMainTitle').count(),1,level+' must present only one Complete Book title');
    assert.equal(await page.locator('.hero a').filter({hasText:'Original reader'}).count(),0,level+' must not show a separate original reader button');
@@ -110,6 +115,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
      const more=page.locator('#nsBookMoreTab'),inside=page.locator('#nsBookMorePanel');
      assert.equal(await more.count(),1,level+' needs integrated additional chapters');
      assert.equal(await inside.isHidden(),true,level+' legacy chapters should load on demand');
+     await page.locator('#ns-reader-options > summary').click();
      await more.click();
      assert(await inside.isVisible(),level+' integrated chapter tab did not open');
      const integratedSource=await page.locator('#nsBookLegacyFrame').getAttribute('src');
@@ -125,12 +131,11 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
      return {border:s.borderTopStyle,background:s.backgroundColor,lines:s.backgroundImage};
    });
    assert.notEqual(style.border,'none','The learning paper must have a visible notebook border');
-   assert(style.lines.includes('repeating-linear-gradient'),'The original book must show notebook ruling lines');
+   assert.notEqual(style.background,'rgba(0, 0, 0, 0)','The textbook must retain an opaque readable paper');
    console.log('PASS '+level+' direct Complete Books navigation without duplicate collection, textbook reader and language controls');
-   await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=kanji',{waitUntil:'domcontentloaded'});
-   await page.locator('#levels button', {hasText:level}).click();
-   await page.waitForURL(url=>url.pathname.endsWith(expected),{timeout:12000});
-   assert(page.url().includes(expected),'Clicking the level must open its book directly');
+   await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=vocab',{waitUntil:'domcontentloaded'});
+   await page.waitForURL(url=>url.pathname.endsWith(expected)&&url.searchParams.get('section')==='vocab',{timeout:12000});
+   assert(page.url().includes(expected),'Vocabulary must redirect to the same canonical level Book');
    if(level!=='N1'){
      const oldReader=level+'/index.html';
      await page.goto('http://127.0.0.1:'+PORT+'/'+oldReader,{waitUntil:'domcontentloaded',timeout:35000});
@@ -138,6 +143,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
      assert.equal(await page.locator('#nsBookMainTitle').count(),1,level+' old link must open one Complete Book');
      await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,null,{timeout:30000});
      assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(['N5','N4','N3','N2','N1'].indexOf(level)*25+1)),level+' canonical course first lesson missing');
+     await page.locator('#ns-reader-options > summary').click();
      await page.locator('#nsBookMoreTab').click();
      const framed=page.locator('#nsBookLegacyFrame');
      await framed.waitFor({state:'attached',timeout:15000});
