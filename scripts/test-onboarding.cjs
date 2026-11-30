@@ -6,7 +6,11 @@ const CHROME=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/chromi
 if(!CHROME)throw Error('Chrome needed for onboarding E2E');
 const rules=fs.readFileSync(path.resolve('auth/firestore.rules'),'utf8');
 assert(rules.includes('allow list: if isAdmin()'),'Only admin may list private profiles');
-assert(rules.includes('allow list, create, update, delete: if false'),'Client cannot grant admin role');
+assert(rules.includes('allow list: if isOwner()'),'Only the trusted owner may view admin role records');
+assert(rules.includes('allow create: if isOwner()'),'Only the trusted owner may grant a delegated role');
+assert(rules.includes('allow update: if isOwner()'),'Only the trusted owner may revoke or change a delegated role');
+assert(rules.includes("request.resource.data.role in ['editor','viewer']"),'Admin clients must never create an owner');
+assert(rules.includes('allow delete: if false'),'Roles must be disabled, not silently deleted');
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory',ROOT],{stdio:'ignore'});
 (async()=>{
  await new Promise(resolve=>setTimeout(resolve,750));
