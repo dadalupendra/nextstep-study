@@ -20,14 +20,14 @@ let browser;
  for(const level of ['N5','N4','N3','N2','N1']){
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=grammar',{waitUntil:'domcontentloaded',timeout:45000});
+  await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=grammar&view=legacy',{waitUntil:'domcontentloaded',timeout:45000});
   await page.locator('.ns-g-card').first().waitFor({state:'visible',timeout:18000});
   assert((await page.locator('.ns-g-card').count())>0,level+': Grammar Studio cards missing');
   assert.equal(await page.locator('.ns-g-card').first().locator('.ns-g-meaning').count(),1,'Meaning is present');
   const expectedHanabira={N5:136,N4:124,N3:132,N2:191,N1:245};
   const total=Number((await page.locator('.section-head .pill').first().innerText()).match(/\d+/)?.[0]||0);
   assert(total>=expectedHanabira[level],level+': imported Hanabira grammar missing from main Library');
-  assert((await page.locator('.ns-g-card').first().innerText()).includes('Hanabira'),
+  assert((await page.locator('.ns-g-card').first().innerText()).includes('Sources & Credits'),
    level+': first grammar entry needs source attribution');
   assert.equal(await page.locator('.ns-g-card').first().locator('.ns-g-examples li').count()>=1,true,'Verified example is present');
   assert.equal(await page.locator('#extraWords').isVisible(),true,'Shared extra-word section is visible before grammar');
