@@ -42,11 +42,12 @@ let browser;
     'Homepage must retain Korean choice and disclose English fallback');
   assert.equal(await page.locator('#ns-language-list [aria-pressed="true"]').count(), 1,
     'Only one language should be selected');
-  assert.equal(await page.locator('#ns-language-list .ns-language-option').count(), 1,
-    'Compact language menu should not render all 165 languages by default');
-  await page.locator('#ns-language-browse').click();
   assert((await page.locator('#ns-language-list .ns-language-option').count()) >= 150,
-    'Browse all should reveal the complete language catalog');
+    'All languages must appear immediately in compact scrollable list');
+  assert.equal(await page.locator('#ns-language-browse').count(), 0,
+    'Do not hide languages behind a second Browse all button');
+  const columns = await page.locator('#ns-language-list').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  assert(columns >= 2, 'Language picker must use compact multiple columns');
   await page.locator('#ns-language-search').fill('Nepali');
   assert((await page.locator('#ns-language-list .ns-language-option').count()) >= 1,
     'Search must filter the full language catalog');
