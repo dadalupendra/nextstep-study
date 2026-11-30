@@ -6,6 +6,7 @@ const CHROME=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/chromi
 if(!CHROME)throw Error('Chrome needed for onboarding E2E');
 const rules=fs.readFileSync(path.resolve('auth/firestore.rules'),'utf8');
 assert(rules.includes('allow list: if isAdmin()'),'Only admin may list private profiles');
+assert(rules.includes('function verifiedEmail()') && (rules.match(/return verifiedEmail\(\)/g)||[]).length===2,'Owner and delegated admin access must require verified emails');
 assert(rules.includes('allow list: if isOwner()'),'Only the trusted owner may view admin role records');
 assert(rules.includes('allow create: if isOwner()'),'Only the trusted owner may grant a delegated role');
 assert(rules.includes('allow update: if isOwner()'),'Only the trusted owner may revoke or change a delegated role');
