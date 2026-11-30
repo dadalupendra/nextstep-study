@@ -27,30 +27,32 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#nsBankChapter option').count(),25,level+' requires 25 continuous lessons');
    const courseFirst=(['N5','N4','N3','N2','N1'].indexOf(level)*25+1);
    assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+courseFirst),level+' first course lesson wrong');
-   // Each Complete Book has seven day steps backed by the same lesson data.
+   // Textbook worksheets reuse the existing 25 lessons, with one visible day navigator.
    assert.equal(await page.locator('#nsBankPanel .ns-textbook-day').count(),7,
-     level+' must have exactly seven original textbook study days');
+     level+' must expose exactly seven textbook days');
    assert.equal(await page.locator('#nsBankPanel .ns-textbook-day[aria-pressed="true"]').count(),1,
-     level+' should select exactly one current day');
+     level+' must select exactly one current day');
    await page.locator('#nsBankPanel .ns-textbook-day').nth(6).click();
-   await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-course-question').length===20,
+   await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-week-question').length===20,
      null,{timeout:16000});
-   assert.equal(await page.locator('#nsBankPanel .ns-textbook-answers[hidden]').count(),1,
-     level+' answer key must stay hidden before submission');
-   await page.locator('#nsBankList .ns-course-question .ns-course-option').first().click();
-   await page.locator('#nsBankList .ns-course-check').click();
-   assert.equal(await page.locator('#nsBankPanel .ns-textbook-answers:not([hidden]) .ns-textbook-answer-list li').count(),20,
-     level+' must provide an answer for every weekly question');
-   assert((await page.locator('#nsBankList .ns-course-score').innerText()).includes('/ 20'),
-     level+' weekly scoring must use 20 questions');
-   await page.locator('#nsBankPanel .ns-textbook-day').nth(2).click();
-   assert.equal(await page.locator('#nsGrammarLessonFilter').inputValue(),String(courseFirst),
-     level+' Day 3 grammar must filter the single existing Grammar Book by lesson');
+   assert.equal(await page.locator('#nsBankList .ns-week-nav').isHidden(),true,
+     level+' weekly worksheet must not show a second day navigator');
+   assert.equal(await page.locator('#nsBankList .ns-week-answers[hidden]').count(),1,
+     level+' answer key must start hidden');
+   for(const question of await page.locator('#nsBankList .ns-week-question').all()){
+     await question.locator('.ns-week-choice').first().click();
+   }
+   await page.locator('#nsBankList .ns-week-check').click();
+   assert.equal(await page.locator('#nsBankList .ns-week-answers:not([hidden]) .ns-week-answer').count(),20,
+     level+' must explain all 20 review answers');
+   assert((await page.locator('#nsBankList .ns-week-result').innerText()).includes('/ 20'),
+     level+' weekly score must have 20 questions');
+   await page.locator('#nsBankPanel .ns-textbook-day').nth(1).click();
+   assert((await page.locator('#nsBankList .ns-week-grammar').count())>0,
+     level+' Day 2 must show lesson grammar without a duplicate Grammar Book');
    await page.locator('#nsBankPanel .ns-textbook-day').first().click();
-   await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,
-     null,{timeout:16000});
-   assert.equal(await page.locator('#nsBankPanel .ns-textbook-day[aria-pressed="true"]').count(),1,
-     level+' day selection must not create duplicate content');
+   assert((await page.locator('#nsBankList .ns-week-word').count())>0,
+     level+' Day 1 must show original lesson words');
    const storyControl=page.locator('#ns-reader-story-btn');
    await storyControl.waitFor({state:'visible',timeout:12000});
    assert.equal(await page.locator('.tabs .ns-reader-book-info + #ns-reader-story-btn').count(),1,
