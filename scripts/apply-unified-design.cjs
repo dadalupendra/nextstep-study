@@ -35,7 +35,7 @@ function walk(dir){
   const bookUrl=path.relative(path.dirname(file),bookTheme).split(path.sep).join('/')+'?v=20261129-book2';
   const isHome=name==='index.html';
   const isKorean=name==='korean/index.html';
-  const homeUrl=path.relative(path.dirname(file),homeTheme).split(path.sep).join('/')+'?v=20261130-korean-side-banner-v7';
+  const homeUrl=path.relative(path.dirname(file),homeTheme).split(path.sep).join('/')+'?v=20261130-languages-search-v8';
   const koreanUrl=path.relative(path.dirname(file),koreanPolish).split(path.sep).join('/')+'?v=20261130-book-v1';
   // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
   html=html.replace(/<link\b[^>]*\b(?:data-ns-current-design\b|href=["'][^"']*nextstep-design\.css(?:\?[^"']*)?["'])[^>]*>\s*/gi,'');
