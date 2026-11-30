@@ -9,17 +9,26 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nextstepstudy.mobile"
+      "bundleIdentifier": "com.nextstepstudy.mobile",
+      "buildNumber": "1"
     },
     "android": {
       "package": "com.nextstepstudy.mobile",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "versionCode": 1,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ]
     },
     "plugins": [
       "expo-secure-store"
     ],
     "extra": {
-      "privacyPolicy": "https://dadalupendra.github.io/nextstep-study/native-privacy/"
+      "privacyPolicy": "https://dadalupendra.github.io/nextstep-study/native-privacy/",
+      "storeSubmissionStatus": "not-submitted"
     }
   }
 }
