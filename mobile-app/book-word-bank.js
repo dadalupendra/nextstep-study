@@ -811,7 +811,7 @@ if(startSection==='vocab'||startSection==='kanji'){
 }else if(params.get('subject')==='weekly'){
  state.mode='weekly';state.day=Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7?firstDay:1;
 }else if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject'))){
- state.mode='grammar';state.day=3;
+ state.mode='grammar';state.day=3;state.scope='all';
 }else if(params.get('subject')==='reading'){
  state.mode='reading';state.day=firstDay===5?5:4;
 }else if(Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7){
