@@ -51,7 +51,10 @@ function listCards(){
   ["TOPIK-I","🎓 TOPIK I · 1–2급","듣기 30 · 읽기 40","100 मिनेट","초급 · आधारभूत"],
   ["TOPIK-II","🏫 TOPIK II · 3–6급","듣기 50 · 읽기 50 · 쓰기 4","180 मिनेट","중·고급 · मध्यम/उच्च"],
   ["EPS","👷 EPS-TOPIK","듣기 20 · 읽기 20","50 मिनेट","근로 · काम/दैनिक जीवन"]];
- let h="<h2>한국어 모의시험 · कोरियन अभ्यास परीक्षा</h2><p class='section-lead'>TOPIK / EPS ढाँचामा Korean प्रश्नहरू र नेपाली अर्थसहित मौलिक अभ्यास। आधिकारिक सरकारी प्रश्नपत्र होइन।</p>";
+ let h="<h2>한국어 모의시험 · कोरियन अभ्यास परीक्षा</h2><p class='section-lead'>TOPIK / EPS ढाँचामा Korean प्रश्नहरू र नेपाली अर्थसहित मौलिक अभ्यास। आधिकारिक सरकारी प्रश्नपत्र होइन।</p>"+
+ "<section class='official-exam-banner'><strong>📄 Real released exam questions</strong><p>Official past papers (TOPIK) and published EPS sample questions are accessible at the exam providers. This screen is original NextStep practice only.</p>"+
+ "<a class='btn secondary' href='../official-exams/index.html'>Open real released TOPIK / EPS resources →</a></section>"+
+ "<div class='exam-format-note'><strong>Official paper-based exam structure:</strong> TOPIK I: 30 Listening + 40 Reading = 70 / 100 min; TOPIK II: 50 Listening + 50 Reading + 4 Writing = 104 / 180 min; EPS-TOPIK: 20 Listening + 20 Reading = 40 / 50 min. Vocabulary and grammar are assessed within sections, not separate extra papers.</div>";
  h+="<label for='examLang' class='exam-lang-label'>🌐 अर्थको भाषा <select id='examLang'><option value='ne' "+(explanationLang==="ne"?"selected":"")+">नेपाली</option><option value='en' "+(explanationLang==="en"?"selected":"")+">English</option></select></label><div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p><label for='paper-"+id+"' class='exam-paper-label'>📗 연습지 · अभ्यास सेट</label><select id='paper-"+id+"'><option value='0'>🎲 랜덤 · फरक क्रम</option>"+Array.from({length:20},(_,i)=>"<option value='"+(i+1)+"'>"+String(i+1).padStart(2,"0")+"번 · अभ्यास "+(i+1)+"</option>").join("")+"</select>"+buttons("시험 시작 · परीक्षा सुरु →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
  h+="<p class='notice'>अभ्यास दोहोर्याउन सकिन्छ तर प्रश्न सीमित भएकाले दोहोरिन सक्छन्। सुनाइमा उपकरणको Korean आवाज प्रयोग हुन्छ। लेखाइलाई स्वतः विश्वसनीय अङ्क दिइँदैन।</p>";
  if(results.length){h+="<section class='exam-section'><h3>이전 시험 · यस उपकरणमा सुरक्षित नतिजा</h3><ul class='exam-history'>"+results.slice(0,12).map(r=>"<li>"+safe(r.mode)+(r.paper?" · "+r.paper+"번":"")+" — "+safe(r.date.slice(0,10))+" — "+r.stats.correct+"/"+r.stats.total+" सही बहुविकल्पीय"+(r.expired?" (time expired)":"")+"</li>").join("")+"</ul>"+buttons("기록 삭제 · नतिजा मेट्नुहोस्","clear-history","btn danger")+"</section>";}
@@ -67,6 +70,9 @@ function currentQuestion(){
   return "<button type='button' data-action='jump' data-position='"+first+"' aria-pressed='"+String(q.section===s)+"'>"+safe(pace({section:s}))+" · "+exam.sections[s]+"</button>";
  }).join("")+"</div>";
  h+="<article class='exam-section exam-readable'><span class='exam-q-number'>문제 "+(position+1)+" / "+exam.questions.length+" · "+safe(pace(q))+"</span><h2 style='margin-top:10px'>"+safe(q.text)+"</h2>";
+ if(q.picture&&q.section!=="listening"&&/^[a-z]+$/.test(q.picture.file||"")){
+  h+="<figure class='exam-picture'><img loading='lazy' alt='"+safe(q.picture.alt||"Korean vocabulary illustration")+"' src='../illustrations/"+safe(q.picture.file)+".svg' width='160' height='160'><figcaption>🖼️ Picture vocabulary · original illustration</figcaption></figure>";
+ }
  if(q.kind==="writing"){
   h+="<p class='meaning'>"+safe(q.translation)+"</p><label for='writingAnswer'><strong>한국어 답안 · Korean मा लेख्नुहोस् (स्वतः जाँच हुँदैन)</strong></label>"+
     "<textarea id='writingAnswer' lang='ko' maxlength='6000' placeholder='한국어로 글을 쓰세요'>"+safe(answers[q.id]||"")+"</textarea>"+
