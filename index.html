@@ -288,7 +288,8 @@ function render(){
 // Avoid displaying an already finished test date as an upcoming session.
 // Upcoming dates after 2026 require confirmation from the official JLPT website.
 function renderExamDate(){
- const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+ const today=parts.year+'-'+parts.month+'-'+parts.day;
  const label=$('ns-exam-session-label'),date=$('ns-exam-session-date');
  if(!label||!date)return;
  if(today>'2026-12-06'){
