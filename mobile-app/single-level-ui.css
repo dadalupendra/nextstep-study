@@ -183,3 +183,6 @@ body.ns-single-level #nsBookMorePanel[hidden]{display:none!important}
  body.ns-single-level .ns-single-bottom,body.ns-single-level .ns-single-compact-tools{display:none!important}
  body.ns-single-level #nsBankPanel{box-shadow:none!important}
 }
+/* Never display the old embedded notes and main study book simultaneously. */
+body.ns-single-level.ns-book-extra-open #nsBankPanel{display:none!important}
+body.ns-single-level .ns-book-more-panel:not([hidden]){display:block}
