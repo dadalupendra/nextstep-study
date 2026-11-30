@@ -3,7 +3,7 @@
 const Engine=window.NextStepKoreanExam;
 const root=document.getElementById("examRoot");
 const CURRENT="nextstep-korean-exam-current-v2",HISTORY="nextstep-korean-exam-history-v1";
-let explanationLang="ne";try{explanationLang=localStorage.getItem("nextstep-korean-meaning")==="en"?"en":"ne";}catch(_){}
+let explanationLang="ne";try{const requested=localStorage.getItem("nextstep-korean-meaning")||localStorage.getItem("nextstep-home-lang");if(window.NextStepLanguages?.has(requested))explanationLang=requested;}catch(_){}
 const safe=(x)=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const load=(k,def)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null?def:v;}catch(_){return def;}};
 const persist=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(_){const x=document.getElementById("examSaveNotice");if(x)x.textContent="Storage is unavailable; this session may not survive reloading.";}}
@@ -29,7 +29,8 @@ function start(mode){
  const selection=document.getElementById("paper-"+mode),paper=selection?Number(selection.value)||0:0;
  const seed=paper?((Math.imul(paper,2654435761)^(mode==="TOPIK-I"?11:mode==="TOPIK-II"?22:33))>>>0):((Date.now()^Math.floor(Math.random()*0xffffffff))>>>0);
  try{
-   const exam=Engine.build(mode,seed,mode==="TOPIK-II"?4:2,explanationLang);
+   const exam=Engine.build(mode,seed,mode==="TOPIK-II"?4:2,explanationLang==="ne"?"ne":"en");
+   exam.preferredLanguage=explanationLang;
    exam.paper=paper;
    current={exam,started:Date.now(),deadline:Date.now()+exam.minutes*60000,answers:{},source:"original"};
    position=0;revealed=false;showReview=false;save();render();
@@ -55,7 +56,8 @@ function listCards(){
  "<section class='official-exam-banner'><strong>📄 Real released exam questions</strong><p>Official past papers (TOPIK) and published EPS sample questions are accessible at the exam providers. This screen is original NextStep practice only.</p>"+
  "<a class='btn secondary' href='../official-exams/index.html'>Open real released TOPIK / EPS resources →</a></section>"+
  "<div class='exam-format-note'><strong>Official paper-based exam structure:</strong> TOPIK I: 30 Listening + 40 Reading = 70 / 100 min; TOPIK II: 50 Listening + 50 Reading + 4 Writing = 104 / 180 min; EPS-TOPIK: 20 Listening + 20 Reading = 40 / 50 min. Vocabulary and grammar are assessed within sections, not separate extra papers.</div>";
- h+="<label for='examLang' class='exam-lang-label'>🌐 अर्थको भाषा <select id='examLang'><option value='ne' "+(explanationLang==="ne"?"selected":"")+">नेपाली</option><option value='en' "+(explanationLang==="en"?"selected":"")+">English</option></select></label><div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p><label for='paper-"+id+"' class='exam-paper-label'>📗 연습지 · अभ्यास सेट</label><select id='paper-"+id+"'><option value='0'>🎲 랜덤 · फरक क्रम</option>"+Array.from({length:20},(_,i)=>"<option value='"+(i+1)+"'>"+String(i+1).padStart(2,"0")+"번 · अभ्यास "+(i+1)+"</option>").join("")+"</select>"+buttons("시험 시작 · परीक्षा सुरु →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
+ const codes=window.NextStepLanguages?.codes||["ne","en"];
+ h+="<label for='examLang' class='exam-lang-label'>🌐 Meaning / व्याख्याको भाषा <select id='examLang'>"+codes.map(code=>"<option value='"+safe(code)+"' "+(explanationLang===code?"selected":"")+">"+safe(window.NextStepLanguages?.label(code)||code)+"</option>").join("")+"</select></label><p class='exam-hint'>Korean questions remain in Korean. Explanations use Nepali/English locally; other languages can be machine-translated on request after review.</p><div class='exam-menu'>"+formats.map(([id,title,items,time,level])=>"<article class='exam-tile'><span class='tag'>"+safe(level)+"</span><h2>"+safe(title)+"</h2><strong>"+safe(items)+"</strong><p>"+safe(time)+"</p><label for='paper-"+id+"' class='exam-paper-label'>📗 연습지 · अभ्यास सेट</label><select id='paper-"+id+"'><option value='0'>🎲 랜덤 · फरक क्रम</option>"+Array.from({length:20},(_,i)=>"<option value='"+(i+1)+"'>"+String(i+1).padStart(2,"0")+"번 · अभ्यास "+(i+1)+"</option>").join("")+"</select>"+buttons("시험 시작 · परीक्षा सुरु →","start","btn","data-format='"+id+"'")+"</article>").join("")+"</div>";
  h+="<p class='notice'>अभ्यास दोहोर्याउन सकिन्छ तर प्रश्न सीमित भएकाले दोहोरिन सक्छन्। सुनाइमा उपकरणको Korean आवाज प्रयोग हुन्छ। लेखाइलाई स्वतः विश्वसनीय अङ्क दिइँदैन।</p>";
  if(results.length){h+="<section class='exam-section'><h3>이전 시험 · यस उपकरणमा सुरक्षित नतिजा</h3><ul class='exam-history'>"+results.slice(0,12).map(r=>"<li>"+safe(r.mode)+(r.paper?" · "+r.paper+"번":"")+" — "+safe(r.date.slice(0,10))+" — "+r.stats.correct+"/"+r.stats.total+" सही बहुविकल्पीय"+(r.expired?" (time expired)":"")+"</li>").join("")+"</ul>"+buttons("기록 삭제 · नतिजा मेट्नुहोस्","clear-history","btn danger")+"</section>";}
  return h;
@@ -121,7 +123,7 @@ function reviewResult(s) {
     "<p><strong>정답 · सही:</strong> "+safe(q.options[q.correctIndex])+"</p><p>"+safe(s.exam.lang==="en"?(q.explanationEn||q.explanation):(q.explanationNe||q.explanation))+"</p></details>";
  }).join("");
 }
-root.addEventListener("change",e=>{if(e.target.id==="examLang"){explanationLang=e.target.value==="en"?"en":"ne";try{localStorage.setItem("nextstep-korean-meaning",explanationLang);}catch(_){}render();}});
+root.addEventListener("change",e=>{if(e.target.id==="examLang"){explanationLang=window.NextStepLanguages?.has(e.target.value)?e.target.value:"ne";try{localStorage.setItem("nextstep-korean-meaning",explanationLang);localStorage.setItem("nextstep-home-lang",explanationLang);}catch(_){}render();}});
 root.addEventListener("input",e=>{
  if(e.target.id!=="writingAnswer"||!current)return;
  const q=current.exam.questions[position];if(q.kind!=="writing")return;
