@@ -83,3 +83,15 @@ body:not(.dark) .korean-word-visual{display:grid;grid-template-columns:72px minm
 body:not(.dark) .korean-vocab-picture{width:72px;height:72px;object-fit:contain;border-radius:14px;background:#f6f8ff;border:1px solid #e0e8f4}
 body:not(.dark) .word-card:has(.korean-vocab-picture){background:linear-gradient(135deg,#fff,#f7fbff)}
 @media(max-width:390px){body:not(.dark) .korean-word-visual{grid-template-columns:58px minmax(0,1fr)}body:not(.dark) .korean-vocab-picture{width:58px;height:58px}}
+
+/* Accurate official Korean exam formats and real corpus progress, with readable cards. */
+body:not(.dark) .korean-wordbank-status{padding:12px 16px;background:#eef7ff;border:1px solid #d8e8fa;border-radius:12px;color:#21486b;font-weight:700}
+body:not(.dark) .korean-exam-format-summary{margin:20px 0;padding:20px;border-radius:22px;background:white;border:1px solid #dfe6ef;box-shadow:0 5px 20px #243c5b0d}
+body:not(.dark) .korean-exam-format-summary h2{margin:0 0 14px;font-size:clamp(20px,3vw,27px)}
+body:not(.dark) .korean-format-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+body:not(.dark) .korean-format-cards>div{display:grid;gap:7px;padding:13px;border:1px solid #d8e4f1;background:#f5f9ff;border-radius:14px}
+body:not(.dark) .korean-format-cards strong{color:#28447d}
+body:not(.dark) .korean-format-cards span{font-size:12px;line-height:1.5}
+body:not(.dark) .korean-format-cards b{font-size:13px;color:#4338ca}
+body:not(.dark) .korean-exam-format-summary>a{display:inline-flex;min-height:44px;align-items:center;padding:7px 0;color:#3731a4}
+@media(max-width:720px){body:not(.dark) .korean-format-cards{grid-template-columns:1fr}}
