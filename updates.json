@@ -30,6 +30,13 @@
       "detail": "Explore secure sign-in and authenticated progress backup. Local study data stays private.",
       "status": "under-consideration",
       "date": null
+    },
+    {
+      "id": "cross-platform-admin",
+      "title": "Unified Website & Mobile Accounts",
+      "detail": "Website Firebase and native Expo optional Supabase currently use different authentication/data systems. A unified, security-reviewed identity and role backend is required before one owner dashboard can control both apps.",
+      "status": "planned",
+      "date": null
     }
   ]
 }
