@@ -1,0 +1,21 @@
+# Local credentials and development config; never commit secrets.
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p8
+*.mobileprovision
+*.p12
+*.cer
+google-services.json
+GoogleService-Info.plist
+.expo/
+.eas/
+node_modules/
+dist/
+build/
+android/
+ios/
+assets/icon.png
+assets/adaptive-icon.png
