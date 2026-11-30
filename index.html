@@ -38,13 +38,13 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261130-language-compact-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
-<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-165-languages-v6">
+<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-korean-side-banner-v7">
 </head>
 <body class="ns-sakura-home">
 <header>
 <a class="brand" href="./" aria-label="NextStep Study Home">📚 NextStep <span>Study</span></a>
-<div class="ns-header-circles" role="group" aria-label="Language and Korean learning">
- <a href="./korean/index.html" class="ns-header-circle ns-header-korean" aria-label="Open Korean Study Book" title="Korean Study Book · 한국어"><span aria-hidden="true">🇰🇷</span><small>KR</small></a>
+<div class="ns-header-circles" role="group" aria-label="Language selection">
+ 
  <div class="ns-top-language-circle">
   <button type="button" id="ns-language-toggle" class="ns-header-circle" aria-label="Choose website language" title="Change language" aria-haspopup="true" aria-expanded="false" aria-controls="ns-language-panel"><span aria-hidden="true">🌐</span></button>
   <div class="ns-language-panel" id="ns-language-panel" hidden>
@@ -62,6 +62,18 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  <a class="active" href="./">⌂ Home</a><a href="./mobile-app/learn.html">📖 Study</a><a href="./daily/">🎯 Practice</a><a href="./exams/">📝 Exam</a><a href="./dictionary/">🔎 Dictionary</a>
 </nav>
 <aside class="ns-home-sidebar" aria-label="JLPT information and Korean learning">
+ <section class="ns-korean-banner" aria-labelledby="nsKoreanBannerTitle">
+ <a class="ns-korean-banner-link" href="./korean/index.html" aria-label="Open Korean Study Book: Hangul, vocabulary, grammar, reading, listening, TOPIK and EPS-TOPIK">
+  <img src="./images/korean-study-banner.svg" alt="Illustrated Korean textbook with Hangul, a Seoul landmark and South Korean flag" width="720" height="430" loading="lazy" decoding="async">
+  <span class="ns-korean-banner-content">
+   <span class="ns-korean-banner-eyebrow">🇰🇷 한국어 · LEARN KOREAN</span>
+   <strong id="nsKoreanBannerTitle">Korean Study Book</strong>
+   <span class="ns-korean-banner-desc">Learn Hangul, vocabulary, grammar, reading and listening. Practice for TOPIK &amp; EPS-TOPIK.</span>
+   <span class="ns-korean-banner-tags"><span>한글</span><span>TOPIK</span><span>EPS-TOPIK</span></span>
+   <span class="ns-korean-banner-cta">📖 Open Korean Book <span aria-hidden="true">→</span></span>
+  </span>
+ </a>
+</section>
  <section class="ns-exam-schedule" aria-label="JLPT examination dates">
   <h2>🗓 JLPT Exam Schedule</h2><div class="ns-exam-schedule-body">
   <small id="ns-exam-session-label">Japan · December 2026 Session</small><strong id="ns-exam-session-date">December 6, 2026 <span>(Sun)</span></strong>
