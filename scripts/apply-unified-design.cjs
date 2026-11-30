@@ -30,7 +30,7 @@ function walk(dir){
   const before=html;
   const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261130-language-compact-v1';
   const noteUrl=path.relative(path.dirname(file),notebook).split(path.sep).join('/')+'?v=20261129-r2';
-  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-sakura-refresh1';
+  const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261130-clean-header-v2';
   const isLessonBook=html.includes('complete-book.css');
   const bookUrl=path.relative(path.dirname(file),bookTheme).split(path.sep).join('/')+'?v=20261129-book2';
   const isHome=name==='index.html';
