@@ -71,6 +71,12 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await page.locator('#ns-language-toggle').click();
    assert.equal(await page.locator('#ns-language-panel').isVisible(),true,'Language circle must open its selector');
    assert((await page.locator('header #lang option').count())>=150,'Homepage globe menu must offer 150+ language choices');
+   assert.equal(await page.locator('#ns-language-panel-title').count(),0,'No stale duplicate header title');
+   await page.locator('#ns-language-search').fill('korean');
+   assert((await page.locator('header #lang option').count())>=1,'Language search must find Korean');
+   assert((await page.locator('header #lang option').count())<150,'Language search must narrow results');
+   await page.locator('#ns-language-search').fill('');
+   assert((await page.locator('header #lang option').count())>=150,'Clearing search must restore every language');
    await page.locator('header #lang').selectOption('en');
    assert.equal(await page.locator('#sakuraDailyLabel').innerText(),'Daily target','Home UI must change to English');
    assert.equal(await page.locator('#ns-language-panel').isVisible(),false,'Language menu must close after selection');
