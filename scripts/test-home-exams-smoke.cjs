@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+'use strict';
+/* Fail deployment when the new homepage and JLPT paper assets are missing.
+   No production data is modified by this test. */
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(process.argv[2]||'.');
+const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+const required=['index.html','nextstep-home-refresh.css','exams/index.html','exams/studio.js','exams/worksheet.js','exams/worksheet-ui.css','exams/full-papers.js','korean/index.html'];
+for(const file of required){
+ const target=path.join(root,file);
+ assert(fs.existsSync(target),'Missing published asset: '+file);
+ assert(fs.statSync(target).size>100,'Empty published asset: '+file);
+}
+const home=read('index.html');
+const design=read('nextstep-home-refresh.css');
+const exams=read('exams/index.html');
+const studio=read('exams/studio.js');
+const worksheet=read('exams/worksheet.js');
+assert(home.includes('nextstep-home-refresh.css'),'New homepage stylesheet must be linked');
+assert(home.includes('ns-home-sidebar') && home.includes('ns-korean-side'),'Korean study book must stay in right sidebar');
+assert(home.includes('href="./korean/index.html"'),'Korean book link missing');
+assert(home.includes('id="nsSidebarMin"') && home.includes('id="nsSidebarStreak"'),'Factual progress values missing');
+assert(design.includes('ns-home-sidebar') && design.includes('ns-korean-side'),'Desktop/mobile sidebar styling missing');
+for(const level of ['N5','N4','N3','N2','N1'])assert(home.includes('data-level="'+level+'"'),'Homepage level missing: '+level);
+assert(home.includes('id="nsTodayLink"'),'Daily challenge entry missing');
+for(let paper=1;paper<=20;paper++)assert(exams.includes('<option value="'+paper+'">Paper '+String(paper).padStart(2,'0')+'</option>'),'Missing legacy paper '+paper);
+for(const ref of ['worksheet.js','worksheet-ui.css','id="studio-worksheet"'])assert(exams.includes(ref),'Missing worksheet entry: '+ref);
+assert(studio.includes('getWorksheetData()'),'Worksheet cannot access loaded paper');
+assert(worksheet.includes('questions.length!==100'),'Worksheet must preserve paper length');
+assert(worksheet.includes('window.print()'),'A4 printing unavailable');
+assert(worksheet.includes('名前') && worksheet.includes('受験番号'),'Candidate fields missing');
+for(const type of ['文字・語彙','文法','読解','聴解'])assert(worksheet.includes(type),'Worksheet subject missing: '+type);
+for(const file of ['exams/worksheet.js','exams/studio.js'])new Function(read(file));
+console.log('PASS: homepage, Korean sidebar, real progress, original paper selectors, worksheet and JavaScript parsing');
