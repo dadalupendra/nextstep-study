@@ -279,3 +279,180 @@ body.ns-reader-clean .ns-bank-panel .ns-course-option[data-selected="true"]{
  body.ns-reader-clean .ns-bank-panel .ns-course-check{display:none!important}
  body.ns-reader-clean .ns-bank-panel .ns-textbook-answers:not([hidden]){display:block!important}
 }
+
+
+/* 7-day original textbook worksheet — picture-inspired but independently authored. */
+body.ns-reader-clean .ns-textbook-week-plan{
+ background:#f4fbef!important;border:1px solid #c8dfc4!important;
+ border-top:5px solid #378c56!important;border-radius:8px!important;
+ padding:clamp(12px,2.5vw,22px)!important;margin:18px 0!important
+}
+body.ns-reader-clean .ns-textbook-week-heading{
+ font:850 clamp(19px,3.4vw,25px)/1.5 "Noto Sans JP",system-ui,sans-serif!important;
+ color:#215c39!important;margin:0 0 5px!important
+}
+body.ns-reader-clean .ns-textbook-week-sub{color:#466b51!important;font-size:13px}
+body.ns-reader-clean .ns-textbook-week-days{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px
+}
+body.ns-reader-clean .ns-textbook-week-days .ns-textbook-day{
+ min-width:0;min-height:48px!important;padding:9px 7px!important;background:#fff!important;
+ border:1px solid #bad9ba!important;border-radius:8px!important;color:#285a3d!important;
+ font:750 12px/1.5 "Noto Sans JP",system-ui,sans-serif!important;overflow-wrap:anywhere
+}
+body.ns-reader-clean .ns-textbook-week-days .ns-textbook-day.active{
+ background:#237c47!important;color:white!important;border-color:#1b603b!important
+}
+body.ns-reader-clean .ns-weekbook{
+ background:#fffefc;color:#263f2d;max-width:100%;
+ border:1px solid #cfdfc8;border-top:6px solid #2f8a50;
+ border-radius:8px;padding:clamp(12px,3vw,28px);margin:6px 0 20px;
+ box-shadow:0 7px 24px #225b2c0b;
+ font:500 15px/1.7 "Noto Sans JP","Noto Sans Devanagari",system-ui,sans-serif
+}
+body.ns-reader-clean .ns-week-header{padding:5px 5px 16px;border-bottom:2px solid #d6e8d2;margin-bottom:16px}
+body.ns-reader-clean .ns-week-eyebrow{
+ color:#2f794b;font:850 12px/1.6 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase
+}
+body.ns-reader-clean .ns-week-header h3{
+ color:#195c36!important;font:850 clamp(22px,4vw,34px)/1.45 "Noto Sans JP",system-ui,sans-serif;
+ margin:5px 0!important
+}
+body.ns-reader-clean .ns-week-header p{margin:3px 0;color:#506954;font-size:13px}
+body.ns-reader-clean .ns-week-nav[hidden]{display:none!important}
+body.ns-reader-clean .ns-week-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+body.ns-reader-clean .ns-week-day{
+ min-height:46px!important;border:1px solid #bdd8bc!important;border-radius:7px;
+ color:#286243;background:#fff!important;font-size:12px;font-weight:800
+}
+body.ns-reader-clean .ns-week-day.active{background:#257d49!important;color:white!important}
+body.ns-reader-clean .ns-week-day.complete::after{content:" ✓"}
+body.ns-reader-clean .ns-week-progress{
+ display:inline-block;margin:0 0 15px!important;color:#225b38!important;
+ background:#e9f6e6;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:800
+}
+body.ns-reader-clean .ns-week-day-heading{
+ background:#dcefd7;color:#195e35!important;border-left:7px solid #2a8450;
+ border-radius:2px 9px 9px 2px;padding:10px 15px;
+ font:850 clamp(21px,3.5vw,27px)/1.45 "Noto Sans JP",system-ui,sans-serif;
+ margin:6px 0!important
+}
+body.ns-reader-clean .ns-week-day-desc{font-size:13px;color:#4b6553;margin:4px 0 15px}
+body.ns-reader-clean .ns-week-word-grid,
+body.ns-reader-clean .ns-week-kanji-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px
+}
+body.ns-reader-clean .ns-week-word,
+body.ns-reader-clean .ns-week-kanji,
+body.ns-reader-clean .ns-week-grammar{
+ background:#fff;border:1px solid #d1e1cc;border-left:5px solid #4b9b63;
+ border-radius:8px;padding:13px 15px;min-width:0;overflow-wrap:anywhere;break-inside:avoid
+}
+body.ns-reader-clean .ns-week-grammar{margin:10px 0}
+body.ns-reader-clean .ns-week-grammar h4{font:800 22px/1.5 "Noto Sans JP",sans-serif;color:#236442;margin:0 0 6px}
+body.ns-reader-clean .ns-week-word-title{
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+ font:800 clamp(18px,3vw,23px)/1.5 "Noto Sans JP",sans-serif;
+ color:#1b613c;margin:0 0 6px!important
+}
+body.ns-reader-clean .ns-week-word-title rt{font:650 11px/1.3 "Noto Sans JP",sans-serif;color:#537b5d}
+body.ns-reader-clean .ns-week-num{
+ border:1px solid #a6c9a7;border-radius:5px;padding:3px 6px;
+ color:#28613f;background:#e9f6e6;font:800 12px/1.4 system-ui,sans-serif
+}
+body.ns-reader-clean .ns-week-meaning{
+ color:#324f39;margin:5px 0!important;background:#f2f9ee;border-left:3px solid #9cca9d;
+ padding:6px 10px;border-radius:3px;overflow-wrap:anywhere
+}
+body.ns-reader-clean .ns-week-form{background:#fbf8ed;padding:8px 10px;border-radius:8px;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-week-example{margin:9px 0;padding:10px;border:1px dashed #bed9bd;border-radius:6px}
+body.ns-reader-clean .ns-week-hear{
+ background:#e8f5e9!important;color:#1b613d!important;border:1px solid #b1d3ba!important;
+ border-radius:7px;min-height:44px!important;padding:7px 12px;font-size:13px
+}
+body.ns-reader-clean .ns-week-source-example{margin-top:8px;color:#2c5539}
+body.ns-reader-clean .ns-week-source-example summary{
+ cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:750
+}
+body.ns-reader-clean .ns-week-kanji{text-align:center}
+body.ns-reader-clean .ns-week-kanji h5{
+ font:800 54px/1.4 "Noto Sans JP",system-ui,sans-serif;margin:0;color:#1f6a42
+}
+body.ns-reader-clean .ns-week-scene{
+ text-align:center;background:linear-gradient(180deg,#edf8ea,#fffef6);
+ border:1px solid #ccdfca;border-radius:14px;padding:20px 14px;margin-bottom:15px
+}
+body.ns-reader-clean .ns-week-scene-figures{font-size:clamp(45px,9vw,84px);line-height:1.6}
+body.ns-reader-clean .ns-week-scene p{margin:0;color:#275b3c;font-weight:750}
+body.ns-reader-clean .ns-week-bubble{display:flex;align-items:flex-start;gap:12px;margin:12px 0}
+body.ns-reader-clean .ns-week-bubble:nth-of-type(odd){flex-direction:row-reverse}
+body.ns-reader-clean .ns-week-bubble-icon{font-size:43px;line-height:1.1}
+body.ns-reader-clean .ns-week-bubble>div{
+ flex:1;min-width:0;background:#f3faef;border:1px solid #b9dcb7;
+ border-radius:15px;padding:13px 16px;overflow-wrap:anywhere
+}
+body.ns-reader-clean .ns-week-japanese{font-size:17px;font-weight:700;margin:0 0 7px;color:#1e5235}
+body.ns-reader-clean .ns-week-explanation{margin:5px 0;font-size:13px;color:#4c6752}
+body.ns-reader-clean .ns-week-story-link,
+body.ns-reader-clean .ns-week-mark,
+body.ns-reader-clean .ns-week-check{
+ background:#287c48!important;color:white!important;border:1px solid #1e673d!important;
+ border-radius:8px!important;min-height:46px!important;padding:9px 15px;font-weight:800;margin-top:13px
+}
+body.ns-reader-clean .ns-week-instructions,
+body.ns-reader-clean .ns-week-history{
+ padding:10px 12px;background:#eff8ea;border:1px solid #cfdfcb;border-radius:7px;color:#285c3e
+}
+body.ns-reader-clean .ns-week-choice.ns-week-selected{
+ background:#d9f0d7!important;border:2px solid #378757!important;color:#174e31!important
+}
+body.ns-reader-clean .ns-week-choice.ns-week-correct{
+ border:2px solid #2c9a56!important;background:#dff5e0!important;color:#155b34!important;opacity:1!important
+}
+body.ns-reader-clean .ns-week-choice.ns-week-wrong{
+ background:#fff0e9!important;border:2px solid #b85d3c!important;color:#87341e!important;opacity:1!important
+}
+body.ns-reader-clean .ns-week-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+body.ns-reader-clean .ns-week-reveal{
+ background:#fff!important;color:#1b5e39!important;border:1px solid #a7cbaa!important;
+ border-radius:8px!important;min-height:46px!important;padding:9px 15px;font-weight:750
+}
+body.ns-reader-clean .ns-week-result{min-height:25px;color:#1b6539;font-weight:800;margin:12px 0}
+body.ns-reader-clean .ns-week-answers[hidden]{display:none!important}
+body.ns-reader-clean .ns-week-answers{
+ border:1px solid #b7d4b5;border-top:5px solid #358b53;background:#f7fcf5;
+ border-radius:8px;padding:16px;margin:12px 0
+}
+body.ns-reader-clean .ns-week-answers h4{color:#1d5c36!important;margin:0 0 10px}
+body.ns-reader-clean .ns-week-answer{padding:12px 4px;border-top:1px dashed #bdd9b7;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-week-answer p{margin:4px 0;color:#4e6754}
+body.ns-reader-clean .ns-week-bottom{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+body.ns-reader-clean .ns-week-bottom button{
+ min-height:46px;border:1px solid #a9c9b0;border-radius:8px;
+ background:#e8f5e6;color:#225d3b;font-weight:800;padding:8px 15px
+}
+body.ns-reader-clean .ns-week-bottom button:disabled{opacity:.45}
+body.ns-reader-clean .ns-week-empty{padding:12px;background:#fff7e8;color:#775527;border-radius:8px}
+@media(max-width:700px){
+ body.ns-reader-clean .ns-textbook-week-days{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-reader-clean .ns-week-word-grid,
+ body.ns-reader-clean .ns-week-kanji-grid{grid-template-columns:1fr}
+ body.ns-reader-clean .ns-week-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.ns-reader-clean .ns-weekbook{padding:12px}
+ body.ns-reader-clean .ns-week-actions>*{flex:1 1 100%}
+ body.ns-reader-clean .ns-week-bubble-icon{font-size:32px}
+}
+@media print{
+ body.ns-reader-clean .ns-weekbook{box-shadow:none;break-before:page}
+ body.ns-reader-clean .ns-week-answers[hidden]{display:none!important}
+ body.ns-reader-clean .ns-week-nav,
+ body.ns-reader-clean .ns-week-actions,
+ body.ns-reader-clean .ns-week-bottom,
+ body.ns-reader-clean .ns-week-hear,
+ body.ns-reader-clean .ns-week-story-link,
+ body.ns-reader-clean .ns-week-mark{display:none!important}
+ body.ns-reader-clean .ns-week-word,
+ body.ns-reader-clean .ns-week-grammar,
+ body.ns-reader-clean .ns-week-kanji,
+ body.ns-reader-clean .ns-week-question{break-inside:avoid}
+}
