@@ -74,6 +74,7 @@ on:
       - 'scripts/test-korean-ui.cjs'
       - 'scripts/test-korean-expanded-book.cjs'
       - 'scripts/test-korean-picture-bank.cjs'
+      - 'scripts/test-korean-200k-capacity.cjs'
       - 'scripts/import-korean-vocab.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
@@ -151,7 +152,9 @@ jobs:
         run: node scripts/check-stack-integrity.cjs
 
       - name: Verify honest Korean corpus count, question formats and illustrated content
-        run: node scripts/test-korean-picture-bank.cjs .
+        run: |
+          node scripts/test-korean-picture-bank.cjs .
+          node scripts/test-korean-200k-capacity.cjs .
 
       - name: Verify real source HTML already exposes Dictionary and notebook
         run: |
@@ -274,6 +277,7 @@ jobs:
           node scripts/test-korean-exams.cjs public-site
           node scripts/test-korean-ui.cjs public-site
           node scripts/test-korean-picture-bank.cjs public-site
+          node scripts/test-korean-200k-capacity.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
