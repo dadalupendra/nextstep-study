@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">ticket (표) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M21 43h86v19q-9 7 0 15v18H21V77q9-8 0-15z" fill="#f6b9d7" stroke="#b66a92" stroke-width="4" stroke-linejoin="round"/><path d="M63 44v50" stroke="#b66a92" stroke-width="3" stroke-dasharray="5 5"/><path d="M34 58h16m-16 11h16" stroke="white" stroke-width="5" stroke-linecap="round"/>
+ </svg>
