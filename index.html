@@ -53,7 +53,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 <aside class="ns-home-sidebar" aria-label="JLPT information and Korean learning">
  <section class="ns-exam-schedule" aria-label="JLPT examination dates">
   <h2>🗓 JLPT Exam Schedule</h2><div class="ns-exam-schedule-body">
-  <small>Japan · Upcoming 2026 Session</small><strong>December 6, 2026 <span>(Sun)</span></strong>
+  <small id="ns-exam-session-label">Japan · December 2026 Session</small><strong id="ns-exam-session-date">December 6, 2026 <span>(Sun)</span></strong>
   <p>Japanese Standard Time (JST). Check official information for future sessions and examination locations.</p>
   <a href="https://www.jlpt.jp/e/" target="_blank" rel="noopener noreferrer">Official JLPT information ↗</a></div>
  </section>
@@ -285,6 +285,21 @@ function render(){
 
 
 }
+// Avoid displaying an already finished test date as an upcoming session.
+// Upcoming dates after 2026 require confirmation from the official JLPT website.
+function renderExamDate(){
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const label=$('ns-exam-session-label'),date=$('ns-exam-session-date');
+ if(!label||!date)return;
+ if(today>'2026-12-06'){
+  label.textContent='Japan · Future JLPT Dates';
+  date.textContent='Check the official schedule';
+ }else{
+  label.textContent='Japan · December 2026 Session';
+  date.textContent='December 6, 2026 (Sun)';
+ }
+}
+renderExamDate();
 function changeHomeLanguage(value){
  if(!['ja','ne','en','hi'].includes(value))return;
  language=value;
