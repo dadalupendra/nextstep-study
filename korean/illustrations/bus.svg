@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">bus (버스) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <rect x="17" y="37" width="94" height="60" rx="13" fill="#f4b95d" stroke="#986d42" stroke-width="4"/><rect x="25" y="44" width="77" height="29" rx="6" fill="#b5ddf6"/><path d="M64 44v29" stroke="#fff" stroke-width="4"/><path d="M18 84h92" stroke="#9a7448" stroke-width="3"/><circle cx="39" cy="97" r="10" fill="#354462" stroke="white" stroke-width="3"/><circle cx="90" cy="97" r="10" fill="#354462" stroke="white" stroke-width="3"/>
+ </svg>
