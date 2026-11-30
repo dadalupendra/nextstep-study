@@ -65,7 +65,11 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  <div class="ns-ko-tags"><span>한글 Hangul</span><span>TOPIK</span><span>EPS-TOPIK</span></div>
  <a id="koreanOpen" href="./korean/index.html" class="ns-ko-button">Open Korean Book <span aria-hidden="true">→</span></a>
 </aside>
- <section class="ns-sidebar-progress" aria-label="Recorded study progress"><h2>📈 My Study Progress</h2>
+ <section class="ns-update-card" aria-label="App updates and upcoming features">
+ <div><strong>🔄 App Updates <span id="ns-update-dot" hidden>● NEW</span></strong><p>Check published improvements and see what is planned next.</p></div>
+ <a href="./updates/" id="ns-update-link">Updates & Coming Soon →</a>
+</section>
+<section class="ns-sidebar-progress" aria-label="Recorded study progress"><h2>📈 My Study Progress</h2>
  <div class="ns-side-stat"><small>Studied today</small><b id="nsSidebarMin">0 min</b></div>
  <div class="ns-side-stat"><small>Study streak</small><b id="nsSidebarStreak">0 days</b></div>
  <p>Only locally recorded focus sessions. No invented scores or progress percentages.</p>
@@ -290,6 +294,10 @@ function changeHomeLanguage(value){
 $('lang').addEventListener('change',e=>changeHomeLanguage(e.target.value));
 renderLearner();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+// Lightweight release alert: no refresh during exams or data removal.
+async function checkHomeRelease(){try{const res=await fetch('./release-info.json?check='+Date.now(),{cache:'no-store'});if(!res.ok)return;const info=await res.json();if(!/^[a-f0-9]{7,40}$/i.test(String(info.commit||'')))return;const previous=localStorage.getItem('nextstep-last-seen-release');if(previous&&previous!==info.version)$('ns-update-dot').hidden=false;else if(!previous)localStorage.setItem('nextstep-last-seen-release',info.version);}catch{}}
+window.addEventListener('load',checkHomeRelease);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkHomeRelease();});
 })();
 </script>
 <script src="./auth/firebase-config.js"></script><script src="./auth/client.js"></script>
