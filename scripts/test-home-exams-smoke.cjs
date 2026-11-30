@@ -51,6 +51,17 @@ assert(home.includes('src="./images/korean-study-banner.svg"'),'Sidebar illustra
 assert(read('images/korean-study-banner.svg').includes('<svg'),'Korean banner graphic not published');
 assert(home.includes('href="./korean/index.html"'),'Korean book link missing');
 assert(home.includes('id="ns-language-toggle"') && home.includes('id="ns-language-panel"'),'Circular language menu is missing');
+assert(home.includes('id="ns-language-list"') && home.includes('id="ns-language-search"'),
+ '165-language search and list must be available directly in globe popup');
+assert(home.includes('id="lang" aria-label="Saved language choice" hidden'),
+ 'Legacy English native dropdown must stay hidden while retaining saved preferences');
+assert(!home.includes('id="ns-more-languages"'),'Do not reintroduce a nested More Languages dropdown');
+assert(design.includes('.ns-language-option[aria-pressed="true"]'),
+ 'Clearly highlight the selected language in the new design');
+const themePublisher=fs.readFileSync(path.resolve(__dirname,'apply-unified-design.cjs'),'utf8');
+assert(themePublisher.includes("const pagePath=path.relative(root,file)"),
+ 'Deployment must resolve source file path, not use an undefined name variable');
+
 assert(home.includes('language-options.js'),'Homepage needs shared multilingual list');
 assert(read('onboarding/index.html').includes('language-options.js'),'Onboarding needs shared multilingual list');
 const langScript=read('language-options.js');
