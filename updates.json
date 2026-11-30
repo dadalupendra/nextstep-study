@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "updated": "2026-11-30",
+  "announcement": "Updates are checked automatically when the app is open. A new version can be installed without deleting saved study progress.",
+  "upcoming": [
+    {
+      "id": "exam-quality",
+      "title": "JLPT Paper quality review",
+      "detail": "Audit question accuracy, four options, reading passages and listening assets across N1–N5.",
+      "status": "planned",
+      "date": null
+    },
+    {
+      "id": "offline-audio",
+      "title": "More offline listening",
+      "detail": "Expand reviewed listening recordings and offline support as licensed material becomes available.",
+      "status": "planned",
+      "date": null
+    },
+    {
+      "id": "sync",
+      "title": "Optional cross-device progress sync",
+      "detail": "Explore secure sign-in and authenticated progress backup. Local study data stays private.",
+      "status": "under-consideration",
+      "date": null
+    }
+  ]
+}
