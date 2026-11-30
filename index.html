@@ -37,6 +37,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261130-language-compact-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
+<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-v1">
 </head>
 <body class="ns-sakura-home">
 <header>
@@ -46,32 +47,62 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 <div class="header-actions"><a class="feedback-link ns-dict-home-header" href="./dictionary/" aria-label="Japanese Dictionary — search or draw Kanji">✍️ Dictionary</a><a class="feedback-link ns-daily-home-icon" id="homeDailyChallenge" href="./daily/?level=N2" aria-label="Daily Challenge — open your selected JLPT level">🧊 <span>Daily Challenge</span></a><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
 </header>
 <main>
-<section class="sakura-overview ns-target-dashboard" aria-labelledby="sakuraWelcome">
-  <div class="sakura-copy">
-    <span class="sakura-eyebrow" id="sakuraEyebrow">🎯 TARGET JLPT · NEXTSTEP STUDY</span>
-    <h1 id="sakuraWelcome">JLPT N2</h1>
-    <p id="sakuraIntro">Kanji · Vocabulary · Grammar · Reading · Listening</p>
-    <div class="sakura-metrics" aria-label="Personal study targets">
-      <div class="sakura-metric"><small id="sakuraDailyLabel">Daily target</small><strong id="sakuraDailyValue">30 min</strong></div>
-      <div class="sakura-metric"><small id="sakuraTodayLabel">Studied today</small><strong id="sakuraTodayValue">0 min</strong></div>
-      <div class="sakura-metric"><small id="sakuraStreakLabel">Study streak</small><strong id="sakuraStreakValue">0 days</strong></div>
-    </div>
-    <div class="sakura-progress">
-      <div class="sakura-progress-copy"><strong id="sakuraProgressLabel">Daily focus progress</strong><span id="sakuraProgressPercent">0%</span></div>
-      <div class="sakura-progress-track" id="sakuraProgress" role="progressbar" aria-label="Daily focus progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="sakuraProgressFill"></span></div>
-      <small id="sakuraDataNote">Shows focus sessions recorded on this device. No estimated scores.</small>
-    </div>
-    <nav class="sakura-actions" aria-label="Your JLPT study actions">
-      <a id="sakuraResume" href="./N2/master.html">📖 Continue Study</a>
-      <a id="sakuraChallenge" href="./daily/?level=N2">🌸 Daily Challenge</a>
-      <a id="sakuraExam" href="./exams/?level=N2">📝 Mock Exam</a>
-    </nav>
-    <a class="sakura-books-link" id="sakuraBooks" href="./mobile-app/learn.html">📚 View other JLPT levels in Books →</a>
-    <section id="learnerHome" class="learner-box" hidden aria-label="Your selected learning topics">
-      <h2 id="learnerWelcome">Your selected topics</h2>
-      <p id="learnerSummary"></p>
-      <nav class="learner-shortcuts" id="learnerShortcuts" aria-label="Your chosen study goals"></nav>
-    </section>
+<nav class="ns-main-nav" aria-label="Main study navigation">
+ <a class="active" href="./">⌂ Home</a><a href="./mobile-app/learn.html">📖 Study</a><a href="./daily/">🎯 Practice</a><a href="./exams/">📝 Exam</a><a href="./dictionary/">🔎 Dictionary</a>
+</nav>
+<section class="ns-showcase sakura-overview ns-target-dashboard" aria-labelledby="sakuraWelcome">
+ <div class="ns-showcase-copy sakura-copy">
+  <span class="sakura-eyebrow" id="sakuraEyebrow">🇯🇵 JLPT STUDY GUIDE</span>
+  <h1 id="sakuraWelcome">JLPT N2 Study Guide</h1>
+  <p id="sakuraIntro">Kanji · Vocabulary · Grammar · Reading · Listening</p>
+  <nav class="sakura-actions ns-hero-actions" aria-label="Your JLPT study actions">
+   <a id="sakuraResume" href="./N2/master.html">▶ Continue Study →</a>
+   <a id="sakuraChallenge" href="./daily/?level=N2">🎯 Daily Challenge</a>
+   <a id="sakuraExam" href="./exams/?level=N2">📝 Mock Exam</a>
+  </nav>
+  <div class="ns-dashboard-stats sakura-metrics" aria-label="Your actual study progress">
+    <div class="sakura-metric"><small id="sakuraDailyLabel">Daily target</small><strong id="sakuraDailyValue">30 min</strong></div>
+    <div class="sakura-metric"><small id="sakuraTodayLabel">Studied today</small><strong id="sakuraTodayValue">0 min</strong></div>
+    <div class="sakura-metric"><small id="sakuraStreakLabel">Study streak</small><strong id="sakuraStreakValue">0 days</strong></div>
+  </div>
+  <div class="sakura-progress">
+   <div class="sakura-progress-copy"><strong id="sakuraProgressLabel">Daily focus progress</strong><span id="sakuraProgressPercent">0%</span></div>
+   <div class="sakura-progress-track" id="sakuraProgress" role="progressbar" aria-label="Daily focus progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="sakuraProgressFill"></span></div>
+   <small id="sakuraDataNote">Based on focus sessions on this device.</small>
+  </div>
+  <a class="sakura-books-link" id="sakuraBooks" href="./mobile-app/learn.html">📚 Browse JLPT books →</a>
+  <section id="learnerHome" class="learner-box" hidden aria-label="Your selected learning topics"><h2 id="learnerWelcome">Your selected topics</h2><p id="learnerSummary"></p><nav class="learner-shortcuts" id="learnerShortcuts" aria-label="Your chosen study goals"></nav></section>
+ </div>
+ <div class="ns-showcase-aside">
+  <div class="ns-japan-art" aria-hidden="true"><span>🌸</span><span>🗻</span><span>⛩️</span></div>
+  <div class="sakura-goal" id="sakuraGoal" role="img" aria-label="Your JLPT target level N2"><span id="sakuraGoalLabel">YOUR TARGET</span><b id="sakuraGoalValue">N2</b><span>日本語能力試験</span></div>
+ </div>
+</section>
+<section class="ns-shortcuts" aria-label="Study shortcuts">
+ <a href="./mobile-app/learn.html?section=kanji" data-study-section="kanji"><span>漢</span><strong>Kanji</strong><small>漢字</small></a>
+ <a href="./mobile-app/learn.html?section=vocab" data-study-section="vocab"><span>🔤</span><strong>Vocabulary</strong><small>語彙</small></a>
+ <a href="./mobile-app/learn.html?section=grammar" data-study-section="grammar"><span>▱</span><strong>Grammar</strong><small>文法</small></a>
+ <a href="./mobile-app/learn.html?section=reading" data-study-section="reading"><span>📖</span><strong>Reading</strong><small>読解</small></a>
+ <a href="./mobile-app/learn.html?section=listening" data-study-section="listening"><span>🎧</span><strong>Listening</strong><small>聴解</small></a>
+ <a href="./exams/" id="nsShortcutExam"><span>📝</span><strong>Mock Exam</strong><small>模擬試験</small></a>
+ <a href="./mobile-app/learn.html" id="nsShortcutPlan"><span>📈</span><strong>Study Books</strong><small>教材</small></a>
+ <a href="./daily/" id="nsShortcutDaily"><span>🎯</span><strong>Challenge</strong><small>今日の挑戦</small></a>
+ <a href="./daily/?ai=1"><span>🤖</span><strong>AI Tutor</strong><small>AI先生</small></a>
+ <a href="./dictionary/"><span>🔎</span><strong>Dictionary</strong><small>辞書</small></a>
+</section>
+<section class="ns-levels" aria-label="Choose JLPT level"><div class="ns-section-title"><h2>JLPT Levels <small>日本語能力試験</small></h2><a href="./mobile-app/learn.html">View all books →</a></div>
+ <div class="ns-level-grid">
+ <a href="./N5/master.html" data-level="N5" class="ns-level-card"><b>N5</b><span>Beginner · 初級</span><em>→</em></a>
+ <a href="./N4/master.html" data-level="N4" class="ns-level-card"><b>N4</b><span>Elementary · 初級</span><em>→</em></a>
+ <a href="./N3/master.html" data-level="N3" class="ns-level-card"><b>N3</b><span>Intermediate · 中級</span><em>→</em></a>
+ <a href="./N2/master.html" data-level="N2" class="ns-level-card"><b>N2</b><span>Upper-intermediate · 上級</span><em>→</em></a>
+ <a href="./N1/" data-level="N1" class="ns-level-card"><b>N1</b><span>Advanced · 最上級</span><em>→</em></a>
+ </div>
+</section>
+<section class="ns-today" aria-label="Daily JLPT challenge">
+ <div><h2>🎯 Today's Challenge <small>今日の挑戦</small></h2><p>Practice Kanji and Vocabulary every day at your JLPT level.</p></div>
+ <span id="nsTodayLevel">N2</span><a id="nsTodayLink" href="./daily/?level=N2">Start Today's Challenge →</a>
+</section>
   </div>
   <div class="sakura-goal" id="sakuraGoal" role="img" aria-label="Your JLPT target level N2">
     <span id="sakuraGoalLabel">YOUR TARGET</span>
@@ -182,8 +213,8 @@ function renderSakura(selected){
  const target=Number.isFinite(requested)&&requested>=5&&requested<=480?Math.round(requested):30;
  const {minutes,streak}=realFocus();
  const percent=Math.min(100,Math.round(minutes/target*100));
- $('sakuraWelcome').textContent='JLPT '+selected;
- $('sakuraEyebrow').textContent='🎯 TARGET JLPT · NEXTSTEP STUDY';
+ $('sakuraWelcome').textContent='JLPT '+selected+' Study Guide';
+ $('sakuraEyebrow').textContent='🇯🇵 JLPT '+selected+' · NEXTSTEP STUDY';
  $('sakuraIntro').textContent=labels.intro;
  $('sakuraGoalValue').textContent=selected;
  $('sakuraGoalLabel').textContent=labels.target;
@@ -208,6 +239,13 @@ function renderSakura(selected){
  $('sakuraExam').href='./exams/?level='+encodeURIComponent(selected);
  $('sakuraBooks').textContent=labels.books;
  $('sakuraBooks').href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
+ document.querySelectorAll('[data-study-section]').forEach(a=>a.href='./mobile-app/learn.html?level='+encodeURIComponent(selected)+'&section='+encodeURIComponent(a.dataset.studySection));
+ document.querySelectorAll('[data-level]').forEach(a=>a.classList.toggle('selected',a.dataset.level===selected));
+ $('nsShortcutExam').href='./exams/?level='+encodeURIComponent(selected);
+ $('nsShortcutPlan').href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
+ $('nsShortcutDaily').href='./daily/?level='+encodeURIComponent(selected);
+ $('nsTodayLevel').textContent=selected;
+ $('nsTodayLink').href='./daily/?level='+encodeURIComponent(selected);
  const bookTab=document.querySelector('.sakura-bottom a[href="./mobile-app/learn.html"]');
  if(bookTab)bookTab.href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
 }
