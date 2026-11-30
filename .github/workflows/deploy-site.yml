@@ -11,6 +11,7 @@ on:
       - 'nextstep-home-refresh.css'
       - 'nextstep-notebook.css'
       - 'nextstep-navigation.js'
+      - 'language-options.js'
       - 'dictionary/**'
       - 'credits/**'
       - 'scripts/test-notebook-dictionary.cjs'
@@ -211,9 +212,11 @@ jobs:
         run: |
           set -eu
           mkdir -p public-site
-          cp index.html 404.html unified-theme.css nextstep-design.css nextstep-home-refresh.css nextstep-notebook.css nextstep-navigation.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          cp index.html 404.html unified-theme.css nextstep-design.css nextstep-home-refresh.css nextstep-notebook.css nextstep-navigation.js language-options.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
           test -s public-site/index.html
           test -s public-site/nextstep-home-refresh.css
+          test -s public-site/language-options.js
+          node --check public-site/language-options.js
           test -s public-site/404.html
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
