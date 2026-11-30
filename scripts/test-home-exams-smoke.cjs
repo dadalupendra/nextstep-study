@@ -31,6 +31,11 @@ for(const script of home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
 }
 assert(home.includes('renderExamDate()'),'Homepage must expire stale JLPT calendar dates');
 assert(read('updates/index.html').includes('id="apply-update"'),'Apply update control missing');
+assert(home.includes('class="ns-japanese-book-visual"'),'Homepage must have the generic Japanese textbook cover');
+assert(!home.includes('id="sakuraGoalValue"'),'Remove the misleading N5 circle on textbook');
+assert(!home.includes('id="sakuraBooks"'),'Remove the redundant change-level-in-Books link');
+assert((home.match(/data-choose-level="N[1-5]"/g)||[]).length===5,'Exactly five JLPT target picker buttons required');
+assert(design.includes('.ns-level-card>button') && design.includes('.ns-japanese-book-visual'),'Modern level cards and Japanese book design CSS required');
 assert(home.includes('ns-home-sidebar') && home.includes('class="ns-korean-banner"') && !home.includes('class="ns-header-circle ns-header-korean"'),
  'Korean Book must be pictured in the sidebar, not duplicated in the top bar');
 assert(home.includes('src="./images/korean-study-banner.svg"'),'Sidebar illustration missing from Korean Book banner');
