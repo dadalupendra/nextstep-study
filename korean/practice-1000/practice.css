@@ -36,3 +36,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .page-eyebrow{letter-spacing:.12em;font-size:12px;font-weight:800;color:#6656b0}
 footer{padding:15px;font-size:13px;text-align:center;line-height:1.9}
 @media(max-width:580px){.practice-shell{padding:12px 9px 65px}.practice-intro,.practice-page,.page-jump,.word-details{padding:15px;border-radius:15px}.practice-header{padding:11px}.practice-header strong{font-size:13px}.words-grid{gap:7px}.practice-word{padding:8px}.choices{grid-template-columns:1fr}.page-jump{gap:5px}.page-jump button{padding:7px}}
+
+/* Original picture-enhanced vocabulary pages. */
+.practice-picture{width:100%;max-width:150px;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#f6f8ff;justify-self:center}
+.words-grid .practice-word:has(.practice-picture){grid-template-rows:auto auto 1fr}
+@media(max-width:580px){.practice-picture{max-width:105px}}
