@@ -73,6 +73,8 @@ on:
       - 'scripts/test-korean-exams.cjs'
       - 'scripts/test-korean-ui.cjs'
       - 'scripts/test-korean-expanded-book.cjs'
+      - 'scripts/test-korean-picture-bank.cjs'
+      - 'scripts/import-korean-vocab.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
       - 'N1/**'
@@ -147,6 +149,9 @@ jobs:
 
       - name: Verify app, language catalog and offline PWA asset integrity
         run: node scripts/check-stack-integrity.cjs
+
+      - name: Verify honest Korean corpus count, question formats and illustrated content
+        run: node scripts/test-korean-picture-bank.cjs .
 
       - name: Verify real source HTML already exposes Dictionary and notebook
         run: |
@@ -268,6 +273,7 @@ jobs:
           node scripts/test-korean-book.cjs public-site
           node scripts/test-korean-exams.cjs public-site
           node scripts/test-korean-ui.cjs public-site
+          node scripts/test-korean-picture-bank.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
