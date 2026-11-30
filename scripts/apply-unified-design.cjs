@@ -11,7 +11,9 @@ const css=path.join(root,'nextstep-design.css');
 const notebook=path.join(root,'nextstep-notebook.css');
 const navigation=path.join(root,'nextstep-navigation.js');
 const bookTheme=path.join(root,'mobile-app','complete-book.css');
-for(const file of [css,notebook,navigation,bookTheme])if(!fs.existsSync(file))throw Error('Missing shared design/navigation source: '+file);
+const homeTheme=path.join(root,'nextstep-home-refresh.css');
+const koreanPolish=path.join(root,'korean','book-polish.css');
+for(const file of [css,notebook,navigation,bookTheme,homeTheme,koreanPolish])if(!fs.existsSync(file))throw Error('Missing shared design/navigation source: '+file);
 const expected=['index.html','N1/index.html','N2/master.html','N3/master.html',
   'N4/master.html','N5/master.html','mobile-app/index.html','mobile-app/learn.html',
   'exams/index.html','feedback/index.html','onboarding/index.html','admin-users/index.html'];
@@ -31,17 +33,25 @@ function walk(dir){
   const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-sakura-refresh1';
   const isLessonBook=html.includes('complete-book.css');
   const bookUrl=path.relative(path.dirname(file),bookTheme).split(path.sep).join('/')+'?v=20261129-book2';
+  const isHome=name==='index.html';
+  const isKorean=name==='korean/index.html';
+  const homeUrl=path.relative(path.dirname(file),homeTheme).split(path.sep).join('/')+'?v=20261130-circle-book-v4';
+  const koreanUrl=path.relative(path.dirname(file),koreanPolish).split(path.sep).join('/')+'?v=20261130-book-v1';
   // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
   html=html.replace(/<link\b[^>]*\b(?:data-ns-current-design\b|href=["'][^"']*nextstep-design\.css(?:\?[^"']*)?["'])[^>]*>\s*/gi,'');
   html=html.replace(/<link\b[^>]*\bhref=["'][^"']*nextstep-notebook\.css(?:\?[^"']*)?["'][^>]*>\s*/gi,'');
   html=html.replace(/<script\b[^>]*\bsrc=["'][^"']*nextstep-navigation\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>\s*/gi,'');
   if(isLessonBook)html=html.replace(/<link\b[^>]*\bhref=["'][^"']*complete-book\.css(?:\?[^"']*)?["'][^>]*>\s*/gi,'');
+  if(isHome)html=html.replace(/<link\b[^>]*\bhref=["'][^"']*nextstep-home-refresh\.css(?:\?[^"']*)?["'][^>]*>\s*/gi,'');
+  if(isKorean)html=html.replace(/<link\b[^>]*\bhref=["'][^"']*book-polish\.css(?:\?[^"']*)?["'][^>]*>\s*/gi,'');
   const tag='<link rel="stylesheet" href="'+url+'" data-ns-current-design="home-pastel-2026">';
   const paperTag='<link rel="stylesheet" href="'+noteUrl+'" data-ns-paper-design="notebook-2026">';
   const navTag='<script src="'+navUrl+'" data-ns-navigation="back-and-dictionary" defer></script>';
   const bookTag=isLessonBook?'<link rel="stylesheet" href="'+bookUrl+'" data-nextstep-book-redesign="notebook">':'';
+  const homeTag=isHome?'<link rel="stylesheet" href="'+homeUrl+'" data-ns-home-design="circle-header-v4">':'';
+  const koreanTag=isKorean?'<link rel="stylesheet" href="'+koreanUrl+'" data-ns-korean-polish="textbook-v1">':'';
   // Last in head: wins over old embedded navy and teal styles.
-  html=html.replace(/<\/head\s*>/i,tag+'\n'+paperTag+'\n'+(bookTag?bookTag+'\n':'')+'</head>');
+  html=html.replace(/<\/head\s*>/i,tag+'\n'+paperTag+'\n'+(bookTag?bookTag+'\n':'')+(homeTag?homeTag+'\n':'')+(koreanTag?koreanTag+'\n':'')+'</head>');
   if(/<\/body\s*>/i.test(html))html=html.replace(/<\/body\s*>/i,navTag+'\n</body>');
   const theme=/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/i;
   if(theme.test(html)){
