@@ -8,6 +8,7 @@ on:
       - '404.html'
       - 'unified-theme.css'
       - 'nextstep-design.css'
+      - 'nextstep-home-refresh.css'
       - 'nextstep-notebook.css'
       - 'nextstep-navigation.js'
       - 'dictionary/**'
@@ -57,6 +58,7 @@ on:
       - 'install/**'
       - 'scripts/build-app-icons.py'
       - 'exams/**'
+      - 'scripts/test-home-exams-smoke.cjs'
       - 'exam-plus/**'
       - 'korean/**'
       - 'scripts/test-korean-book.cjs'
@@ -181,6 +183,8 @@ jobs:
           node --check exams/listening-audio.js
           node --check exams/full-papers.js
           node --check exams/studio.js
+          node --check exams/worksheet.js
+          test -s exams/worksheet-ui.css
           node --check exams/word-tap.js
           node --check exams/post-jlpt.js
           node --check mobile-app/extra-words.js
@@ -204,8 +208,9 @@ jobs:
         run: |
           set -eu
           mkdir -p public-site
-          cp index.html 404.html unified-theme.css nextstep-design.css nextstep-notebook.css nextstep-navigation.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          cp index.html 404.html unified-theme.css nextstep-design.css nextstep-home-refresh.css nextstep-notebook.css nextstep-navigation.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
           test -s public-site/index.html
+          test -s public-site/nextstep-home-refresh.css
           test -s public-site/404.html
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
@@ -409,6 +414,10 @@ jobs:
 
       - name: Verify independent NAT, JFT and BJT books, 54 questions and mobile quiz flows
         run: node scripts/test-exam-plus.cjs public-site
+
+      - name: Verify new homepage and printable JLPT exam assets are complete
+        run: |
+          node scripts/test-home-exams-smoke.cjs public-site
 
       - name: Test timed one-question exam studio and answer review on every JLPT level
         run: node scripts/test-exam-studio.cjs public-site
