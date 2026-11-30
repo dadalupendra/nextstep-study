@@ -279,3 +279,10 @@ body.ns-sakura-home .ns-korean-banner-cta>span{font-size:20px;color:#fff!importa
  body.ns-sakura-home .ns-korean-banner-link img{max-height:245px;object-position:center}
 }
 @media(prefers-reduced-motion:reduce){body.ns-sakura-home .ns-korean-banner-link{transition:none}}
+
+/* Searchable 165-language globe menu, contained to the home header. */
+body.ns-sakura-home .ns-language-panel{min-width:min(90vw,270px);max-width:min(90vw,310px)!important}
+body.ns-sakura-home .ns-language-panel-title{display:block;margin-bottom:10px;font-size:14px;font-weight:850;color:#213c60}
+body.ns-sakura-home .ns-language-search-label{display:block;margin:0 0 5px;font-size:12px;font-weight:650;color:#455b79}
+body.ns-sakura-home #ns-language-search{display:block;width:100%;min-width:0;min-height:44px;border:1px solid #b8c9e1;border-radius:10px;background:#fff;color:#1c2d45;font-size:15px;padding:9px 12px;margin:0 0 10px}
+body.ns-sakura-home #ns-language-results{display:block;margin:8px 0 0;font-size:12px;color:#215c74;font-weight:800}
