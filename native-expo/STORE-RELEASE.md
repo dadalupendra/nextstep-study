@@ -6,7 +6,7 @@ Updated 2026-11-30 · **Status: source ready for store-build setup; NOT store-ap
 - Launch pricing: **Free initially**; potential paid offering in the future (requires explicit owner decision and store compliance).
 - Availability goal: **Worldwide**, subject to per-country store availability, rights and compliance checks.
 - Developer account country of residence: **TO BE CONFIRMED**. Nationality and actual residence must not be conflated when enrolling.
-- Admin model: **TO BE CONFIRMED**; restrict access until configured.
+- Admin model: **Single Primary Admin (app owner)** with ability to invite/add additional admins in the future. Enforce role-based permissions, least privilege, invitation approval, and audit logs before enabling other admin accounts. Owner alone can grant/revoke admin rights; this is a design requirement, not a claim that the backend is deployed.
 - Personal contact details and identity documents MUST NOT be committed to this public repository.
 
 ## What already exists
