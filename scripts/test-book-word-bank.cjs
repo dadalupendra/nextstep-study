@@ -108,12 +108,14 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     const stored=await page.evaluate(l=>JSON.parse(localStorage.getItem('nextstep-course-lessons-v1-'+l)||'{}'),level);
     assert(stored[String(globalStart+24)]?.studied,level+' course progress not saved');
     await page.locator('.tabs button.tab[data-section="kanji"]').click();
-    await page.locator('#ns-reader-jump').waitFor({state:'visible',timeout:20000});
-    assert((await page.locator('#lessonNav button[data-lesson]').count())>0,
-      level+' original native chapter navigation must remain usable');
+    await page.locator('#nsBankList .ns-course-kanji-item').first().waitFor({state:'visible',timeout:15000});
+    assert(await page.locator('#nsBankPanel').isVisible(),level+' all Kanji must open inside one textbook');
+    assert(await page.locator('#nsBankPanel').evaluate(el=>el.classList.contains('ns-global-reference')),
+      level+' all-Kanji view must share the canonical source');
     assert.equal(await page.locator('#nsCurrentLessonIndex .ns-lesson-contents-entry').count(),0,
-      level+' duplicate old lesson index should remain removed');
-    assert.equal(await page.locator('#nsBankPanel').isHidden(),true,'Word bank must close when reading Kanji');
+      level+' duplicate chapter index should stay removed');
+    assert.equal(await page.locator('.tabs button.tab[data-section="kanji"]').count(),1,
+      level+' Kanji entry must occur only once');
     assert.equal(errors.length,0,level+' JS runtime exception: '+errors.slice(0,3).join('; '));
     console.log('PASS '+level+': exactly 2000 unique native/revision words, 25 lessons, per-lesson Kanji, search and original Kanji quick index');
    } finally {await page.close();}
