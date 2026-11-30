@@ -86,9 +86,9 @@
  function heading(name,lead) {return "<h2>"+esc(name)+"</h2><p class='section-lead'>"+esc(lead)+"</p>";}
  function overview() {
    const cards=[
-     ["🖼️ Picture Vocabulary",Object.keys(window.NextStepKoreanPictures||{}).length+" original illustrated entries. 20,000 verified Korean words are a future expansion goal; current entries are counted honestly.","vocab"],
+     ["🖼️ Picture Vocabulary",Object.keys(window.NextStepKoreanPictures||{}).length+" original illustrated entries. 200,000 verified Korean words are a future expansion goal; current entries are counted honestly.","vocab"],
      ["🔤 Hangul","19 consonants + 21 vowels; learn sounds and syllables.","hangul"],
-     ["📘 Vocabulary",words.length+" sourced Korean headwords currently loaded · goal 20,000 (not yet reached).","vocab"],
+     ["📘 Vocabulary",words.length+" sourced Korean headwords currently loaded · goal 200,000 (not yet reached).","vocab"],
      ["📝 Grammar",DATA.grammar.length+" patterns with real examples and Nepali/English explanations.","grammar"],
      ["🗣️ Conversation",DATA.dialogues.length+" realistic original conversation situations with spoken Korean.","dialogue"],
      ["📖 Reading",DATA.readings.length+" texts and comprehension checks from beginner to advanced.","reading"],
@@ -409,15 +409,15 @@
      [String(store.quizzes.length),"시험 완료 · पूरा अभ्यास"]
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
    const packStatus=document.getElementById("koreanWordBankStatus");
-   if(packStatus)packStatus.textContent="📚 "+words.length.toLocaleString()+" real Korean vocabulary headwords loaded · goal 20,000 · "+DATA.grammar.length+" original grammar patterns · "+Object.keys(window.NextStepKoreanPictures||{}).length+" illustrated words.";
+   if(packStatus)packStatus.textContent="📚 "+words.length.toLocaleString()+" real Korean vocabulary headwords loaded · goal 200,000 · "+DATA.grammar.length+" original grammar patterns · "+Object.keys(window.NextStepKoreanPictures||{}).length+" illustrated words.";
    // The 20K display is a learning goal, never a fabricated corpus count.
    const wordCount=words.length;
    const bannerCount=document.getElementById("koreanBannerLoaded");
    const bannerProgress=document.getElementById("koreanBannerProgress");
    if(bannerCount)bannerCount.textContent=wordCount.toLocaleString();
    if(bannerProgress){
-     bannerProgress.value=Math.min(20000,wordCount);
-     bannerProgress.setAttribute("aria-label",wordCount.toLocaleString()+" actual Korean words currently available out of a 20,000-word learning goal");
+     bannerProgress.value=Math.min(200000,wordCount);
+     bannerProgress.setAttribute("aria-label",wordCount.toLocaleString()+" actual Korean words currently available out of a 200,000-word learning goal");
    }
    if(ui.quiz) {view.innerHTML=quiz();if(!ui.quizFinished)ensureTimer();else stopTimer();applyPrefs();return;}
    stopTimer();
