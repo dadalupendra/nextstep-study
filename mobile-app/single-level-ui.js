@@ -140,6 +140,17 @@
    el.setAttribute('aria-pressed',String(activeNow));
   }
  };
+ // Compact app navigation replaces the competing legacy Library footer.
+ const bottom=make('nav','ns-single-bottom');
+ bottom.setAttribute('aria-label','NEXTSTEP primary app navigation');
+ const home=make('a',null,'⌂ Home');home.href='../';
+ const current=make('a','active','▦ Book');current.href=location.href;current.setAttribute('aria-current','page');
+ const exams=make('a',null,'✎ Exams');exams.href='../exams/?level='+encodeURIComponent(level);
+ const settings=button('⚙ Tools',()=>{
+  if(!tools)return;
+  tools.open=true;tools.scrollIntoView({behavior:'smooth',block:'center'});
+ },'ns-single-bottom-tools');
+ bottom.append(home,current,exams,settings);document.body.append(bottom);
  window.addEventListener('popstate',updateActive);
  updateActive();
 })();
