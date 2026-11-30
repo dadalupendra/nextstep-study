@@ -92,3 +92,25 @@
 .studio-choice-words .ns-exam-tap-word,.ns-exam-choice-words .ns-exam-tap-word{color:inherit!important}
 @media(max-width:400px){.studio-choice-row,.ns-exam-choice-row{grid-template-columns:62px minmax(0,1fr);gap:7px}.studio-choice-row .studio-choice,.ns-exam-choice-row button.option{width:62px!important;max-width:62px!important}.studio-choice-words,.ns-exam-choice-words{padding:10px 11px;font-size:15px}}
 @media print{.studio-choice-row,.ns-exam-choice-row{break-inside:avoid}}
+
+/* Word dictionary translations stay inside the current exam dialog. */
+.ns-exam-word-dialog .ns-exam-word-lang{
+ display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-height:44px;
+ font-size:14px;font-weight:700;color:#344966!important
+}
+.ns-exam-word-select{
+ min-height:44px;min-width:130px;max-width:100%;padding:8px 10px;
+ border-radius:11px;border:1.5px solid #B6C4D8;background:#fff!important;
+ color:#21314A!important;font-size:15px;font-weight:700
+}
+.ns-exam-word-translate{
+ min-height:44px;padding:9px 12px;border:1px solid #5145C1;
+ border-radius:11px;background:#F0ECFF!important;color:#34267F!important;
+ font-size:14px;font-weight:800;cursor:pointer
+}
+.ns-exam-word-translate:focus-visible,.ns-exam-word-select:focus-visible{
+ outline:3px solid #A2446C!important;outline-offset:2px
+}
+.ns-exam-word-meaning[data-translation-status="error"]{
+ border-left-color:#B66938;background:#FFF5E9;color:#583A26!important
+}

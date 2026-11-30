@@ -118,22 +118,33 @@ function meaning(entry){
 }
 function translatedOutput(term,entry,box,lang,seq){
  const local=meaning(entry),base=local||term,source=local?'en':'ja';
- const set=text=>{if(seq===generation&&popup.open)box.textContent=text};
+ const set=(value,failed=false)=>{
+  if(seq===generation&&popup?.open){
+   box.textContent=value;
+   box.lang=lang;
+   box.dataset.translationStatus=failed?'error':'ready';
+  }
+ };
  if(local&&lang==='en'){set(local);return}
  if(lang==='ne'&&Object.prototype.hasOwnProperty.call(COMMON_NE,term)){
   set(COMMON_NE[term]+' · सन्दर्भअनुसार अर्थ फरक हुन सक्छ।');return
  }
- box.textContent='⏳ Translating into '+lang+'…';
- if(!global.NextStepExamLanguage?.translate&&!global.NextStepTranslate?.requestTranslation){
-  set(local||'No verified local meaning; open the dictionary.');return
+ if(!local&&lang==='ja'){
+  set('この語の確認済みの意味はまだありません。辞書で確認してください。',true);return
  }
- Promise.resolve().then(()=>(
-  global.NextStepExamLanguage?.translate
-   ? global.NextStepExamLanguage.translate(base,source,lang)
-   : global.NextStepTranslate.requestTranslation(base,source,lang)
- )).then(value=>{
-  set(String(value||'No translation returned.')+(local?'':' · Automatic translation; check context.'))
- }).catch(()=>set(local||'Automatic translation unavailable; try the dictionary.'));
+ set('⏳ Translating inside NextStep Study ('+lang+')…');
+ const translate=global.NextStepExamLanguage?.translate||global.NextStepTranslate?.requestTranslation;
+ if(typeof translate!=='function'){
+  set((local?local+'\n':'')+'In-app translation is unavailable on this device.',true);return
+ }
+ Promise.resolve().then(()=>translate(base,source,lang)).then(value=>{
+  const result=String(value||'').trim();
+  if(!result)throw Error('Empty translation');
+  set(result+(local?'':'\n⚠ Automatic translation; check the original meaning.'));
+ }).catch(e=>{
+  // Stay inside the exam. The free translation API may be offline, limited or unavailable.
+  set((local?local+'\n':'')+'⚠ Translation unavailable here. Check your internet connection or try again later.',true);
+ });
 }
 function fillPopup(ctx){
  const {term,entry,review,question,level}=ctx;
@@ -152,15 +163,34 @@ function fillPopup(ctx){
  sound.type='button';sound.disabled=targetReading;
  sound.onclick=()=>{if(!speak(term))sound.textContent='🔇 Japanese voice unavailable on this device'};
  const dictionaryLink=make('a','ns-exam-word-link','🔎 Open Dictionary');
- dictionaryLink.href=sourceLink(term);dictionaryLink.target='_blank';dictionaryLink.rel='noopener noreferrer';
- const google=make('a','ns-exam-word-link','🌐 More translation options');
- google.href='https://translate.google.com/?'+new URLSearchParams({sl:local?'en':'ja',tl:lang,text:local||term,op:'translate'});
- google.target='_blank';google.rel='noopener noreferrer';
- const langLabel=make('p','ns-exam-word-lang','🌐 '+lang+' · selected explanation language');
- dialogBody.replaceChildren(close,title,readingLine,langLabel,meaningLine,notes,sound,dictionaryLink,google);
+ dictionaryLink.href=sourceLink(term);
+ // Use the existing in-app Japanese dictionary; do not open an external translator.
+ const langLabel=make('label','ns-exam-word-lang','🌐 Meaning language · अर्थको भाषा');
+ const picker=make('select','ns-exam-word-select');
+ picker.setAttribute('aria-label','Choose word meaning language');
+ const codes=global.NextStepExamLanguage?.codes||['ne','en','ja','hi'];
+ const nativeNames={ne:'नेपाली',en:'English',ja:'日本語',hi:'हिन्दी'};
+ for(const code of codes){
+  const option=make('option','',nativeNames[code]||code);
+  option.value=code;picker.append(option);
+ }
+ picker.value=lang;
+ if(picker.selectedIndex<0)picker.value='ne';
+ picker.addEventListener('change',()=>{
+  const target=picker.value;
+  if(global.NextStepExamLanguage?.setLanguage)global.NextStepExamLanguage.setLanguage(target);
+  else{const next=++generation;translatedOutput(term,entry,meaningLine,target,next)}
+ });
+ langLabel.append(picker);
+ const translateButton=make('button','ns-exam-word-translate','🌐 Translate here · यहीँ अनुवाद');
+ translateButton.type='button';
+ translateButton.onclick=()=>{
+  if(popup?.open)translatedOutput(term,entry,meaningLine,picker.value,++generation);
+ };
+ dialogBody.replaceChildren(close,title,readingLine,langLabel,meaningLine,translateButton,notes,sound,dictionaryLink);
  const seq=++generation;
  if(!popup.open){if(typeof popup.showModal==='function')popup.showModal();else popup.setAttribute('open','')}
- translatedOutput(term,entry,meaningLine,lang,seq);
+ translatedOutput(term,entry,meaningLine,picker.value,seq);
 }
 function openWord(term,entry,ctx){
  current={term,entry,review:ctx.review,question:ctx.question,level:ctx.level};

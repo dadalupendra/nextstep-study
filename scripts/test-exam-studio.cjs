@@ -78,6 +78,17 @@ let browser;
   assert.match(await page.locator('.ns-exam-word-head').innerText(),/[ぁ-んァ-ン一-龯]/);
   assert.equal(await page.locator('#studio-progress').innerText(),'Answered 0/100','Word click must NOT select an answer');
   assert.equal(await page.locator('.ns-exam-word-sound').count(),1,'Word pronunciation button must be available');
+  assert.equal(await page.locator('.ns-exam-word-select').count(),1,'Word popup must offer an in-app language picker');
+  assert.equal(await page.locator('.ns-exam-word-translate').count(),1,'Word popup must translate inside the same dialog');
+  assert.equal(await page.locator('.ns-exam-word-dialog a[href*="translate.google.com"]').count(),0,'Word popup must not redirect to Google Translate');
+  await page.route('https://api.mymemory.translated.net/get?**',route=>route.fulfill({
+   status:200,contentType:'application/json',
+   body:JSON.stringify({responseStatus:200,responseData:{translatedText:'In-app translation verified'}})
+  }));
+  await page.locator('.ns-exam-word-select').selectOption('fr');
+  await page.locator('.ns-exam-word-meaning').getByText('In-app translation verified').waitFor({timeout:10000});
+  assert.equal(await page.locator('.ns-exam-word-dialog[open]').count(),1,'Changing language must not leave the exam');
+  assert.equal(await page.locator('#studio-progress').innerText(),'Answered 0/100','Translating words must not select an answer');
   assert.equal(await page.locator('#studio-question .studio-choice .ns-exam-tap-word').count(),0,'Answer buttons must not contain nested word controls');
   await page.locator('.ns-exam-word-close').click();
 
