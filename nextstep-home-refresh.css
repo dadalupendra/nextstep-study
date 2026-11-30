@@ -238,3 +238,5 @@ body.ns-sakura-home .ns-visually-hidden{position:absolute!important;width:1px!im
 body.ns-sakura-home #ns-language-toggle{font-size:0!important}
 body.ns-sakura-home #ns-language-toggle>span{font-size:24px!important;line-height:1!important}
 body.ns-sakura-home #ns-language-toggle>small{display:none!important}
+
+body.ns-sakura-home .ns-language-panel .ns-lang-notice{display:block;margin-top:9px;max-width:250px;font:500 11px/1.45 system-ui,sans-serif;color:#56677e!important;white-space:normal;overflow-wrap:break-word}
