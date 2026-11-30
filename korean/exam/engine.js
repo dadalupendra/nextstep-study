@@ -48,7 +48,7 @@
     return {id:mode+"-"+section+"-W-"+w.ko,section,kind:"word",text,
       korean:w.ko,translation:w[lang],hint:koreanChoices&&!audio?w[lang]:null,
       choiceLanguage:koreanChoices?"ko":lang,audio:audio?w.ko:null,
-      hiddenKorean:audio,options:opt.options,correctIndex:opt.correctIndex,
+      hiddenKorean:audio,picture:!audio&&root.NextStepKoreanPictures?.[w.ko]?root.NextStepKoreanPictures[w.ko]:null,options:opt.options,correctIndex:opt.correctIndex,
       explanationNe:"정답: "+w.ko+" — "+w.ne,explanationEn:"Correct: "+w.ko+" — "+w.en,
       explanation:"정답: "+w.ko+" — "+w.ne,source:"Original NextStep vocabulary"};
   }
@@ -121,6 +121,13 @@
     const grammars=shuffle(DB.grammar.filter(g=>mode==="TOPIK-I"||mode==="EPS"?g.level<=2:g.level>=2),rng);
     for(let i=0;i<Math.min(grammars.length,mode==="EPS"?7:16,cfg.sections.reading-reading.length);i++){
       reading.push(makeGrammarQuestion(grammars[i],mode,i,DB.grammar,rng,lang));
+    }
+    // Include a few original picture-identification items, like visual practice,
+    // but keep the official TOPIK/EPS past papers separate and unchanged.
+    const picturePool=shuffle(pool.filter(w=>root.NextStepKoreanPictures?.[w.ko]&&!used.has(w.ko)),rng);
+    for(const w of picturePool.slice(0,Math.min(4,cfg.sections.reading-reading.length))){
+      used.add(w.ko);
+      reading.push(makeWordQuestion(w,mode,"reading",pool,rng,reading.length,lang));
     }
     while(reading.length<cfg.sections.reading){
       reading.push(makeWordQuestion(nextWord(),mode,"reading",pool,rng,reading.length,lang));
