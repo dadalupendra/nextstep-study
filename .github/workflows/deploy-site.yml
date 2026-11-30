@@ -65,6 +65,7 @@ on:
       - 'exams/**'
       - 'scripts/test-home-exams-smoke.cjs'
       - 'scripts/check-stack-integrity.cjs'
+      - 'scripts/test-language-navigation-browser.cjs'
       - 'scripts/audit-duplicate-resources.cjs'
       - 'exam-plus/**'
       - 'korean/**'
@@ -361,6 +362,9 @@ jobs:
 
       - name: Install browser testing dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+
+      - name: Test homepage/library 165-language synchronization and in-library level switching
+        run: node scripts/test-language-navigation-browser.cjs public-site
 
       - name: Prove Dictionary loads and Japanese notebook is readable in Chromium
         run: |
