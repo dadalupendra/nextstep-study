@@ -120,18 +120,51 @@ body.dark #content .ns-kanji-difficulty-buttons button[aria-pressed=true]{outlin
 <link rel="stylesheet" href="../nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
 <link rel="stylesheet" href="./complete-book.css?v=20261129-book3" data-nextstep-book-redesign="notebook">
 <link rel="stylesheet" href="./library-redesign.css?v=20261129-sakura1" data-nextstep-library-design="modern-grammar">
-</head><body class="ns-sakura-reader"><header><a href="./">← 📚 NextStep</a><div class="grow"></div><a href="../">⌂ Home</a></header><main><div class="top"><h1 id="heading">JLPT N2 Library</h1></div><nav class="levels" id="levels" aria-label="JLPT levels"></nav>
-<div class="main-grid"><aside class="card side"><h2 id="menuTitle">📁 N2 Library</h2><div class="menu" id="menu"></div></aside>
-<section><label class="meaning-picker">🌐 Meaning language / अर्थको भाषा <select id="lang" aria-label="Meaning language"></select></label><div class="card"><div class="toolbar"><label class="field">Text size<select id="size"><option value="14">Small</option><option value="16">Normal</option><option value="19">Large</option><option value="22">Extra large</option></select></label><label class="field">Theme<select id="theme"><option value="light">☀ Light</option><option value="dark">🌙 Dark</option></select></label></div><div class="toolbar"><button class="btn alt" id="translateAll" type="button">🌍 Translate full reader ↗</button><button class="btn soft" data-translate-visible="1" type="button">🌐 Translate visible cards</button><button class="btn soft" id="furi" type="button" aria-pressed="true">ふりがな ON</button><button class="btn soft" id="settingsReset" type="button">↺ Defaults</button></div></div><section id="extraWords" class="ns-extension" aria-label="Extra 600 sourced vocabulary words" hidden></section>
-<section class="card" id="content" aria-live="polite" style="margin-top:16px"></section></section></div></main><dialog id="detailDialog" aria-label="Japanese vocabulary, grammar or kanji details"><div class="detail-inner"><button class="detail-close" type="button" id="closeDetail">✕ Close</button><div id="detailBody"></div></div></dialog><nav class="bottom" aria-label="App pages"><a href="./">⌂ Home</a><a href="./learn.html" class="active">▣ JLPT Library</a><a href="../exams/">✎ Exams</a><a href="./">⚙ Settings</a></nav><script src="../language-options.js?v=20261130-166"></script><script src="./shared-languages.js"></script><script src="./hanabira-grammar.js?v=20261129-hanabira828-1"></script><script src="./translate.js" defer></script><script src="./extra-words.js?v=20261129-new3" defer></script><script src="./book-meanings.js" defer></script><script src="../daily/data.js?v=6" defer></script><script src="../daily/compounds.js?v=6" defer></script><script src="./smart-review.js?v=1" defer></script><script src="./library-kanji-3d.js?v=20261130-difficulty3" defer></script><script src="./library-vocabulary-3d.js?v=1" defer></script><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),levels=['N5','N4','N3','N2','N1'],sections=[['kanji','🧊 3D Kanji + Compounds','📗'],['vocab','🧊 3D Vocabulary by Word Class','📘'],['grammar','文法 Grammar','📙'],['reading','読解 Reading','📖'],['listening','聴解 Listening','🎧'],['papers','20 Exam Papers','📝'],['daily','3D Daily Kanji & Vocabulary','🧊'],['original','📖 Complete Japanese Textbook','📚']];const languages=window.NextStepLanguages,langs=languages.names;
+<link rel="stylesheet" href="./library-2026-refresh.css?v=20261130-v1"></head><body class="ns-sakura-reader ns-library-refresh">
+<header class="library-header" aria-label="Library header">
+  <a class="library-back" href="../" aria-label="Back to NextStep home">←</a>
+  <a class="library-brand" href="../"><span class="library-brand-icon" aria-hidden="true">📚</span><span class="library-brand-text">NextStep Study<small>Japanese Learning</small></span></a>
+  <span class="library-grow"></span>
+  <a class="library-dict" href="../dictionary/" aria-label="Open Japanese dictionary">⌕</a>
+</header>
+<main>
+  <div class="top"><div class="hero-inner"><div>
+    <p class="hero-eyebrow">YOUR JAPANESE STUDY SPACE</p>
+    <h1 id="heading">JLPT N2 Library</h1>
+    <p class="hero-description">Select your JLPT level and start learning.</p>
+  </div><div class="hero-monogram" aria-hidden="true">日本語</div></div></div>
+  <nav class="levels" id="levels" aria-label="Choose JLPT level"></nav>
+  <div class="library-tools">
+    <label class="meaning-picker"><span>🌐 Meaning language</span><select id="lang" aria-label="Meaning language"></select></label>
+    <details class="reader-settings"><summary aria-label="Reader settings">⚙ <span class="settings-word">Reader settings</span></summary>
+      <div class="reader-settings-panel">
+        <div class="toolbar"><label class="field">Text size<select id="size"><option value="14">Small</option><option value="16">Normal</option><option value="19">Large</option><option value="22">Extra large</option></select></label>
+        <label class="field">Theme<select id="theme"><option value="light">☀ Light</option><option value="dark">🌙 Dark</option></select></label></div>
+        <div class="toolbar"><button class="btn alt" id="translateAll" type="button">🌍 Translate reader ↗</button><button class="btn soft" data-translate-visible="1" type="button">🌐 Translate cards</button>
+        <button class="btn soft" id="furi" type="button" aria-pressed="true">ふりがな ON</button><button class="btn soft" id="settingsReset" type="button">↺ Defaults</button></div>
+      </div>
+    </details>
+  </div>
+  <div class="main-grid">
+    <aside class="card side" aria-label="Study sections"><h2 id="menuTitle">Choose what to study</h2><div class="menu" id="menu"></div></aside>
+    <section aria-label="Library reader"><section id="extraWords" class="ns-extension" aria-label="Extra sourced vocabulary words" hidden></section>
+      <section class="card" id="content" aria-live="polite" style="margin-top:0"></section></section>
+  </div>
+</main>
+<dialog id="detailDialog" aria-label="Japanese vocabulary, grammar or kanji details"><div class="detail-inner"><button class="detail-close" type="button" id="closeDetail">✕ Close</button><div id="detailBody"></div></div></dialog>
+<nav class="bottom" aria-label="Main app pages">
+  <a href="../"><span class="tab-icon" aria-hidden="true">⌂</span>Home</a>
+  <a href="./learn.html" class="active" aria-current="page"><span class="tab-icon" aria-hidden="true">▦</span>JLPT Library</a>
+  <a href="../exams/"><span class="tab-icon" aria-hidden="true">✎</span>Exams</a>
+</nav><script src="../language-options.js?v=20261130-166"></script><script src="./shared-languages.js"></script><script src="./hanabira-grammar.js?v=20261129-hanabira828-1"></script><script src="./translate.js" defer></script><script src="./extra-words.js?v=20261129-new3" defer></script><script src="./book-meanings.js" defer></script><script src="../daily/data.js?v=6" defer></script><script src="../daily/compounds.js?v=6" defer></script><script src="./smart-review.js?v=1" defer></script><script src="./library-kanji-3d.js?v=20261130-difficulty3" defer></script><script src="./library-vocabulary-3d.js?v=1" defer></script><script>
+(()=>{'use strict';const $=id=>document.getElementById(id),levels=['N5','N4','N3','N2','N1'],sections=[['kanji','Kanji & Compounds','🈶'],['vocab','Vocabulary','📘'],['grammar','Grammar','📙'],['reading','Reading','📖'],['listening','Listening','🎧'],['papers','20 Exam Papers','📝'],['daily','Daily Challenge','🎯'],['original','Complete Textbook','📚']];const languages=window.NextStepLanguages,langs=languages.names;
 const p=new URLSearchParams(location.search);let level=levels.includes(p.get('level'))?p.get('level'):'N2',section=sections.find(x=>x[0]===p.get('section'))?.[0]||'kanji',page=0,items=[],query='',loading=false,firstLoad=true;
 const defaults={lang:'ne',theme:'light',size:'16',furi:true};let prefs;try{prefs={...defaults,...JSON.parse(localStorage.getItem('nextstep-unified-prefs')||'{}')}}catch{prefs={...defaults}}
 prefs.lang=languages.get();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),sanitizeText=s=>String(s??'').replace(/\{([^|{}]+)\|([^{}]+)\}/g,(_,w,r)=>prefs.furi?'<ruby>'+esc(w)+'<rt>'+esc(r)+'</rt></ruby>':esc(w)),save=()=>{try{localStorage.setItem('nextstep-unified-prefs',JSON.stringify(prefs))}catch{}applyPrefs()};
 function applyPrefs(){document.body.classList.toggle('dark',prefs.theme==='dark');document.documentElement.style.setProperty('--font',prefs.size+'px');$('lang').value=prefs.lang;$('theme').value=prefs.theme;$('size').value=prefs.size;$('furi').textContent=prefs.furi?'ふりがな ON':'ふりがな OFF';$('furi').setAttribute('aria-pressed',String(prefs.furi))}
 function linkSection(n,s){return s==='original'?realPath('original',n):'./learn.html?level='+n+'&section='+s}
-function sync(){history.replaceState(null,'','?level='+level+'&section='+section);$('heading').textContent='JLPT '+level+' Library';$('menuTitle').textContent='📁 '+level+' Library';$('levels').replaceChildren();levels.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.className=n===level?'active':'';b.setAttribute('aria-pressed',String(n===level));b.onclick=()=>{try{localStorage.setItem('nextstep-selected-level',n)}catch{}navigate(n,section)};$('levels').append(b)});$('menu').replaceChildren();sections.forEach(([k,name,icon])=>{const b=document.createElement('button');b.className=section===k?'active':'';b.innerHTML='<span>'+icon+'</span>'+esc(name);b.onclick=()=>navigate(level,k);$('menu').append(b)})}
+function sync(){history.replaceState(null,'','?level='+level+'&section='+section);$('heading').textContent='JLPT '+level+' Library';$('menuTitle').textContent='Choose what to study';$('levels').replaceChildren();levels.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.className=n===level?'active':'';b.setAttribute('aria-pressed',String(n===level));b.onclick=()=>{try{localStorage.setItem('nextstep-selected-level',n)}catch{}navigate(n,section)};$('levels').append(b)});$('menu').replaceChildren();sections.forEach(([k,name,icon])=>{const b=document.createElement('button');b.className=section===k?'active':'';b.innerHTML='<span class="menu-icon" aria-hidden="true">'+icon+'</span><span class="menu-label">'+esc(name)+'</span>';b.setAttribute('aria-pressed',String(section===k));b.onclick=()=>navigate(level,k);$('menu').append(b)})}
 const realPath=(s,n=level)=>s==='daily'?'../daily/?level='+n:s==='papers'||s==='reading'||s==='listening'?'../exams/?level='+n+'#paper-collection':s==='original'?(n==='N1'?'../N1/?section=course&lesson=101':'../'+n+'/master.html?section=course&lesson='+(levels.indexOf(n)*25+1)):n==='N1'?'../N1/?section='+s:'../'+n+'/master.html?section='+s;
 function externalTranslate(text){const uri='https://translate.google.com/?sl=auto&tl='+encodeURIComponent(prefs.lang)+'&text='+encodeURIComponent(text.slice(0,3000))+'&op=translate';window.open(uri,'_blank','noopener,noreferrer')}
 const transCard='<button type="button" data-translate="1">🌐 Translate explanation ↗</button>';
