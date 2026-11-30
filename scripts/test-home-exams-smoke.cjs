@@ -19,6 +19,15 @@ const exams=read('exams/index.html');
 const studio=read('exams/studio.js');
 const worksheet=read('exams/worksheet.js');
 assert(home.includes('nextstep-home-refresh.css'),'New homepage stylesheet must be linked');
+const shortcuts=home.match(/<section class="ns-shortcuts"[^>]*>([\s\S]*?)<\/section>/);
+assert(shortcuts,'Five JLPT subject shortcuts missing');
+const shortcutSubjects=[...shortcuts[1].matchAll(/data-study-section="([^"]+)"/g)].map(match=>match[1]).sort();
+assert.deepEqual(shortcutSubjects,['grammar','kanji','listening','reading','vocab'],'Only five distinct JLPT subjects should appear in shortcut row');
+for(const removed of ['nsShortcutExam','nsShortcutPlan','nsShortcutDaily'])
+ assert(!home.includes(removed),'Removed duplicate link or stale script reference: '+removed);
+for(const retained of ['id="sakuraExam"','id="nsTodayLink"','id="sakuraResume"','id="homeDailyChallenge"'])
+ assert(home.includes(retained),'Core existing user feature accidentally removed: '+retained);
+
 assert(home.includes('id="ns-update-link"')&&home.includes('checkHomeRelease'),'Homepage update alert missing');
 const roadmap=JSON.parse(read('updates.json'));
 const release=JSON.parse(read('release-info.json'));
