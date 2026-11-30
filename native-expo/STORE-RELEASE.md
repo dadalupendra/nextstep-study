@@ -16,6 +16,7 @@ Updated 2026-11-30 · **Status: source ready for store-build setup; NOT store-ap
 - App identifiers currently configured as `com.nextstepstudy.mobile` for both Android/iOS. **Confirm you own and want to keep these IDs before the first store registration**; they become hard to change after publishing.
 - EAS `preview` => Android APK for testers. EAS `production` => Android AAB and iOS distributable build. GitHub Actions workflow can invoke these builds manually, without auto-publishing.
 - Store listing, account enrollment, app signing, physical-device testing and production approval are NOT done.
+- **Unified accounts are NOT implemented:** web admin/auth uses Firebase while the native app's optional cloud account uses Supabase. Until one audited auth system is chosen, native and web login/admin roles cannot be assumed to synchronize. Do not promise shared admin control in store listings.
 
 ## Owner prerequisites (cannot be executed using this repository alone)
 1. Create and verify your personal/business **Google Play Console** account ($25 USD one-time, subject to local payment) at https://play.google.com/console/.
