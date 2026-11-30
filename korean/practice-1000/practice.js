@@ -48,15 +48,16 @@ function makePage(n){
  return '<div class="page-eyebrow">LESSON PRACTICE · PAGE '+n+' / '+count+'</div>'+
   '<h2>'+title+n+'</h2>'+
   '<p class="practice-muted">Level '+Math.max(1,Math.min(6,Math.ceil(n/167)))+' · Korean pronunciation: tap 🔊 · Meaning: tap a Korean word.</p>'+
+  '<button type="button" id="translatePage" class="translate-page">🌐 Translate all visible meanings and explanations to '+esc(catalog.label(language))+'</button><p class="practice-muted" id="pageTranslateStatus" role="status">Translation uses an optional third-party service; language support and quotas vary.</p>'+ 
   '<h3>📘 Eight vocabulary entries</h3><div class="words-grid">'+pageWords.map(w=>'<div class="practice-word">'+wordButton(w)+'</div>').join('')+'</div>'+
   '<h3>📝 Grammar · '+esc(g.form)+'</h3><p lang="ko">'+koreanText(g.ko)+'</p>'+
-  '<p>'+esc(language==='ne'?g.ne:g.en)+'</p>'+
+  '<p data-explain="grammar">'+esc(language==='ne'?g.ne:g.en)+'</p>'+
   '<button class="speak" data-speak="'+esc(g.ko)+'" type="button">🔊 Grammar example</button>'+
   '<h3>📖 Reading · '+esc(reading.titleKo)+'</h3><p class="korean-paragraph" lang="ko">'+koreanText(reading.ko)+'</p>'+
-  '<p>'+esc(language==='ne'?reading.ne:reading.en)+'</p>'+
+  '<p data-explain="reading">'+esc(language==='ne'?reading.ne:reading.en)+'</p>'+
   '<button class="speak" type="button" data-speak="'+esc(reading.ko)+'">🔊 Read aloud</button>'+
   '<h3>🗣️ Dialogue · '+esc(dialog.titleKo)+'</h3>'+
-  dialog.lines.map(line=>'<p class="dialogue-line"><span lang="ko">'+koreanText(line[0])+'</span><br><small>'+esc(language==='ne'?line[2]:line[1])+'</small></p>').join('')+
+  dialog.lines.map((line,i)=>'<p class="dialogue-line"><span lang="ko">'+koreanText(line[0])+'</span><br><small data-explain="dialogue-'+i+'">'+esc(language==='ne'?line[2]:line[1])+'</small></p>').join('')+
   '<h3>✍️ Quick review</h3><p>Choose the Korean word meaning <strong>'+esc(define(q))+'</strong>.</p>'+
   '<div class="choices">'+choices.map(w=>'<button type="button" data-choice="'+esc(w.ko)+'" data-answer="'+esc(q.ko)+'">'+esc(w.ko)+'</button>').join('')+'</div>'+
   '<p id="answerFeedback" role="status"></p>'+
@@ -84,6 +85,7 @@ $('language').onchange=()=>{language=$('language').value;try{localStorage.setIte
 $('practicePage').addEventListener('input',e=>{if(e.target.id==='pageNote'){try{localStorage.setItem(noteKey(),e.target.value)}catch{}}});
 $('practicePage').addEventListener('click',e=>{
  const button=e.target.closest('button');if(!button)return;
+ if(button.id==='translatePage'){translatePage(button);return}
  if(button.dataset.word){showWord(button.dataset.word);return}
  if(button.dataset.speak){speak(button.dataset.speak);return}
  if(button.dataset.choice){$('answerFeedback').textContent=button.dataset.choice===button.dataset.answer?'✓ Correct · 정답입니다.':'Try again · 다시 해 보세요.';return}
@@ -104,6 +106,42 @@ async function translate(text,source,target){
  const translated=result.responseData.translatedText;
  if(/MYMEMORY WARNING/i.test(translated))throw Error('Translation quota reached');
  const box=document.createElement('textarea');box.innerHTML=translated;return box.value;
+}
+async function translatePage(button){
+ const atPage=page,atLanguage=language;
+ const status=$('pageTranslateStatus');
+ if(atLanguage==='en'||atLanguage==='ne'){
+  status.textContent='Curated '+(atLanguage==='ne'?'Nepali':'English')+' meanings already shown.';
+  return;
+ }
+ button.disabled=true;status.textContent='⏳ Translating 8 words and page explanations…';
+ const start=((atPage-1)*17)%words.length;
+ const pageWords=Array.from({length:8},(_,i)=>words[(start+i*23)%words.length]);
+ const g=db.grammar[(atPage*11-11)%db.grammar.length];
+ const reading=db.readings[(atPage*5-5)%db.readings.length];
+ const dialog=db.dialogues[(atPage*3-3)%db.dialogues.length];
+ const work=[
+  ...pageWords.map((w,i)=>({element:document.querySelectorAll('.practice-word .offline-meaning')[i],text:w.en})),
+  {element:document.querySelector('[data-explain="grammar"]'),text:g.en},
+  {element:document.querySelector('[data-explain="reading"]'),text:reading.en},
+  ...dialog.lines.map((line,i)=>({element:document.querySelector('[data-explain="dialogue-'+i+'"]'),text:line[1]}))
+ ];
+ let finished=0;
+ for(const item of work){
+  if(page!==atPage||language!==atLanguage)break;
+  if(!item.element)continue;
+  try{
+   const value=await translate(item.text,'en',atLanguage);
+   if(page!==atPage||language!==atLanguage)break;
+   item.element.textContent=value;
+   item.element.lang=atLanguage;finished++;
+   status.textContent='🌐 '+finished+'/'+work.length+' pieces translated to '+catalog.label(atLanguage)+'.';
+  }catch(err){
+   status.textContent='Translation paused after '+finished+'/'+work.length+': '+err.message+'. Remaining content stays in English/Nepali. Try later.';
+   break;
+  }
+ }
+ button.disabled=false;
 }
 function showWord(text){
  const exact=byKorean.get(text);
