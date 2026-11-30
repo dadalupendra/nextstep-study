@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">book (책) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M64 42Q41 25 23 39v55q25-11 41 6 16-17 41-6V39Q86 25 64 42z" fill="#fff" stroke="#405ca8" stroke-width="4" stroke-linejoin="round"/><path d="M64 42v58" stroke="#405ca8" stroke-width="4"/><path d="M31 50q15-6 25 2m-25 9q15-6 25 2m16-11q10-8 25-3m-25 13q10-8 25-3" stroke="#9ab0de" stroke-width="3" stroke-linecap="round" fill="none"/>
+ </svg>
