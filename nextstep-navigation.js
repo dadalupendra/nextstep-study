@@ -49,7 +49,7 @@ function init(){
  // Hide leftover oversize panels from cached HTML across every NextStep page.
  document.querySelectorAll('#daily-reminder-root,.ns-reminder-panel,#ns-feedback-dock').forEach(el=>el.remove());
  // Home already has native header links and an Update Center sidebar.
- // Do not inject a redundant, broken 'Update Design' button.
+ // Do not inject a redundant upgrade shortcut.
  if(isHome)return
  if(document.querySelector('.ns-study-toolbar'))return;
  const nav=el('nav','','ns-study-toolbar');
