@@ -5,7 +5,32 @@ const doc=document,API=global.NextStepDailySource,COMPOUNDS=global.NextStepKanji
 const node=(tag,cls,label)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(label!==undefined)e.textContent=String(label);return e};
 const mark=global.NextStepMeanings.mark;
 const getGloss=x=>API.getGloss(x||{}),getRead=x=>[...(x.onyomi||[]),...(x.kunyomi||[])].join(' · ');
-const state={level:'N2',items:[],lang:'ne',furigana:true,page:0,query:'',reviewMode:'all',current:null,related:[],request:0,learned:{}};
+const state={level:'N2',items:[],lang:'ne',furigana:true,page:0,pageSize:48,query:'',reviewMode:'all',difficulty:'all',bonusLevel:null,bonusItems:[],bonusStatus:'idle',bonusError:'',bonusRequest:0,current:null,related:[],request:0,learned:{}};
+const LEVELS=['N5','N4','N3','N2','N1'];
+const strokes=x=>{const n=Number(x?.strokes);return Number.isFinite(n)&&n>0?n:0};
+const difficulty=x=>{const n=strokes(x);return !n?'unknown':n<=6?'easy':n<=12?'medium':'hard'};
+const sourceLevel=x=>x?._bonusLevel||state.level;
+const nextLevel=()=>LEVELS[LEVELS.indexOf(state.level)+1]||null;
+async function loadHardBonus(){
+ const higher=nextLevel();if(!higher)return;
+ const id=++state.bonusRequest,level=state.level;
+ state.bonusLevel=higher;state.bonusStatus='loading';state.bonusError='';draw();
+ try{
+  const source=await API.load(higher);
+  if(id!==state.bonusRequest||state.level!==level)return;
+  const seen=new Set(state.items.map(x=>x.character));
+  const extra=source.kanji.filter(x=>{
+   const char=x?.character;if(!char||seen.has(char))return false;
+   seen.add(char);return true;
+  }).sort((a,b)=>strokes(b)-strokes(a));
+  state.bonusItems=extra.slice(0,state.items.length).map(x=>({...x,_bonusLevel:higher}));
+  state.bonusStatus='ready';
+ }catch(error){
+  if(id!==state.bonusRequest||state.level!==level)return;
+  state.bonusItems=[];state.bonusStatus='error';state.bonusError=String(error?.message||'Source unavailable');
+ }
+ if(state.difficulty==='bonus')draw();
+}
 function key(){return 'nextstep-kanji-3d-progress-v1-'+state.level}
 function getProgress(){try{state.learned=JSON.parse(localStorage.getItem(key())||'{}')||{}}catch{state.learned={}}}
 function saveProgress(){try{localStorage.setItem(key(),JSON.stringify(state.learned))}catch{}}
@@ -30,7 +55,7 @@ function card(x){
  const article=node('article','library-kanji-card'+(state.learned[x.character]?' mastered':''));
  const button=node('button','library-kanji-flip');button.type='button';button.setAttribute('aria-label','Open '+x.character+' Kanji and compound words');
  const inside=node('span','library-kanji-inner');
- const face=node('span','library-kanji-front');face.append(node('small',null,state.level+' · 漢字'),node('b',null,x.character),node('small',null,'Tap → related words & examples'));
+ const face=node('span','library-kanji-front');face.append(node('small',null,sourceLevel(x)+' · 漢字'+(x._bonusLevel?' · Bonus':'')),node('b',null,x.character),node('small',null,'Tap → related words & examples'));
  const back=node('span','library-kanji-back');back.append(node('small',null,'音読み / 訓読み'),node('strong',null,getRead(x)||'No source reading'),mark(node('small',null,getGloss(x))));
  inside.append(face,back);button.append(inside);button.onclick=()=>openKanji(x);
  const actions=node('div','library-kanji-actions');
@@ -49,9 +74,37 @@ function addReviewControls(root){
  const tabs=node('div','ns-review-filters');
  for(const [value,label] of [['all','All Kanji'],['due','Due now'],['new','New'],['weak','Hard / Again']]){
   const btn=node('button',null,label);btn.type='button';btn.setAttribute('aria-pressed',String(state.reviewMode===value));
-  btn.onclick=()=>{state.reviewMode=value;state.page=0;draw()};tabs.append(btn)
+  btn.onclick=()=>{state.reviewMode=value;state.difficulty='all';state.page=0;draw()};tabs.append(btn)
  }
  wrap.append(tabs);root.append(wrap)
+}
+function addDifficultyControls(root){
+ const wrap=node('section','ns-kanji-difficulty');
+ wrap.append(node('strong',null,'🎯 Kanji difficulty · 難易度'));
+ const count={easy:0,medium:0,hard:0,unknown:0};
+ for(const item of state.items)count[difficulty(item)]++;
+ const options=[
+  ['all','📚 All ('+state.items.length+')'],
+  ['easy','🟢 Easy ('+count.easy+')'],
+  ['medium','🟠 Medium ('+count.medium+')'],
+  ['hard','🔴 Hard ('+count.hard+')']
+ ];
+ if(nextLevel())options.push(['bonus','🆕 New Hard+ ('+(state.bonusStatus==='ready'?state.bonusItems.length:'next level')+')']);
+ const tabs=node('div','ns-kanji-difficulty-buttons');
+ for(const [mode,title] of options){
+  const b=node('button',null,title);b.type='button';b.dataset.difficulty=mode;
+  b.setAttribute('aria-pressed',String(state.difficulty===mode));
+  b.onclick=()=>{
+   state.difficulty=mode;state.reviewMode='all';state.page=0;state.query='';
+   if(mode==='bonus'&&['idle','error'].includes(state.bonusStatus))loadHardBonus();
+   else draw();
+  };tabs.append(b)
+ }
+ wrap.append(tabs);
+ wrap.append(node('p','ns-kanji-difficulty-note','Easy 1–6 strokes · Medium 7–12 · Hard 13+ strokes. These are study groups, not official JLPT grades. Hard+ adds distinct Kanji from the next JLPT level.'));
+ if(state.difficulty==='bonus'&&state.bonusStatus==='ready')
+  wrap.append(node('p','ns-kanji-bonus-label','✅ '+state.items.length+' core + '+state.bonusItems.length+' higher-level = '+(state.items.length+state.bonusItems.length)+' unique Kanji (no duplicates)'));
+ root.append(wrap);
 }
 function addRating(body,item){
  const S=global.NextStepSRS;if(!S)return;
@@ -60,34 +113,45 @@ function addRating(body,item){
  const buttons=node('div','ns-review-grade-buttons');
  for(const [grade,label] of [['again','↻ Again · 10 min'],['hard','😅 Hard · 1 day'],['good','✓ Good · 3 days'],['easy','⭐ Easy · 7 days']]){
   const btn=node('button',null,label);btn.type='button';btn.dataset.grade=grade;
-  btn.onclick=()=>{const entry=S.rate(state.level,'kanji',item.character,grade);message.textContent='Saved on this device. '+S.printable(entry);draw()};buttons.append(btn)
+  btn.onclick=()=>{const entry=S.rate(sourceLevel(item),'kanji',item.character,grade);message.textContent='Saved on this device. '+S.printable(entry);draw()};buttons.append(btn)
  }
- const message=node('p','ns-review-message',S.printable(S.get(state.level,'kanji',item.character)));
+ const message=node('p','ns-review-message',S.printable(S.get(sourceLevel(item),'kanji',item.character)));
  group.append(buttons,message);body.append(group)
 }
 function draw(){
  const root=doc.getElementById('content');if(!root)return;
- const candidates=global.NextStepSRS?.candidates(state.level,'kanji',state.items,x=>x.character,state.reviewMode)||state.items;
+ const pool=state.difficulty==='bonus'?state.bonusItems:
+  state.difficulty==='all'?state.items:state.items.filter(x=>difficulty(x)===state.difficulty);
+ const activeLevel=state.difficulty==='bonus'?state.bonusLevel:state.level;
+ const candidates=activeLevel&&global.NextStepSRS?.candidates(activeLevel,'kanji',pool,x=>x.character,state.reviewMode)||pool;
  const matches=candidates.filter(x=>!state.query||[x.character,getGloss(x),getRead(x)].join(' ').toLowerCase().includes(state.query.toLowerCase()));
- const pages=Math.max(1,Math.ceil(matches.length/24));
+ const pages=Math.max(1,Math.ceil(matches.length/state.pageSize));
  state.page=Math.min(state.page,pages-1);root.replaceChildren();
  const head=node('div','section-head');head.append(node('h2',null,'🧊 '+state.level+' Kanji · 3D Study'));
- head.append(node('span','pill',state.items.length+' unique Kanji'));root.append(head);
+ head.append(node('span','pill',state.items.length+' core · 48/page (2×)'));root.append(head);
  root.append(node('p','library-kanji-note','Tap a Kanji to explore real compound words, Japanese example sentences, readings and meanings. Flip cards to review, and save what you learned.'));
  addReviewControls(root);
+ addDifficultyControls(root);
  const searchLabel=node('label','field','🔍 Search Kanji, meaning or reading');
  const search=node('input');search.type='search';search.placeholder='例: 学、まなぶ、study';search.value=state.query;search.setAttribute('aria-label','Search this JLPT Kanji collection');
  search.oninput=event=>{const cursor=event.target.selectionStart;state.query=event.target.value;state.page=0;draw();const next=doc.getElementById('libraryKanjiSearch');if(next){next.focus();next.setSelectionRange(cursor,cursor)}};
  search.id='libraryKanjiSearch';searchLabel.append(search);root.append(searchLabel);
  const summary=node('p','library-kanji-summary','✅ '+Object.keys(state.learned).filter(k=>state.learned[k]).length+' learned · '+matches.length+' found');root.append(summary);
- const grid=node('div','library-kanji-grid');for(const x of matches.slice(state.page*24,(state.page+1)*24))grid.append(card(x));
- if(!matches.length)grid.append(node('p','empty','No matching Kanji in the original level source.'));
+ const grid=node('div','library-kanji-grid');for(const x of matches.slice(state.page*state.pageSize,(state.page+1)*state.pageSize))grid.append(card(x));
+ if(!matches.length){
+  const message=state.difficulty==='bonus'&&state.bonusStatus==='loading'?'⏳ Loading verified '+state.bonusLevel+' Kanji…':
+   state.difficulty==='bonus'&&state.bonusStatus==='error'?'⚠ Hard+ source unavailable: '+state.bonusError:
+   state.difficulty==='bonus'?'No distinct bonus Kanji available from this source.':
+   state.reviewMode!=='all'?'No rated Kanji yet. Select All Kanji or rate one first.':
+   state.query?'No Kanji found. Try another search.':'No Kanji in this difficulty group.';
+  grid.append(node('p','empty',message))
+ }
  root.append(grid);
  const bar=node('div','pagebar');const previous=node('button',null,'← Previous');
  previous.disabled=state.page===0;previous.onclick=()=>{state.page--;draw();root.scrollIntoView({block:'start'})};
  const next=node('button',null,'Next →');next.disabled=state.page+1>=pages;next.onclick=()=>{state.page++;draw();root.scrollIntoView({block:'start'})};
  bar.append(previous,node('strong',null,'Page '+(state.page+1)+' / '+pages),next);root.append(bar);
- root.append(node('p','hint','Original Kanji and vocabulary data are preserved. Related words are limited to what exists in the available N5–N1 lesson files.'))
+ root.append(node('p','hint','Kanji are unique; 48 different cards per page (2× the previous view). New Hard+ uses verified next-level source data without duplicating original entries.'))
 }
 function openDialog(){
  const dialog=doc.getElementById('detailDialog');if(!dialog.open)dialog.showModal();
@@ -135,6 +199,7 @@ function openWord(item){
 function openKanji(item){
  const version=++state.request;state.current={type:'kanji',item};state.related=[];
  const body=prepareDetail(item,'kanji');addRating(body,item);
+ const itemLevel=sourceLevel(item);
  const heading=node('h3',null,'📚 '+item.character+' — Related compounds / 関連語');body.append(heading);
  const notice=node('p','hint','Searching the existing N5–N1 vocabulary files…');body.append(notice);
  const area=node('div','library-kanji-compounds');body.append(area);
@@ -161,15 +226,19 @@ function openKanji(item){
   render()
  };
  if(!COMPOUNDS||!API){notice.textContent='Compound study module unavailable. Reload the Library.';return}
- show(COMPOUNDS.fromCurrent(item.character,state.level,{vocab:[]}),[state.level],[]);
- API.load(state.level).then(src=>{if(version!==state.request)return;
-  show(COMPOUNDS.fromCurrent(item.character,state.level,src),[state.level],[]);
-  return COMPOUNDS.all(item.character,state.level,src).then(res=>show(res.words,res.checked,res.unavailable))
+ show(COMPOUNDS.fromCurrent(item.character,itemLevel,{vocab:[]}),[itemLevel],[]);
+ API.load(itemLevel).then(src=>{if(version!==state.request)return;
+  show(COMPOUNDS.fromCurrent(item.character,itemLevel,src),[itemLevel],[]);
+  return COMPOUNDS.all(item.character,itemLevel,src).then(res=>show(res.words,res.checked,res.unavailable))
  }).catch(error=>{if(version===state.request)notice.textContent='Some source files could not load: '+error.message})
 }
 function show({level,items,language,furigana}){
- state.level=level;state.items=items.filter(x=>x&&typeof x.character==='string'&&x.character.length===1);
- state.lang=language;state.furigana=furigana;state.page=0;state.query='';getProgress();draw()
+ state.bonusRequest++;
+ state.level=level;state.items=[...new Map(items.filter(x=>x&&typeof x.character==='string'&&x.character.length===1).map(x=>[x.character,x])).values()];
+ state.lang=language;state.furigana=furigana;state.page=0;state.pageSize=48;
+ state.query='';state.reviewMode='all';state.difficulty='all';state.bonusLevel=null;
+ state.bonusItems=[];state.bonusStatus='idle';state.bonusError='';
+ getProgress();draw()
 }
 window.addEventListener(global.NextStepLanguages.event,e=>{state.lang=e.detail});
 global.NextStepLibraryKanji3D={show};
