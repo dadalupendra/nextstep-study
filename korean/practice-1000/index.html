@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Korean 1,000 Practice Pages | NextStep Study</title>
+<meta name="description" content="A numbered 1,000-page Korean practice reader generated from NextStep Korean's reviewed vocabulary, grammar and reading material.">
+<link rel="stylesheet" href="../style.css?v=3">
+<link rel="stylesheet" href="./practice.css?v=1">
+</head><body>
+<header class="practice-header"><a href="../index.html">← Korean Book</a><strong>🇰🇷 NextStep · 1,000 Practice Pages</strong><a href="../official-exams/index.html">Official Exams ↗</a></header>
+<main class="practice-shell">
+<section class="practice-intro">
+<h1>📖 Korean Practice Book · 1,000 Pages</h1>
+<p>Every numbered page selects a different combination of existing Korean words, a grammar item, and a reading/dialogue example. These are <strong>generated study pages, not 1,000 independently authored or official textbook pages</strong>. A word's Korean spelling and curated English/Nepali meanings remain visible; other languages use optional online translation.</p>
+<label class="language-label">🌐 Explanation language
+<select id="language" aria-label="Explanation language"></select></label>
+<p id="translationNotice" class="practice-muted" role="status">English and Nepali definitions are available offline for the reviewed word bank. Translations to other languages require internet and can be inaccurate or unavailable.</p>
+</section>
+<nav class="page-jump" aria-label="Practice page navigation">
+<button id="previous" type="button">← Previous</button>
+<label>Page <input id="page" type="number" min="1" max="1000" value="1" inputmode="numeric" aria-label="Practice page number"> / 1000</label>
+<button id="go" type="button">Go</button><button id="next" type="button">Next →</button>
+</nav>
+<article id="practicePage" class="practice-page" aria-live="polite"></article>
+<div id="wordDetails" class="word-details" role="status" aria-live="polite" hidden></div>
+<footer><a href="../exam/index.html">Original TOPIK/EPS-style mock examinations →</a> · <a href="../official-exams/index.html">Official released resources →</a></footer>
+</main>
+<script src="../../language-options.js?v=20261130-166"></script>
+<script src="../data.js?v=3"></script>
+<script src="./practice.js?v=1"></script>
+</body></html>
