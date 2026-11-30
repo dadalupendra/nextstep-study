@@ -72,6 +72,7 @@ on:
       - 'scripts/test-korean-book.cjs'
       - 'scripts/test-korean-exams.cjs'
       - 'scripts/test-korean-ui.cjs'
+      - 'scripts/test-korean-expanded-book.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
       - 'N1/**'
@@ -430,6 +431,9 @@ jobs:
 
       - name: Test daily challenge navigation and saved progress in mobile browser
         run: node scripts/test-daily-100-browser.cjs public-site
+
+      - name: Verify 1,000 Korean practice pages, original book and official resource links in Chromium
+        run: node scripts/test-korean-expanded-book.cjs public-site
 
       - name: Test Facebook and GitHub feedback UI and privacy-safe submission flow
         run: node scripts/test-feedback.cjs public-site
