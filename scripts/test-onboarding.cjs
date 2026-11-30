@@ -53,7 +53,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#sakuraProgressPercent').innerText(),'0%','Unsaved focus time must not be fabricated');
    assert.equal(await page.locator('#sakuraExam').getAttribute('href'),'./exams/?level=N3','Mock exam must follow the chosen target');
    assert.equal(await page.locator('#sakuraBooks').count(),1,'Home must open the JLPT level chooser in Books');
-   assert.equal(await page.locator('.sakura-bottom > a').first().innerText(),'Home','First bottom tab must remain Home');
+   assert.match(await page.locator('.sakura-bottom > a').first().innerText(),/\bHome\b/,'First bottom tab must remain Home, regardless of its icon');
    assert.equal(await page.locator('.sakura-bottom').evaluate(n=>n.children[1].classList.contains('sakura-nav-language')),true,
     'Language picker must sit immediately beside Home');
    assert.equal(await page.locator('#bottomLang').inputValue(),'ne','Mobile language must match saved onboarding language');
