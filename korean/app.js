@@ -88,7 +88,7 @@
    const cards=[
      ["🖼️ Picture Vocabulary",Object.keys(window.NextStepKoreanPictures||{}).length+" original illustrated entries. 20,000 verified Korean words are a future expansion goal; current entries are counted honestly.","vocab"],
      ["🔤 Hangul","19 consonants + 21 vowels; learn sounds and syllables.","hangul"],
-     ["📘 Vocabulary",words.length+" original starter words across everyday and work topics.","vocab"],
+     ["📘 Vocabulary",words.length+" sourced Korean headwords currently loaded · goal 20,000 (not yet reached).","vocab"],
      ["📝 Grammar",DATA.grammar.length+" patterns with real examples and Nepali/English explanations.","grammar"],
      ["🗣️ Conversation",DATA.dialogues.length+" realistic original conversation situations with spoken Korean.","dialogue"],
      ["📖 Reading",DATA.readings.length+" texts and comprehension checks from beginner to advanced.","reading"],
@@ -408,6 +408,8 @@
      [String(store.learned.length),"암기 완료 · सिकेको"],
      [String(store.quizzes.length),"시험 완료 · पूरा अभ्यास"]
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
+   const packStatus=document.getElementById("koreanWordBankStatus");
+   if(packStatus)packStatus.textContent="📚 "+words.length.toLocaleString()+" real Korean vocabulary headwords loaded · goal 20,000 · "+DATA.grammar.length+" original grammar patterns · "+Object.keys(window.NextStepKoreanPictures||{}).length+" illustrated words.";
    if(ui.quiz) {view.innerHTML=quiz();if(!ui.quizFinished)ensureTimer();else stopTimer();applyPrefs();return;}
    stopTimer();
    const sections={overview,units,hangul,vocab,grammar,dialogue:()=>conversations(false),reading,listening:()=>conversations(true),
@@ -529,6 +531,14 @@
      r.onerror=e=>{label.textContent="Speech recognition unavailable: "+e.error;};
      try{r.start();announce("Speak Korean after microphone permission.");}catch(_){announce("Microphone session could not start.");}return;
    }
+ });
+ window.addEventListener("nextstep-korean-wordpacks-ready",event=>{
+   const seen=new Set(words.map(w=>w.ko));
+   for(const row of event.detail.words||[]){
+     if(seen.has(row.ko))continue;
+     seen.add(row.ko);words.push(row);
+   }
+   if(["overview","vocab","dictionary","cards"].includes(ui.tab))render();
  });
  window.addEventListener("popstate",()=>{const tab=new URLSearchParams(location.search).get("tab");if(tabs.has(tab))setTab(tab);});
  render();
