@@ -59,8 +59,12 @@ function addSafeUpdateCheck(){
    const response=await fetch(homeURL,{cache:'no-store',redirect:'follow'});
    if(!response.ok)throw Error('Published homepage unavailable (HTTP '+response.status+').');
    const html=await response.text();
-   if(!html.includes('class="sakura-overview"')||!html.includes('ns-sakura-home')){
-    throw Error('GitHub Pages is still serving the old homepage. Wait for the latest successful deployment.');
+   // Match the actual Target JLPT home, whose Sakura hero has multiple CSS classes.
+   // A substring match for class="sakura-overview" rejected the new homepage.
+   if(!/class=["'][^"']*\bsakura-overview\b[^"']*\bns-target-dashboard\b/.test(html)||
+      !html.includes('ns-sakura-home')||
+      !html.includes('id="bottomLang"')){
+    throw Error('The latest Target JLPT homepage has not been published yet.');
    }
    const cssURL=new URL('nextstep-design.css',base);
    cssURL.searchParams.set('sakura_check',String(Date.now()));
