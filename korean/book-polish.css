@@ -1,0 +1,52 @@
+/* NEXTSTEP Korean Book — polished, focused textbook UI.
+   Presentation only: never hide a chapter, question, translation, or reader control. */
+:root{--kr-ink:#14253a;--kr-muted:#54647b;--kr-blue:#2153b4;--kr-mint:#e8f7f0;--kr-line:#dae4ee;--kr-paper:#fff}
+body:not(.dark){background:#f6f9fd!important;color:var(--kr-ink)!important;font-family:system-ui,"Noto Sans KR","Noto Sans Devanagari",sans-serif!important}
+body:not(.dark) .topbar{max-width:1250px;padding:16px 24px;gap:16px;background:#fff!important;border-bottom:1px solid #dce6f0;box-shadow:0 2px 16px #172e4610}
+body:not(.dark) .topbar .brand{color:#16375b!important;font-weight:850;letter-spacing:-.03em}
+body:not(.dark) .topbar .brand span{color:#2358b5!important}
+body:not(.dark) .shell{max-width:1240px;padding:20px 24px 60px}
+body:not(.dark) .hero{position:relative;background:linear-gradient(115deg,#fff 0%,#eef7ff 52%,#e3f6ef 100%)!important;border:1px solid #d9e7eb!important;border-radius:24px;padding:28px 34px;min-height:225px;box-shadow:0 12px 24px #1b385515}
+body:not(.dark) .hero h1{font-size:clamp(25px,3vw,38px);line-height:1.28;letter-spacing:-.03em;color:#173554!important}
+body:not(.dark) .hero .eyebrow{font-size:12px;letter-spacing:.10em;color:#1a775d;font-weight:850}
+body:not(.dark) .hero .intro{font-size:15px;line-height:1.8;color:#32485f}
+body:not(.dark) .hero .truth{font-size:12px;line-height:1.65;color:#5d6b79;max-width:700px}
+body:not(.dark) .hero-mark{background:#fff!important;min-width:135px;width:145px;height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#13765f!important;border:3px solid #c8e9dc;border-radius:32px;box-shadow:0 10px 26px #143a351b;font-size:66px;line-height:1}
+body:not(.dark) .hero-mark small{font-size:16px;letter-spacing:.08em;margin-top:6px}
+body:not(.dark) .metrics{gap:13px;margin:15px 0 20px}
+body:not(.dark) .metric{background:#fff!important;border:1px solid var(--kr-line)!important;border-radius:16px;padding:16px;box-shadow:0 3px 10px #26395108!important}
+body:not(.dark) .metric b{color:#1854a1;font-size:23px;line-height:1.4}
+body:not(.dark) .metric span{color:#55677c;line-height:1.45}
+body:not(.dark) .navigation{position:relative;display:flex;align-items:stretch;gap:7px;margin:0 0 15px;padding:0 0 13px;scrollbar-width:thin;max-width:100%;overflow-x:auto;scroll-snap-type:x proximity}
+body:not(.dark) .navigation button{background:#fff!important;border:1px solid #d2dfee!important;color:#294563!important;border-radius:12px!important;font-size:13px;line-height:1.35;white-space:nowrap;padding:11px 15px!important;min-height:46px;box-shadow:none!important;transition:background .15s,border-color .15s}
+body:not(.dark) .navigation button[aria-current="page"]{background:#174bb2!important;color:#fff!important;border-color:#174bb2!important;box-shadow:0 3px 10px #194b951f!important}
+body:not(.dark) .korean-reader-tools{background:#fff!important;border:1px solid #dce6ef!important;border-radius:17px;box-shadow:none!important;padding:15px 17px}
+body:not(.dark) .korean-upgrades{background:#edf6ff!important;border-radius:18px;border:1px solid #d8e6fb!important;padding:15px 18px;margin:15px 0}
+body:not(.dark) .korean-upgrades .btn{background:#2351b3!important;color:#fff!important;border-radius:12px;min-height:44px}
+body:not(.dark) .korean-upgrades .btn.secondary{background:#fff!important;color:#2351b3!important;border:1px solid #cadbf1!important}
+body:not(.dark) .view{background:#fff!important;border:1px solid #dce4ee!important;border-radius:19px!important;box-shadow:0 7px 23px #1d345412!important;min-height:340px;padding:clamp(20px,3vw,34px)!important}
+body:not(.dark) .view :is(h2,h3){color:#193e67!important;line-height:1.4}
+body:not(.dark) .view .grid{gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+body:not(.dark) .view .card{border:1px solid #e0e7f0!important;border-radius:15px!important;box-shadow:none!important;padding:17px!important;background:#fff!important}
+body:not(.dark) .view .card.tint{background:#f4f3ff!important}
+body:not(.dark) .view .card.sky{background:#eff7ff!important}
+body:not(.dark) .view .card.mint{background:#effbf6!important}
+body:not(.dark) .view .card.yellow{background:#fff9e9!important}
+body:not(.dark) .view .ko{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;letter-spacing:0;line-height:1.6;color:#123c69!important}
+body:not(.dark) .footer{font-size:12px;color:#667589;line-height:1.7}
+@media(max-width:680px){
+ body:not(.dark) .topbar{padding:14px}
+ body:not(.dark) .shell{padding:14px 14px 45px}
+ body:not(.dark) .hero{padding:22px 19px;gap:12px;min-height:0}
+ body:not(.dark) .hero-mark{width:76px;height:76px;min-width:76px;padding:7px;border-radius:19px;font-size:36px;flex-shrink:0}
+ body:not(.dark) .hero-mark small{font-size:9px;margin-top:2px}
+ body:not(.dark) .hero h1{font-size:clamp(22px,5vw,29px)}
+ body:not(.dark) .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:not(.dark) .view{padding:17px!important}
+}
+@media(max-width:420px){
+ body:not(.dark) .hero{align-items:flex-start}
+ body:not(.dark) .hero-mark{display:none}
+ body:not(.dark) .head-right{width:100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){body:not(.dark) .navigation button{transition:none}}
