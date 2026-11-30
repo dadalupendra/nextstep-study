@@ -474,6 +474,28 @@ jobs:
             echo "PASS: $path published"
           done
 
+      - name: Verify latest circular language control and Korean Book redesign reached GitHub Pages
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          published=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            curl --fail --location --silent --show-error --retry 2 --retry-delay 3 \
+              "$SITE/index.html?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-home-circle.html || true
+            curl --fail --location --silent --show-error --retry 2 --retry-delay 3 \
+              "$SITE/korean/book-polish.css?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-korean-polish.css || true
+            if grep -Fq 'id="ns-language-toggle"' /tmp/ns-home-circle.html 2>/dev/null \
+              && grep -Fq 'class="ns-header-circle ns-header-korean"' /tmp/ns-home-circle.html 2>/dev/null \
+              && ! grep -Fq 'class="ns-korean-side"' /tmp/ns-home-circle.html 2>/dev/null \
+              && grep -Fq 'NEXTSTEP Korean Book' /tmp/ns-korean-polish.css 2>/dev/null; then
+              published=true
+              break
+            fi
+            sleep 8
+          done
+          test "$published" = true || { echo 'Latest homepage or Korean book CSS is NOT live'; exit 1; }
+          echo 'PASS: globe-only circle, Korean circle and new textbook styling are live.'
+          
       - name: Confirm newly published Korean pages are reachable (catch 404)
         run: |
           set -eu
