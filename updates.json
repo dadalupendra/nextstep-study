@@ -4,6 +4,13 @@
   "announcement": "Updates are checked automatically when the app is open. A new version can be installed without deleting saved study progress.",
   "upcoming": [
     {
+      "id": "native-store-release",
+      "title": "NEXTSTEP Study Android & iPhone Store Release",
+      "detail": "Expo app source and manual APK/AAB/iOS build workflow are prepared. Physical-device testing, developer accounts, signing, privacy review, screenshots and Google/Apple approval remain before publication.",
+      "status": "in-preparation",
+      "date": null
+    },
+    {
       "id": "exam-quality",
       "title": "JLPT Paper quality review",
       "detail": "Audit question accuracy, four options, reading passages and listening assets across N1–N5.",
