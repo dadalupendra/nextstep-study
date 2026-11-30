@@ -53,7 +53,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('nextstep-onboarding')));
    assert.equal(saved.level,'N3');assert.equal(saved.lang,'ne');assert(saved.goals.includes('reading'));
    assert.equal(await page.locator('.levels .level').count(),0,'JLPT level cards must not appear on main Home');
-   assert.equal(await page.locator('#sakuraWelcome').innerText(),'JLPT N3','The learner’s chosen level must appear as their Home target');
+   assert.equal(await page.locator('#sakuraWelcome').innerText(),'JLPT N3 Study Guide','The learner’s chosen level must appear in the current Home title');
    assert.equal(await page.locator('#sakuraDailyValue').innerText(),'60 min','Target must use actual onboarding choice, not fake progress');
    assert.equal(await page.locator('#sakuraProgressPercent').innerText(),'0%','Unsaved focus time must not be fabricated');
    assert.equal(await page.locator('#sakuraExam').getAttribute('href'),'./exams/?level=N3','Mock exam must follow the chosen target');
