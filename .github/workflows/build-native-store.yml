@@ -55,6 +55,7 @@ jobs:
       - name: Validate native code
         run: |
           npm install --no-audit --no-fund
+          node scripts/check-store-readiness.cjs
           npm run check
           npx expo install --check
       - name: Prepare Expo CLI
