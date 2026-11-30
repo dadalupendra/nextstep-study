@@ -29,6 +29,8 @@ assert(home.includes("updateLanguageStatus()"), "Language selection status must 
 for (const level of ["N1", "N2", "N3", "N4", "N5"]) {
   assert(home.includes(level + "/"), "Home missing JLPT " + level + " entry");
 }
+const library = fs.readFileSync(path.join(root, "mobile-app/learn.html"), "utf8");
+assert(library.includes("catch{}navigate(n,section)"), "Changing JLPT level must stay inside the unified library");
 const cloud = fs.readFileSync(path.join(root, "native-expo/src/cloud.ts"), "utf8");
 assert(cloud.includes("expo-secure-store"), "Cloud session must use secure storage");
 assert(!/SUPABASE_SERVICE_ROLE_KEY\s*=/.test(cloud), "Do not embed service-role credentials");
