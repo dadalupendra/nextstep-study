@@ -53,8 +53,9 @@ assert(Number.isInteger(pack.total)&&pack.total>=0);
 assert(pack.total+base.length<20000 || pack.files.length>0,
  "Do not claim unbuilt Korean word data");
 for(const p of ["korean/app.js","korean/word-pack-loader.js","korean/exam/app.js",
-                "korean/practice-1000/practice.js","scripts/import-korean-vocab.cjs"])
+                "korean/practice-1000/practice.js"])
  new vm.Script(read(p),{filename:p});
+new vm.Script(fs.readFileSync(path.resolve(__dirname,"import-korean-vocab.cjs"),"utf8"),{filename:"import-korean-vocab.cjs"});
 console.log("PASS Korean core: "+base.length+" actual words, "+db.grammar.length+
  " grammar entries, "+Object.keys(pics).length+" original pictures.");
 console.log("PASS TOPIK I 70, TOPIK II 104, EPS 40; image items and official links valid.");
