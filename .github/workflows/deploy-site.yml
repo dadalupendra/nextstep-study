@@ -492,7 +492,8 @@ jobs:
           SITE="https://dadalupendra.github.io/nextstep-study/exams"
           curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
             "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-exams.html
-          grep -Fq 'wordtap-complete3' /tmp/ns-live-jlpt-exams.html
+          grep -Fq 'word-tap.js?v=20261130-inapp-translate-v1' /tmp/ns-live-jlpt-exams.html
+          grep -Fq 'worksheet.js?v=20261130-v1' /tmp/ns-live-jlpt-exams.html
           grep -q 'select-and-lookup-v1' /tmp/ns-live-jlpt-exams.html
           # Pages often returns the new HTML before all CDN edge caches serve
           # the matching JS. Check the actual code, retrying propagation rather
