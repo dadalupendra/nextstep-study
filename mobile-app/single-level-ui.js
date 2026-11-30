@@ -1,0 +1,145 @@
+/* NEXTSTEP Study — one visible N1–N5 book navigation.
+ * Kept separate from source engines so existing lesson IDs, paper IDs,
+ * saved notes, 3D practice, translations and mobile/offline components survive.
+ */
+(()=>{'use strict';
+ if(window.__nsSingleLevel)return;
+ const levels=['N5','N4','N3','N2','N1'];
+ const level=location.pathname.match(/\/(N[1-5])\//i)?.[1]?.toUpperCase();
+ const tabs=document.querySelector('nav.tabs');
+ const app=window.NextStepCourseBook;
+ if(!tabs||!levels.includes(level)||!app?.open)return;
+ window.__nsSingleLevel=true;
+ document.body.classList.add('ns-single-level');
+ const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
+ const button=(label,action,cls)=>{
+  const b=make('button',cls,label);b.type='button';b.addEventListener('click',action);return b;
+ };
+ const root=location.pathname.includes('/N1/')?'index.html':'master.html';
+ const localUrl=(n,section)=>{
+  const file=n==='N1'?'index.html':'master.html';
+  const dest=new URL('../'+n+'/'+file,location.href);
+  const start=(levels.indexOf(n)+1)*25-24;
+  dest.searchParams.set('section',section);
+  if(section==='course')dest.searchParams.set('lesson',String(start));
+  return dest.href;
+ };
+ const tools=document.getElementById('ns-reader-options');
+ const toolBody=tools?.querySelector('.ns-reader-options-body');
+ // Consolidate repeated shortcut cards from older book and library modules.
+ tabs.querySelectorAll('.ns-reader-quick-link').forEach(el=>{
+  if(el.id!=='ns-reader-story-btn')el.remove();
+ });
+ const story=document.getElementById('ns-reader-story-btn');
+ if(story){story.textContent='📖 Reading · Stories';story.setAttribute('aria-label','Read illustrated stories and hear example sentences');}
+ const gram=tabs.querySelector('button.tab[data-section="grammar"]');
+ const vocab=tabs.querySelector('button.tab[data-section="vocab"]');
+ const kanji=tabs.querySelector('button.tab[data-section="kanji"]');
+ const papers=tabs.querySelector('button.tab[data-section="quiz"]');
+ const lesson=document.getElementById('nsBankTab');
+ const legacyDay=tabs.querySelector('button[data-section="daily"]');
+ if(legacyDay){legacyDay.hidden=true;legacyDay.setAttribute('aria-hidden','true');}
+ if(gram)gram.textContent='📙 Grammar';
+ if(vocab)vocab.textContent='📘 Vocabulary';
+ if(kanji)kanji.textContent='📗 Kanji';
+ if(papers)papers.textContent='📝 Mock & Papers';
+ if(lesson)lesson.textContent='📚 Lessons';
+ // One set of papers, shared between all top-level entry points.
+ tabs.addEventListener('click',event=>{
+  const target=event.target.closest('button.tab[data-section]');
+  if(!target)return;
+  const name=target.dataset.section;
+  if(!['grammar','vocab','kanji','quiz'].includes(name))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(name==='quiz'){location.assign(new URL('../exams/?level='+encodeURIComponent(level),location.href).href);return;}
+  app.open(name);
+ },true);
+ // Existing story reader is the canonical reading destination.
+ const listening=make('a','tab ns-single-listening','🎧 Listening');
+ listening.href='../exams/?level='+encodeURIComponent(level)+'&section=listening';
+ listening.setAttribute('aria-label','Open '+level+' listening exercises in Exam Studio');
+ tabs.append(listening);
+ const daily=tabs.querySelector('a[href*="/daily/"]');
+ if(daily){daily.textContent='📅 Daily Challenge';daily.classList.add('ns-single-daily')}
+ // Less commonly used utilities belong under Tools, not between study cards.
+ const guide=tabs.querySelector('button[data-section="guide"]');
+ const notes=document.getElementById('nsBookMoreTab');
+ const info=tabs.querySelector('.ns-reader-book-info');
+ const theme=document.getElementById('themeBtn');
+ if(toolBody){
+  if(guide){guide.textContent='❔ How to use';toolBody.append(guide)}
+  if(notes){notes.textContent='📓 Saved notes';toolBody.append(notes)}
+  if(info){info.classList.add('ns-single-book-info');toolBody.append(info)}
+  const sources=make('a','ns-single-credits','Sources & Credits');
+  sources.href='../credits/';toolBody.append(sources);
+ }
+ // This Book is the home of all study subjects; the old second Library
+ // remains a compatibility / optional 3D reader, never a competing hub.
+ document.querySelector('.ns-unified-book-cover .ns-book-exam-link')?.remove();
+ const heroSummary=document.querySelector('.ns-book-summary');
+ if(heroSummary)heroSummary.textContent='One library · Grammar · Vocabulary · Kanji · Lessons · Exams';
+ const compact=make('div','ns-single-compact-tools');
+ compact.setAttribute('role','group');compact.setAttribute('aria-label','JLPT level and reader settings');
+ const levelLabel=make('label','ns-single-picker','🎓 JLPT level');
+ const levelSelect=make('select','ns-single-select');
+ levelSelect.id='nsSingleLevel';levelSelect.setAttribute('aria-label','Switch JLPT level');
+ levels.forEach(n=>levelSelect.append(new Option(n,n)));
+ levelSelect.value=level;
+ levelSelect.addEventListener('change',()=>{
+  const query=new URLSearchParams(location.search);
+  const section=['grammar','vocab','kanji'].includes(query.get('section'))?query.get('section'):'course';
+  try{localStorage.setItem('nextstep-selected-level',levelSelect.value)}catch{}
+  location.assign(localUrl(levelSelect.value,section));
+ });
+ levelLabel.append(levelSelect);compact.append(levelLabel);
+ const languages=window.NextStepLanguages;
+ if(languages){
+  const label=make('label','ns-single-picker ns-single-language','🌐 Meaning language');
+  const select=make('select','ns-single-select');
+  select.id='nsSingleLanguage';select.setAttribute('aria-label','Choose explanation language');
+  languages.fill(select,languages.get());
+  select.addEventListener('change',()=>languages.set(select.value));
+  window.addEventListener(languages.event,()=>{
+   if(select.value!==languages.get())select.value=languages.get();
+  });
+  label.append(select);compact.append(label);
+ }
+ const sizeLabel=make('label','ns-single-picker','🔠 Text size');
+ const sizes=make('select','ns-single-select');sizes.id='nsSingleTextSize';
+ [['small','Small'],['normal','Normal'],['large','Large']].forEach(([v,name])=>sizes.append(new Option(name,v)));
+ const nativeSize=document.getElementById('readerFontSize');
+ let stored='normal';try{stored=localStorage.getItem('nextstep-single-text-size')||nativeSize?.value||'normal'}catch{}
+ sizes.value=['small','normal','large'].includes(stored)?stored:'normal';
+ const setSize=()=>{
+  document.body.dataset.nsSingleSize=sizes.value;
+  if(nativeSize&&nativeSize.value!==sizes.value){
+   nativeSize.value=sizes.value;nativeSize.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  try{localStorage.setItem('nextstep-single-text-size',sizes.value)}catch{}
+ };
+ sizes.addEventListener('change',setSize);setSize();sizeLabel.append(sizes);compact.append(sizeLabel);
+ if(theme){
+  theme.textContent='◐ Theme';theme.classList.remove('tab');
+  theme.classList.add('ns-single-theme');theme.setAttribute('aria-label','Switch light or dark appearance');
+  compact.append(theme);
+ }
+ const header=document.querySelector('.ns-unified-book-cover');
+ if(header)header.insertAdjacentElement('afterend',compact);
+ else tabs.parentElement?.insertBefore(compact,tabs);
+ // Avoid a second, full-height Level / Book Info / Notes / How-to grid.
+ // Their content is still available in Tools, and hidden sections retain handlers.
+ const homeLink=document.querySelector('.level-jump');
+ if(homeLink)homeLink.setAttribute('data-ns-legacy-shortcuts','true');
+ const updateActive=()=>{
+  const params=new URLSearchParams(location.search);
+  const selected=params.get('section');
+  const active=selected==='grammar'?gram:selected==='vocab'?vocab:selected==='kanji'?kanji:lesson;
+  for(const el of [gram,vocab,kanji,lesson]){
+   if(!el)continue;
+   const activeNow=el===active;
+   el.setAttribute('aria-pressed',String(activeNow));
+  }
+ };
+ window.addEventListener('popstate',updateActive);
+ updateActive();
+})();
