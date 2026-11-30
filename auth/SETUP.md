@@ -10,10 +10,10 @@
 1. Open [Firebase Console](https://console.firebase.google.com/) and create a project and a **Web App**. Firebase Authentication supports Google and Email/Password.
 2. In Authentication → Sign-in method, turn on **Google** and **Email/Password**. Add `dadalupendra.github.io` under Authentication → Settings → Authorized domains. Confirm your custom domain too if you use one.
 3. Create a Cloud Firestore database. Install the security rules in `auth/firestore.rules` under Firestore Database → Rules and **Publish**. Do not use insecure test mode for production.
-4. Edit `auth/firebase-config.js` and replace `null` with the **public web app config** copied from Firebase. It includes `apiKey`, `authDomain`, `projectId`, and `appId`. These public identifiers are not Admin SDK secrets; NEVER commit Admin SDK service account JSON or Cloud API private keys.
+4. Verify `auth/firebase-config.js` matches the Firebase project you control. This repository currently contains public Web SDK identifiers for the `nextstep-study` project; **these identifiers do not prove that you own the project or that Authentication and Firestore are enabled**. Never commit Admin SDK service account JSON or Cloud API private keys.
 5. GitHub Pages will republish when the configuration is committed. Use a real test Google account to confirm sign-in and a private `profiles/{uid}` Firestore document are created. Confirm another ordinary user cannot fetch it.
-6. Obtain **your own** Firebase Auth UID from Firebase Console → Authentication → Users. In Firestore Console, manually create a document at `admins/<your-uid>` with field `enabled` (boolean) `true`. No client can self-grant admin status using the supplied rules.
-7. Sign in as the administrator and open `/admin-users/`. Only authorized admin accounts can list registered users and their recorded login/last-use dates. Guest activity is neither collected nor visible.
+6. Sign in with the owner's own Google/email account and obtain **that verified owner's Firebase Auth UID** from Firebase Console → Authentication → Users. In Firestore Console, **manually bootstrap exactly one owner** at `admins/<OWNER_UID>` with `uid` (string) equal to the document ID, `role` (string) `owner`, and `enabled` (boolean) `true`. **Do not use the public email address as a security rule or substitute it for the UID.** The owner record can only be created through trusted Firebase Console/server credentials, not the public app.
+7. Sign in as the owner and open `/admin-users/`. The owner can select an already-registered, consented user and grant `viewer` or `editor` delegate access, or revoke it. Editor access currently **does not enable content writes**; both delegated roles can read the existing authorized account directory while owner-only role changes are protected by Firestore rules. Verify these rules are actually published and test access using multiple real accounts. Guest activity is neither collected nor visible.
 
 ## Facebook login
 1. Register your own Meta Developer App with Facebook Login; configure the required permissions, OAuth domains, privacy policy and Facebook Login redirect URL as instructed by [Firebase](https://firebase.google.com/docs/auth/web/facebook-login).
@@ -27,7 +27,7 @@ Enable the Phone provider, authorized domain and intended SMS regions in Firebas
 The admin directory updates while open. A new profile displays an in-page announcement. This does not send email or background push notifications.
 
 ## Privacy, usage and limits
-- `auth/firestore.rules`: each verified user can read their **own** profile; other users cannot list or read it; only a manually authorized administrator can list all profiles.
+- `auth/firestore.rules`: each authenticated user can read their **own** profile; other users cannot list or read it; enabled admins can list profiles, but only a trusted bootstrapped owner can delegate roles. A Firebase-authenticated account is not necessarily an email-verified user; enable and enforce email verification for sensitive roles before launch.
 - The user must actively check the consent box before online login; guests do not generate usage records.
 - Last-use dates are client-reported, synced at most every 12 hours on home, level books, reader, exam and daily practice pages while authenticated and consented. They are not tamper-proof attendance/audit logs; accurate trusted analytics require backend-validated events and a clearly disclosed privacy policy.
 - Public pages do not contain private profile names or emails. Never store a password in Firestore, localStorage or the GitHub repo.
@@ -43,3 +43,15 @@ The admin directory updates while open. A new profile displays an in-page announ
 5. Implement spaced-repetition queues, goals and realistic weekly reviews, preserving privacy and offline access. Passing the official test is never guaranteed.
 
 This setup must be performed by the site owner. The repository alone cannot provision the Firebase project, approve Meta OAuth, configure SMS billing or claim production sign-ins.
+
+## Primary owner + future admin setup — security checklist
+- [ ] Verify that the Firebase project currently configured in `auth/firebase-config.js` is under the owner's control.
+- [ ] Enable Firebase Authentication providers and enforce sensible login restrictions.
+- [ ] Deploy the updated `auth/firestore.rules` via trusted Firebase Console or CI with owner authorization; **GitHub Pages cannot deploy Firestore rules**.
+- [ ] Log in as owner and bootstrap one Firestore admin document with the real UID, not an email address.
+- [ ] Verify the protected `/admin-users/` owner panel appears only for that UID.
+- [ ] Create a different test account; grant viewer then revoke; confirm revocation denies its access.
+- [ ] Confirm a non-owner cannot self-promote, create another owner, delete the owner, or list admin records.
+- [ ] Set up independent audit logs or trusted backend event storage before claiming tamper-proof admin audit history; the current role documents are not immutable audit logs.
+- [ ] Grant any extra content editing privileges only through newly reviewed Firestore rules and backend authorization. The word **editor** currently reserves a future role rather than authorizing writes.
+- [ ] Keep owner's personal email, phone, home address and identity documents **out of the public repository**.
