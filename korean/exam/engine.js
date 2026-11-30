@@ -19,10 +19,13 @@
     const a=input.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;
   };
   function words(){
-    return Object.entries(DB.categories).flatMap(([category,rows])=>rows.map(row=>{
+    const curated=Object.entries(DB.categories).flatMap(([category,rows])=>rows.map(row=>{
       const [ko,en,ne,rawLevel]=row.split("|");
       return {ko,en,ne,level:Number(rawLevel),category};
     }));
+    // Optional sourced expansions are only visible after validated packs load.
+    const extra=Array.isArray(root.NextStepKoreanExtraWords)?root.NextStepKoreanExtraWords:[];
+    return curated.concat(extra);
   }
   function freshOptions(correct,others,rng) {
     const choices=[correct];
@@ -46,10 +49,10 @@
       koreanChoices?"다음 뜻에 맞는 한국어 단어를 고르십시오.":
       "다음 한국어 단어의 뜻을 고르십시오.";
     return {id:mode+"-"+section+"-W-"+w.ko,section,kind:"word",text,
-      korean:w.ko,translation:w[lang],hint:koreanChoices&&!audio?w[lang]:null,
+      korean:w.ko,translation:w[lang]||w.en,hint:koreanChoices&&!audio?(w[lang]||w.en):null,
       choiceLanguage:koreanChoices?"ko":lang,audio:audio?w.ko:null,
       hiddenKorean:audio,picture:!audio&&root.NextStepKoreanPictures?.[w.ko]?root.NextStepKoreanPictures[w.ko]:null,options:opt.options,correctIndex:opt.correctIndex,
-      explanationNe:"정답: "+w.ko+" — "+w.ne,explanationEn:"Correct: "+w.ko+" — "+w.en,
+      explanationNe:"정답: "+w.ko+" — "+(w.ne||w.en),explanationEn:"Correct: "+w.ko+" — "+w.en,
       explanation:"정답: "+w.ko+" — "+w.ne,source:"Original NextStep vocabulary"};
   }
   function makeDialogueQuestion(d,mode,section,all,rng,index,lang){
