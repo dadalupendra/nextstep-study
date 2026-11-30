@@ -84,6 +84,9 @@ furiLabel.append(courseFuri);
 toolsBody.append(languageLabel,furiLabel);toolsPanel.append(toolsBody);
 const status=$('p','ns-bank-summary');status.setAttribute('role','status');
 const lessonTitle=$('h3','ns-course-focus');
+// Every lesson has one seven-day textbook flow; source cards remain in their one canonical section.
+const weekPlan=$('section','ns-textbook-week-plan');
+weekPlan.setAttribute('aria-label','Seven-day Japanese textbook lesson');
 const modeBar=$('nav','ns-course-subjects');modeBar.setAttribute('aria-label','Subjects in this lesson');
 const content=$('div','ns-course-content');content.id='nsBankList';
 const pager=$('nav','ns-bank-pager');pager.setAttribute('aria-label','Vocabulary pages and lesson navigation');
@@ -96,7 +99,7 @@ const complete=button('✓ Mark lesson studied',markStudied,'ns-course-complete'
 doneLine.append(completion,complete);
 const notice=$('p','ns-course-notice','Learning materials use attributed open/community datasets. This is independent JLPT practice, not an official examination resource. Audio uses device speech synthesis. ');
 notice.append(link('Sources & Credits','../credits/'));
-panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,modeBar,content,pager,doneLine,lessonTurn,notice);
+panel.append(h,subtitle,controls,lessonContents,toolsPanel,status,lessonTitle,weekPlan,modeBar,content,pager,doneLine,lessonTurn,notice);
 // Open illustrated stories in a dedicated reader, not as another large
 // inline card below the lesson subject buttons.
 const storyDialog=$('dialog','ns-course-story-dialog');
@@ -111,7 +114,7 @@ storyDialog.addEventListener('close',()=>{
   state.mode='words';setAddress();render();
  }
 });
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -142,6 +145,7 @@ function setAddress(){
  const u=new URL(location.href);
  u.searchParams.set('section',state.mode==='grammar'?'grammar':'course');
  u.searchParams.set('lesson',String(lessonNum(state.lesson)));
+ u.searchParams.set('day',String(state.day));
  if(state.mode==='reading')u.searchParams.set('subject','reading');
  else u.searchParams.delete('subject');
  history.replaceState(history.state,'',u.href);
@@ -381,10 +385,10 @@ function showReading(){
  }
  pager.hidden=true;
 }
-function quizItems(){
+function quizItems(count=10){
  const pool=lessonAt().words.filter(w=>w.meanings?.length);
  const examples=[];
- for(let i=0;i<Math.min(10,pool.length);i++){
+ for(let i=0;i<Math.min(count,pool.length);i++){
   const target=pool[(i*7)%pool.length];
   const distractors=pool.filter(w=>w.word!==target.word&&w.meanings?.[0]!==target.meanings[0]);
   const options=[target,...distractors.slice(i*3,i*3+3)];
@@ -395,43 +399,124 @@ function quizItems(){
  return examples;
 }
 function showQuiz(){
- if(!state.quiz||state.quiz.lesson!==state.lesson)state.quiz={lesson:state.lesson,answers:{}};
- const questions=quizItems();
- add(content,$('p','ns-course-section-intro','10 original meaning-choice exercises from this lesson’s source words. Choose one answer and check the explanation.'));
+ const weekly=state.day===7;
+ const questions=quizItems(weekly?20:10);
+ if(!state.quiz||state.quiz.lesson!==state.lesson||state.quiz.day!==state.day){
+  state.quiz={lesson:state.lesson,day:state.day,answers:{},revealed:false};
+ }
+ content.append($('p','ns-course-section-intro',
+  weekly
+   ?'7日目 · まとめの問題：20 source-backed vocabulary questions. This is original practice, not an official JLPT paper.'
+   :'6日目 · 復習：10 source-backed vocabulary questions. Select one answer for each question.'));
  questions.forEach((q,i)=>{
   const card=$('section','ns-course-question');
   card.append($('h4',null,(i+1)+'. 「'+q.word+'」の意味はどれですか。'));
   const opts=$('div','ns-course-options');
+  const feedback=$('p','ns-course-feedback');
+  feedback.setAttribute('aria-live','polite');
   q.options.forEach((opt,j)=>{
-   const a=button('ABCD'[j]+'. '+opt.meanings[0],()=>{
+   const a=button((j+1)+'. '+(opt.meanings?.[0]||opt.word),()=>{
+    if(state.quiz.answers[i]!==undefined)return;
     state.quiz.answers[i]=opt.word;
     const correct=opt.word===q.word;
-    feedback.textContent=(correct?'✅ Correct':'❌ Not correct')+' · '+q.word+' ('+q.reading+') = '+q.meaning;
+    feedback.textContent=(correct?'✅ Correct':'❌ Review')+' · '+q.word+' ('+(q.reading||'—')+') = '+q.meaning;
     feedback.dataset.correct=String(correct);
     [...opts.children].forEach(b=>b.disabled=true);
    },'ns-course-option');
-   if(state.quiz.answers[i]!==undefined)a.disabled=true;
+   if(state.quiz.answers[i]!==undefined){
+    a.disabled=true;
+    if(opt.word===state.quiz.answers[i])a.setAttribute('data-selected','true');
+   }
    opts.append(a);
   });
-  const feedback=$('p','ns-course-feedback');feedback.setAttribute('aria-live','polite');
   if(state.quiz.answers[i]!==undefined){
    const ok=state.quiz.answers[i]===q.word;
-   feedback.textContent=(ok?'✅ Correct':'❌ Not correct')+' · '+q.word+' ('+q.reading+') = '+q.meaning;
+   feedback.textContent=(ok?'✅ Correct':'❌ Review')+' · '+q.word+' ('+(q.reading||'—')+') = '+q.meaning;
    feedback.dataset.correct=String(ok);
   }
   card.append(opts,feedback);content.append(card);
  });
- const check=button('✓ Show lesson result',()=>{
+ const result=$('p','ns-course-score');
+ result.setAttribute('role','status');
+ const answers=$('details','ns-textbook-answers');
+ answers.hidden=!state.quiz.revealed;
+ const answersTitle=$('summary',null,'解答・解説 · Answer Key');
+ const answersList=$('ol','ns-textbook-answer-list');
+ questions.forEach((q,i)=>{
+  const correctIndex=q.options.findIndex(opt=>opt.word===q.word);
+  const item=$('li',null,(i+1)+'. '+(correctIndex+1)+'番 · '+q.word+'（'+(q.reading||'—')+'） = ');
+  item.append(gloss(q.meaning));
+  answersList.append(item);
+ });
+ answers.append(answersTitle,answersList);
+ const score=()=>{
   const answered=Object.keys(state.quiz.answers).length;
-  let right=0;questions.forEach((q,i)=>{if(state.quiz.answers[i]===q.word)right++});
-  result.textContent='Score: '+right+' / '+questions.length+' · Answered '+answered+' / '+questions.length;
-  saved[String(lessonNum(state.lesson))]={...(saved[String(lessonNum(state.lesson))]||{}),score:right,answered,updated:new Date().toISOString()};
+  let right=0;
+  questions.forEach((q,i)=>{if(state.quiz.answers[i]===q.word)right++;});
+  result.textContent='得点 / Score: '+right+' / '+questions.length+' · Answered '+answered+' / '+questions.length;
+  return {right,answered};
+ };
+ const check=button('✓ 採点 · Check & Show Answer Key',()=>{
+  const {right,answered}=score();
+  const key=String(lessonNum(state.lesson)),previous=saved[key]||{};
+  const grading=weekly?{weeklyScore:right,weeklyAnswered:answered}:{score:right,answered};
+  saved[key]={...previous,...grading,updated:new Date().toISOString()};
   save();
+  state.quiz.revealed=true;
+  answers.hidden=false;answers.open=true;
  },'ns-course-check');
- const result=$('p','ns-course-score');content.append(check,result);pager.hidden=true;
+ const retry=button('↻ もう一度 · Try Again',()=>{
+  state.quiz={lesson:state.lesson,day:state.day,answers:{},revealed:false};
+  render();
+ },'ns-textbook-retry');
+ content.append(check,retry,result,answers);
+ if(state.quiz.revealed)score();
+ pager.hidden=true;
 }
+const dailyTextbookStages=[
+ ['単語','Vocabulary'],['漢字','Kanji'],['文法','Grammar'],
+ ['読解','Picture Story'],['聴解','Listening'],['復習','Review Quiz'],
+ ['まとめ','20 Questions']
+];
+function renderWeekPlan(){
+ const heading=$('h4','ns-textbook-week-heading','第'+lessonNum(state.lesson)+'週 · 7日間の学習');
+ const info=$('p','ns-textbook-week-sub','1日目〜7日目 · Learn → Read → Listen → Test');
+ const grid=$('div','ns-textbook-week-days');
+ dailyTextbookStages.forEach(([ja,en],index)=>{
+  const day=index+1;
+  const active=state.day===day;
+  const b=button(day+'日目 · '+ja+' / '+en,()=>openTextbookDay(day),
+   'ns-textbook-day'+(active?' active':''));
+  b.setAttribute('aria-pressed',String(active));
+  b.setAttribute('aria-label','Day '+day+': '+en);
+  grid.append(b);
+ });
+ weekPlan.replaceChildren(heading,info,grid);
+}
+function openTextbookDay(day){
+ if(!Number.isInteger(day)||day<1||day>7)return;
+ state.day=day;
+ if(day===3){
+  // The only Grammar Book: selecting Day 3 filters its existing entries by lesson.
+  state.mode='grammar';
+  state.grammarQuery='';
+  state.grammarFilter=String(lessonNum(state.lesson));
+  state.grammarPage=0;
+  if(storyDialog.open)storyDialog.close();
+  setAddress();activate();return;
+ }
+ if(day===6||day===7)state.quiz=null;
+ setMode(({1:'words',2:'kanji',4:'reading',5:'reading',6:'quiz',7:'quiz'})[day]);
+ if(day===5)storyDialogBody.querySelector('.ns-story-speak-all')?.focus();
+}
+
 function setMode(mode){
  state.mode=mode;state.page=0;state.grammarPage=0;
+ if(mode==='words')state.day=1;
+ else if(mode==='kanji')state.day=2;
+ else if(mode==='grammar')state.day=3;
+ else if(mode==='reading'&&![4,5].includes(state.day))state.day=4;
+ else if(mode==='quiz'&&![6,7].includes(state.day))state.day=6;
  if(mode!=='reading'&&storyDialog.open)storyDialog.close();
  if(mode==='grammar')state.grammarFilter='all';
  setAddress();activate();
@@ -467,6 +552,9 @@ function refreshLessonNavigation(){
 function setLesson(i){
  state.lesson=Math.min(24,Math.max(0,i));
  state.page=0;state.grammarPage=0;state.grammarQuery='';state.grammarFilter='all';state.query='';search.value='';state.quiz=null;
+ state.day=state.mode==='grammar'?3:1;
+ if(state.mode==='grammar')state.grammarFilter=String(lessonNum(state.lesson));
+ else state.mode='words';
  setAddress();render();panel.scrollIntoView({block:'start'});
 }
 function markStudied(){
@@ -493,6 +581,7 @@ function render(){
  if(state.status!=='ready'){status.textContent='Loading sourced 125-lesson curriculum…';content.replaceChildren();pager.hidden=true;return;}
  const lesson=lessonAt();
  chapter.value=String(state.lesson);
+ renderWeekPlan();
  lessonTitle.textContent='Lesson '+lessonNum(state.lesson)+' · '+(lesson.grammar[0]?.pattern||level+' Core Japanese')+' · '+level;
  const core=lesson.words.filter(w=>!w.review).length;
  status.textContent=state.mode==='grammar'
@@ -654,7 +743,7 @@ function deactivate(){
  tab.classList.remove('active');tab.setAttribute('aria-expanded','false');
  native.hidden=false;
 }
-tab.addEventListener('click',()=>{state.mode='words';activate();});
+tab.addEventListener('click',()=>{state.mode='words';state.day=1;activate();});
 // The native engine may finish loading after the course opens and reactivate
 // its old Grammar tab. Keep only ONE active Book tab at a time.
 const navSync=new MutationObserver(()=>{
@@ -678,7 +767,7 @@ tabs.addEventListener('click',event=>{
  if(!target)return;
  if(target.dataset.section==='grammar'){
   // The top Grammar tab is the ONLY entry to the merged Grammar Book.
-  state.mode='grammar';state.grammarFilter='all';state.grammarPage=0;
+  state.mode='grammar';state.day=3;state.grammarFilter='all';state.grammarPage=0;
   activate();
   panel.scrollIntoView({block:'start',behavior:'smooth'});
   return;
@@ -687,19 +776,30 @@ tabs.addEventListener('click',event=>{
 });
 chapter.addEventListener('change',()=>setLesson(Number(chapter.value)||0));
 search.addEventListener('input',()=>{
- state.query=search.value.trim();state.page=0;state.mode='words';render();
+ state.query=search.value.trim();state.page=0;state.mode='words';state.day=1;render();
 });
 const furi=document.getElementById('furiganaToggle');
 furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')render();});
 const params=new URLSearchParams(location.search);
 const startSection=params.get('section');
-if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject')))state.mode='grammar';
-else if(params.get('subject')==='reading')state.mode='reading';
+const firstDay=Number(params.get('day'));
+if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject'))){
+ state.mode='grammar';state.day=3;
+}else if(params.get('subject')==='reading'){
+ state.mode='reading';state.day=firstDay===5?5:4;
+}else if(Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7){
+ state.day=firstDay;
+ state.mode=({1:'words',2:'kanji',3:'grammar',4:'reading',5:'reading',6:'quiz',7:'quiz'})[firstDay];
+ if(firstDay===3){
+  const initialLesson=Number(params.get('lesson'));
+  state.grammarFilter=String(initialLesson>=start&&initialLesson<=finish?initialLesson:start);
+ }
+}
 if(!startSection||['course','wordbank','grammar'].includes(startSection))activate();
 // One canonical Book owns the story view; top navigation merely opens it.
 window.NextStepCourseBook={
  openStory(){
-  state.mode='reading';activate();
+  state.mode='reading';state.day=4;activate();
   panel.scrollIntoView({block:'start',behavior:'smooth'});
  },
  currentLesson:()=>lessonNum(state.lesson),
