@@ -26,7 +26,7 @@ function walk(dir){
   let html=fs.readFileSync(file,'utf8');
   if(!/<head(?:\s[^>]*)?>/i.test(html)||!/<\/head\s*>/i.test(html)){skipped++;continue;}
   const before=html;
-  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261129-home-language-v1';
+  const url=path.relative(path.dirname(file),css).split(path.sep).join('/')+'?v=20261130-language-top-v1';
   const noteUrl=path.relative(path.dirname(file),notebook).split(path.sep).join('/')+'?v=20261129-r2';
   const navUrl=path.relative(path.dirname(file),navigation).split(path.sep).join('/')+'?v=20261129-sakura-refresh1';
   const isLessonBook=html.includes('complete-book.css');

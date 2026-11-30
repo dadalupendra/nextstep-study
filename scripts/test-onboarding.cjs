@@ -54,16 +54,14 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('#sakuraExam').getAttribute('href'),'./exams/?level=N3','Mock exam must follow the chosen target');
    assert.equal(await page.locator('#sakuraBooks').count(),1,'Home must open the JLPT level chooser in Books');
    assert.match(await page.locator('.sakura-bottom > a').first().innerText(),/\bHome\b/,'First bottom tab must remain Home, regardless of its icon');
-   assert.equal(await page.locator('.sakura-bottom').evaluate(n=>n.children[1].classList.contains('sakura-nav-language')),true,
-    'Language picker must sit immediately beside Home');
-   assert.equal(await page.locator('#bottomLang').inputValue(),'ne','Mobile language must match saved onboarding language');
-   if(width<=760){
-    await page.locator('#bottomLang').selectOption('en');
-    assert.equal(await page.locator('#lang').inputValue(),'en','Desktop and mobile language pickers must stay synchronized');
-    assert.equal(await page.locator('#sakuraDailyLabel').innerText(),'Daily target','Home UI must translate after mobile picker changes');
-    await page.locator('#bottomLang').selectOption('ne');
-    assert.equal(await page.locator('#sakuraDailyLabel').innerText(),'दैनिक लक्ष्य','Nepali Home UI must restore');
-   }
+   assert.equal(await page.locator('.sakura-bottom > a').count(),5,'Bottom navigation must have five tabs only');
+   assert.equal(await page.locator('#bottomLang').count(),0,'Language picker must no longer be at the bottom');
+   assert.equal(await page.locator('header .ns-top-language #lang').inputValue(),'ne','Language must appear beside the header logo');
+   assert.equal(await page.locator('header .ns-top-language').isVisible(),true,'Top language picker must remain visible');
+   await page.locator('header #lang').selectOption('en');
+   assert.equal(await page.locator('#sakuraDailyLabel').innerText(),'Daily target','Home UI must change to English');
+   await page.locator('header #lang').selectOption('ne');
+   assert.equal(await page.locator('#sakuraDailyLabel').innerText(),'दैनिक लक्ष्य','Nepali Home UI must restore');
    assert.equal(await page.locator('footer a[href*="credits"]').count(),0,'Sources & Credits footer link must be hidden on Home');
    await page.goto('http://127.0.0.1:'+PORT+'/account/',{waitUntil:'domcontentloaded'});
    assert((await page.locator('#status').innerText()).includes('Guest Mode'),'Guest should never appear as verified login');
