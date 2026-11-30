@@ -42,6 +42,14 @@ let browser;
     'Homepage must retain Korean choice and disclose English fallback');
   assert.equal(await page.locator('#ns-language-list [aria-pressed="true"]').count(), 1,
     'Only one language should be selected');
+  assert.equal(await page.locator('#ns-language-list .ns-language-option').count(), 1,
+    'Compact language menu should not render all 165 languages by default');
+  await page.locator('#ns-language-browse').click();
+  assert((await page.locator('#ns-language-list .ns-language-option').count()) >= 150,
+    'Browse all should reveal the complete language catalog');
+  await page.locator('#ns-language-search').fill('Nepali');
+  assert((await page.locator('#ns-language-list .ns-language-option').count()) >= 1,
+    'Search must filter the full language catalog');
   assert.equal(errors.length, 0, 'Browser JS errors: ' + errors.join('; '));
   console.log('PASS: 150+ languages, shared selection, visible fallback and same-page JLPT level navigation');
 })().catch(e => {console.error('LANGUAGE/NAVIGATION TEST FAILED:', e); process.exitCode=1;})
