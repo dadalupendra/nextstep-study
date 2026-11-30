@@ -17,7 +17,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/data/kanji.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(kanji)}));
    await page.route('**/data/vocab.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(vocab)}));
-   await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=kanji',{waitUntil:'domcontentloaded'});
+   await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=kanji&view=3d',{waitUntil:'domcontentloaded'});
    await page.locator('#content .library-kanji-card').first().waitFor({timeout:15000});
    assert(page.url().includes('/mobile-app/learn.html'),'Kanji must remain INSIDE the Library, not open a separate page');
    assert.equal(await page.locator('#content .library-kanji-card').count(),48,'Double the previous 24 unique Kanji cards per page');
