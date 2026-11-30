@@ -24,7 +24,7 @@ let browser;
   });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  let response = await page.goto(host + '/mobile-app/learn.html?level=N5&section=grammar', {waitUntil:'domcontentloaded'});
+  let response = await page.goto(host + '/mobile-app/learn.html?level=N5&section=grammar&view=legacy', {waitUntil:'domcontentloaded'});
   assert.equal(response.status(), 200);
   await page.locator('#lang option').first().waitFor();
   assert((await page.locator('#lang option').count()) >= 150, 'Library language selector needs full catalog');
