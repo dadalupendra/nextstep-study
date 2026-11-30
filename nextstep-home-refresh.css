@@ -460,3 +460,60 @@ body.ns-sakura-home #ns-language-toggle>span{font-size:24px!important}
  body.ns-sakura-home .ns-language-list{max-height:min(310px,40dvh)!important}
 }
 @media(prefers-reduced-motion:reduce){body.ns-sakura-home .ns-language-option{transition:none!important}}
+
+/* Language popover v13: compact by default, discover 165 options on demand.
+   Overrides historical language picker variants without deleting their layout rules. */
+body.ns-sakura-home #ns-language-panel{
+ width:320px!important;max-width:calc(100vw - 24px)!important;
+ max-height:min(470px,calc(100dvh - 105px))!important;
+ padding:16px!important;border-radius:20px!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ box-shadow:0 18px 50px #1524492b!important
+}
+body.ns-sakura-home .ns-language-menu-header{margin-bottom:12px!important}
+body.ns-sakura-home .ns-language-menu-header strong{font-size:17px!important}
+body.ns-sakura-home .ns-language-quick{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:8px!important;margin-bottom:14px!important
+}
+body.ns-sakura-home .ns-language-quick button{
+ min-height:45px!important;font-size:14px!important;
+ padding:8px!important;border-radius:12px!important;
+ letter-spacing:0!important
+}
+body.ns-sakura-home .ns-language-quick button[aria-pressed="true"]{
+ border-color:#6655d7!important;background:#eceaff!important;color:#30228f!important
+}
+body.ns-sakura-home .ns-language-list-header{
+ display:flex;justify-content:space-between;align-items:center;gap:9px;
+ margin:2px 0 6px
+}
+body.ns-sakura-home #ns-language-browse{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:38px;padding:6px 9px;background:#edf1ff;color:#343090;
+ border:1px solid #d8d6f8;border-radius:10px;cursor:pointer;
+ font:700 11px/1.35 system-ui,sans-serif
+}
+body.ns-sakura-home .ns-language-list{
+ max-height:195px!important;min-height:0!important;
+ scrollbar-gutter:stable;overflow-y:auto!important
+}
+body.ns-sakura-home .ns-language-option{
+ min-height:44px!important;font-size:13px!important
+}
+body.ns-sakura-home #ns-language-panel .ns-lang-notice{
+ font-size:11px!important;line-height:1.45!important;
+ margin-top:9px!important
+}
+body.ns-sakura-home #ns-language-selection-status{
+ font-weight:650!important;color:#3753a2!important
+}
+body.ns-sakura-home .ns-language-search-label{margin-bottom:5px!important}
+body.ns-sakura-home #ns-language-search{margin-bottom:8px!important}
+@media(max-width:520px){
+ body.ns-sakura-home #ns-language-panel{
+  position:fixed!important;left:12px!important;right:12px!important;
+  top:75px!important;width:auto!important;max-width:none!important;
+  max-height:calc(100dvh - 91px)!important
+ }
+}
