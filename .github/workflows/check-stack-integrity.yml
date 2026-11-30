@@ -1,0 +1,30 @@
+name: Check NEXTSTEP Study stack integrity
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'N1/**'
+      - 'N2/**'
+      - 'N3/**'
+      - 'N4/**'
+      - 'N5/**'
+      - 'korean/**'
+      - 'mobile-app/**'
+      - 'native-expo/**'
+      - 'scripts/check-stack-integrity.cjs'
+      - '.github/workflows/check-stack-integrity.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check required routes and app architecture
+        run: node scripts/check-stack-integrity.cjs
