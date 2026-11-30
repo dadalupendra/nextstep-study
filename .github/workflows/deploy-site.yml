@@ -64,6 +64,7 @@ on:
       - 'scripts/build-app-icons.py'
       - 'exams/**'
       - 'scripts/test-home-exams-smoke.cjs'
+      - 'scripts/audit-duplicate-resources.cjs'
       - 'exam-plus/**'
       - 'korean/**'
       - 'scripts/test-korean-book.cjs'
@@ -393,6 +394,11 @@ jobs:
 
       - name: Check first-run welcome, personalization and account security without fake logins
         run: node scripts/test-onboarding.cjs public-site
+
+      - name: Audit duplicate app files and ensure five distinct homepage study subjects
+        run: |
+          node --check scripts/audit-duplicate-resources.cjs
+          node scripts/audit-duplicate-resources.cjs public-site
 
       - name: Verify modern Grammar Studio and 600 sourced extra words in every JLPT Library
         run: |
