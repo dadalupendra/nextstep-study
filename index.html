@@ -38,7 +38,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261130-language-compact-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
-<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-quick-languages-v9">
+<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-level-redesign-v10">
 </head>
 <body class="ns-sakura-home">
 <header>
@@ -122,12 +122,18 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
    <div class="sakura-progress-track" id="sakuraProgress" role="progressbar" aria-label="Daily focus progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><span id="sakuraProgressFill"></span></div>
    <small id="sakuraDataNote">Based on focus sessions on this device.</small>
   </div>
-  <a class="sakura-books-link" id="sakuraBooks" href="./mobile-app/learn.html">📚 Browse JLPT books →</a>
   <section id="learnerHome" class="learner-box" hidden aria-label="Your selected learning topics"><h2 id="learnerWelcome">Your selected topics</h2><p id="learnerSummary"></p><nav class="learner-shortcuts" id="learnerShortcuts" aria-label="Your chosen study goals"></nav></section>
  </div>
- <div class="ns-showcase-aside">
-  <div class="ns-japan-art" aria-hidden="true"><span>🌸</span><span>🗻</span><span>⛩️</span></div>
-  <div class="sakura-goal" id="sakuraGoal" role="img" aria-label="Your JLPT target level N2"><span id="sakuraGoalLabel">YOUR TARGET</span><b id="sakuraGoalValue">N2</b><span>日本語能力試験</span></div>
+ <div class="ns-showcase-aside" aria-hidden="true">
+  <div class="ns-japan-art"><span>🌸</span><span>🗻</span><span>⛩️</span></div>
+  <div class="ns-japanese-book-visual">
+   <span class="ns-book-topline">NEXTSTEP · JAPANESE</span>
+   <span class="ns-book-japanese">日本語</span>
+   <span class="ns-book-divider"></span>
+   <span class="ns-book-hiragana">あ · い · う · え · お</span>
+   <span class="ns-book-illustration">🌸</span>
+   <span class="ns-book-caption">LEARN · PRACTICE · GROW</span>
+  </div>
  </div>
 </section>
 <section class="ns-shortcuts" aria-label="Study shortcuts">
@@ -142,14 +148,15 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  <a href="./daily/?ai=1"><span>🤖</span><strong>AI Tutor</strong><small>AI先生</small></a>
  <a href="./dictionary/"><span>🔎</span><strong>Dictionary</strong><small>辞書</small></a>
 </section>
-<section class="ns-levels" aria-label="Choose JLPT level"><div class="ns-section-title"><h2>JLPT Levels <small>日本語能力試験</small></h2><a href="./mobile-app/learn.html">View all books →</a></div>
- <div class="ns-level-grid">
- <a href="./N5/master.html" data-level="N5" class="ns-level-card"><b>N5</b><span>Beginner · 初級</span><em>→</em></a>
- <a href="./N4/master.html" data-level="N4" class="ns-level-card"><b>N4</b><span>Elementary · 初級</span><em>→</em></a>
- <a href="./N3/master.html" data-level="N3" class="ns-level-card"><b>N3</b><span>Intermediate · 中級</span><em>→</em></a>
- <a href="./N2/master.html" data-level="N2" class="ns-level-card"><b>N2</b><span>Upper-intermediate · 上級</span><em>→</em></a>
- <a href="./N1/" data-level="N1" class="ns-level-card"><b>N1</b><span>Advanced · 最上級</span><em>→</em></a>
+<section class="ns-levels" id="jlpt-level-selector" aria-labelledby="nsLevelHeading"><div class="ns-section-title"><div><span class="ns-section-eyebrow">YOUR LEARNING PATH</span><h2 id="nsLevelHeading">📚 Choose Your JLPT Level <small>日本語能力試験</small></h2><p id="nsLevelHint">Select your level to personalize your study, daily challenge and mock exam.</p></div></div>
+ <div class="ns-level-grid" role="group" aria-label="Choose a target JLPT level">
+ <div class="ns-level-card" data-level="N5"><button type="button" data-choose-level="N5" aria-pressed="false"><small>START HERE</small><b>N5</b><span>Beginner · 初級</span><em>Set as my level</em></button><a class="ns-level-book" href="./N5/master.html">Open book ↗</a></div>
+ <div class="ns-level-card" data-level="N4"><button type="button" data-choose-level="N4" aria-pressed="false"><small>FOUNDATIONS</small><b>N4</b><span>Elementary · 初級</span><em>Set as my level</em></button><a class="ns-level-book" href="./N4/master.html">Open book ↗</a></div>
+ <div class="ns-level-card" data-level="N3"><button type="button" data-choose-level="N3" aria-pressed="false"><small>BUILD SKILLS</small><b>N3</b><span>Intermediate · 中級</span><em>Set as my level</em></button><a class="ns-level-book" href="./N3/master.html">Open book ↗</a></div>
+ <div class="ns-level-card" data-level="N2"><button type="button" data-choose-level="N2" aria-pressed="false"><small>LEVEL UP</small><b>N2</b><span>Upper-Intermediate · 上級</span><em>Set as my level</em></button><a class="ns-level-book" href="./N2/master.html">Open book ↗</a></div>
+ <div class="ns-level-card" data-level="N1"><button type="button" data-choose-level="N1" aria-pressed="false"><small>MASTER JAPANESE</small><b>N1</b><span>Advanced · 最上級</span><em>Set as my level</em></button><a class="ns-level-book" href="./N1/">Open book ↗</a></div>
  </div>
+ <p class="ns-level-status" id="nsLevelStatus" role="status" aria-live="polite">Your target level is saved on this device.</p>
 </section>
 <section class="ns-today" aria-label="Daily JLPT challenge">
  <div><h2>🎯 Today's Challenge <small>今日の挑戦</small></h2><p>Practice Kanji and Vocabulary every day at your JLPT level.</p></div>
@@ -260,9 +267,9 @@ function renderSakura(selected){
  $('sakuraWelcome').textContent='JLPT '+selected+' Study Guide';
  $('sakuraEyebrow').textContent='🇯🇵 JLPT '+selected+' · NEXTSTEP STUDY';
  $('sakuraIntro').textContent=labels.intro;
- $('sakuraGoalValue').textContent=selected;
- $('sakuraGoalLabel').textContent=labels.target;
- $('sakuraGoal').setAttribute('aria-label',labels.target+' JLPT '+selected);
+
+
+
  $('sakuraDailyLabel').textContent=labels.daily;
  $('sakuraTodayLabel').textContent=labels.studied;
  $('sakuraStreakLabel').textContent=labels.streak;
@@ -282,8 +289,8 @@ function renderSakura(selected){
  $('sakuraChallenge').href='./daily/?level='+encodeURIComponent(selected);
  $('sakuraExam').textContent=labels.exam;
  $('sakuraExam').href='./exams/?level='+encodeURIComponent(selected);
- $('sakuraBooks').textContent=labels.books;
- $('sakuraBooks').href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
+
+
  document.querySelectorAll('[data-study-section]').forEach(a=>a.href='./mobile-app/learn.html?level='+encodeURIComponent(selected)+'&section='+encodeURIComponent(a.dataset.studySection));
  document.querySelectorAll('[data-level]').forEach(a=>a.classList.toggle('selected',a.dataset.level===selected));
  $('nsShortcutExam').href='./exams/?level='+encodeURIComponent(selected);
@@ -298,6 +305,13 @@ function render(){
  document.documentElement.lang=window.NextStepLanguages?.ui(language)||'en';$('lang').value=language;
 
  const selected=getSelectedLevel();
+ document.querySelectorAll('[data-choose-level]').forEach(button=>{
+  const chosen=button.dataset.chooseLevel===selected;
+  button.setAttribute('aria-pressed',String(chosen));
+  const label=button.querySelector('em');
+  if(label)label.textContent=chosen?'✓ Your current level':'Set as my level';
+ });
+ $('nsLevelStatus').textContent='Current study level: '+selected+' · Changes are saved on this device.';
  $('homeDailyChallenge').href='./daily/?level='+encodeURIComponent(selected);
  renderSakura(selected);
  const extra={
@@ -333,6 +347,18 @@ function changeHomeLanguage(value){
  try{localStorage.setItem('nextstep-home-lang',language);const old=JSON.parse(localStorage.getItem('nextstep-unified-prefs')||'{}')||{};localStorage.setItem('nextstep-unified-prefs',JSON.stringify({...old,lang:language}));}catch{}
  renderLearner();render();
 }
+document.querySelectorAll('[data-choose-level]').forEach(button=>button.addEventListener('click',()=>{
+ const level=button.dataset.chooseLevel;
+ if(!levels.includes(level))return;
+ try{
+  localStorage.setItem('nextstep-selected-level',level);
+  const saved=JSON.parse(localStorage.getItem('nextstep-onboarding')||'{}')||{};
+  if(saved&&typeof saved==='object'&&Object.keys(saved).length){
+   localStorage.setItem('nextstep-onboarding',JSON.stringify({...saved,level}));
+  }
+ }catch{}
+ renderLearner();render();
+}));
 window.NextStepLanguages?.fill($('lang'));
 const langToggle=$('ns-language-toggle');
 const langPanel=$('ns-language-panel');
