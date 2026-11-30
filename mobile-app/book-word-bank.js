@@ -224,6 +224,11 @@ function renderWords(){
  const segment=match.slice(state.page*20,(state.page+1)*20);
  const core=words.filter(x=>!x.review).length;
  add(content,$('p','ns-course-section-intro',state.query?'Search across 2,000 sourced words':state.scope==='all'?'All 2,000 sourced words · '+core+' '+level+' core · cross-level words labeled':'80 words in this lesson · '+core+' '+level+' core · '+(80-core)+' clearly labeled extra-level words'));
+ if(state.scope==='all'){
+  const practice=$('div','ns-single-study-tools');
+  practice.append(link('🧊 Explore 3D Vocabulary by Word Class','../mobile-app/learn.html?level='+level+'&section=vocab&view=3d'));
+  content.append(practice);
+ }
  const kanji=$('section','ns-bank-kanji');
  kanji.append($('h3',null,'漢字 in these words'));
  kanji.append(kanjiList(segment));
@@ -584,7 +589,8 @@ function render(){
  if(panel.hidden)return;
  const isGrammar=state.mode==='grammar';
  panel.classList.toggle('ns-bank-grammar-view',isGrammar);
- h.textContent=isGrammar?'JLPT '+level+' · One Grammar Book':'JLPT '+level+' · Lessons '+start+'–'+finish;
+ panel.classList.toggle('ns-global-reference',state.scope==='all');
+ h.textContent=isGrammar?'JLPT '+level+' · Grammar':state.scope==='all'&&state.mode==='words'?'JLPT '+level+' · Vocabulary':state.scope==='all'&&state.mode==='kanji'?'JLPT '+level+' · Kanji':'JLPT '+level+' · Lessons '+start+'–'+finish;
  subtitle.textContent=isGrammar
   ?'All original JLPT '+level+' patterns, additional explanations, foundational particles, formation and example sentences in one searchable book. No repeated cards.'
   :'25 NextStep lessons · sourced Japanese · vocabulary, kanji, grammar, readings and practice. Cross-level extra words are clearly labeled; not official JLPT or publisher textbook lessons.';
@@ -749,11 +755,11 @@ function activate(){
  native.hidden=true;panel.hidden=false;document.body.classList.add('ns-bank-active');
  tab.setAttribute('aria-expanded','true');
  tabs.querySelectorAll('button.tab.active,#nsBookMoreTab.active').forEach(el=>el.classList.remove('active'));
- const grammarTop=tabs.querySelector('button.tab[data-section="grammar"]');
- if(state.mode==='grammar'){
-  if(tab.classList.contains('active'))tab.classList.remove('active');
-  if(grammarTop&&!grammarTop.classList.contains('active'))grammarTop.classList.add('active');
- }else if(!tab.classList.contains('active'))tab.classList.add('active');
+ const preferred=state.mode==='grammar'?tabs.querySelector('button.tab[data-section="grammar"]'):
+  state.scope==='all'&&state.mode==='words'?tabs.querySelector('button.tab[data-section="vocab"]'):
+  state.scope==='all'&&state.mode==='kanji'?tabs.querySelector('button.tab[data-section="kanji"]'):tab;
+ if(tab.classList.contains('active')&&preferred!==tab)tab.classList.remove('active');
+ if(preferred&&!preferred.classList.contains('active'))preferred.classList.add('active');
  const query=new URLSearchParams(location.search);
  const numeric=Number(query.get('lesson'));
  if(numeric>=start&&numeric<=finish)state.lesson=numeric-start;
@@ -770,18 +776,13 @@ tab.addEventListener('click',()=>{state.mode='words';state.scope='lesson';state.
 // its old Grammar tab. Keep only ONE active Book tab at a time.
 const navSync=new MutationObserver(()=>{
  if(panel.hidden)return;
- const grammarTop=tabs.querySelector('button.tab[data-section="grammar"]');
- const topGrammar=state.mode==='grammar';
+ const preferred=state.mode==='grammar'?tabs.querySelector('button.tab[data-section="grammar"]'):
+  state.scope==='all'&&state.mode==='words'?tabs.querySelector('button.tab[data-section="vocab"]'):
+  state.scope==='all'&&state.mode==='kanji'?tabs.querySelector('button.tab[data-section="kanji"]'):tab;
  tabs.querySelectorAll('button.tab.active').forEach(old=>{
-  if(!topGrammar||old!==grammarTop)old.classList.remove('active');
+  if(old!==preferred)old.classList.remove('active');
  });
- if(topGrammar){
-  // Chromium emits an attribute mutation even for some no-op classList
-  // removals. Only write when the class truly changes, otherwise this
-  // MutationObserver can queue forever and freeze a Grammar tab tap.
-  if(tab.classList.contains('active'))tab.classList.remove('active');
-  if(grammarTop&&!grammarTop.classList.contains('active'))grammarTop.classList.add('active');
- }else if(!tab.classList.contains('active'))tab.classList.add('active');
+ if(preferred&&!preferred.classList.contains('active'))preferred.classList.add('active');
 });
 navSync.observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
 tabs.addEventListener('click',event=>{
