@@ -26,6 +26,7 @@ let browser;
   assert.equal(res.status(),200);
   assert.equal(await page.locator('#page').inputValue(),String(n));
   assert.equal(await page.locator('.practice-word').count(),8,'Eight vocabulary entries on every sample page');
+  assert((await page.locator('.practice-picture').count())>=1,'Every practice page needs an original vocabulary illustration');
   assert.equal(await page.locator('#language option').count(),165,'165 supported picker language codes');
   assert((await page.locator('.korean-token').count())>0,'Korean passage words clickable');
   assert(await page.locator('#translatePage').isVisible());
@@ -36,6 +37,7 @@ let browser;
  assert.equal(await page.locator('#meaningLang option').count(),165,'Korean main reader needs all 165 language choices');
  await page.locator('#navigation [data-tab="vocab"]').click();
  assert((await page.locator('.word-card').count())>0,'Original Korean vocabulary must remain');
+ assert((await page.locator('.korean-vocab-picture').count())>=1,'Korean Book must show source-backed picture cards');
  assert.equal(errors.length,0,'Browser script errors: '+errors.join('; '));
  console.log('PASS Korean 1000 practice pages sampled, 165 language choices, tap meanings, official links, original book intact');
 })().catch(e=>{console.error('KOREAN EXPANSION FAILED:',e);process.exitCode=1})
