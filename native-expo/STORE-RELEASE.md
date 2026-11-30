@@ -1,6 +1,14 @@
 # NEXTSTEP Study — Google Play / Apple App Store release plan
 Updated 2026-11-30 · **Status: source ready for store-build setup; NOT store-approved or published.**
 
+## Owner-selected release preferences (non-sensitive)
+- Developer enrollment type: **Individual / Personal**.
+- Launch pricing: **Free initially**; potential paid offering in the future (requires explicit owner decision and store compliance).
+- Availability goal: **Worldwide**, subject to per-country store availability, rights and compliance checks.
+- Developer account country of residence: **TO BE CONFIRMED**. Nationality and actual residence must not be conflated when enrolling.
+- Admin model: **TO BE CONFIRMED**; restrict access until configured.
+- Personal contact details and identity documents MUST NOT be committed to this public repository.
+
 ## What already exists
 - Web learning platform: `https://dadalupendra.github.io/nextstep-study/`.
 - Native Expo / React Native app under `native-expo/`: offline notes, cards, timer, planner, local stats and settings; online N1–N5 and Korean book via restricted HTTPS WebView.
