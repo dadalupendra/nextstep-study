@@ -24,6 +24,8 @@ assert(pkg.devDependencies?.typescript, "Native TypeScript is required");
 assert(pkg.scripts?.check, "Native type check script missing");
 const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
 assert(home.includes("korean/index.html"), "Home must link to Korean study");
+assert(home.includes('id="ns-language-selection-status"'), "Selected language status missing");
+assert(home.includes("updateLanguageStatus()"), "Language selection status must update");
 for (const level of ["N1", "N2", "N3", "N4", "N5"]) {
   assert(home.includes(level + "/"), "Home missing JLPT " + level + " entry");
 }
