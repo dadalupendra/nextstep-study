@@ -31,6 +31,14 @@ for (const level of ["N1", "N2", "N3", "N4", "N5"]) {
 }
 const library = fs.readFileSync(path.join(root, "mobile-app/learn.html"), "utf8");
 assert(library.includes("catch{}navigate(n,section)"), "Changing JLPT level must stay inside the unified library");
+assert(library.includes('<script src="../language-options.js?v=20261130-166"></script>'),
+  "Library must load the canonical 165-language catalog before its language picker");
+const sharedLanguages = fs.readFileSync(path.join(root, "mobile-app/shared-languages.js"), "utf8");
+assert(sharedLanguages.includes("const catalog = window.NextStepLanguages;"), "Library missing shared catalog integration");
+assert(sharedLanguages.includes("localStorage.setItem('nextstep-home-lang', code)"),
+  "Language changes must synchronize back to homepage");
+assert(sharedLanguages.includes("localStorage.getItem('nextstep-home-lang')"),
+  "Homepage-selected language must be honored by the Library");
 const cloud = fs.readFileSync(path.join(root, "native-expo/src/cloud.ts"), "utf8");
 assert(cloud.includes("expo-secure-store"), "Cloud session must use secure storage");
 assert(!/SUPABASE_SERVICE_ROLE_KEY\s*=/.test(cloud), "Do not embed service-role credentials");
