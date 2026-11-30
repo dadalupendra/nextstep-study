@@ -232,6 +232,7 @@
   const main=pick('section','ns-weekbook');
   main.setAttribute('aria-label','Seven-day textbook practice for Lesson '+number);
   const header=pick('header','ns-week-header');
+  header.hidden=!!ctx.externalNav; // Course already shows the same lesson title above.
   header.append(pick('div','ns-week-eyebrow','第'+number+'課 · NEXTSTEP STUDY'));
   header.append(pick('h3',null,'7日間の日本語トレーニング'));
   header.append(pick('p',null,level+' · Lesson '+number+' · Original textbook-style practice using your existing course materials'));
