@@ -1,0 +1,65 @@
+name: Build NextStep mobile store binaries (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Build target
+        type: choice
+        options:
+          - android
+          - ios
+          - all
+        default: android
+        required: true
+      profile:
+        description: Internal test APK or store production build
+        type: choice
+        options:
+          - preview
+          - production
+        default: preview
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nextstep-native-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: native-expo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Expo token exists
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Configure the EXPO_TOKEN GitHub Actions secret and link native-expo to your Expo project first."
+            exit 1
+          fi
+      - name: Validate native code
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+          npx expo install --check
+      - name: Prepare Expo CLI
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund eas-cli@latest
+      - name: Build signed binaries on EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_NO_TELEMETRY: '1'
+        run: npx eas-cli build --platform "${{ inputs.platform }}" --profile "${{ inputs.profile }}" --non-interactive --wait
+      - name: Store submission notice
+        run: |
+          echo "EAS hosts the build artifact in your Expo account."
+          echo "This workflow does NOT submit publicly, publish to a store, or bypass Play/App Store review."
+          echo "Store submissions require your own Google Play / Apple Developer enrollment, signing and app review."
