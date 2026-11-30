@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="430" viewBox="0 0 720 430" role="img" aria-labelledby="title desc">
+<title id="title">Korean language study illustrated banner</title>
+<desc id="desc">Open Korean textbook, Seoul's N Tower, green mountains, cherry blossoms, Korean Hangul letters and a South Korean flag.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e9f8ff"/><stop offset=".55" stop-color="#effbf5"/><stop offset="1" stop-color="#d9ebff"/></linearGradient>
+ <linearGradient id="book" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#e2eefb"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="12" flood-color="#275c70" flood-opacity=".18"/></filter>
+</defs>
+<rect width="720" height="430" rx="28" fill="url(#sky)"/>
+<circle cx="555" cy="92" r="64" fill="#ffffff" opacity=".75"/>
+<path d="M0 276Q78 195 169 270T338 255Q415 201 510 261T720 245V430H0Z" fill="#b2dcd0" opacity=".7"/>
+<path d="M0 318Q110 236 242 302T451 290Q580 242 720 312V430H0Z" fill="#79bba9" opacity=".52"/>
+<path d="M0 372Q150 289 316 360T720 334V430H0Z" fill="#4d9d94" opacity=".3"/>
+<!-- N Seoul Tower silhouette -->
+<g opacity=".82" fill="#426c87"><path d="M518 118h15l-5 77h-5z"/><path d="M507 161h37l12 14h-61z"/><rect x="496" y="175" width="61" height="18" rx="8"/><rect x="505" y="191" width="43" height="9" rx="4"/><path d="M518 200h15l16 133h-47z"/><rect x="510" y="330" width="30" height="11" rx="4"/></g>
+<!-- clouds -->
+<path d="M70 100c18-30 62-27 78 0 20-16 48 0 47 19H55c-1-14 5-22 15-19z" fill="#fff" opacity=".77"/>
+<!-- paper text bubble -->
+<g filter="url(#shadow)"><rect x="52" y="50" width="226" height="107" rx="23" fill="#fff"/><path d="M110 153l16 28 7-28" fill="#fff"/></g>
+<text x="78" y="100" fill="#115f76" font-family="sans-serif" font-size="37" font-weight="800">안녕하세요!</text>
+<text x="82" y="131" fill="#527b8a" font-family="sans-serif" font-size="18" font-weight="600">Hello · नमस्ते</text>
+<!-- book -->
+<g filter="url(#shadow)">
+<path d="M210 232Q302 216 361 258Q421 215 517 237V387Q426 367 361 400Q288 370 210 390z" fill="#d4e5f4"/>
+<path d="M207 219Q300 195 361 245V381Q300 335 207 364z" fill="url(#book)" stroke="#86b9cc" stroke-width="4"/>
+<path d="M361 245Q422 196 517 219V364Q421 338 361 381z" fill="#fff" stroke="#86b9cc" stroke-width="4"/>
+<path d="M361 245v137" stroke="#74a8c0" stroke-width="4"/>
+<path d="M232 266q52-12 95 11M233 292q57-8 89 13M233 320q51-2 91 13" fill="none" stroke="#a9cbd9" stroke-width="7" stroke-linecap="round"/>
+<text x="392" y="293" fill="#155f87" font-family="sans-serif" font-size="42" font-weight="800">가 나</text>
+<text x="395" y="339" fill="#23856e" font-family="sans-serif" font-size="23" font-weight="700">한국어</text>
+</g>
+<!-- Korean flag as small circular motif -->
+<g filter="url(#shadow)"><circle cx="617" cy="75" r="47" fill="#fff"/><path d="M592 78a25 25 0 0 1 50 0 12.5 12.5 0 0 1-25 0 12.5 12.5 0 0 0-25 0" fill="#df4055"/><path d="M592 78a25 25 0 0 0 50 0 12.5 12.5 0 0 0-25 0 12.5 12.5 0 0 1-25 0" fill="#2c69b8"/><path d="M580 55l14-9m-8 17 14-9m35 43 14-9m-8 17 14-9" stroke="#26374d" stroke-width="5"/></g>
+<!-- flowers -->
+<g transform="translate(124 340)" fill="#f7a8c2"><ellipse rx="12" ry="23" transform="rotate(0) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(72) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(144) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(216) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(288) translate(0 -18)"/><circle r="10" fill="#ffd87e"/></g>
+<g transform="translate(636 327) scale(.75)" fill="#f7a8c2"><ellipse rx="12" ry="23" transform="rotate(0) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(72) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(144) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(216) translate(0 -18)"/><ellipse rx="12" ry="23" transform="rotate(288) translate(0 -18)"/><circle r="10" fill="#ffd87e"/></g>
+</svg>
