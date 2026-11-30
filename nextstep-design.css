@@ -770,19 +770,20 @@ body.ns-sakura-home .ns-target-dashboard #learnerHome .learner-shortcuts a{
 }
 
 
-/* Top language selector beside the NEXTSTEP Study logo; bottom nav is unchanged. */
+/* Compact top language selector beside the NEXTSTEP Study logo; bottom nav remains unchanged. */
 body.ns-sakura-home header .ns-top-language{
- display:inline-flex!important;align-items:center;gap:7px;min-width:0;flex:0 0 auto;
- padding:4px 8px;min-height:48px;background:#FFFDFB;border:1px solid #E8D5DF;
- border-radius:15px;font-size:12px;font-weight:800;color:#453853;
+ display:inline-flex!important;align-items:center;gap:4px;min-width:0;flex:0 0 auto;
+ padding:0 5px;min-height:44px;background:#FFFDFB;border:1px solid #E8D5DF;
+ border-radius:11px;font-size:12px;font-weight:800;color:#453853;
  box-shadow:0 2px 8px #6A4B5A12
 }
 body.ns-sakura-home header .ns-top-language select{
- min-height:44px;min-width:87px;max-width:125px;
- padding:8px 9px;background:#fff!important;color:#28233C!important;
- border:1px solid #CDB6C1;border-radius:11px;cursor:pointer;
- font-size:13px;font-weight:700
+ min-height:44px;min-width:74px;max-width:92px;
+ padding:6px 5px;background:#fff!important;color:#28233C!important;
+ border:1px solid #CDB6C1;border-radius:8px;cursor:pointer;
+ font-size:12px;font-weight:700
 }
+body.ns-sakura-home header .ns-top-language .ns-language-word{display:none}
 body.ns-sakura-home header .ns-top-language:focus-within{
  outline:3px solid #A2446C;outline-offset:2px
 }
@@ -791,7 +792,7 @@ body.ns-sakura-home header .ns-top-language:focus-within{
  body.ns-sakura-home header .brand{min-width:0;font-size:clamp(15px,4.3vw,20px);white-space:nowrap}
  body.ns-sakura-home header .ns-top-language{grid-column:2;grid-row:1}
  body.ns-sakura-home header .ns-top-language .ns-language-word{display:none}
- body.ns-sakura-home header .ns-top-language select{max-width:114px;min-width:84px}
+ body.ns-sakura-home header .ns-top-language select{max-width:88px;min-width:74px}
  body.ns-sakura-home header .header-actions{
   grid-column:1/-1;width:100%;min-width:0;justify-content:flex-start;
   display:flex;flex-wrap:wrap;gap:7px;margin:0
@@ -803,7 +804,7 @@ body.ns-sakura-home header .ns-top-language:focus-within{
 @media(max-width:360px){
  body.ns-sakura-home header{gap:6px}
  body.ns-sakura-home header .brand{font-size:15px;letter-spacing:-.04em}
- body.ns-sakura-home header .ns-top-language{gap:3px;padding:3px 5px}
- body.ns-sakura-home header .ns-top-language select{min-width:77px;max-width:99px;padding:7px 6px;font-size:12px}
+ body.ns-sakura-home header .ns-top-language{gap:3px;padding:0 4px}
+ body.ns-sakura-home header .ns-top-language select{min-width:70px;max-width:84px;padding:6px 4px;font-size:11px}
  body.ns-sakura-home .sakura-bottom > a{font-size:10px}
 }
