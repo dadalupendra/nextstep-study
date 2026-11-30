@@ -55,3 +55,22 @@ body.ns-sakura-home .korean-feature,body.ns-sakura-home .other-exams{margin-top:
 @media(max-width:750px){body.ns-sakura-home .ns-showcase{grid-template-columns:1fr!important;padding:20px!important}.ns-showcase-aside{min-height:155px}.ns-japan-art span:nth-child(2){font-size:110px}.ns-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}.ns-shortcuts a{min-height:96px}.ns-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-main-nav{display:none}}
 @media(max-width:480px){.ns-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ns-shortcuts strong{font-size:11px}.ns-showcase h1{font-size:30px!important}.ns-dashboard-stats strong{font-size:14px}.ns-dashboard-stats .sakura-metric{padding:9px!important}.ns-today{padding:18px}.ns-today>a{width:100%}.ns-level-card{min-height:88px}}
 @media(prefers-reduced-motion:reduce){.ns-shortcuts a,.ns-level-card{transition:none}}
+
+/* Korean book is a compact secondary sidebar, not a competing homepage banner. */
+.ns-books-row{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:20px;align-items:stretch;margin-top:28px}
+body.ns-sakura-home .ns-books-row .other-exams{margin:0;min-width:0}
+.ns-books-row .other-books{gap:10px}
+.ns-books-row .other-book{padding:16px 12px;min-height:166px}
+.ns-korean-side{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px;border:1px solid #c9e7dd;border-radius:20px;background:linear-gradient(150deg,#f2fcf8 0%,#e2f5ef 100%);box-shadow:0 5px 20px #1d614612;min-width:0}
+.ns-ko-mark{display:flex;align-items:center;gap:9px;font-size:30px;color:#165947;font-weight:800}
+.ns-ko-mark span{font-size:20px;letter-spacing:2px}
+.ns-ko-badge{font-size:10px;font-weight:800;color:#246f54;letter-spacing:.08em}
+.ns-korean-side h2{font-size:21px;line-height:1.25;margin:0;color:#153d33}
+.ns-korean-side p{font-size:12px;line-height:1.65;color:#34574f;margin:0}
+.ns-ko-tags{display:flex;flex-wrap:wrap;gap:5px}
+.ns-ko-tags span{font-size:10px;border:1px solid #b5d8ca;background:#fff9;color:#245849;border-radius:20px;padding:4px 7px}
+.ns-ko-button{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;width:100%;background:#17644d;color:#fff!important;font-weight:800;font-size:12px;text-decoration:none;padding:12px 13px;border-radius:12px;min-height:44px}
+.ns-ko-button:hover{background:#104b39}
+@media(max-width:1050px){.ns-books-row{grid-template-columns:minmax(0,1fr) 240px}}
+@media(max-width:800px){.ns-books-row{grid-template-columns:1fr}.ns-korean-side{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px 15px}.ns-ko-mark{grid-row:1/4;align-self:center}.ns-korean-side h2,.ns-korean-side p,.ns-korean-side .ns-ko-badge,.ns-korean-side .ns-ko-tags{grid-column:2}.ns-ko-button{grid-column:1/-1}}
+@media(max-width:520px){.ns-korean-side{display:flex}.ns-books-row .other-books{grid-template-columns:1fr}}
