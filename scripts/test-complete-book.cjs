@@ -67,7 +67,7 @@ let browser;
     level+' returning to all Grammar must not duplicate cards');
   console.log('PASS '+level+': one notebook-style Grammar Book, one Formation, examples and full level source');
  }
- await page.goto(origin+'/mobile-app/learn.html?level=N5&section=grammar',{waitUntil:'domcontentloaded',timeout:45000});
+ await page.goto(origin+'/mobile-app/learn.html?level=N5&section=grammar&view=legacy',{waitUntil:'domcontentloaded',timeout:45000});
  const entry=page.locator('#content .ns-g-grid > .ns-g-card').first();
  await entry.waitFor({state:'visible',timeout:60000});
  assert(await entry.locator('.ns-g-examples li').count()>0,'New Grammar Studio needs real numbered examples');
