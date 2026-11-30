@@ -103,7 +103,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  <div><h2>🎯 Today's Challenge <small>今日の挑戦</small></h2><p>Practice Kanji and Vocabulary every day at your JLPT level.</p></div>
  <span id="nsTodayLevel">N2</span><a id="nsTodayLink" href="./daily/?level=N2">Start Today's Challenge →</a>
 </section>
-<section class="other-exams" aria-labelledby="otherExamHeading">
+<div class="ns-books-row"><section class="other-exams" aria-labelledby="otherExamHeading">
 <h2 id="otherExamHeading">📚 NAT · JFT · BJT Study Books</h2>
 <p id="otherExamIntro" class="other-intro">Japanese study books, examples and original practice questions. Open directly from the homepage.</p>
 <div class="other-books">
@@ -113,7 +113,14 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </div>
 <p id="otherExamNote" class="other-note">Original starter lessons; full 600-page specialist books have not yet been completed. Free translation requires internet.</p>
 </section>
-
+<aside class="ns-korean-side" aria-labelledby="koreanHeading">
+ <div class="ns-ko-mark" aria-hidden="true">🇰🇷 <span>가나다</span></div>
+ <span class="ns-ko-badge">MORE LANGUAGES · 한국어</span>
+ <h2 id="koreanHeading">Korean Study Book</h2>
+ <p id="koreanIntro">Learn Hangul, vocabulary, grammar, listening, reading and TOPIK / EPS-TOPIK practice in one place.</p>
+ <div class="ns-ko-tags"><span>한글 Hangul</span><span>TOPIK</span><span>EPS-TOPIK</span></div>
+ <a id="koreanOpen" href="./korean/index.html" class="ns-ko-button">Open Korean Book <span aria-hidden="true">→</span></a>
+</aside></div>
 </main>
 <nav class="sakura-bottom" aria-label="Mobile main navigation">
   <a aria-current="page" href="./"><span aria-hidden="true">⌂</span>Home</a>
@@ -252,6 +259,8 @@ function render(){
  en:['📚 NAT · JFT · BJT Study Books','Open these exams’ study books and practice questions directly from the homepage.','Open Book →','Original starter chapters; 600-page specialist books are not yet complete. Translation needs internet.'],
  hi:['📚 NAT · JFT · BJT अध्ययन पुस्तकें','तीनों परीक्षाओं की अध्ययन पुस्तकें और अभ्यास प्रश्न यहीं से खोलें।','पुस्तक खोलें →','मूल शुरुआती अध्याय उपलब्ध हैं। 600-पृष्ठ की विशेष पुस्तकें अभी पूरी नहीं हैं। अनुवाद के लिए इंटरनेट चाहिए।']
  }[language];
+ const kr={ja:['韓国語の学習ブック','ハングル、単語、文法、読解、聴解、TOPIK・EPS-TOPIKを学習。','韓国語の本を開く →'],ne:['Korean Study Book','Hangul, शब्दावली, Grammar, Reading, Listening र TOPIK/EPS-TOPIK अभ्यास गर्नुहोस्।','Korean Book खोल्नुहोस् →'],en:['Korean Study Book','Learn Hangul, vocabulary, grammar, reading, listening and TOPIK/EPS-TOPIK practice.','Open Korean Book →'],hi:['Korean Study Book','हंगुल, शब्दावली, व्याकरण, पढ़ना, सुनना और TOPIK/EPS-TOPIK का अभ्यास करें।','Korean Book खोलें →']}[language];
+ $('koreanHeading').textContent=kr[0];$('koreanIntro').textContent=kr[1];$('koreanOpen').textContent=kr[2];
  $('otherExamHeading').textContent=extra[0];$('otherExamIntro').textContent=extra[1];$('otherExamNote').textContent=extra[3];
  document.querySelectorAll('[data-exam-cta]').forEach(x=>x.textContent=extra[2]);
 
