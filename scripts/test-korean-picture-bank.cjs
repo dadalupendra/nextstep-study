@@ -39,13 +39,13 @@ for(const [mode,n]of [["TOPIK-I",70],["TOPIK-II",104],["EPS",40]]){
  }
 }
 const main=read("korean/index.html"),examHtml=read("korean/exam/index.html");
-assert(main.includes('id="koreanVocabGoalTitle"')&&main.includes('20,000')&&
+assert(main.includes('id="koreanVocabGoalTitle"')&&main.includes('200,000')&&
  main.includes('id="koreanBannerProgress"')&&main.includes('id="koreanBannerLoaded"'),
- "20,000 vocabulary goal banner and honest count/progress controls missing");
+ "200,000 vocabulary goal banner and honest count/progress controls missing");
 assert(main.includes('href="./index.html?tab=vocab"'),
- "20K vocabulary banner must link to study cards");
-assert(read("korean/app.js").includes('bannerProgress.value=Math.min(20000,wordCount)'),
- "20K vocabulary progress must reflect verified loaded data, not a fake count");
+ "200K vocabulary banner must link to study cards");
+assert(read("korean/app.js").includes('bannerProgress.value=Math.min(200000,wordCount)'),
+ "200K vocabulary progress must reflect verified loaded data, not a fake count");
 
 for(const html of [main,examHtml]){
  assert(html.includes("picture-map.js"),"Korean page missing original pictures");
@@ -55,10 +55,12 @@ const official=read("korean/official-exams/index.html");
 assert(official.includes("https://www.topik.go.kr/")&&
  official.includes("publicWorkBookList.do?lang=en"),"Missing actual official source portals");
 const pack=JSON.parse(read("korean/word-packs/index.json"));
-assert.equal(pack.goal,20000);
+assert.equal(pack.goal,200000);
 assert(Array.isArray(pack.files));
+assert(pack.files.length<=200,"More than 200 static pack shards");
+assert(read("korean/word-pack-loader.js").includes("maxWords=200000"),"Word loader must support true 200K cap");
 assert(Number.isInteger(pack.total)&&pack.total>=0);
-assert(pack.total+base.length<20000 || pack.files.length>0,
+assert(pack.total+base.length<200000 || pack.files.length>0,
  "Do not claim unbuilt Korean word data");
 for(const p of ["korean/app.js","korean/word-pack-loader.js","korean/exam/app.js",
                 "korean/practice-1000/practice.js"])
@@ -67,4 +69,4 @@ new vm.Script(fs.readFileSync(path.resolve(__dirname,"import-korean-vocab.cjs"),
 console.log("PASS Korean core: "+base.length+" actual words, "+db.grammar.length+
  " grammar entries, "+Object.keys(pics).length+" original pictures.");
 console.log("PASS TOPIK I 70, TOPIK II 104, EPS 40; image items and official links valid.");
-console.log("WORD BANK: "+pack.total+" sourced expanded words of a 20,000-word target (not fabricated).");
+console.log("WORD BANK: "+pack.total+" sourced expanded words of a 200,000-word target (not fabricated).");
