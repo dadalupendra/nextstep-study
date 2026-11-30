@@ -186,3 +186,72 @@ body.ns-single-level #nsBookMorePanel[hidden]{display:none!important}
 /* Never display the old embedded notes and main study book simultaneously. */
 body.ns-single-level.ns-book-extra-open #nsBankPanel{display:none!important}
 body.ns-single-level .ns-book-more-panel:not([hidden]){display:block}
+
+
+/* Text-size picker also resizes visible source-backed study content. */
+body.ns-single-level[data-ns-single-size="small"] #nsBankPanel :is(
+ .ns-bank-meaning,.ns-bank-example,.ns-course-meaning,.ns-course-section-intro,
+ .ns-course-grammar-meaning-box,.ns-course-reading,.ns-course-question
+){font-size:13px!important}
+body.ns-single-level[data-ns-single-size="large"] #nsBankPanel :is(
+ .ns-bank-meaning,.ns-bank-example,.ns-course-meaning,.ns-course-section-intro,
+ .ns-course-grammar-meaning-box,.ns-course-reading,.ns-course-question
+){font-size:18px!important;line-height:1.8!important}
+/* Light is the default like the supplied book; dark is explicit and reversible. */
+body.ns-single-level.ns-single-dark{
+ --ns-one-ink:#eaf4ec;--ns-one-paper:#162820;--ns-one-bg:#101e18;
+ --ns-one-line:#3c6550;background:#101e18!important;color:#eaf4ec!important
+}
+body.ns-single-level.ns-single-dark .hero.ns-unified-book-cover,
+body.ns-single-level.ns-single-dark .tabs,
+body.ns-single-level.ns-single-dark .ns-reader-strip,
+body.ns-single-level.ns-single-dark #nsBankPanel,
+body.ns-single-level.ns-single-dark .ns-single-bottom{
+ background:#17291f!important;color:#eaf4ec!important;border-color:#45684f!important
+}
+body.ns-single-level.ns-single-dark .hero.ns-unified-book-cover :is(h1,p),
+body.ns-single-level.ns-single-dark #nsBankPanel > h2,
+body.ns-single-level.ns-single-dark #nsBankPanel .ns-course-focus{
+ color:#e8f4e7!important
+}
+body.ns-single-level.ns-single-dark .ns-single-compact-tools,
+body.ns-single-level.ns-single-dark .ns-reader-options,
+body.ns-single-level.ns-single-dark #nsBankPanel .ns-bank-summary{
+ background:#1c3527!important;color:#e3f1e5!important;border-color:#45694d!important
+}
+body.ns-single-level.ns-single-dark .tabs > :is(button.tab,a.tab,button.ns-bank-tab),
+body.ns-single-level.ns-single-dark :is(.ns-single-select,.ns-single-theme){
+ background:#22392b!important;color:#f2fcf2!important;border-color:#54765c!important
+}
+body.ns-single-level.ns-single-dark .tabs > :is(button.tab,a.tab,button.ns-bank-tab).active{
+ background:#287b48!important;color:white!important
+}
+body.ns-single-level.ns-single-dark .ns-single-picker,
+body.ns-single-level.ns-single-dark .ns-bank-desc,
+body.ns-single-level.ns-single-dark .ns-book-summary,
+body.ns-single-level.ns-single-dark .ns-reader-options > summary{color:#d9eadb!important}
+body.ns-single-level.ns-single-dark #nsBankPanel :is(
+ .ns-bank-word,.ns-course-question,.ns-course-grammar,.ns-course-kanji-item,
+ .ns-course-section-intro,.ns-course-grammar-meaning-box,.ns-bank-meaning,
+ .ns-course-meaning,.ns-bank-kanji,.ns-course-studytools,.ns-course-studytools-body,
+ .ns-course-mode,.ns-weekbook,.ns-week-word,.ns-week-kanji,.ns-week-grammar,
+ .ns-week-example,.ns-week-answers
+){background:#21382a!important;color:#e8f3e8!important;border-color:#4b6e54!important}
+body.ns-single-level.ns-single-dark #nsBankPanel :is(
+ .ns-bank-word-top,.ns-course-kanji-item summary strong,.ns-course-grammar h4,
+ .ns-course-question h4,.ns-week-day-heading,.ns-week-header h3,
+ .ns-week-grammar h4,.ns-week-word-title
+){color:#e9f6ea!important}
+body.ns-single-level.ns-single-dark #nsBankPanel :is(
+ .ns-bank-meaning,.ns-bank-example,.ns-course-meaning,.ns-week-meaning,
+ .ns-week-explanation,.ns-course-grammar-formation-box,.ns-week-form,
+ .ns-course-grammar-usage
+){color:#e0ede2!important}
+body.ns-single-level.ns-single-dark #nsBankPanel :is(button,a,input,select),
+body.ns-single-level.ns-single-dark .ns-reader-options-body :is(a,button){
+ background:#244732!important;color:#edf7ee!important;border-color:#52745a!important
+}
+body.ns-single-level.ns-single-dark .ns-single-bottom :is(a,button){color:#e5f2e5!important}
+body.ns-single-level.ns-single-dark .ns-single-bottom a.active{
+ background:#28633c!important;color:white!important
+}
