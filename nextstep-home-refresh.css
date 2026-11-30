@@ -1,0 +1,57 @@
+/* Homepage-only layout: preserves existing routes, book content and functionality. */
+body.ns-sakura-home{background:#f8faff!important;color:#111a35!important}
+body.ns-sakura-home>header,body.ns-sakura-home>main{max-width:1530px}
+body.ns-sakura-home>header{background:#fff!important;border-bottom:1px solid #e7ebf4;max-width:none;padding:15px max(24px,calc((100vw - 1480px)/2));box-shadow:0 3px 16px #111b3a0b}
+body.ns-sakura-home .brand{font-size:24px;color:#14234a!important}
+body.ns-sakura-home .brand span{color:#0b43d8!important}
+body.ns-sakura-home main{padding-top:14px}
+.ns-main-nav{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+.ns-main-nav a{display:inline-flex;align-items:center;justify-content:center;border-radius:22px;padding:9px 19px;color:#243456;font-size:14px;font-weight:700}
+.ns-main-nav a.active{background:#1245d7;color:white;box-shadow:0 4px 12px #1643ba28}
+body.ns-sakura-home .ns-showcase{display:grid!important;grid-template-columns:minmax(0,1.65fr) minmax(260px,.7fr);gap:28px;align-items:stretch;background:linear-gradient(105deg,#fff 0%,#f0f6ff 63%,#e0ebff 100%)!important;border:1px solid #e7edfa!important;border-radius:25px!important;padding:35px!important;min-height:380px;box-shadow:0 10px 30px #17295a10!important}
+.ns-showcase-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+body.ns-sakura-home .ns-showcase h1{font-size:clamp(30px,3.4vw,52px)!important;letter-spacing:-.045em;line-height:1.17;color:#101b3b!important;margin:15px 0 12px}
+.ns-showcase .sakura-eyebrow{font-size:13px!important;font-weight:800!important;letter-spacing:.04em;color:#1e49c0!important;border:1px solid #dbe4ff;border-radius:30px;padding:8px 14px;background:#eef3ff!important}
+body.ns-sakura-home .ns-showcase #sakuraIntro{font-size:clamp(14px,1.25vw,17px)!important;color:#435371!important;max-width:720px;line-height:1.65;margin:0 0 18px}
+body.ns-sakura-home .ns-hero-actions{display:flex!important;flex-wrap:wrap;gap:9px;margin:0 0 20px!important}
+body.ns-sakura-home .ns-hero-actions a{display:inline-flex;justify-content:center;align-items:center;padding:12px 18px;border:1px solid #dce4f6;border-radius:13px!important;background:#fff!important;color:#1a2b50!important;font-weight:750;font-size:13px;box-shadow:0 3px 7px #17295a0d}
+body.ns-sakura-home .ns-hero-actions a:first-child{background:#1245d7!important;color:#fff!important;border-color:#1245d7}
+body.ns-sakura-home .ns-dashboard-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:10px;margin:0 0 14px}
+body.ns-sakura-home .ns-dashboard-stats .sakura-metric{background:white!important;border:1px solid #e4eaf5!important;border-radius:14px!important;padding:12px 14px!important}
+.ns-dashboard-stats small{color:#596783!important;font-size:12px!important}
+.ns-dashboard-stats strong{display:block;font-size:19px;color:#183caa!important}
+.ns-showcase .sakura-progress{width:100%;max-width:620px}
+.ns-showcase .sakura-progress-copy{font-size:12px}
+.ns-showcase .sakura-books-link{margin-top:9px;font-size:13px;color:#1948c7!important;font-weight:700}
+.ns-showcase-aside{position:relative;display:flex;align-items:center;justify-content:center;min-height:270px;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 40% 28%,#fff 0%,#d9e8ff 54%,#9cbdf8 100%)}
+.ns-japan-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ns-japan-art span{position:absolute;font-size:100px;filter:drop-shadow(0 8px 14px #20357922)}
+.ns-japan-art span:first-child{top:-18px;right:0;font-size:98px}
+.ns-japan-art span:nth-child(2){bottom:10px;left:6%;font-size:158px}
+.ns-japan-art span:last-child{bottom:20px;right:8%;font-size:105px}
+body.ns-sakura-home .ns-showcase .sakura-goal{position:relative!important;z-index:1!important;align-self:flex-start;margin:17px 0 0!important;min-height:0!important;padding:13px 22px!important;border-radius:17px!important;background:#ffffffdf!important;color:#183a97!important;box-shadow:0 6px 25px #173c9922!important}
+.ns-showcase .sakura-goal b{font-size:34px!important;color:#1946bb!important}
+.ns-showcase .sakura-goal span{font-size:10px!important}
+.ns-shortcuts{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:10px;margin:22px 0 28px}
+.ns-shortcuts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:13px 5px;min-height:112px;background:#fff;border:1px solid #e7eaf2;border-radius:17px;color:#1b2949;box-shadow:0 5px 15px #1020440d;transition:transform .2s}
+.ns-shortcuts a:hover,.ns-level-card:hover{transform:translateY(-3px)}
+.ns-shortcuts a>span{font-size:25px;color:#1748d2;font-weight:800;line-height:1.5}
+.ns-shortcuts strong{font-size:12px;text-align:center}.ns-shortcuts small{font-size:10px;color:#61718c}
+.ns-section-title{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 16px}
+.ns-section-title h2{font-size:24px;margin:0;color:#131e3d}
+.ns-section-title h2 small,.ns-today h2 small{font-size:13px;color:#65728d}
+.ns-section-title>a{font-size:13px;font-weight:750;color:#1745bf}
+.ns-level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.ns-level-card{position:relative;display:flex;flex-direction:column;padding:16px 18px;border-radius:17px;border:1px solid #dfebea;min-height:99px;background:#e8f8f2;color:#132446;box-shadow:0 5px 15px #1020440c;transition:transform .2s}
+.ns-level-card:nth-child(2){background:#e8f5ff}.ns-level-card:nth-child(3){background:#fff7de}.ns-level-card:nth-child(4){background:#ffe8f0}.ns-level-card:nth-child(5){background:#f1e7ff}
+.ns-level-card.selected{outline:2px solid #1948d5;outline-offset:2px}
+.ns-level-card b{font-size:25px;line-height:1.3}.ns-level-card span{font-size:11px}.ns-level-card em{position:absolute;right:13px;top:25px;font-style:normal;font-size:24px}
+.ns-today{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;background:linear-gradient(100deg,#1b45c6,#2929a5 75%,#5232a8);color:#fff;margin:27px 0 14px;padding:22px 28px;border-radius:19px;box-shadow:0 9px 25px #2729a42c}
+.ns-today h2{font-size:21px;margin:0 0 5px}.ns-today h2 small{color:#e3e8ff}.ns-today p{font-size:12px;margin:0;color:#e8edff}
+.ns-today>span{padding:7px 17px;background:#fff0e6;color:#b73919;font-weight:800;border-radius:50px}
+.ns-today>a{background:#fff;border-radius:50px;padding:12px 20px;color:#173ebc;font-size:13px;font-weight:800;text-align:center}
+body.ns-sakura-home .korean-feature,body.ns-sakura-home .other-exams{margin-top:30px}
+@media(max-width:1150px){.ns-shortcuts{grid-template-columns:repeat(5,1fr)}.ns-showcase{grid-template-columns:minmax(0,1.4fr) minmax(220px,.7fr)!important}}
+@media(max-width:750px){body.ns-sakura-home .ns-showcase{grid-template-columns:1fr!important;padding:20px!important}.ns-showcase-aside{min-height:155px}.ns-japan-art span:nth-child(2){font-size:110px}.ns-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}.ns-shortcuts a{min-height:96px}.ns-level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-main-nav{display:none}}
+@media(max-width:480px){.ns-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ns-shortcuts strong{font-size:11px}.ns-showcase h1{font-size:30px!important}.ns-dashboard-stats strong{font-size:14px}.ns-dashboard-stats .sakura-metric{padding:9px!important}.ns-today{padding:18px}.ns-today>a{width:100%}.ns-level-card{min-height:88px}}
+@media(prefers-reduced-motion:reduce){.ns-shortcuts a,.ns-level-card{transition:none}}
