@@ -38,10 +38,19 @@ function koreanText(text){
    return esc(token.slice(0,a))+'<button class="korean-token" type="button" lang="ko" data-word="'+esc(ko)+'">'+esc(ko)+'</button>'+esc(token.slice(a+ko.length));
  }).join('');
 }
+function pageVocabulary(n){
+ const start=((n-1)*17)%words.length;
+ const selected=Array.from({length:8},(_,i)=>words[(start+i*23)%words.length]);
+ const illustrated=words.filter(w=>window.NextStepKoreanPictures?.[w.ko]);
+ if(illustrated.length&&!selected.some(w=>window.NextStepKoreanPictures?.[w.ko])){
+  selected[0]=illustrated[(n-1)%illustrated.length];
+ }
+ return selected;
+}
 function makePage(n){
  // Deterministic, reproducible combinations; not fabricated additional source entries.
  const start=((n-1)*17)%words.length;
- const pageWords=Array.from({length:8},(_,i)=>words[(start+i*23)%words.length]);
+ const pageWords=pageVocabulary(n);
  const g=db.grammar[(n*11-11)%db.grammar.length];
  const reading=db.readings[(n*5-5)%db.readings.length];
  const dialog=db.dialogues[(n*3-3)%db.dialogues.length];
@@ -117,8 +126,7 @@ async function translatePage(button){
   return;
  }
  button.disabled=true;status.textContent='⏳ Translating 8 words and page explanations…';
- const start=((atPage-1)*17)%words.length;
- const pageWords=Array.from({length:8},(_,i)=>words[(start+i*23)%words.length]);
+ const pageWords=pageVocabulary(atPage);
  const g=db.grammar[(atPage*11-11)%db.grammar.length];
  const reading=db.readings[(atPage*5-5)%db.readings.length];
  const dialog=db.dialogues[(atPage*3-3)%db.dialogues.length];
