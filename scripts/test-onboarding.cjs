@@ -65,7 +65,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    assert.equal(await page.locator('header .ns-header-korean').getAttribute('href'),'./korean/index.html','Circle must lead directly to Korean Book');
    assert.equal(await page.locator('main .ns-korean-side').count(),0,'Korean large home sidebar must be removed');
    assert.equal(await page.locator('header #lang').inputValue(),'ne','Chosen language must persist in the compact top picker');
-   assert.equal(await page.locator('#ns-language-short').innerText(),'NE','Circular language control should show selected language');
+   assert.equal(await page.locator('#ns-language-toggle').innerText(),'🌐','Circular language button must display only the globe symbol');
    assert.equal(await page.locator('#ns-language-panel').isVisible(),false,'Language options should stay compact until opened');
    await page.locator('#ns-language-toggle').click();
    assert.equal(await page.locator('#ns-language-panel').isVisible(),true,'Language circle must open its selector');
