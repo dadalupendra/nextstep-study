@@ -456,3 +456,6 @@ body.ns-reader-clean .ns-week-empty{padding:12px;background:#fff7e8;color:#77552
  body.ns-reader-clean .ns-week-kanji,
  body.ns-reader-clean .ns-week-question{break-inside:avoid}
 }
+
+/* The external lesson heading is the sole visible title in the integrated book. */
+body.ns-reader-clean .ns-week-header[hidden]{display:none!important}
