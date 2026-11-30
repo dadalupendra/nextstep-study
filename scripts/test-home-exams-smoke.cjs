@@ -31,10 +31,11 @@ for(const script of home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
 }
 assert(home.includes('renderExamDate()'),'Homepage must expire stale JLPT calendar dates');
 assert(read('updates/index.html').includes('id="apply-update"'),'Apply update control missing');
-assert(home.includes('ns-home-sidebar') && home.includes('ns-korean-side'),'Korean study book must stay in right sidebar');
+assert(home.includes('ns-home-sidebar') && home.includes('ns-header-korean') && !home.includes('class="ns-korean-side"'),'Korean Book must be a single header circle, not a large duplicate sidebar');
 assert(home.includes('href="./korean/index.html"'),'Korean book link missing');
+assert(home.includes('id="ns-language-toggle"') && home.includes('id="ns-language-panel"'),'Circular language menu is missing');
 assert(home.includes('id="nsSidebarMin"') && home.includes('id="nsSidebarStreak"'),'Factual progress values missing');
-assert(design.includes('ns-home-sidebar') && design.includes('ns-korean-side'),'Desktop/mobile sidebar styling missing');
+assert(design.includes('ns-header-circle') && design.includes('ns-language-panel'),'Circular header styles missing');
 for(const level of ['N5','N4','N3','N2','N1'])assert(home.includes('data-level="'+level+'"'),'Homepage level missing: '+level);
 assert(home.includes('id="nsTodayLink"'),'Daily challenge entry missing');
 for(let paper=1;paper<=20;paper++)assert(exams.includes('<option value="'+paper+'">Paper '+String(paper).padStart(2,'0')+'</option>'),'Missing legacy paper '+paper);
