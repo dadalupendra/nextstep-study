@@ -12,6 +12,7 @@ on:
       - 'nextstep-notebook.css'
       - 'nextstep-navigation.js'
       - 'language-options.js'
+      - 'images/**'
       - 'dictionary/**'
       - 'credits/**'
       - 'scripts/test-notebook-dictionary.cjs'
@@ -220,6 +221,9 @@ jobs:
           test -s public-site/404.html
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
+          mkdir -p public-site/images
+          cp images/korean-study-banner.svg public-site/images/
+          test -s public-site/images/korean-study-banner.svg
           mkdir -p public-site/icons
           cp icons/icon.svg public-site/icons/
           cp -R install public-site/
@@ -477,28 +481,28 @@ jobs:
             echo "PASS: $path published"
           done
 
-      - name: Verify latest circular language control and Korean Book redesign reached GitHub Pages
+      - name: Verify illustrated Korean sidebar banner and globe language control are live
         run: |
           set -eu
           SITE="https://dadalupendra.github.io/nextstep-study"
           published=false
           for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
             curl --fail --location --silent --show-error --retry 2 --retry-delay 3 \
-              "$SITE/index.html?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-home-circle.html || true
+              "$SITE/index.html?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-home-korean.html || true
             curl --fail --location --silent --show-error --retry 2 --retry-delay 3 \
-              "$SITE/korean/book-polish.css?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-korean-polish.css || true
-            if grep -Fq 'id="ns-language-toggle"' /tmp/ns-home-circle.html 2>/dev/null \
-              && grep -Fq 'class="ns-header-circle ns-header-korean"' /tmp/ns-home-circle.html 2>/dev/null \
-              && ! grep -Fq 'class="ns-korean-side"' /tmp/ns-home-circle.html 2>/dev/null \
-              && grep -Fq 'NEXTSTEP Korean Book' /tmp/ns-korean-polish.css 2>/dev/null; then
+              "$SITE/images/korean-study-banner.svg?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-korean-banner.svg || true
+            if grep -Fq 'id="ns-language-toggle"' /tmp/ns-home-korean.html 2>/dev/null \
+              && grep -Fq 'class="ns-korean-banner"' /tmp/ns-home-korean.html 2>/dev/null \
+              && ! grep -Fq 'class="ns-header-circle ns-header-korean"' /tmp/ns-home-korean.html 2>/dev/null \
+              && grep -Fq 'Korean language study illustrated banner' /tmp/ns-korean-banner.svg 2>/dev/null; then
               published=true
               break
             fi
             sleep 8
           done
-          test "$published" = true || { echo 'Latest homepage or Korean book CSS is NOT live'; exit 1; }
-          echo 'PASS: globe-only circle, Korean circle and new textbook styling are live.'
-          
+          test "$published" = true || { echo 'Illustrated Korean sidebar banner has not reached GitHub Pages'; exit 1; }
+          echo 'PASS: illustrated Korean sidebar banner and 🌐 language button are live.'
+
       - name: Confirm newly published Korean pages are reachable (catch 404)
         run: |
           set -eu
