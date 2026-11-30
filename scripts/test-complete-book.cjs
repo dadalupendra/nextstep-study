@@ -34,7 +34,7 @@ let browser;
     level+' full reference must not duplicate Grammar and Particles cards');
   const css=await note.evaluate(el=>({
    background:getComputedStyle(el).backgroundColor,
-   border:getComputedStyle(el).borderLeftWidth,
+   border:getComputedStyle(el).borderTopWidth,
    lines:getComputedStyle(el).backgroundImage.includes('repeating-linear-gradient')
   }));
   assert.equal(css.lines,false,level+' grammar cards should not have repeated lined-paper background');
@@ -49,8 +49,7 @@ let browser;
     level+' duplicated chapter subject controls should be hidden in Grammar');
   assert.equal(await page.locator('.ns-course-grammar-scope').count(),0,
     level+' should not have a second This lesson / All Grammar screen');
-  await page.locator('.ns-course-studytools summary').click();
-  const select=page.locator('#nsCourseLang');
+  const select=page.locator('#nsSingleLanguage');
   await select.waitFor({state:'visible',timeout:15000});
   await select.selectOption('en');
   assert.equal(await page.locator('#nsFullLibraryLanguage').inputValue(),'en',
