@@ -50,6 +50,27 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 <nav class="ns-main-nav" aria-label="Main study navigation">
  <a class="active" href="./">⌂ Home</a><a href="./mobile-app/learn.html">📖 Study</a><a href="./daily/">🎯 Practice</a><a href="./exams/">📝 Exam</a><a href="./dictionary/">🔎 Dictionary</a>
 </nav>
+<aside class="ns-home-sidebar" aria-label="JLPT information and Korean learning">
+ <section class="ns-exam-schedule" aria-label="JLPT examination dates">
+  <h2>🗓 JLPT Exam Schedule</h2><div class="ns-exam-schedule-body">
+  <small>Japan · Upcoming 2026 Session</small><strong>December 6, 2026 <span>(Sun)</span></strong>
+  <p>Japanese Standard Time (JST). Check official information for future sessions and examination locations.</p>
+  <a href="https://www.jlpt.jp/e/" target="_blank" rel="noopener noreferrer">Official JLPT information ↗</a></div>
+ </section>
+ <aside class="ns-korean-side" aria-labelledby="koreanHeading">
+ <div class="ns-ko-mark" aria-hidden="true">🇰🇷 <span>가나다</span></div>
+ <span class="ns-ko-badge">MORE LANGUAGES · 한국어</span>
+ <h2 id="koreanHeading">Korean Study Book</h2>
+ <p id="koreanIntro">Learn Hangul, vocabulary, grammar, listening, reading and TOPIK / EPS-TOPIK practice in one place.</p>
+ <div class="ns-ko-tags"><span>한글 Hangul</span><span>TOPIK</span><span>EPS-TOPIK</span></div>
+ <a id="koreanOpen" href="./korean/index.html" class="ns-ko-button">Open Korean Book <span aria-hidden="true">→</span></a>
+</aside>
+ <section class="ns-sidebar-progress" aria-label="Recorded study progress"><h2>📈 My Study Progress</h2>
+ <div class="ns-side-stat"><small>Studied today</small><b id="nsSidebarMin">0 min</b></div>
+ <div class="ns-side-stat"><small>Study streak</small><b id="nsSidebarStreak">0 days</b></div>
+ <p>Only locally recorded focus sessions. No invented scores or progress percentages.</p>
+ </section>
+</aside>
 <section class="ns-showcase sakura-overview ns-target-dashboard" aria-labelledby="sakuraWelcome">
  <div class="ns-showcase-copy sakura-copy">
   <span class="sakura-eyebrow" id="sakuraEyebrow">🇯🇵 JLPT STUDY GUIDE</span>
@@ -103,7 +124,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  <div><h2>🎯 Today's Challenge <small>今日の挑戦</small></h2><p>Practice Kanji and Vocabulary every day at your JLPT level.</p></div>
  <span id="nsTodayLevel">N2</span><a id="nsTodayLink" href="./daily/?level=N2">Start Today's Challenge →</a>
 </section>
-<div class="ns-books-row"><section class="other-exams" aria-labelledby="otherExamHeading">
+<section class="other-exams" aria-labelledby="otherExamHeading">
 <h2 id="otherExamHeading">📚 NAT · JFT · BJT Study Books</h2>
 <p id="otherExamIntro" class="other-intro">Japanese study books, examples and original practice questions. Open directly from the homepage.</p>
 <div class="other-books">
@@ -113,14 +134,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </div>
 <p id="otherExamNote" class="other-note">Original starter lessons; full 600-page specialist books have not yet been completed. Free translation requires internet.</p>
 </section>
-<aside class="ns-korean-side" aria-labelledby="koreanHeading">
- <div class="ns-ko-mark" aria-hidden="true">🇰🇷 <span>가나다</span></div>
- <span class="ns-ko-badge">MORE LANGUAGES · 한국어</span>
- <h2 id="koreanHeading">Korean Study Book</h2>
- <p id="koreanIntro">Learn Hangul, vocabulary, grammar, listening, reading and TOPIK / EPS-TOPIK practice in one place.</p>
- <div class="ns-ko-tags"><span>한글 Hangul</span><span>TOPIK</span><span>EPS-TOPIK</span></div>
- <a id="koreanOpen" href="./korean/index.html" class="ns-ko-button">Open Korean Book <span aria-hidden="true">→</span></a>
-</aside></div>
+
 </main>
 <nav class="sakura-bottom" aria-label="Mobile main navigation">
   <a aria-current="page" href="./"><span aria-hidden="true">⌂</span>Home</a>
@@ -224,6 +238,7 @@ function renderSakura(selected){
  $('sakuraDailyValue').textContent=target+' min';
  $('sakuraTodayValue').textContent=minutes+' min';
  $('sakuraStreakValue').textContent=streak+' '+labels.days;
+ $('nsSidebarMin').textContent=minutes+' min'; $('nsSidebarStreak').textContent=streak+' '+labels.days;
  $('sakuraProgressLabel').textContent=labels.progress;
  $('sakuraProgressPercent').textContent=percent+'%';
  $('sakuraProgressFill').style.width=percent+'%';
