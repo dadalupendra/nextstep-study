@@ -69,6 +69,10 @@
   <a class="btn secondary" href="./official-exams/index.html">🎓 Official released TOPIK &amp; EPS exam resources →</a></div>
   <p class="helper">Full explanations in 100+ languages are not prewritten. More languages use optional online machine translation and may be unavailable or inaccurate.</p>
 </section>
+<section class="korean-translation-tools" aria-label="Translate selected Korean vocabulary">
+ <button id="koreanTranslateVisible" type="button" class="btn secondary">🌐 Translate up to 12 visible word meanings</button>
+ <p id="koreanTranslateStatus" class="helper" role="status" aria-live="polite">English/Nepali definitions are available offline. Other languages need online translation; the request sends selected study terms to a third-party service.</p>
+</section>
 <section id="view" class="view" aria-live="polite" aria-label="Selected Korean learning content"></section>
     <footer class="footer">
       <p>© NextStep Study · Korean is a new independent book alongside JLPT N5–N1. नोट, बुकमार्क र प्रगति यही browser मा सुरक्षित हुन्छ; विद्यालय वा परीक्षा डेटाबेसमा होइन।</p>
@@ -76,8 +80,16 @@
     </footer>
   </main>
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+  <script src="../language-options.js?v=20261130-166"></script>
+  <script>
+  (function(){
+   const picker=document.getElementById('meaningLang');
+   window.NextStepLanguages.fill(picker);
+  })();
+  </script>
   <script src="./data.js?v=3"></script>
   <script src="./app.js?v=3"></script>
+  <script src="./multilingual.js?v=1" defer></script>
   <script src="../nextstep-navigation.js?v=20261129-r2" data-ns-navigation="back-and-dictionary" defer></script>
 </body>
 </html>
