@@ -255,3 +255,6 @@ body.ns-single-level.ns-single-dark .ns-single-bottom :is(a,button){color:#e5f2e
 body.ns-single-level.ns-single-dark .ns-single-bottom a.active{
  background:#28633c!important;color:white!important
 }
+
+/* The single Grammar index never repeats its lesson subject/navigation strip. */
+body.ns-single-level #nsBankPanel.ns-bank-grammar-view :is(.ns-course-subjects,.ns-course-focus,.ns-course-studytools,.ns-course-index,.ns-course-lesson-turn){display:none!important}
