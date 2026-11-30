@@ -8,19 +8,32 @@ const common={ja:'日本語 — Japanese',ne:'नेपाली — Nepali',en:
  es:'Español — Spanish',pt:'Português — Portuguese',de:'Deutsch — German',
  ru:'Русский — Russian',ur:'اردو — Urdu',ta:'தமிழ் — Tamil',te:'తెలుగు — Telugu'};
 const supportedUI=new Set(['ja','ne','en','hi']);
+// These four languages have authored homepage interface strings; other choices
+// remain selectable for translation where a page explicitly offers it.
 function label(code){
  if(common[code])return common[code];
- try{const name=new Intl.DisplayNames(['en'],{type:'language'}).of(code);
-  return name && name!==code ? name+' ('+code+')' : code;
+ try{
+  const english=new Intl.DisplayNames(['en'],{type:'language'}).of(code) || code;
+  let nativeName=code;
+  try{
+   nativeName=new Intl.DisplayNames([code],{type:'language'}).of(code) || code;
+  }catch{
+   nativeName=new Intl.DisplayNames([code.split('-')[0]],{type:'language'}).of(code.split('-')[0]) || code;
+  }
+  if(nativeName!==code && nativeName.toLocaleLowerCase()!==english.toLocaleLowerCase())
+   return nativeName+' — '+english;
+  return english!==code?english+' ('+code+')':code;
  }catch{return code}
 }
 function fill(select){
  if(!select)return 0;
  const chosen=select.value;
+ const existing=new Set(Array.from(select.options,option=>option.value));
  for(const code of codes){
-  if([...select.options].some(option=>option.value===code))continue;
+  if(existing.has(code))continue;
   const option=document.createElement('option');
   option.value=code;option.textContent=label(code);select.append(option);
+  existing.add(code);
  }
  if(chosen&&codes.includes(chosen))select.value=chosen;
  return select.options.length;
