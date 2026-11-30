@@ -600,6 +600,7 @@ export default function App() {
         <Text style={font(17,'bold')}>{t.privacy}</Text></View>
       <Text style={[font(12,'regular',theme.muted),{marginVertical:11}]}>Offline mode: notes, cards, tasks and progress stay on this device. There is no account, password or cloud synchronization in this version.</Text>
       <View style={{gap:10}}>
+        {button('🔄 Updates & Upcoming Features',()=>openUrl('https://dadalupendra.github.io/nextstep-study/updates/'),'outline',Globe2)}
         {button('Read Privacy Policy',()=>setShowPolicy(true),'outline',Shield)}
         {button(t.delete,resetAll,'yellow',Trash2)}
       </View>
@@ -658,7 +659,7 @@ export default function App() {
       <WebView source={{uri:webLevel==='KOREAN'?koreanUrl:studyUrl+webLevel}} originWhitelist={['https://*']} startInLoadingState
         renderLoading={()=> <ActivityIndicator style={{flex:1}} color={PALETTE.indigo}/>}
         onShouldStartLoadWithRequest={(req)=>{if(req.url.startsWith('https://dadalupendra.github.io/nextstep-study/'))return true;
-          if(req.url==='about:blank')return true;openUrl(req.url);return false}}
+          if(req.url==='about:blank')return true;if(/^https:\/\//i.test(req.url))openUrl(req.url);return false}}
         onError={()=>notify('Could not open study book. Check internet.')} />
     </View>:<ScrollView key={tab+'-'+tool} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:17,paddingTop:13,paddingBottom:110,maxWidth:760,width:'100%',alignSelf:'center'}}>
       {tab==='Home'?HomeView():tab==='Study'?StudyView():tab==='Planner'?PlannerView():tab==='Stats'?StatsView():ProfileView()}
