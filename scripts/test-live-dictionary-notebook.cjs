@@ -24,7 +24,7 @@ let browser;
  assert.equal(home.status(),200,'Home must return HTTP 200');
  const dictionaryLink=page.locator('a.ns-dict-home-header');
  assert.equal(await dictionaryLink.count(),1,'Home header must show a clear Dictionary button');
- assert.equal(await page.locator('.ns-update-action').count(),1,'Home must offer a safe design/PWA update control');
+ assert.equal(await page.locator('#ns-update-link[href="./updates/"]').count(),1,'Home must link to the real Updates Center; obsolete Update Design button must not return');
  await dictionaryLink.click();
  await page.waitForURL(/\/dictionary\/$/, {timeout:15000});
  assert.equal(await page.locator('#query').count(),1,'Dictionary typed search missing');
