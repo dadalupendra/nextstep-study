@@ -36,7 +36,7 @@ function walk(dir){
   const pagePath=path.relative(root,file).split(path.sep).join('/');
   const isHome=pagePath==='index.html';
   const isKorean=pagePath==='korean/index.html';
-  const homeUrl=path.relative(path.dirname(file),homeTheme).split(path.sep).join('/')+'?v=20261130-dedup-clean-v11';
+  const homeUrl=path.relative(path.dirname(file),homeTheme).split(path.sep).join('/')+'?v=20261130-language-panel-v12';
   const koreanUrl=path.relative(path.dirname(file),koreanPolish).split(path.sep).join('/')+'?v=20261130-book-v1';
   // Avoid duplicate stylesheet links if the script is rerun or a source link exists.
   html=html.replace(/<link\b[^>]*\b(?:data-ns-current-design\b|href=["'][^"']*nextstep-design\.css(?:\?[^"']*)?["'])[^>]*>\s*/gi,'');
