@@ -47,8 +47,8 @@ assert.equal(languages.ui("ko"), "en", "Untranslated homepage UI must retain fal
 // Avoid stale scripts after a release: the homepage and the offline shell must
 // request the same language catalog version.
 const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-const homepageVersion = home.match(/language-options\\.js\\?v=([^"'<> ]+)/)?.[1];
-const swVersion = serviceWorker.match(/language-options\\.js\\?v=([^"'<> ]+)/)?.[1];
+const homepageVersion = home.match(/language-options\.js\?v=([^"'<> ]+)/)?.[1];
+const swVersion = serviceWorker.match(/language-options\.js\?v=([^"'<> ]+)/)?.[1];
 assert(homepageVersion && swVersion && homepageVersion === swVersion,
   "Homepage and PWA offline language script versions do not match");
 assert(!serviceWorker.includes("if(req.mode==='navigate'){const home=await cache.match(ROOT.href)"),
