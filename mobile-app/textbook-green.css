@@ -211,3 +211,70 @@ body.ns-reader-clean .ns-course-story-dialog::backdrop{background:#183a2799}
  body.ns-reader-clean .ns-bank-panel .ns-course-question{break-inside:avoid}
  body.ns-reader-clean .ns-bank-panel :is(.ns-course-studytools,.ns-course-index,.ns-bank-controls,.ns-course-notice,.ns-course-lesson-turn,.ns-bank-pager){display:none!important}
 }
+
+
+/* Interactive 7-day book chapters — one source section per day, never duplicate cards. */
+body.ns-reader-clean .ns-bank-panel .ns-textbook-week-plan{
+ margin:16px 0 18px;padding:15px;background:linear-gradient(135deg,#f2faee,#e5f4df);
+ border:1px solid #c0ddbf;border-left:6px solid #318554;border-radius:8px;
+ box-shadow:0 3px 13px #194b2b0a;color:#234b31
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-week-heading{
+ margin:0;font:850 clamp(16px,3vw,21px)/1.5 "Noto Sans JP",system-ui,sans-serif!important;
+ color:#175432!important
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-week-sub{
+ color:#4b6b51;font:650 12px/1.5 system-ui,sans-serif;margin:4px 0 12px
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-week-days{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-day{
+ min-height:54px;text-align:center;padding:8px 6px;border:1px solid #adccb1;
+ border-bottom-width:3px;background:#fffefa;color:#265539;border-radius:7px;
+ font:750 clamp(11px,1.5vw,13px)/1.4 "Noto Sans JP",system-ui,sans-serif;
+ cursor:pointer;overflow-wrap:anywhere;white-space:normal
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-day:hover{
+ background:#e8f5e6;border-color:#589e6d
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-day.active{
+ background:#247a48!important;color:white!important;border-color:#154f2e!important;
+ box-shadow:0 2px 5px #14582c24
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-answers{
+ margin-top:15px;border:2px solid #a8d3ae;border-radius:8px;background:#f6fdf4;color:#274f32;
+ overflow:hidden
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-answers[hidden]{display:none!important}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-answers summary{
+ font:800 clamp(15px,2.5vw,19px)/1.5 "Noto Sans JP",system-ui,sans-serif;
+ color:#1d643b;cursor:pointer;padding:16px;background:#e6f5e0;min-height:52px
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-answer-list{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 28px;
+ padding:15px 20px 18px 43px;margin:0;font:650 14px/1.7 "Noto Sans JP",system-ui,sans-serif
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-answer-list li{
+ padding:8px 4px;border-bottom:1px dashed #bdd8b9;min-width:0;overflow-wrap:anywhere
+}
+body.ns-reader-clean .ns-bank-panel .ns-textbook-retry{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:45px;border:1px solid #8ab996;color:#225a38;background:#f4faf2;
+ padding:10px 14px;border-radius:8px;font-weight:750;margin:10px 8px 5px 0;cursor:pointer
+}
+body.ns-reader-clean .ns-bank-panel .ns-course-option[data-selected="true"]{
+ border:2px solid #217a45!important;background:#e6f7e4!important;font-weight:800
+}
+@media(max-width:680px){
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-week-plan{padding:10px;margin:12px 0}
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-week-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-day{font-size:12px;min-height:56px}
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-answer-list{grid-template-columns:1fr;padding:12px 18px 16px 34px}
+}
+@media print{
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-week-plan,
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-retry,
+ body.ns-reader-clean .ns-bank-panel .ns-course-check{display:none!important}
+ body.ns-reader-clean .ns-bank-panel .ns-textbook-answers:not([hidden]){display:block!important}
+}
