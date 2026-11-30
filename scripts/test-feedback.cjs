@@ -63,7 +63,7 @@ let browser;
  assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Books must not show floating Feedback/Facebook');
  assert.equal(await page.locator('.top-actions a[href*="feedback/"]').count(),0,'Book header Feedback shortcut must be removed');
  assert.equal(await page.locator('a.ns-facebook').count(),0,'Facebook shortcut must not be shown on study books');
- await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level=N2&section=grammar',{waitUntil:'domcontentloaded'});
+ await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level=N2&section=grammar&view=legacy',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('header a[href*="feedback/"]').count(),0,'No JLPT Library header Feedback shortcut');
  await page.goto('http://127.0.0.1:'+PORT+'/exams/?level=N2',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#ns-feedback-dock').count(),0,'Exam papers must not show floating Feedback/Facebook controls');
