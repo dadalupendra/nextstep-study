@@ -46,6 +46,12 @@ jobs:
             echo "::error::Configure the EXPO_TOKEN GitHub Actions secret and link native-expo to your Expo project first."
             exit 1
           fi
+      - name: Prepare Expo store icon assets
+        run: |
+          python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+          python3 native-expo/scripts/prepare-store-assets.py
+          test -s native-expo/assets/icon.png
+          test -s native-expo/assets/adaptive-icon.png
       - name: Validate native code
         run: |
           npm install --no-audit --no-fund
