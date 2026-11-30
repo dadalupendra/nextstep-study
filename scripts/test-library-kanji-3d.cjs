@@ -5,7 +5,7 @@ const {chromium}=require('playwright-core');
 const ROOT=path.resolve(process.argv[2]||'public-site'),PORT=8895;
 const CHROME=process.env.CHROME_PATH||['/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/google-chrome-stable'].find(fs.existsSync);
 if(!CHROME)throw Error('Chromium required for browser tests');
-const kanji=Array.from({length:40},(_,i)=>({character:String.fromCharCode(0x4e00+i),onyomi:['オン'],kunyomi:['くん'],meanings:['Meaning '+i],radical:'一',strokes:5}));
+const kanji=Array.from({length:64},(_,i)=>({character:String.fromCharCode(0x4e00+i),onyomi:['オン'],kunyomi:['くん'],meanings:['Meaning '+i],radical:'一',strokes:i<20?5:i<40?9:16}));
 const vocab=[...kanji.map((k,i)=>({word:k.character+'語',reading:'ご'+i,meanings:['Compound '+i],examples:[{ja:'毎日、'+k.character+'語を勉強します。',en:'I study this compound every day.'}]})),...Array.from({length:45},(_,i)=>({word:'単語'+i,reading:'たんご'+i,meanings:['Word '+i],examples:[]}))];
 const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.1','--directory',ROOT],{stdio:'ignore'});
 (async()=>{
@@ -20,7 +20,17 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await page.goto('http://127.0.0.1:'+PORT+'/mobile-app/learn.html?level='+level+'&section=kanji',{waitUntil:'domcontentloaded'});
    await page.locator('#content .library-kanji-card').first().waitFor({timeout:15000});
    assert(page.url().includes('/mobile-app/learn.html'),'Kanji must remain INSIDE the Library, not open a separate page');
-   assert.equal(await page.locator('#content .library-kanji-card').count(),24);
+   assert.equal(await page.locator('#content .library-kanji-card').count(),48,'Double the previous 24 unique Kanji cards per page');
+   assert.equal(await page.locator('#content .ns-kanji-difficulty-buttons button').count(),level==='N1'?4:5);
+   await page.locator('#content .ns-kanji-difficulty-buttons button[data-difficulty="easy"]').click();
+   assert.equal(await page.locator('#content .library-kanji-card').count(),20,'Easy Kanji only');
+   await page.locator('#content .ns-kanji-difficulty-buttons button[data-difficulty="medium"]').click();
+   assert.equal(await page.locator('#content .library-kanji-card').count(),20,'Medium Kanji only');
+   await page.locator('#content .ns-kanji-difficulty-buttons button[data-difficulty="hard"]').click();
+   assert.equal(await page.locator('#content .library-kanji-card').count(),24,'Hard Kanji includes unreviewed source entries');
+   await page.locator('#content .ns-kanji-difficulty-buttons button[data-difficulty="all"]').click();
+   const chars=await page.locator('#content .library-kanji-front b').allInnerTexts();
+   assert.equal(new Set(chars).size,48,'No duplicated Kanji on one study page');
    await page.locator('.library-kanji-flip').first().click();
    assert.equal(await page.locator('#detailDialog[open]').count(),1);
    assert.equal(await page.locator('#content .ns-review-filters button').count(),4,'Smart Review categories visible');
@@ -37,7 +47,7 @@ const server=spawn('python3',['-m','http.server',String(PORT),'--bind','127.0.0.
    await page.locator('.library-kanji-card .library-kanji-actions button').nth(2).click();
    assert.equal(await page.locator('.library-kanji-card.mastered').count(),1);
    await page.locator('#content .pagebar button').last().click();
-   assert.equal(await page.locator('#content .library-kanji-card').count(),16);
+   assert.equal(await page.locator('#content .library-kanji-card').count(),16,'Second page is 64-48');
    await page.locator('#libraryKanjiSearch').fill('一');
    assert.equal(await page.locator('#content .library-kanji-card').count()>=1,true);
    assert.equal(errors.length,0,'Unexpected browser errors: '+errors.join('; '));
