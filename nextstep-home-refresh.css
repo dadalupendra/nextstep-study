@@ -74,3 +74,52 @@ body.ns-sakura-home .ns-books-row .other-exams{margin:0;min-width:0}
 @media(max-width:1050px){.ns-books-row{grid-template-columns:minmax(0,1fr) 240px}}
 @media(max-width:800px){.ns-books-row{grid-template-columns:1fr}.ns-korean-side{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:7px 15px}.ns-ko-mark{grid-row:1/4;align-self:center}.ns-korean-side h2,.ns-korean-side p,.ns-korean-side .ns-ko-badge,.ns-korean-side .ns-ko-tags{grid-column:2}.ns-ko-button{grid-column:1/-1}}
 @media(max-width:520px){.ns-korean-side{display:flex}.ns-books-row .other-books{grid-template-columns:1fr}}
+
+/* Screenshot-inspired desktop structure: study content on left, factual information on right. */
+@media(min-width:930px){
+ body.ns-sakura-home>main{display:grid!important;grid-template-columns:minmax(0,1fr) 310px;column-gap:20px;row-gap:18px;align-items:start}
+ body.ns-sakura-home>main>.ns-main-nav{grid-column:1/-1;margin-bottom:0}
+ body.ns-sakura-home>main>.ns-home-sidebar{grid-column:2;grid-row:2/span 5;display:flex;flex-direction:column;gap:19px;min-width:0}
+ body.ns-sakura-home>main>.ns-showcase,body.ns-sakura-home>main>.ns-shortcuts,body.ns-sakura-home>main>.ns-levels,body.ns-sakura-home>main>.ns-today,body.ns-sakura-home>main>.other-exams{grid-column:1;margin-top:0}
+ body.ns-sakura-home>main>.ns-showcase{grid-template-columns:minmax(0,1fr)!important;position:relative;padding:27px!important;min-height:335px}
+ body.ns-sakura-home .ns-showcase-copy{position:relative;z-index:2;max-width:100%}
+ body.ns-sakura-home .ns-showcase-aside{position:absolute;right:0;top:0;bottom:0;width:39%;border-radius:0 24px 24px 0;pointer-events:none}
+ body.ns-sakura-home .ns-showcase h1,body.ns-sakura-home .ns-showcase #sakuraIntro{max-width:65%}
+ body.ns-sakura-home .ns-showcase .ns-hero-actions{max-width:69%}
+ body.ns-sakura-home .ns-dashboard-stats{max-width:64%}
+ body.ns-sakura-home .ns-showcase .sakura-progress{max-width:63%}
+ body.ns-sakura-home .ns-showcase .sakura-books-link{max-width:67%}
+ body.ns-sakura-home .ns-japan-art span:first-child{font-size:70px}
+ body.ns-sakura-home .ns-japan-art span:nth-child(2){font-size:127px}
+ body.ns-sakura-home .ns-japan-art span:last-child{font-size:92px}
+ body.ns-sakura-home .ns-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr));margin:0}
+ body.ns-sakura-home .ns-level-grid{gap:9px}
+ body.ns-sakura-home .ns-level-card{padding:12px;min-height:92px}
+ body.ns-sakura-home .ns-level-card span{font-size:10px}
+ body.ns-sakura-home .ns-level-card b{font-size:23px}
+ body.ns-sakura-home .ns-today{margin:0;padding:18px 20px}
+ body.ns-sakura-home .other-exams{margin:0}
+ body.ns-sakura-home .other-books{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ body.ns-sakura-home .other-book{min-height:120px}
+}
+body.ns-sakura-home .ns-home-sidebar .ns-korean-side{margin:0;min-height:210px}
+.ns-home-sidebar .ns-exam-schedule,.ns-home-sidebar .ns-sidebar-progress{background:#fff;border:1px solid #e0e6f2;border-radius:19px;overflow:hidden;box-shadow:0 6px 20px #142d5310}
+.ns-exam-schedule h2{background:linear-gradient(110deg,#dd2331,#e80051);color:white;font-size:18px;font-weight:800;margin:0;padding:13px 17px}
+.ns-exam-schedule-body{padding:17px;display:flex;flex-direction:column;gap:8px}
+.ns-exam-schedule-body small{font-size:12px;color:#53617b}
+.ns-exam-schedule-body strong{font-size:21px;line-height:1.35;color:#19233c}
+.ns-exam-schedule-body strong span{color:#db1532}
+.ns-exam-schedule-body p{font-size:12px;color:#5a6680;line-height:1.55;margin:0}
+.ns-exam-schedule-body a{font-size:12px;font-weight:800;color:#bd173c;text-decoration:underline}
+.ns-sidebar-progress{padding:18px}
+.ns-sidebar-progress h2{font-size:19px;color:#1b2946;margin:0 0 13px}
+.ns-side-stat{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e1e6ee;padding:13px 0}
+.ns-side-stat small{color:#596781;font-size:13px}
+.ns-side-stat b{font-size:17px;color:#1b48bf}
+.ns-sidebar-progress p{font-size:10px;color:#596781;line-height:1.5;margin:8px 0 0}
+@media(max-width:929px){
+ body.ns-sakura-home .ns-home-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+ body.ns-sakura-home .ns-sidebar-progress{grid-column:1/-1}
+ body.ns-sakura-home .ns-showcase{margin:0}
+}
+@media(max-width:610px){body.ns-sakura-home .ns-home-sidebar{grid-template-columns:1fr}.ns-home-sidebar .ns-exam-schedule,.ns-home-sidebar .ns-korean-side,.ns-home-sidebar .ns-sidebar-progress{grid-column:1}}
