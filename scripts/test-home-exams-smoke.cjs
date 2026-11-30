@@ -31,7 +31,10 @@ for(const script of home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
 }
 assert(home.includes('renderExamDate()'),'Homepage must expire stale JLPT calendar dates');
 assert(read('updates/index.html').includes('id="apply-update"'),'Apply update control missing');
-assert(home.includes('ns-home-sidebar') && home.includes('ns-header-korean') && !home.includes('class="ns-korean-side"'),'Korean Book must be a single header circle, not a large duplicate sidebar');
+assert(home.includes('ns-home-sidebar') && home.includes('class="ns-korean-banner"') && !home.includes('class="ns-header-circle ns-header-korean"'),
+ 'Korean Book must be pictured in the sidebar, not duplicated in the top bar');
+assert(home.includes('src="./images/korean-study-banner.svg"'),'Sidebar illustration missing from Korean Book banner');
+assert(read('images/korean-study-banner.svg').includes('<svg'),'Korean banner graphic not published');
 assert(home.includes('href="./korean/index.html"'),'Korean book link missing');
 assert(home.includes('id="ns-language-toggle"') && home.includes('id="ns-language-panel"'),'Circular language menu is missing');
 assert(home.includes('language-options.js'),'Homepage needs shared multilingual list');
