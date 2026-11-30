@@ -1,0 +1,38 @@
+:root{color-scheme:light;--primary:#4338ca;--ink:#182447;--sub:#58677f;--line:#e0e6f1;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8fe;color:var(--ink);font-family:system-ui,"Noto Sans KR","Noto Sans Devanagari",sans-serif}
+.practice-header{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:white;padding:15px max(18px,calc((100vw - 1100px)/2));border-bottom:1px solid var(--line)}
+.practice-header a,.practice-shell a{color:#3027a0}
+.practice-header strong{font-weight:800}
+.practice-shell{max-width:950px;margin:auto;padding:24px 16px 70px}
+.practice-intro,.practice-page,.page-jump,.word-details{background:var(--paper);padding:22px;border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 25px #1d295a0b;margin-bottom:18px}
+h1{font-size:clamp(23px,4vw,34px);line-height:1.25;margin:4px 0 14px}h2{font-size:clamp(21px,3vw,28px);margin:8px 0 15px}
+h3{margin:26px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+.practice-muted{color:var(--sub);font-size:13px;line-height:1.55}
+.language-label,.note-label{display:grid;gap:8px;max-width:100%;font-weight:700}
+.language-label select{width:min(100%,390px);padding:10px 13px;border:1px solid #bbc6e2;border-radius:12px;background:#fff;color:#172647;min-height:45px;font:inherit}
+.page-jump{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+button{font:inherit;min-height:42px;border:1px solid #c7cceb;border-radius:11px;padding:8px 13px;cursor:pointer;background:#eae8ff;color:#241c81}
+button:hover{background:#dedaff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #6689ed;outline-offset:2px}
+#page{width:77px;min-height:42px;padding:7px;border:1px solid #bbc6e2;border-radius:9px;font:inherit}
+.words-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.practice-word{padding:12px;border:1px solid #dce4f0;background:#fcfdff;border-radius:13px;display:grid;gap:4px}
+.word-chip,.korean-token{font-size:1.15em;font-weight:750;color:#173d84;background:#eef5ff;overflow-wrap:anywhere}
+.word-chip{text-align:left;max-width:100%}
+.korean-token{border:0;padding:0 2px;min-height:30px;border-radius:5px}
+.offline-meaning{font-size:12px;color:#52627a}
+.korean-paragraph,.dialogue-line{font-size:19px;line-height:2;word-break:keep-all}
+.dialogue-line{padding:10px;background:#f8faff;border-radius:12px}
+.dialogue-line small{font-size:13px;color:#53647d}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choices button{background:#f0f4ff;font-size:17px}
+#pageNote{width:100%;padding:12px;border:1px solid #c6cee0;border-radius:12px;resize:vertical;min-height:95px;font:inherit}
+.note-label{margin:24px 0 13px}
+.word-details{position:sticky;bottom:8px;z-index:15;box-shadow:0 15px 50px #15224633}
+.word-details[hidden]{display:none}
+.word-details button{margin:4px;max-width:100%;white-space:normal}
+.page-eyebrow{letter-spacing:.12em;font-size:12px;font-weight:800;color:#6656b0}
+footer{padding:15px;font-size:13px;text-align:center;line-height:1.9}
+@media(max-width:580px){.practice-shell{padding:12px 9px 65px}.practice-intro,.practice-page,.page-jump,.word-details{padding:15px;border-radius:15px}.practice-header{padding:11px}.practice-header strong{font-size:13px}.words-grid{gap:7px}.practice-word{padding:8px}.choices{grid-template-columns:1fr}.page-jump{gap:5px}.page-jump button{padding:7px}}
