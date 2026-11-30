@@ -288,9 +288,6 @@ function renderSakura(selected){
 
  document.querySelectorAll('[data-study-section]').forEach(a=>a.href='./mobile-app/learn.html?level='+encodeURIComponent(selected)+'&section='+encodeURIComponent(a.dataset.studySection));
  document.querySelectorAll('[data-level]').forEach(a=>a.classList.toggle('selected',a.dataset.level===selected));
- $('nsShortcutExam').href='./exams/?level='+encodeURIComponent(selected);
- $('nsShortcutPlan').href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
- $('nsShortcutDaily').href='./daily/?level='+encodeURIComponent(selected);
  $('nsTodayLevel').textContent=selected;
  $('nsTodayLink').href='./daily/?level='+encodeURIComponent(selected);
  const bookTab=document.querySelector('.sakura-bottom a[href="./mobile-app/learn.html"]');
