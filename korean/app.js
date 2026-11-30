@@ -34,7 +34,7 @@
  }
  function validWord(w) { return w && typeof w.ko==="string" && typeof w.en==="string" && typeof w.ne==="string" && w.ko.length<=80 && w.en.length<=180 && w.ne.length<=180; }
  let store = load();
- let meaningLang = localStorage.getItem("nextstep-korean-meaning") === "en" ? "en":"ne";
+ let meaningLang = "ne"; try { const saved=localStorage.getItem("nextstep-korean-meaning")||localStorage.getItem("nextstep-home-lang"); meaningLang=window.NextStepLanguages?.has(saved)?saved:"ne"; } catch(_) {}
  language.value = meaningLang;
  const urlTab = new URLSearchParams(location.search).get("tab");
  const ui = {tab:tabs.has(urlTab)?urlTab:store.lastTab,category:"All",
@@ -42,7 +42,7 @@
    card:0,cardBack:false,quiz:null,quizFinished:false,speakMessage:"",
    writingLevel:1,showExample:false,notesChapter:"overview",unit:0,unitPage:"vocab"};
  const allWords = () => words.concat(store.mywords.map(function(w){return {ko:w.ko,en:w.en,ne:w.ne,level:1,category:"My Words"};}));
- const meaning = w => w[meaningLang] || w.ne || w.en;
+ const meaning = w => w[meaningLang] || w.en || w.ne;
  const preferencesKey="nextstep-korean-reading-options-v1";
  let pref={textSize:"normal",romanization:false,showMeaning:true};
  try{const saved=JSON.parse(localStorage.getItem(preferencesKey)||"{}");if(["normal","large","extra"].includes(saved.textSize))pref.textSize=saved.textSize;pref.romanization=saved.romanization===true;pref.showMeaning=saved.showMeaning!==false;}catch(_){}
@@ -121,7 +121,7 @@
    }else if(ui.unitPage==="grammar"){
      pageContent=section("📝 문법 · व्याकरण "+relatedGrammar.length+"개",
        relatedGrammar.length?relatedGrammar.map(g=>"<article class='unit-grammar'><h4 lang='ko'>"+esc(g.form)+"</h4>"+
-         "<p>"+esc(g[meaningLang])+"</p><p class='ko' lang='ko'>"+esc(g.ko)+"</p>"+roman(g.ko)+
+         "<p>"+esc(g[meaningLang]||g.en)+"</p><p class='ko' lang='ko'>"+esc(g.ko)+"</p>"+roman(g.ko)+
          (pref.showMeaning?"<p>"+esc(meaningLang==="ne"?g.exampleNe:g.translation)+"</p>":"")+
          "<div class='actions'>"+sayButton(g.ko,"🔊 예문 듣기 · उदाहरण सुन्नुहोस्")+bookmarkButton("grammar",g.form)+"</div></article>").join(""):
          "<p class='notice'>यस अध्यायमा छुट्टै व्याकरण उदाहरण छैन। मुख्य 문법 अध्यायमा अन्य सबै नियम हेर्नुहोस्।</p>");
@@ -190,7 +190,7 @@
    return heading("문법 · Korean व्याकरण","Korean वाक्य, नियम र नेपाली उदाहरणसहित व्याकरण सिक्नुहोस्। स्तर अनुमानित अध्ययन श्रेणी हो।")+
    "<div class='filter'><label>단계 · स्तर <select id='tierSelect'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(ui.level===n?"selected":"")+">"+n+"</option>").join("")+"</select></label></div>"+
    "<div class='grid'>"+DATA.grammar.filter(g=>g.level<=ui.level).map(g=>
-     "<article class='card'><span class='tag'>학습 단계 "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang])+"</p>"+
+     "<article class='card'><span class='tag'>학습 단계 "+g.level+"</span><h3>"+esc(g.form)+"</h3><p>"+esc(g[meaningLang]||g.en)+"</p>"+
      "<div class='ko' lang='ko'>"+esc(g.ko)+"</div>"+roman(g.ko)+"<p class='muted'>"+esc(meaningLang==="ne"?(g.exampleNe||g.ne):g.translation)+"</p><div class='actions'>"+sayButton(g.ko,"예문 듣기 · उदाहरण सुन्नुहोस्")+bookmarkButton("grammar",g.form)+"</div></article>"
    ).join("")+"</div>";
  }
@@ -231,7 +231,7 @@
    const text=store.writings[String(ui.writingLevel)]||"";
    return heading("쓰기 · Korean लेखाइ","Korean मा लेख्नुहोस्। ड्राफ्ट यस browser मा सुरक्षित हुन्छ; निबन्धको स्वचालित grading हुँदैन।")+
    "<div class='filter'><label>Level<select id='writingLevel'>"+[1,2,3,4,5,6].map(n=>"<option value='"+n+"' "+(n===ui.writingLevel?"selected":"")+">Level "+n+"</option>").join("")+"</select></label></div>"+
-   "<article class='card'><p class='ko' lang='ko'>"+esc(prompt.ko)+"</p><p>"+esc(prompt[meaningLang])+"</p>"+
+   "<article class='card'><p class='ko' lang='ko'>"+esc(prompt.ko)+"</p><p>"+esc(prompt[meaningLang]||prompt.en)+"</p>"+
    "<div class='field'><label for='writingDraft'>나의 한국어 답안 · मेरो Korean उत्तर<textarea id='writingDraft' lang='ko' maxlength='5000' placeholder='한국어로 쓰세요'>"+esc(text)+"</textarea></label></div>"+
    "<div class='actions'><button class='btn' type='button' data-action='save-writing'>글 저장 · लेखाइ सुरक्षित</button><button class='btn secondary' data-action='example-writing' type='button'>"+(ui.showExample?"예시 숨기기 · उदाहरण लुकाउनुहोस्":"예시 보기 · उदाहरण हेर्नुहोस्")+"</button></div>"+
    (ui.showExample?"<p class='notice'><strong>अभ्यास उदाहरण (अङ्क दिइएको होइन):</strong> "+esc(prompt.sample)+"</p>":"")+"</article>";
@@ -311,7 +311,7 @@
    const bookmarks=store.bookmarks.map(id=>{
      const [kind,...parts]=id.split(":");const key=parts.join(":");
      if(kind==="word"){const w=allWords().find(w=>w.ko===key);return w?{kind,key,text:w.ko+" — "+meaning(w)}:null;}
-     if(kind==="grammar"){const g=DATA.grammar.find(g=>g.form===key);return g?{kind,key,text:g.form+" — "+g[meaningLang]}:null;}
+     if(kind==="grammar"){const g=DATA.grammar.find(g=>g.form===key);return g?{kind,key,text:g.form+" — "+(g[meaningLang]||g.en)}:null;}
      return null;
    }).filter(Boolean);
    return heading("내 노트 · मेरो Korean नोटबुक","Japanese Complete Book जस्तै अध्यायअनुसार आफ्ना नोट र मनपर्ने Korean शब्द/व्याकरण सुरक्षित राख्न सकिन्छ।")+
@@ -424,7 +424,7 @@
  document.getElementById("koreanShowMeaning").addEventListener("change",e=>{pref.showMeaning=e.target.checked;savePrefs();render();});
  applyPrefs();
  nav.addEventListener("click",event=>{const b=event.target.closest("button[data-tab]");if(b)setTab(b.dataset.tab);});
- language.addEventListener("change",()=>{meaningLang=language.value==="en"?"en":"ne";localStorage.setItem("nextstep-korean-meaning",meaningLang);render();});
+ language.addEventListener("change",()=>{meaningLang=window.NextStepLanguages?.has(language.value)?language.value:"ne";try{localStorage.setItem("nextstep-korean-meaning",meaningLang);localStorage.setItem("nextstep-home-lang",meaningLang);}catch(_){}render();});
  view.addEventListener("input",event=>{
    if(event.target.id==="chapterNote"){store.notes[ui.notesChapter]=event.target.value.slice(0,10000);save();}
    if(event.target.id==="writingDraft"){store.writings[String(ui.writingLevel)]=event.target.value.slice(0,5000);save();}
