@@ -375,6 +375,7 @@ function drawLanguageList(search=''){
  const matches=query||allLanguagesExpanded?matching:matching.filter(item=>item.code===chosenLanguage());
  const fragment=document.createDocumentFragment();
  const current=chosenLanguage();
+ langPanel.querySelectorAll('[data-home-lang]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.homeLang===current)));
  for(const item of matches){
   const button=document.createElement('button');
   button.type='button';
