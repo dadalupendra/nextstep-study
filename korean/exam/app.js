@@ -117,11 +117,53 @@ function reviewResult(s) {
   const pick=s.answers[q.id];
   if(q.kind==="writing")return "<details class='exam-review'><summary>Writing "+(i+1)+" · "+safe(q.text)+"</summary>"+
    "<p>तपाईंको उत्तर: "+safe(pick||"(लेखिएको छैन)")+"</p><p>अभ्यास उदाहरण: <span lang='ko'>"+safe(q.sample)+"</span></p><p>यो उदाहरण मात्रै हो, मूल्याङ्कन गरिएको निबन्ध होइन।</p></details>";
+  const target=s.exam.preferredLanguage||s.exam.lang;
+  const translateNeeded=target!=="ne"&&target!=="en";
   const correct=Number.isInteger(pick)&&pick===q.correctIndex;
   return "<details class='exam-review'><summary>Q"+(i+1)+" "+safe(pace(q))+" · "+(correct?"✓ 정답":"해설 확인")+"</summary>"+
     "<p lang='ko'>"+safe(q.korean)+"</p><p>तपाईंको उत्तर: "+safe(Number.isInteger(pick)?q.options[pick]:"(उत्तर छैन)")+"</p>"+
-    "<p><strong>정답 · सही:</strong> "+safe(q.options[q.correctIndex])+"</p><p>"+safe(s.exam.lang==="en"?(q.explanationEn||q.explanation):(q.explanationNe||q.explanation))+"</p></details>";
+    "<p><strong>정답 · सही:</strong> "+safe(q.options[q.correctIndex])+"</p>"+
+    "<p>"+safe(s.exam.lang==="en"?(q.explanationEn||q.explanation):(q.explanationNe||q.explanation))+"</p>"+
+    (translateNeeded?buttons("🌐 Translate explanation","translate-review","btn secondary","data-position='"+i+"'")+"<p class='exam-machine-translation' lang='"+safe(target)+"' role='status'></p>":"")+"</details>";
  }).join("");
+}
+const translationCache=new Map();
+async function translateExamExplanation(text,target){
+ const key=target+"|"+text;
+ if(translationCache.has(key))return translationCache.get(key);
+ if(!text||text.length>2500)throw Error("Explanation too long for free translation.");
+ const bytes=s=>new TextEncoder().encode(s).length;
+ const chunks=[];let part="";
+ for(const char of text){if(bytes(part+char)>400){chunks.push(part);part="";}part+=char}
+ if(part)chunks.push(part);
+ if(chunks.length>6)throw Error("Explanation too long for free translation.");
+ const output=[];
+ for(const chunk of chunks){
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+  try{
+   const response=await fetch("https://api.mymemory.translated.net/get?"+
+     new URLSearchParams({q:chunk,langpair:"en|"+target}),{signal:ctrl.signal});
+   if(!response.ok)throw Error("Translation service unavailable");
+   const result=await response.json();
+   const translated=result.responseData?.translatedText;
+   if(Number(result.responseStatus)!==200||result.quotaFinished||!translated||
+      /MYMEMORY WARNING/i.test(translated))throw Error("Language unavailable or quota reached.");
+   const node=document.createElement("textarea");node.innerHTML=translated;
+   output.push(node.value);
+  }finally{clearTimeout(timer)}
+ }
+ const answer=output.join(" ");translationCache.set(key,answer);return answer;
+}
+async function translateReviewButton(b){
+ const i=Number(b.dataset.position),record=window.lastKoreanFinished;
+ const q=Number.isInteger(i)?record?.exam?.questions?.[i]:null;
+ const target=record?.exam?.preferredLanguage;
+ const out=b.closest("details")?.querySelector(".exam-machine-translation");
+ if(!q||!out||!target)return;
+ b.disabled=true;out.textContent="⏳ Translating inside NextStep…";
+ try{out.textContent=await translateExamExplanation(q.explanationEn||q.explanation||"",target)}
+ catch(err){out.textContent="Translation unavailable: "+err.message+". Original meaning remains visible above."}
+ finally{b.disabled=false}
 }
 root.addEventListener("change",e=>{if(e.target.id==="examLang"){explanationLang=window.NextStepLanguages?.has(e.target.value)?e.target.value:"ne";try{localStorage.setItem("nextstep-korean-meaning",explanationLang);localStorage.setItem("nextstep-home-lang",explanationLang);}catch(_){}render();}});
 root.addEventListener("input",e=>{
@@ -138,6 +180,7 @@ root.addEventListener("click",e=>{
  }
  if(action==="menu"){render();return;}
  if(action==="clear-history"){if(confirm("यस browser मा रहेको Korean परीक्षा इतिहास मेट्ने हो?")){results=[];persist(HISTORY,results);render();}return;}
+ if(action==="translate-review"){translateReviewButton(b);return;}
  if(action==="review"){if(window.lastKoreanFinished)reviewResult(window.lastKoreanFinished);return;}
  if(!current)return;
  const q=current.exam.questions[position];
