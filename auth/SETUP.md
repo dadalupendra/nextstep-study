@@ -1,5 +1,7 @@
 # NextStep Study: private accounts and onboarding
 
+**Primary owner activation:** See [OWNER-ACTIVATION.md](OWNER-ACTIVATION.md). The Firebase rules are committed to source, but do not take effect until deployed to the owner's Firebase project. No owner UID or password is stored here.
+
 ## What already works without configuration
 - First public visit (normal browsers): Welcome / Namaste → Language → JLPT N5–N1 + selected study goals → account choices → Start as Guest → customized home page.
 - Preferences are kept on the user's own device in localStorage. Guests do **not** have a verified identity, synchronized profile, or an administrator activity record.
