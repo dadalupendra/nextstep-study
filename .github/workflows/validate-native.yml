@@ -24,9 +24,9 @@ jobs:
       - name: Prepare real Expo app icon assets
         run: |
           python3 -m pip install --disable-pip-version-check Pillow==11.3.0
-          python3 native-expo/scripts/prepare-store-assets.py
-          test -s native-expo/assets/icon.png
-          test -s native-expo/assets/adaptive-icon.png
+          python3 scripts/prepare-store-assets.py
+          test -s assets/icon.png
+          test -s assets/adaptive-icon.png
       - name: Install project packages
         run: npm install --no-audit --no-fund
       - name: TypeScript type check
