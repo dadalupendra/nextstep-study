@@ -52,6 +52,8 @@
   if(!['grammar','vocab','kanji','quiz'].includes(name))return;
   event.preventDefault();event.stopImmediatePropagation();
   if(name==='quiz'){location.assign(new URL('../exams/?level='+encodeURIComponent(level),location.href).href);return;}
+  const extra=document.getElementById('nsBookMoreTab');
+  if(extra){extra.classList.remove('active');extra.setAttribute('aria-expanded','false')}
   app.open(name);
  },true);
  // Existing story reader is the canonical reading destination.
@@ -119,9 +121,17 @@
  };
  sizes.addEventListener('change',setSize);setSize();sizeLabel.append(sizes);compact.append(sizeLabel);
  if(theme){
-  theme.textContent='◐ Theme';theme.classList.remove('tab');
-  theme.classList.add('ns-single-theme');theme.setAttribute('aria-label','Switch light or dark appearance');
-  compact.append(theme);
+  theme.classList.remove('tab');theme.classList.add('ns-single-theme');
+  theme.setAttribute('aria-label','Switch light or dark appearance');
+  let selected='light';try{selected=localStorage.getItem('nextstep-single-theme')||'light'}catch{}
+  const applyTheme=()=>{
+   document.body.classList.toggle('ns-single-dark',selected==='dark');
+   theme.textContent=selected==='dark'?'☀ Light mode':'🌙 Dark mode';
+   theme.setAttribute('aria-pressed',String(selected==='dark'));
+   try{localStorage.setItem('nextstep-single-theme',selected)}catch{}
+  };
+  theme.addEventListener('click',()=>{selected=selected==='dark'?'light':'dark';applyTheme()});
+  applyTheme();compact.append(theme);
  }
  const header=document.querySelector('.ns-unified-book-cover');
  if(header)header.insertAdjacentElement('afterend',compact);
