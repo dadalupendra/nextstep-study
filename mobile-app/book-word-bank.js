@@ -111,7 +111,7 @@ storyDialog.append(storyClose,storyDialogBody);
 document.body.append(storyDialog);
 storyDialog.addEventListener('close',()=>{
  if(!panel.hidden&&state.mode==='reading'){
-  state.mode='words';setAddress();render();
+  state.mode='words';state.day=1;setAddress();render();
  }
 });
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1};
