@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 /**
- * Import up to 20,000 UNIQUE source-backed Korean headwords into static, lazy
+ * Import a total study collection of up to 200,000 UNIQUE source-backed Korean headwords into static, lazy
  * loadable 1,000-entry packs. Does not invent translations, grammar or pictures.
  *
  * Usage:
@@ -49,7 +49,7 @@ for(const [i,row] of source.entries()){
   pos:String(row.pos||"").slice(0,70)
  });
 }
-if(entries.length>20000)throw Error("More than 20,000 new unique words. Split and review the input.");
+if(entries.length+builtIn.size>200000)throw Error("More than 200,000 total unique Korean words including the existing book. Review the input.");
 const target=path.join(root,"korean/word-packs");
 fs.mkdirSync(target,{recursive:true});
 const old=fs.readdirSync(target).filter(file=>/^pack-\d{4}\.json$/.test(file));
@@ -62,7 +62,7 @@ for(let offset=0;offset<entries.length;offset+=1000){
  files.push({file:filename,count:chunk.length});
 }
 const manifest={
- schema:1,goal:20000,total:entries.length,
+ schema:1,goal:200000,total:entries.length,
  source:String(flags.source),license:String(flags.license),humanReviewed:false,
  files
 };
