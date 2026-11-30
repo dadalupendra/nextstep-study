@@ -22,7 +22,9 @@ function define(w){return language==='ne'?w.ne:w.en}
 function wordButton(word){
  const w=typeof word==='string'?byKorean.get(word):word;
  const ko=typeof word==='string'?word:word.ko;
- return '<button type="button" class="word-chip" data-word="'+esc(ko)+'" lang="ko">'+esc(ko)+'</button>' +
+ const picture=window.NextStepKoreanPictures?.[ko];
+ const image=picture?'<img class="practice-picture" src="../illustrations/'+esc(picture.file)+'.svg" loading="lazy" alt="'+esc(picture.alt)+'">':'';
+ return image+'<button type="button" class="word-chip" data-word="'+esc(ko)+'" lang="ko">'+esc(ko)+'</button>' +
   (w?'<span class="offline-meaning">'+esc(define(w))+'</span>':'');
 }
 function koreanText(text){
