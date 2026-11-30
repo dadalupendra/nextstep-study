@@ -44,6 +44,15 @@ for (const code of ["ja", "ne", "en", "hi", "ko"]) {
   assert(languages.label(code), "Missing display label: " + code);
 }
 assert.equal(languages.ui("ko"), "en", "Untranslated homepage UI must retain fallback");
+// Avoid stale scripts after a release: the homepage and the offline shell must
+// request the same language catalog version.
+const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+const homepageVersion = home.match(/language-options\\.js\\?v=([^"'<> ]+)/)?.[1];
+const swVersion = serviceWorker.match(/language-options\\.js\\?v=([^"'<> ]+)/)?.[1];
+assert(homepageVersion && swVersion && homepageVersion === swVersion,
+  "Homepage and PWA offline language script versions do not match");
+assert(!serviceWorker.includes("if(req.mode==='navigate'){const home=await cache.match(ROOT.href)"),
+  "Offline lessons must not silently display the homepage");
 console.log("PASS: " + languages.codes.length + " unique selectable languages; homepage fallback is explicit.");
 console.log("PASS: core JLPT/Korean routes, web/PWA, Expo TypeScript and secure cloud integration references are present.");
 console.log("NOTE: This is a structural check, not a full build, security audit, or device test.");
