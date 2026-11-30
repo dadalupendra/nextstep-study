@@ -5,10 +5,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
+const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const required = [
   "index.html", "mobile-app/index.html", "mobile-app/learn.html",
-  "korean/index.html", "native-expo/package.json",
+  "korean/index.html", "language-options.js", "native-expo/package.json",
   "native-expo/tsconfig.json", "native-expo/src/cloud.ts",
   ...["N1", "N2", "N3", "N4", "N5"].map(level => level + "/index.html")
 ];
@@ -29,5 +30,18 @@ for (const level of ["N1", "N2", "N3", "N4", "N5"]) {
 const cloud = fs.readFileSync(path.join(root, "native-expo/src/cloud.ts"), "utf8");
 assert(cloud.includes("expo-secure-store"), "Cloud session must use secure storage");
 assert(!/SUPABASE_SERVICE_ROLE_KEY\s*=/.test(cloud), "Do not embed service-role credentials");
+// Test the exact shared language catalog as shipped rather than assuming
+// every selectable language has a full authored UI translation.
+const languageContext = {window: {}, Intl};
+vm.runInNewContext(fs.readFileSync(path.join(root, "language-options.js"), "utf8"), languageContext, {timeout: 3000});
+const languages = languageContext.window.NextStepLanguages;
+assert(languages && languages.codes.length >= 100, "Expected 100+ selectable languages");
+assert.equal(new Set(languages.codes).size, languages.codes.length, "Duplicate language codes");
+for (const code of ["ja", "ne", "en", "hi", "ko"]) {
+  assert(languages.has(code), "Required language missing: " + code);
+  assert(languages.label(code), "Missing display label: " + code);
+}
+assert.equal(languages.ui("ko"), "en", "Untranslated homepage UI must retain fallback");
+console.log("PASS: " + languages.codes.length + " unique selectable languages; homepage fallback is explicit.");
 console.log("PASS: core JLPT/Korean routes, web/PWA, Expo TypeScript and secure cloud integration references are present.");
 console.log("NOTE: This is a structural check, not a full build, security audit, or device test.");
