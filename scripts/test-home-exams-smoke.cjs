@@ -26,8 +26,8 @@ assert(Array.isArray(roadmap.upcoming),'Upcoming roadmap missing');
 assert(/^[a-f0-9]{12}$/.test(release.version),'Release marker invalid');
 new Function(read('updates/updates.js'));
 // Parse the homepage's actual embedded runtime JS, not only linked scripts.
-for(const script of home.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)){
- if(!/\\bsrc\\s*=/.test(script[1]))new Function(script[2]);
+for(const script of home.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+ if(!/\bsrc\s*=/.test(script[1]))new Function(script[2]);
 }
 assert(home.includes('renderExamDate()'),'Homepage must expire stale JLPT calendar dates');
 assert(read('updates/index.html').includes('id="apply-update"'),'Apply update control missing');
