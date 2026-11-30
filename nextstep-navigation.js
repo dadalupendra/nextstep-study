@@ -45,61 +45,12 @@ function accessibleBack(){
  const fallback=level?new URL('mobile-app/learn.html?level='+level+'&section=overview',base):home;
  if(fallback.href===location.href)location.assign(home);else location.assign(fallback);
 }
-function addSafeUpdateCheck(){
- const header=document.querySelector('.header-actions');
- if(!header||header.querySelector('.ns-update-action'))return;
- const button=el('button','↻ Update Design','ns-update-action');
- button.type='button';button.title='Check the published notebook assets and reload without clearing saved progress';
- button.addEventListener('click',async()=>{
-  button.disabled=true;button.textContent='Checking Sakura design…';
-  try{
-   if(!navigator.onLine)throw Error('Internet connection is required.');
-   const homeURL=new URL('index.html',base);
-   homeURL.searchParams.set('sakura_check',String(Date.now()));
-   const response=await fetch(homeURL,{cache:'no-store',redirect:'follow'});
-   if(!response.ok)throw Error('Published homepage unavailable (HTTP '+response.status+').');
-   const html=await response.text();
-   // Match the actual Target JLPT home, whose Sakura hero has multiple CSS classes.
-   // A substring match for class="sakura-overview" rejected the new homepage.
-   if(!/class=["'][^"']*\bsakura-overview\b[^"']*\bns-target-dashboard\b/.test(html)||
-      !html.includes('ns-sakura-home')||
-      !html.includes('id="bottomLang"')){
-    throw Error('The latest Target JLPT homepage has not been published yet.');
-   }
-   const cssURL=new URL('nextstep-design.css',base);
-   cssURL.searchParams.set('sakura_check',String(Date.now()));
-   const style=await fetch(cssURL,{cache:'no-store'});
-   if(!style.ok||!(await style.text()).includes('Sakura Sensei 2026')){
-    throw Error('The latest Sakura stylesheet is not yet published.');
-   }
-   // Keep learning progress, notes and preferences (localStorage / IndexedDB).
-   // Only old PWA shell caches are discarded; no personal data is deleted.
-   if('serviceWorker' in navigator){
-    const reg=await navigator.serviceWorker.getRegistration(base.href);
-    if(reg)await reg.update();
-   }
-   if('caches' in window){
-    const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k.startsWith('nextstep-shell-')).map(k=>caches.delete(k)));
-   }
-   const next=new URL('index.html',base);
-   next.searchParams.set('sakura',String(Date.now()));
-   location.replace(next.href);
-  }catch(error){
-   button.disabled=false;button.textContent='↻ Retry Sakura Design';
-   const notice=el('span',String(error.message||'Unable to update published site.'),'ns-update-status');
-   notice.setAttribute('role','status');notice.style.cssText='font-size:12px;max-width:260px;color:#8b3349';
-   header.querySelector('.ns-update-status')?.remove();header.append(notice);
-  }
- });
- header.append(button);
-}
 function init(){
  // Hide leftover oversize panels from cached HTML across every NextStep page.
  document.querySelectorAll('#daily-reminder-root,.ns-reminder-panel,#ns-feedback-dock').forEach(el=>el.remove());
- // Home already has a Dictionary link. Add a safe, explicit PWA update check
- // without deleting localStorage/IndexedDB or saved learning progress.
- if(isHome){addSafeUpdateCheck();return}
+ // Home already has native header links and an Update Center sidebar.
+ // Do not inject a redundant, broken 'Update Design' button.
+ if(isHome)return
  if(document.querySelector('.ns-study-toolbar'))return;
  const nav=el('nav','','ns-study-toolbar');
  nav.setAttribute('aria-label','NextStep back and dictionary navigation');
