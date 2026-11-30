@@ -58,12 +58,12 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
     <button type="button" data-home-lang="ja" lang="ja">🇯🇵 JP</button>
     <button type="button" data-home-lang="hi" lang="hi">🇮🇳 HI</button>
    </div>
-   <label class="ns-language-search-label" for="ns-language-search">All 165+ languages</label>
+   <label class="ns-language-search-label" for="ns-language-search">Find a language</label>
    <input id="ns-language-search" type="search" placeholder="🔎 Search language or code" aria-label="Search available languages" autocomplete="off" spellcheck="false">
    <span id="ns-language-results" aria-live="polite" class="ns-language-count"></span>
    <div id="ns-language-list" class="ns-language-list" role="group" aria-label="Available language choices"></div>
    <select id="lang" aria-label="Saved language choice" hidden><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
-   <p class="ns-lang-notice">Home translations: Japanese, Nepali, English and Hindi. Other language choices are saved, with English text where a translation is not yet available.</p>
+   <p id="ns-language-selection-status" class="ns-lang-notice" role="status" aria-live="polite"></p><p class="ns-lang-notice">Home interface translations: Japanese, Nepali, English, Hindi. Other languages can be saved as a study preference, but unsupported home text remains in English. The full book translation availability varies by section.</p>
   </div>
  </div>
 </div>
@@ -337,6 +337,7 @@ renderExamDate();
 function changeHomeLanguage(value){
  if(!window.NextStepLanguages?.has(value))return;
  language=value;
+ document.documentElement.lang=window.NextStepLanguages.ui(language);
  try{localStorage.setItem('nextstep-home-lang',language);const old=JSON.parse(localStorage.getItem('nextstep-unified-prefs')||'{}')||{};localStorage.setItem('nextstep-unified-prefs',JSON.stringify({...old,lang:language}));}catch{}
  renderLearner();render();
 }
@@ -359,7 +360,14 @@ const langSearch=$('ns-language-search');
 const langResults=$('ns-language-results');
 const languageList=$('ns-language-list');
 const availableLanguages=[...$('lang').options].map(option=>({code:option.value,label:option.textContent}));
-const chosenLanguage=()=>{try{return localStorage.getItem('nextstep-home-lang')||language}catch{return language}};
+const chosenLanguage=()=>language;
+function updateLanguageStatus(){
+ const supported=['ja','ne','en','hi'].includes(language);
+ const name=window.NextStepLanguages?.label(language)||language;
+ $('ns-language-selection-status').textContent='Selected: '+name+' · '+(supported?'Home interface available':'Home interface fallback: English');
+ langToggle.setAttribute('aria-label','Choose language. Current: '+name+(supported?'':' (English home interface)'));
+ langToggle.setAttribute('title',name);
+}
 function drawLanguageList(search=''){
  const query=search.trim().toLocaleLowerCase();
  const matches=availableLanguages.filter(item=>item.code.toLowerCase().includes(query)||item.label.toLocaleLowerCase().includes(query));
@@ -379,6 +387,7 @@ function drawLanguageList(search=''){
  }
  languageList.replaceChildren(fragment);
  langResults.textContent=matches.length+' of '+availableLanguages.length+' languages';
+ updateLanguageStatus();
 }
 function closeLanguage(){
  langPanel.hidden=true;
@@ -411,7 +420,7 @@ document.addEventListener('keydown',event=>{
 document.addEventListener('pointerdown',event=>{
  if(!langPanel.hidden&&!event.target.closest('.ns-top-language-circle'))closeLanguage();
 });
-renderLearner();render();
+renderLearner();render();updateLanguageStatus();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 // Lightweight release alert: no refresh during exams or data removal.
 async function checkHomeRelease(){try{const res=await fetch('./release-info.json?check='+Date.now(),{cache:'no-store'});if(!res.ok)return;const info=await res.json();if(!/^[a-f0-9]{7,40}$/i.test(String(info.commit||'')))return;const previous=localStorage.getItem('nextstep-last-seen-release');if(previous&&previous!==info.version)$('ns-update-dot').hidden=false;else if(!previous)localStorage.setItem('nextstep-last-seen-release',info.version);}catch{}}
