@@ -3,9 +3,10 @@ Updated 2026-11-30 · **Status: source ready for store-build setup; NOT store-ap
 
 ## Owner-selected release preferences (non-sensitive)
 - Developer enrollment type: **Individual / Personal**.
-- Launch pricing: **Free initially**; potential paid offering in the future (requires explicit owner decision and store compliance).
+- Launch pricing: **Free initially**; future premium subscriptions or in-app products are possible after store-approved billing integration and consent. **Important:** Google Play does not permit switching a previously published free app into a paid-download app. Keep the app download free and add compliant in-app billing later, or create a separately identified paid app after review.
 - Availability goal: **Worldwide**, subject to per-country store availability, rights and compliance checks.
 - Developer account country of residence: **TO BE CONFIRMED**. Nationality and actual residence must not be conflated when enrolling.
+- Individual seller/developer name: owner's legal name as verified in Google Play / Apple. Do not publish personal contact info or use a public GitHub file as identity proof.
 - Admin model: **Single Primary Admin (app owner)** with ability to invite/add additional admins in the future. Enforce role-based permissions, least privilege, invitation approval, and audit logs before enabling other admin accounts. Owner alone can grant/revoke admin rights; this is a design requirement, not a claim that the backend is deployed.
 - Personal contact details and identity documents MUST NOT be committed to this public repository.
 
