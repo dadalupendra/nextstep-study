@@ -147,6 +147,7 @@ function setAddress(){
  u.searchParams.set('lesson',String(lessonNum(state.lesson)));
  u.searchParams.set('day',String(state.day));
  if(state.mode==='reading')u.searchParams.set('subject','reading');
+ else if(state.mode==='weekly')u.searchParams.set('subject','weekly');
  else u.searchParams.delete('subject');
  history.replaceState(history.state,'',u.href);
 }
@@ -474,12 +475,12 @@ function showQuiz(){
  pager.hidden=true;
 }
 const dailyTextbookStages=[
- ['単語','Vocabulary'],['漢字','Kanji'],['文法','Grammar'],
- ['読解','Picture Story'],['聴解','Listening'],['復習','Review Quiz'],
- ['まとめ','20 Questions']
+ ['単語','Vocabulary'],['文法','Grammar'],['漢字','Kanji'],
+ ['読解・聴解','Read & listen'],['語彙練習','Vocabulary quiz'],
+ ['文法練習','Grammar quiz'],['まとめ','20 Questions']
 ];
 function renderWeekPlan(){
- const heading=$('h4','ns-textbook-week-heading','第'+lessonNum(state.lesson)+'週 · 7日間の学習');
+ const heading=$('h4','ns-textbook-week-heading','第'+lessonNum(state.lesson)+'課 · 7日間の学習');
  const info=$('p','ns-textbook-week-sub','1日目〜7日目 · Learn → Read → Listen → Test');
  const grid=$('div','ns-textbook-week-days');
  dailyTextbookStages.forEach(([ja,en],index)=>{
@@ -496,18 +497,10 @@ function renderWeekPlan(){
 function openTextbookDay(day){
  if(!Number.isInteger(day)||day<1||day>7)return;
  state.day=day;
- if(day===3){
-  // The only Grammar Book: selecting Day 3 filters its existing entries by lesson.
-  state.mode='grammar';
-  state.grammarQuery='';
-  state.grammarFilter=String(lessonNum(state.lesson));
-  state.grammarPage=0;
-  if(storyDialog.open)storyDialog.close();
-  setAddress();activate();return;
- }
- if(day===6||day===7)state.quiz=null;
- setMode(({1:'words',2:'kanji',4:'reading',5:'reading',6:'quiz',7:'quiz'})[day]);
- if(day===5)storyDialogBody.querySelector('.ns-story-speak-all')?.focus();
+ state.mode='weekly';
+ state.quiz=null;
+ if(storyDialog.open)storyDialog.close();
+ setAddress();activate();
 }
 
 function setMode(mode){
@@ -554,7 +547,7 @@ function setLesson(i){
  state.page=0;state.grammarPage=0;state.grammarQuery='';state.grammarFilter='all';state.query='';search.value='';state.quiz=null;
  state.day=state.mode==='grammar'?3:1;
  if(state.mode==='grammar')state.grammarFilter=String(lessonNum(state.lesson));
- else state.mode='words';
+ else if(state.mode!=='weekly')state.mode='words';
  setAddress();render();panel.scrollIntoView({block:'start'});
 }
 function markStudied(){
@@ -597,6 +590,17 @@ function render(){
  else if(state.mode==='kanji')showKanji();
  else if(state.mode==='grammar')showGrammar();
  else if(state.mode==='reading')showReading();
+ else if(state.mode==='weekly'){
+  const weekly=window.NextStepTextbook;
+  if(weekly?.render){
+   weekly.render(content,{level,lessonNumber:lessonNum(state.lesson),
+    lesson,allGrammar:state.allGrammar,sourceWords:state.pack?.words||[],
+    day:state.day,externalNav:true,
+    onDayChange:openTextbookDay,
+    openStory:()=>window.NextStepCourseBook?.openStory?.()});
+  }else content.append($('p','ns-course-section-intro','Seven-day textbook exercise module unavailable. Refresh and try again.'));
+  pager.hidden=true;
+ }
  else showQuiz();
  const cross=$('div','ns-course-cross');
  if(!isGrammar&&state.lesson===0&&tier>0){
@@ -783,7 +787,9 @@ furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')re
 const params=new URLSearchParams(location.search);
 const startSection=params.get('section');
 const firstDay=Number(params.get('day'));
-if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject'))){
+if(params.get('subject')==='weekly'){
+ state.mode='weekly';state.day=Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7?firstDay:1;
+}else if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject'))){
  state.mode='grammar';state.day=3;
 }else if(params.get('subject')==='reading'){
  state.mode='reading';state.day=firstDay===5?5:4;
