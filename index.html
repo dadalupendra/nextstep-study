@@ -37,13 +37,22 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261130-language-compact-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
-<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-v1">
+<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-circular-controls-v2">
 </head>
 <body class="ns-sakura-home">
 <header>
 <a class="brand" href="./" aria-label="NextStep Study Home">📚 NextStep <span>Study</span></a>
-<label for="lang" class="language ns-top-language"><span aria-hidden="true">🌐</span><span class="ns-language-word">Language</span>
-<select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+<div class="ns-header-circles" role="group" aria-label="Language and Korean learning">
+ <a href="./korean/index.html" class="ns-header-circle ns-header-korean" aria-label="Open Korean Study Book" title="Korean Study Book · 한국어"><span aria-hidden="true">🇰🇷</span><small>KR</small></a>
+ <div class="ns-top-language-circle">
+  <button type="button" id="ns-language-toggle" class="ns-header-circle" aria-label="Choose website language" title="Change language" aria-haspopup="true" aria-expanded="false" aria-controls="ns-language-panel"><span aria-hidden="true">🌐</span><small id="ns-language-short">JA</small></button>
+  <div class="ns-language-panel" id="ns-language-panel" hidden>
+   <label for="lang" class="language ns-top-language">🌐 Language
+    <select id="lang" aria-label="Homepage language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
+   </label>
+  </div>
+ </div>
+</div>
 <div class="header-actions"><a class="feedback-link ns-dict-home-header" href="./dictionary/" aria-label="Japanese Dictionary — search or draw Kanji">✍️ Dictionary</a><a class="feedback-link ns-daily-home-icon" id="homeDailyChallenge" href="./daily/?level=N2" aria-label="Daily Challenge — open your selected JLPT level">🧊 <span>Daily Challenge</span></a><a class="feedback-link" href="./daily/?level=N2&ai=1" aria-label="Open free offline AI Japanese Teacher">🤖 AI Teacher</a><a class="profile-link" href="./account/" aria-label="Open private account profile">👤 Profile</a></div>
 </header>
 <main>
@@ -57,14 +66,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
   <p>Japanese Standard Time (JST). Check official information for future sessions and examination locations.</p>
   <a href="https://www.jlpt.jp/e/" target="_blank" rel="noopener noreferrer">Official JLPT information ↗</a></div>
  </section>
- <aside class="ns-korean-side" aria-labelledby="koreanHeading">
- <div class="ns-ko-mark" aria-hidden="true">🇰🇷 <span>가나다</span></div>
- <span class="ns-ko-badge">MORE LANGUAGES · 한국어</span>
- <h2 id="koreanHeading">Korean Study Book</h2>
- <p id="koreanIntro">Learn Hangul, vocabulary, grammar, listening, reading and TOPIK / EPS-TOPIK practice in one place.</p>
- <div class="ns-ko-tags"><span>한글 Hangul</span><span>TOPIK</span><span>EPS-TOPIK</span></div>
- <a id="koreanOpen" href="./korean/index.html" class="ns-ko-button">Open Korean Book <span aria-hidden="true">→</span></a>
-</aside>
+
  <section class="ns-update-card" aria-label="App updates and upcoming features">
  <div><strong>🔄 App Updates <span id="ns-update-dot" hidden>● NEW</span></strong><p>Check published improvements and see what is planned next.</p></div>
  <a href="./updates/" id="ns-update-link">Updates & Coming Soon →</a>
@@ -269,6 +271,7 @@ function renderSakura(selected){
 }
 function render(){
  document.documentElement.lang=language;$('lang').value=language;
+ $('ns-language-short').textContent=({ja:'JA',ne:'NE',en:'EN',hi:'HI'})[language]||'🌐';
  const selected=getSelectedLevel();
  $('homeDailyChallenge').href='./daily/?level='+encodeURIComponent(selected);
  renderSakura(selected);
@@ -278,8 +281,6 @@ function render(){
  en:['📚 NAT · JFT · BJT Study Books','Open these exams’ study books and practice questions directly from the homepage.','Open Book →','Original starter chapters; 600-page specialist books are not yet complete. Translation needs internet.'],
  hi:['📚 NAT · JFT · BJT अध्ययन पुस्तकें','तीनों परीक्षाओं की अध्ययन पुस्तकें और अभ्यास प्रश्न यहीं से खोलें।','पुस्तक खोलें →','मूल शुरुआती अध्याय उपलब्ध हैं। 600-पृष्ठ की विशेष पुस्तकें अभी पूरी नहीं हैं। अनुवाद के लिए इंटरनेट चाहिए।']
  }[language];
- const kr={ja:['韓国語の学習ブック','ハングル、単語、文法、読解、聴解、TOPIK・EPS-TOPIKを学習。','韓国語の本を開く →'],ne:['Korean Study Book','Hangul, शब्दावली, Grammar, Reading, Listening र TOPIK/EPS-TOPIK अभ्यास गर्नुहोस्।','Korean Book खोल्नुहोस् →'],en:['Korean Study Book','Learn Hangul, vocabulary, grammar, reading, listening and TOPIK/EPS-TOPIK practice.','Open Korean Book →'],hi:['Korean Study Book','हंगुल, शब्दावली, व्याकरण, पढ़ना, सुनना और TOPIK/EPS-TOPIK का अभ्यास करें।','Korean Book खोलें →']}[language];
- $('koreanHeading').textContent=kr[0];$('koreanIntro').textContent=kr[1];$('koreanOpen').textContent=kr[2];
  $('otherExamHeading').textContent=extra[0];$('otherExamIntro').textContent=extra[1];$('otherExamNote').textContent=extra[3];
  document.querySelectorAll('[data-exam-cta]').forEach(x=>x.textContent=extra[2]);
 
@@ -307,7 +308,15 @@ function changeHomeLanguage(value){
  try{localStorage.setItem('nextstep-home-lang',language)}catch{}
  renderLearner();render();
 }
-$('lang').addEventListener('change',e=>changeHomeLanguage(e.target.value));
+const langToggle=$('ns-language-toggle');
+const langPanel=$('ns-language-panel');
+const langLabels={ja:'JA',ne:'NE',en:'EN',hi:'HI'};
+function closeLanguage(){langPanel.hidden=true;langToggle.setAttribute('aria-expanded','false')}
+function openLanguage(){langPanel.hidden=false;langToggle.setAttribute('aria-expanded','true');$('lang').focus()}
+langToggle.addEventListener('click',()=>langPanel.hidden?openLanguage():closeLanguage());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!langPanel.hidden){closeLanguage();langToggle.focus()}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ns-top-language-circle'))closeLanguage()});
+$('lang').addEventListener('change',e=>{changeHomeLanguage(e.target.value);closeLanguage();langToggle.focus()});
 renderLearner();render();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 // Lightweight release alert: no refresh during exams or data removal.
