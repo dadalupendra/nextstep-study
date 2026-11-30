@@ -1,0 +1,185 @@
+/* NEXTSTEP N1–N5: one light textbook, one study destination per subject.
+ * Applies only to canonical master/index course, not legacy storage/3D engines.
+ */
+body.ns-single-level{
+ --ns-one-green:#277b49;--ns-one-ink:#183e2c;--ns-one-line:#c6d9c9;
+ --ns-one-paper:#fffefb;--ns-one-bg:#f8faf5;
+ background:var(--ns-one-bg)!important;color:var(--ns-one-ink)!important;
+ overflow-x:clip!important;
+}
+body.ns-single-level *{box-sizing:border-box}
+body.ns-single-level :is(.level-jump,.topbar,.ns-unified-book-cover .ns-book-exam-link){
+ display:none!important;
+}
+body.ns-single-level :is(.app-shell,.ns-bank-panel,.ns-reader-strip){width:100%;min-width:0}
+body.ns-single-level .app-shell{max-width:1120px!important;padding:clamp(9px,2.3vw,24px)!important;margin:0 auto!important}
+body.ns-single-level .hero.ns-unified-book-cover{
+ background:#fffefb!important;background-image:none!important;
+ border:1px solid var(--ns-one-line)!important;border-top:7px solid #3a9660!important;
+ border-radius:12px!important;box-shadow:none!important;color:var(--ns-one-ink)!important;
+ margin:7px auto 12px!important;padding:13px clamp(14px,3vw,24px)!important
+}
+body.ns-single-level .hero.ns-unified-book-cover h1{
+ font:850 clamp(24px,4.5vw,35px)/1.27 "Noto Sans JP",system-ui,sans-serif!important;
+ letter-spacing:-.03em!important;color:#205a3a!important;margin:7px 0!important;
+ overflow-wrap:anywhere
+}
+body.ns-single-level .ns-unified-book-cover .ns-book-level{
+ display:inline-block;background:#def0dc!important;color:#1e5738!important;
+ border:1px solid #b8d8b9;border-radius:6px;padding:5px 10px;font-size:12px!important;font-weight:800
+}
+body.ns-single-level .ns-book-summary{color:#446a51!important;font-size:13px!important;margin:0!important}
+body.ns-single-level .ns-unified-book-cover .stats{display:none!important}
+body.ns-single-level .ns-single-compact-tools{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr) auto;
+ align-items:end;gap:9px;max-width:1120px;margin:12px auto;
+ padding:12px;background:#eff7eb;border:1px solid #c5dfc8;border-radius:11px
+}
+body.ns-single-level .ns-single-picker{
+ display:flex;flex-direction:column;gap:5px;min-width:0;
+ font:750 12px/1.4 "Noto Sans JP",system-ui,sans-serif!important;color:#2c6341!important
+}
+body.ns-single-level .ns-single-select{
+ width:100%;min-width:0;max-width:100%;background:#fff!important;color:#244d35!important;
+ border:1px solid #9ebea4!important;border-radius:8px!important;
+ min-height:46px!important;padding:9px 10px!important;font:700 14px/1.45 system-ui,sans-serif!important
+}
+body.ns-single-level .ns-single-theme{
+ min-height:46px!important;min-width:84px!important;border:1px solid #a2c5ad!important;
+ border-radius:8px!important;padding:9px 12px!important;background:white!important;
+ color:#285c3d!important;font:750 13px/1.4 system-ui,sans-serif!important
+}
+body.ns-single-level .tabs{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:9px!important;width:100%;padding:12px!important;margin:0 auto 12px!important;
+ background:#f8fcf7!important;border:1px solid #c5d9c6!important;
+ border-radius:12px!important;box-shadow:none!important;
+}
+body.ns-single-level .tabs > :is(button.tab,a.tab,button.ns-bank-tab){
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;min-width:0!important;min-height:62px!important;
+ border:1px solid #c3dbc7!important;background:#fff!important;color:#234e36!important;
+ font:800 clamp(12px,1.7vw,15px)/1.3 "Noto Sans JP",system-ui,sans-serif!important;
+ border-radius:9px!important;padding:9px 6px!important;text-decoration:none!important;
+ overflow-wrap:anywhere;white-space:normal!important;box-shadow:none!important
+}
+body.ns-single-level .tabs > :is(button.tab,a.tab,button.ns-bank-tab):is(.active,[aria-pressed="true"]){
+ background:#287b48!important;color:#fff!important;border-color:#1e633d!important
+}
+body.ns-single-level .tabs > :is(button.tab,a.tab,button.ns-bank-tab):hover{
+ border-color:#2d8551!important;box-shadow:0 0 0 2px #b5dab9!important
+}
+body.ns-single-level .tabs > button[data-section="daily"]{display:none!important}
+body.ns-single-level .tabs .ns-single-listening,
+body.ns-single-level .tabs .ns-reader-story-link{order:4}
+body.ns-single-level .tabs #nsBankTab{order:5}
+body.ns-single-level .tabs .ns-single-daily{order:7}
+body.ns-single-level .tabs button[data-section="quiz"]{order:6}
+body.ns-single-level .tabs button[data-section="grammar"]{order:1}
+body.ns-single-level .tabs button[data-section="vocab"]{order:2}
+body.ns-single-level .tabs button[data-section="kanji"]{order:3}
+body.ns-single-level .ns-reader-strip{
+ max-width:1120px;margin:10px auto!important;padding:10px 12px!important;
+ border-radius:11px!important;background:#fffefc!important;border:1px solid #d3e2d2!important
+}
+body.ns-single-level .ns-reader-strip .ns-reader-row{gap:8px;flex-wrap:wrap}
+body.ns-single-level .ns-reader-options{
+ background:#f5fbf3!important;border:1px solid #bad5bd!important;border-radius:10px!important;
+ padding:8px!important;color:#28583a!important;min-width:0
+}
+body.ns-single-level .ns-reader-options > summary{
+ font:800 13px/1.4 system-ui,sans-serif!important;min-height:44px;
+ display:flex;align-items:center;cursor:pointer
+}
+body.ns-single-level .ns-reader-options-body{
+ display:flex!important;flex-wrap:wrap;gap:9px;padding:12px 3px!important
+}
+body.ns-single-level .ns-reader-options-body :is(button,a){
+ min-height:44px;border:1px solid #bdd5be!important;background:#fff!important;color:#20543a!important;
+ padding:8px 12px!important;border-radius:9px!important;text-decoration:none!important;font-weight:700
+}
+body.ns-single-level .ns-reader-book-info{
+ flex-basis:100%;max-width:100%;background:#fff!important;border:1px solid #d2e1d1!important;
+ border-radius:8px;padding:9px
+}
+body.ns-single-level .ns-reader-book-info summary{font-weight:800;color:#2b6842;cursor:pointer}
+body.ns-single-level .ns-reader-book-info .stats{
+ display:flex!important;flex-wrap:wrap!important;gap:8px;margin:8px 0;
+}
+body.ns-single-level .ns-reader-book-info .stats>div{
+ background:#f4fbf1!important;border:1px solid #c8dfcb!important;flex:1 1 130px;
+ color:#245d3c!important
+}
+body.ns-single-level .ns-reader-book-info .stats b{color:#21683f!important}
+body.ns-single-level #nsBankPanel{
+ background:#fffefc!important;border-radius:12px!important;
+ max-width:1100px!important;margin:12px auto 24px!important;
+ box-shadow:0 8px 26px #163b2213!important
+}
+body.ns-single-level #nsBankPanel > h2{
+ font-family:"Noto Sans JP",system-ui,sans-serif!important;
+ letter-spacing:-.018em!important;
+}
+body.ns-single-level #nsBankPanel .ns-bank-desc{max-width:780px;overflow-wrap:anywhere}
+body.ns-single-level #nsBankPanel.ns-global-reference :is(
+ .ns-course-index,.ns-course-lesson-turn,.ns-course-subjects,
+ .ns-course-focus,.ns-course-done,.ns-course-studytools,.ns-bank-kanji
+){display:none!important}
+body.ns-single-level #nsBankPanel.ns-global-reference .ns-bank-controls label:has(#nsBankChapter){
+ display:none!important
+}
+body.ns-single-level #nsBankPanel.ns-global-reference .ns-bank-controls{
+ display:block!important;max-width:720px
+}
+body.ns-single-level #nsBankPanel.ns-bank-grammar-view .ns-bank-controls{display:none!important}
+body.ns-single-level #nsBankPanel .ns-single-study-tools{
+ padding:9px 12px;margin:10px 0;background:#f0f9ec;border:1px solid #badabf;
+ border-radius:8px;display:flex;flex-wrap:wrap;gap:8px
+}
+body.ns-single-level #nsBankPanel .ns-single-study-tools a{
+ display:inline-flex;align-items:center;min-height:44px;padding:8px 11px;border:1px solid #b9d6be;
+ border-radius:7px;background:#fff;color:#225a3b;text-decoration:none;font-weight:750
+}
+body.ns-single-level #nsBankPanel .ns-course-kanji-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.ns-single-level #nsBankPanel :is(.ns-course-kanji-item,.ns-bank-word,.ns-course-grammar){
+ overflow-wrap:anywhere
+}
+body.ns-single-level .ns-single-bottom{
+ position:fixed;bottom:0;left:0;right:0;z-index:1200;
+ display:none;grid-template-columns:repeat(4,minmax(0,1fr));
+ padding:7px max(6px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom));
+ background:#fffefc;border-top:1px solid #c4d9c7;box-shadow:0 -4px 16px #193b2214
+}
+body.ns-single-level .ns-single-bottom :is(a,button){
+ min-width:0;min-height:46px;display:grid;place-items:center;text-align:center;
+ border:0!important;border-radius:8px;background:transparent;color:#39634a;
+ text-decoration:none;font:800 12px/1.3 system-ui,sans-serif
+}
+body.ns-single-level .ns-single-bottom .active{background:#dff1db;color:#1e653d}
+body.ns-single-level :is(button,a,input,select,summary):focus-visible{
+ outline:3px solid #2a9754!important;outline-offset:2px!important
+}
+body.ns-single-level #nsBankPanel[hidden]{display:none!important}
+body.ns-single-level #nsBookMorePanel[hidden]{display:none!important}
+@media(max-width:750px){
+ body.ns-single-level .ns-single-compact-tools{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:9px;padding:10px
+ }
+ body.ns-single-level .ns-single-select{font-size:13px!important}
+ body.ns-single-level .tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:8px!important;gap:7px!important}
+ body.ns-single-level .tabs > :is(button.tab,a.tab,button.ns-bank-tab){min-height:64px!important;font-size:12px!important;padding:8px 4px!important}
+ body.ns-single-level .ns-single-bottom{display:grid}
+ body.ns-single-level .app-shell{padding:8px!important}
+ body.ns-single-level #nsBankPanel .ns-course-kanji-grid{grid-template-columns:1fr!important}
+ body.ns-single-level #nsBankPanel .ns-bank-list{grid-template-columns:1fr!important}
+ body.ns-single-level .ns-bank-panel{padding:14px!important}
+ body.ns-single-level{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(max-width:385px){
+ body.ns-single-level .ns-single-compact-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ body.ns-single-level .tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media print{
+ body.ns-single-level .ns-single-bottom,body.ns-single-level .ns-single-compact-tools{display:none!important}
+ body.ns-single-level #nsBankPanel{box-shadow:none!important}
+}
