@@ -36,6 +36,7 @@ on:
       - 'scripts/test-library-grammar-redesign.cjs'
       - 'scripts/test-complete-book-reader.cjs'
       - 'scripts/test-book-word-bank.cjs'
+      - 'scripts/test-single-level-ui.cjs'
       - 'scripts/test-textbook-weekly.cjs'
       - 'scripts/test-full-lesson-library.cjs'
       - 'scripts/test-storybook-125.cjs'
@@ -401,6 +402,9 @@ jobs:
         run: |
           node --check scripts/test-book-word-bank.cjs
           node scripts/test-book-word-bank.cjs public-site
+          node --check scripts/test-single-level-ui.cjs
+          node --check public-site/mobile-app/single-level-ui.js
+          node scripts/test-single-level-ui.cjs public-site
           node --check scripts/test-textbook-weekly.cjs
           node --check public-site/mobile-app/textbook-weekly.js
           node scripts/test-textbook-weekly.cjs public-site
