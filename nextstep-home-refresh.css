@@ -567,3 +567,28 @@ body.ns-sakura-home #ns-language-panel .ns-lang-notice{
  }
  body.ns-sakura-home #ns-language-list{max-height:min(270px,37dvh)!important}
 }
+
+/* Keep the homepage app-like at browser zoom / Windows display scaling.
+   Do not disable user pinch-zoom: it is an essential accessibility control. */
+html:has(body.ns-sakura-home){overflow-x:clip}
+body.ns-sakura-home{width:100%;min-width:0;overflow-x:clip}
+body.ns-sakura-home :is(button,a,[role="button"]){touch-action:manipulation}
+body.ns-sakura-home :is(input,select,textarea){font-size:max(16px,1em)}
+body.ns-sakura-home>main,body.ns-sakura-home>header,
+body.ns-sakura-home .ns-showcase,
+body.ns-sakura-home .ns-main-nav,
+body.ns-sakura-home .ns-home-sidebar{min-width:0;max-width:100%}
+body.ns-sakura-home img,body.ns-sakura-home svg{max-width:100%;height:auto}
+@media(max-width:960px){
+ body.ns-sakura-home .ns-showcase{
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:16px!important;padding:clamp(15px,3vw,25px)!important
+ }
+}
+@media(max-width:600px){
+ body.ns-sakura-home>header{padding-inline:12px!important}
+ body.ns-sakura-home>main{padding-inline:12px!important}
+ body.ns-sakura-home .ns-main-nav{overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap;max-width:100%;scrollbar-width:thin}
+ body.ns-sakura-home .ns-main-nav a{white-space:nowrap;flex:0 0 auto}
+ body.ns-sakura-home #ns-language-search{font-size:16px!important}
+}
