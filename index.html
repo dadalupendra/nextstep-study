@@ -38,7 +38,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 .korean-feature{display:flex;align-items:center;gap:18px;padding:20px 23px;margin:24px 0 4px;border:1px solid #abcfd2;border-radius:23px;background:linear-gradient(115deg,#d9f8ec,#e1ecff 65%,#f4e8ff);box-shadow:0 8px 22px #281c5d12}.korean-logo{font-size:58px;line-height:1.2;border-radius:18px;background:#fff9;min-width:116px;padding:14px;text-align:center}.korean-logo small{font-size:16px;display:block;font-weight:800}.korean-content h2{font-size:clamp(21px,3.5vw,29px);margin:0 0 5px}.korean-content p{font-size:14px;color:#4b4764;margin:0 0 11px}.korean-open{display:inline-flex;align-items:center;padding:10px 17px;border-radius:12px;background:#4338ca;color:white;font-size:14px;font-weight:800}.korean-open:hover{background:#3328a4}@media(max-width:540px){.korean-feature{padding:15px;gap:11px}.korean-logo{font-size:37px;min-width:72px;padding:9px}.korean-logo small{font-size:11px}}
 </style><link rel="stylesheet" href="nextstep-design.css?v=20261130-language-compact-v1" data-ns-current-design="home-pastel-2026">
 <link rel="stylesheet" href="nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
-<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-languages-search-v8">
+<link rel="stylesheet" href="./nextstep-home-refresh.css?v=20261130-quick-languages-v9">
 </head>
 <body class="ns-sakura-home">
 <header>
@@ -48,14 +48,21 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
  <div class="ns-top-language-circle">
   <button type="button" id="ns-language-toggle" class="ns-header-circle" aria-label="Choose website language" title="Change language" aria-haspopup="true" aria-expanded="false" aria-controls="ns-language-panel"><span aria-hidden="true">🌐</span></button>
   <div class="ns-language-panel" id="ns-language-panel" hidden>
-   <strong class="ns-language-panel-title">🌍 Choose from 165 languages</strong>
-   <label for="ns-language-search" class="ns-language-search-label">Search language</label>
-   <input id="ns-language-search" type="search" placeholder="Type language name or code" aria-label="Search the 165 available languages" autocomplete="off">
-   <label for="lang" class="language ns-top-language"><span class="ns-visually-hidden">Choose language</span>
-    <select id="lang" aria-label="Choose website language"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
-   </label>
-   <small id="ns-language-results" aria-live="polite">165 languages available</small>
-   <small class="ns-lang-notice">All 165 languages are selectable. Complete Home translations currently exist in Japanese, Nepali, English and Hindi; other languages show English fallback where translations are unavailable.</small>
+   <div class="ns-language-quick" aria-label="Choose language">
+    <button type="button" data-home-lang="en">EN</button>
+    <button type="button" data-home-lang="ne">NP</button>
+    <button type="button" data-home-lang="ja">JP</button>
+    <button type="button" data-home-lang="hi">HI</button>
+   </div>
+   <button type="button" id="ns-more-languages" class="ns-more-languages" aria-expanded="false" aria-controls="ns-language-all">🌍 More languages ▾</button>
+   <div id="ns-language-all" hidden>
+    <label for="ns-language-search" class="ns-visually-hidden">Search language</label>
+    <input id="ns-language-search" type="search" placeholder="Search 165 languages..." aria-label="Search languages" autocomplete="off">
+    <label for="lang" class="ns-visually-hidden">Language</label>
+    <select id="lang" aria-label="Choose from 165 languages" size="6"><option value="ja">日本語</option><option value="ne">नेपाली</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
+    <small id="ns-language-results" aria-live="polite">165 languages available</small>
+    <small class="ns-lang-notice">Complete Home translations currently cover JP, NP, EN and HI. Other languages use English fallback where unavailable.</small>
+   </div>
   </div>
  </div>
 </div>
@@ -345,8 +352,21 @@ function filterLanguageChoices(query){
  else if(matches.length)$('lang').value=matches[0].code;
  langResults.textContent=matches.length+' of '+allLanguageChoices.length+' languages';
 }
-function closeLanguage(){langPanel.hidden=true;langToggle.setAttribute('aria-expanded','false');langSearch.value='';filterLanguageChoices('')}
-function openLanguage(){langPanel.hidden=false;langToggle.setAttribute('aria-expanded','true');langSearch.focus()}
+const moreLanguages=$('ns-more-languages'),allLanguages=$('ns-language-all');
+function closeLanguage(){
+ langPanel.hidden=true;langToggle.setAttribute('aria-expanded','false');
+ allLanguages.hidden=true;moreLanguages.setAttribute('aria-expanded','false');
+ langSearch.value='';filterLanguageChoices('');
+}
+function openLanguage(){langPanel.hidden=false;langToggle.setAttribute('aria-expanded','true');langPanel.querySelector('[data-home-lang]').focus()}
+langPanel.querySelectorAll('[data-home-lang]').forEach(btn=>btn.addEventListener('click',()=>{
+ changeHomeLanguage(btn.dataset.homeLang);closeLanguage();langToggle.focus();
+}));
+moreLanguages.addEventListener('click',()=>{
+ allLanguages.hidden=!allLanguages.hidden;
+ moreLanguages.setAttribute('aria-expanded',String(!allLanguages.hidden));
+ if(!allLanguages.hidden)langSearch.focus();
+});
 langSearch.addEventListener('input',e=>filterLanguageChoices(e.target.value));
 langToggle.addEventListener('click',()=>langPanel.hidden?openLanguage():closeLanguage());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!langPanel.hidden){closeLanguage();langToggle.focus()}});
