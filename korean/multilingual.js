@@ -41,7 +41,7 @@ async function translateCard(card){
  const lang=current(),output=card.querySelector('.korean-multilingual-result');
  const btn=card.querySelector('[data-korean-translate]');
  if(!output||!btn)return false;
- if(lang==='ne'||lang==='en'){output.textContent=lang==='ne'?entry.ne:entry.en;output.lang=lang;return true}
+ if((lang==='ne'||lang==='en')&&entry[lang]){output.textContent=entry[lang];output.lang=lang;return true}
  btn.disabled=true;output.textContent='⏳ Translating…';
  try{const result=await translate(entry.en,lang);if(card.isConnected&&current()===lang){output.textContent=result+' · automated translation';output.lang=lang;}return true}
  catch(e){if(card.isConnected)output.textContent='Translation unavailable: '+e.message;return false}
@@ -56,6 +56,13 @@ batch.addEventListener('click',async()=>{
  let n=0;for(const card of selected){if(!await translateCard(card))break;n++;status.textContent=n+'/'+selected.length+' visible meanings translated.'}
  batch.disabled=false;
  if(n<selected.length)status.textContent='Translated '+n+'/'+selected.length+'. Free service may be unavailable or limited; original definitions remain visible.';
+});
+// Expanded dictionary words arrive from NEXTSTEP-hosted packs rather than outside websites.
+window.addEventListener('nextstep-korean-wordpacks-ready',event=>{
+ for(const row of event.detail?.words||[]){
+  if(typeof row.ko==='string'&&typeof row.en==='string')words.set(row.ko,{en:row.en,ne:row.ne||''});
+ }
+ queueMicrotask(addTools);
 });
 const observe=new MutationObserver(()=>addTools());
 observe.observe(view,{childList:true,subtree:true});
