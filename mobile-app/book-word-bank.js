@@ -914,6 +914,8 @@ window.NextStepCourseBook={
   if(!Array.isArray(rows))return;
   const found=new Set(),supplementary=[];
   for(const entry of [...state.kanji.map(k=>({...k,sourceLevel:level})),...rows]){
+   // Books are level-scoped: never mix N4–N1 Kanji into an N5 reader.
+   if(String(entry?.sourceLevel||entry?.level||level).toUpperCase()!==level)continue;
    const character=String(entry?.character||'').trim();
    if(!character||found.has(character))continue;
    found.add(character);supplementary.push(entry);
