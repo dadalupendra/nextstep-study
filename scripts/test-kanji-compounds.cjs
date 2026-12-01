@@ -27,29 +27,26 @@ let browser;
   });
   // Allow independent N3 book loading without relying on remote internet.
   await page.route('**/N3/data/vocab.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(fixture.n3)}));
-  await page.goto('http://127.0.0.1:'+PORT+url,{waitUntil:'domcontentloaded'});
-  const kanjiButton=page.locator('button.kanji-main-link').first();
-  await kanjiButton.waitFor({timeout:35000});
-  const char=await kanjiButton.innerText();
-  assert(char.length>=1);
-  await kanjiButton.click();
-  await page.locator('#nextstep-kanji-explorer:not([hidden])').waitFor({timeout:10000});
-  assert((await page.locator('#ns-compound-heading').innerText()).includes(char));
-  await page.locator('.ns-compound-item').first().waitFor({timeout:10000});
-  await page.locator('.ns-compound-item').first().locator('summary').click();
-  await page.locator('.ns-compound-item[open]').first().waitFor({timeout:10000});
-  const info=await page.locator('.ns-compound-item[open]').first().innerText();
-  assert(info.includes('🇯🇵')&&info.includes('🇳🇵')&&info.includes('🇬🇧'),level+' explanations missing');
-  await page.locator('.ns-compounds-close').click();
-  assert.equal(await page.locator('#nextstep-kanji-explorer').getAttribute('hidden'),'');
-  const chip=page.locator('button.kanji-chip').first();
-  if(await chip.count()){
-   const word=await chip.getAttribute('data-kanji-word');
-   await chip.click();
-   assert.equal(await page.locator('#ns-compounds-filter').inputValue(),word);
-  }
+  await page.goto('http://127.0.0.1:'+PORT+url+'&preview=1',{waitUntil:'domcontentloaded'});
+  // The new Kanji Book exposes compounds in its own visible detail cards.
+  await page.locator('body.ns-five-only .ns-five-menu').waitFor({state:'visible',timeout:35000});
+  assert.equal(await page.locator('.ns-five-menu > *').count(),5,level+' must expose five sections');
+  const card=page.locator('#nsBankPanel details.ns-course-kanji-item').first();
+  await card.waitFor({state:'visible',timeout:35000});
+  const char=(await card.locator('summary strong').first().textContent()).trim();
+  assert(char.length>=1,level+' Kanji missing');
+  await card.locator('summary').click();
+  assert(await card.evaluate(el=>el.open),level+' Kanji details did not expand');
+  const info=await card.innerText();
+  assert(info.includes('読み方'),level+' Kanji reading missing');
+  assert(info.includes('Radical:'),level+' radical missing');
+  assert(info.includes('熟語'),level+' compound vocabulary missing');
+  const dictionary=card.locator('a[href*="dictionary/?q="]');
+  assert.equal(await dictionary.count(),1,level+' Dictionary link missing');
+  assert((await dictionary.getAttribute('href')).includes(encodeURIComponent(char)),level+' Dictionary query incorrect');
+  assert.equal(await card.locator('button.ns-course-hear').count(),1,level+' pronunciation button missing');
   assert.deepEqual(errs,[],level+' script errors');
-  console.log('PASS',level,'clickable Kanji',char,'compound details, explanation and close/search');
+  console.log('PASS',level,'Kanji',char,'compounds, readings, dictionary and pronunciation');
   await page.close();
  }
 })().catch(e=>{console.error('COMPOUND TEST FAIL',e);process.exitCode=1}).finally(async()=>{if(browser)await browser.close();server.kill()});
