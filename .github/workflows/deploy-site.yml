@@ -270,6 +270,11 @@ jobs:
           cp feedback/admin/index.html feedback/admin/admin.js public-site/feedback/admin/
           cp -R exams exam-plus korean public-site/
           test -s public-site/korean/index.html
+          test -s public-site/korean/lexicon/index.html
+          test -s public-site/korean/lexicon/app.js
+          test -s public-site/korean/lexicon/data/index.json
+          test -s public-site/korean/lexicon/data/pack-common-14.json
+          node --check public-site/korean/lexicon/app.js
           test -s public-site/exam-plus/app.js
           cp .nojekyll public-site/
           for level in N1 N2 N3 N4 N5; do
@@ -549,7 +554,16 @@ jobs:
           curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
             "$SITE/exam/engine.js?revision=${{ github.sha }}" -o /tmp/korean-exam.js
           grep -q 'NextStepKoreanExam' /tmp/korean-exam.js
-          echo 'PASS: Korean Book and full exam engine are reachable on GitHub Pages.'
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/lexicon/index.html?revision=${{ github.sha }}" -o /tmp/korean-lexicon.html
+          grep -q '20261201-localquiz1' /tmp/korean-lexicon.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/lexicon/app.js?revision=${{ github.sha }}" -o /tmp/korean-lexicon.js
+          grep -q 'function startQuiz' /tmp/korean-lexicon.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/lexicon/data/pack-common-14.json?revision=${{ github.sha }}" -o /tmp/korean-words.json
+          grep -q 'CC BY-SA 2.0 KR' /tmp/korean-words.json
+          echo 'PASS: Korean Book, exam engine, in-app 21K word reader and licensed data are published.'
 
       - name: Confirm all 125 unique illustrated stories reached the live site
         run: |
