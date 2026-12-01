@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "type": "dictionary-headwords",
+  "source": "National Institute of Korean Language, Korean Basic Dictionary, via basickorean/basickorean-vocab",
+  "license": "CC BY-SA 2.0 KR",
+  "total": 21187,
+  "files": [
+    {
+      "file": "pack-common-01.json",
+      "count": 2149
+    },
+    {
+      "file": "pack-common-02.json",
+      "count": 2055
+    },
+    {
+      "file": "pack-common-03.json",
+      "count": 1192
+    },
+    {
+      "file": "pack-common-04.json",
+      "count": 1215
+    },
+    {
+      "file": "pack-common-05.json",
+      "count": 1284
+    },
+    {
+      "file": "pack-common-06.json",
+      "count": 1684
+    },
+    {
+      "file": "pack-common-07.json",
+      "count": 1879
+    },
+    {
+      "file": "pack-common-08.json",
+      "count": 1565
+    },
+    {
+      "file": "pack-common-09.json",
+      "count": 1669
+    },
+    {
+      "file": "pack-common-10.json",
+      "count": 635
+    },
+    {
+      "file": "pack-common-11.json",
+      "count": 1190
+    },
+    {
+      "file": "pack-common-12.json",
+      "count": 944
+    },
+    {
+      "file": "pack-common-13.json",
+      "count": 1934
+    },
+    {
+      "file": "pack-common-14.json",
+      "count": 1792
+    }
+  ]
+}
