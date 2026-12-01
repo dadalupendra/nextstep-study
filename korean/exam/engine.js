@@ -53,7 +53,7 @@
       choiceLanguage:koreanChoices?"ko":lang,audio:audio?w.ko:null,
       hiddenKorean:audio,picture:!audio&&root.NextStepKoreanPictures?.[w.ko]?root.NextStepKoreanPictures[w.ko]:null,options:opt.options,correctIndex:opt.correctIndex,
       explanationNe:"정답: "+w.ko+" — "+(w.ne||w.en),explanationEn:"Correct: "+w.ko+" — "+w.en,
-      explanation:"정답: "+w.ko+" — "+w.ne,source:"Original NextStep vocabulary"};
+      explanation:"정답: "+w.ko+" — "+(w.ne||w.en),source:"Original NextStep vocabulary"};
   }
   function makeDialogueQuestion(d,mode,section,all,rng,index,lang){
     const line=d.lines[index%d.lines.length];
@@ -93,7 +93,7 @@
     const tier=Number.isInteger(Number(level))?Math.max(1,Math.min(6,Number(level))):(mode==="TOPIK-II"?4:2);
     const rng=makeRng(seed);
     const lexicon=words();
-    const suitable=lexicon.filter(w=>mode!=="EPS"?(mode==="TOPIK-I"?w.level<=2:w.level>=2):(
+    const suitable=lexicon.filter(w=>mode!=="EPS"?(mode==="TOPIK-I"?(w.level>=1&&w.level<=2):w.level>=2):(
        ["Work & EPS","Health & Safety","Transport & Directions","Shopping & Money","Daily Verbs","Greetings & Courtesy"].includes(w.category)));
     // Advanced book has fewer level-3+ headwords than a real official exam. Use a mixed-level
     // authored pool rather than silently duplicate answers or pretend item difficulty is validated.
