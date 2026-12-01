@@ -49,25 +49,28 @@ let browser;
  assert.equal(errors.length,0,'Runtime error on dictionary: '+errors.join('; '));
  console.log('PASS dictionary: URL, visible Home button, loaded style, handwriting canvas, real Japanese search');
 
- await page.goto(SITE+'/N2/master.html?section=kanji',{waitUntil:'domcontentloaded',timeout:40000});
- const nav=page.locator('.ns-study-toolbar');
- await nav.waitFor({state:'visible',timeout:30000});
- assert(await nav.getByRole('button',{name:/Back/}).count()===1,'Book Back button missing');
- assert(await nav.getByRole('link',{name:/dictionary/i}).count()>=1,'Universal Dictionary link missing in reader');
- await page.locator('.triple-detail > div').first().waitFor({state:'visible',timeout:40000});
- const box=await page.locator('.triple-detail > div').first().evaluate(e=>{
-  const s=getComputedStyle(e);return {bg:s.backgroundColor,fg:s.color,visible:e.getBoundingClientRect().width>30};
+ await page.goto(SITE+'/N2/master.html?section=kanji&preview=1',{waitUntil:'domcontentloaded',timeout:40000});
+ // Current learner UI: validate its one visible, level-scoped Kanji book,
+ // not the archived native .triple-detail panel intentionally hidden by design.
+ await page.locator('body.ns-five-only .ns-five-header').waitFor({state:'visible',timeout:30000});
+ assert.equal(await page.locator('.ns-five-menu > *').count(),5,'Exactly five subjects must appear in the N2 reader');
+ assert.equal(await page.locator('.ns-five-header a[aria-label="शब्दकोश"]').count(),1,'Dictionary button missing from study header');
+ assert.equal(await page.locator('.ns-five-header a[aria-label^="पछाडि"]').count(),1,'Book back button missing');
+ const studyCard=page.locator('#nsBankPanel .ns-course-kanji-item').first();
+ await studyCard.waitFor({state:'visible',timeout:40000});
+ const box=await studyCard.evaluate(e=>{
+  const style=getComputedStyle(e);return {bg:style.backgroundColor,fg:style.color,visible:e.getBoundingClientRect().width>30};
  });
  const rgb=(value)=>(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
  const [r,g,b]=rgb(box.bg),[fr,fg,fb]=rgb(box.fg);
  const luminance=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*v,0);
  const contrast=(Math.max(luminance([r,g,b]),luminance([fr,fg,fb]))+.05)/
  (Math.min(luminance([r,g,b]),luminance([fr,fg,fb]))+.05);
- assert(box.visible,'Multilingual explanation hidden');
+ assert(box.visible,'Visible Kanji study card is hidden');
  assert(contrast>=4.5,'Multilingual explanation contrast too low: '+JSON.stringify({box,contrast}));
- assert(r>215&&g>210&&b>195,'Legacy dark translation panel remains: '+JSON.stringify(box));
+ assert(r>215&&g>210&&b>195,'Unreadable dark study card remains: '+JSON.stringify(box));
  assert.equal(errors.length,0,'Runtime JS error on Japanese book: '+errors.join('; '));
- console.log('PASS N2: visible Back and Dictionary links, paper translation box and WCAG 4.5:1 text contrast');
+ console.log('PASS N2: five sections, visible Kanji card, back/dictionary controls and WCAG 4.5:1 contrast');
  await page.close();
 })().catch(e=>{console.error('NEXTSTEP LIVE-DESIGN TEST FAIL:',e);process.exitCode=1}).finally(async()=>{
  if(browser)await browser.close().catch(()=>{});server.kill();
