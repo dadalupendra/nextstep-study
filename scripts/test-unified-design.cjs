@@ -19,6 +19,18 @@ let all=0;
 function verify(filename){
  const source=fs.readFileSync(filename,'utf8');
  if(!/<head(?:\s[^>]*)?>/i.test(source)||!/<\/head\s*>/i.test(source))return;
+ const rel=path.relative(root,filename).split(path.sep).join('/');
+ const standalone=new Set([
+   'mobile-app/home.html','mobile-app/books.html',
+   'mobile-app/level.html','mobile-app/exams.html'
+ ]);
+ if(standalone.has(rel)){
+   assert(source.includes('nextstep-ui.css'),'Missing clean purple stylesheet: '+rel);
+   assert(source.includes('nextstep-ui.js'),'Missing clean navigation script: '+rel);
+   assert(!source.includes('data-ns-current-design='),'Do not inject old design: '+rel);
+   assert(!source.includes('data-ns-navigation='),'Do not inject old navigation: '+rel);
+   all++;return;
+ }
  const theme=source.match(/<link\s+[^>]*data-ns-current-design=["']home-pastel-2026["'][^>]*>/gi)||[];
  assert.equal(theme.length,1,'Exactly one current design link: '+filename);
  const href=theme[0].match(/\bhref=["']([^"']+)["']/i);
