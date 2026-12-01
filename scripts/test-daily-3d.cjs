@@ -47,6 +47,17 @@ const PORT=8797,server=spawn('python3',['-m','http.server',String(PORT),'--bind'
    assert.equal(await page.locator('.flipcard').count(),20);
    assert.equal(await page.locator('#kanjiCards .flipcard').count(),10);
    assert.equal(await page.locator('#vocabCards .flipcard').count(),10);
+   assert.equal(await page.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 245, 252)',
+     'Daily page must start with readable light background');
+   assert.equal(await page.locator('.ns-daily-header a').count(),2,'Back and Dictionary only in header');
+   assert.equal(await page.locator('.ns-daily-bottom a').count(),5,'Five bottom tabs exactly');
+   assert.equal(await page.locator('.ns-study-toolbar').count(),0,'Legacy duplicate top toolbar not allowed');
+   assert.equal((await page.locator('#nsFullLevelLink').getAttribute('href')).includes('level='+level),true,
+     'Full level book must follow selected JLPT level');
+   assert((await page.locator('#nsSourceCounts').innerText()).includes('Kanji'),'Source-backed corpus counts missing');
+   assert.equal(await page.locator('#kanjiCards .ns-card-reading').count(),10,'Kanji readings must be visible without flipping');
+   assert.equal(await page.locator('#kanjiCards .ns-card-meaning').count(),10,'Kanji meanings must be visible without flipping');
+
    assert.equal(await page.locator('#lang option').count()>=90,true,'90+ selectable explanation languages');
    await page.locator('#kanjiCards .flip-button').first().click();
    assert.equal(await page.locator('dialog[open]').count(),1,'Tapping a kanji directly opens related vocabulary');
