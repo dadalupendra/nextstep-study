@@ -58,6 +58,16 @@ assert(kanjiBook.includes("field.id='nsKanjiSearch'"),
   'Every Book must offer a searchable Kanji list');
 assert(readerCSS.includes('#nsKanjiCountNotice'),
   'Kanji core vs cross-level total must be readable');
+const compounds=JSON.parse(read('mobile-app/data/book-2kanji-compounds.json'));
+assert(compounds.count>0&&compounds.words.length===compounds.count,
+ 'Two-Kanji compound index must contain genuine sourced words');
+const n5Kanji=new Set(JSON.parse(read('mobile-app/data/book-kanji-N5.json')).items.map(k=>k.character));
+const compoundSample=compounds.words.find(w=>[...w.word].some(ch=>n5Kanji.has(ch)));
+assert(compoundSample,'No two-Kanji compound matches the N5 Book reference');
+const compoundGlyph=[...compoundSample.word].find(ch=>n5Kanji.has(ch));
+assert(kanjiBook.includes("'ns-vocab-scope'"),'The Book must offer all/core/review vocabulary filters');
+assert(kanjiBook.includes("book-2kanji-compounds.json"),'Kanji cards must load genuine double-Kanji vocabulary');
+
 for(const n of levels){
  const html=read(n+'/'+(n==='N1'?'index.html':'master.html'));
  assert(html.includes('clean-five-reader.css')&&html.includes('clean-five-reader.js'),
@@ -147,6 +157,28 @@ let browser;
  await page.waitForFunction(()=>document.querySelector('.ns-course-kanji-result-count'));
  await page.locator('#nsKanjiSearch').fill('');
   await noOverflow('N5 Kanji');
+ // The same Kanji card expands genuine two-character words with readings and meanings.
+ await page.waitForFunction(()=>document.querySelector('.ns-course-compounds-summary')
+  ?.textContent.includes('स्रोतमा'),null,{timeout:30000});
+ await page.locator('#nsKanjiSearch').fill(compoundGlyph);
+ const chosen=page.locator('.ns-course-kanji-item').filter({
+  has:page.locator('summary strong').filter({hasText:compoundGlyph})
+ }).first();
+ await chosen.locator('summary').first().click();
+ await chosen.locator('.ns-course-compound-item').first().waitFor({state:'visible',timeout:10000});
+ assert((await chosen.locator('.ns-course-compound-meaning').first().innerText()).trim().length>0,
+  'Two-Kanji compound meaning is missing');
+ assert((await chosen.locator('.ns-course-compound-reading').first().innerText()).trim().length>0,
+  'Two-Kanji compound reading is missing');
+ await page.locator('.ns-five-menu button').filter({hasText:'शब्दावली'}).click();
+ await page.locator('.ns-vocab-scope-button').first().waitFor({state:'visible',timeout:15000});
+ assert.equal(await page.locator('.ns-vocab-scope-button').count(),3,
+  'Vocabulary needs All / native core / cross-level review controls');
+ assert((await page.locator('.ns-vocab-scope-button').first().innerText()).includes('2,000'),
+  'Main Vocabulary must show all 2,000 genuine words rather than only native entries');
+ assert.equal(await page.locator('#nsBankList .ns-bank-word').count(),20);
+ await noOverflow('N5 2000-word Vocabulary');
+
  await visit('/mobile-app/exams.html');
  assert.equal(await page.locator('[data-exam-level]').count(),5);
  await noOverflow('Exam chooser');
