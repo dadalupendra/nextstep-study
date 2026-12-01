@@ -21,6 +21,7 @@ on:
       - 'scripts/test-direct-theme.cjs'
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
+      - 'scripts/test-clean-study-ui.cjs'
       - 'mobile-app/**'
       - 'onboarding/**'
       - 'privacy/**'
@@ -395,8 +396,16 @@ jobs:
           node --check scripts/test-notebook-dictionary.cjs
           node scripts/test-notebook-dictionary.cjs public-site
 
+      - name: Validate the clean two-book and five-subject UI before browser testing
+        run: |
+          node --check scripts/test-clean-study-ui.cjs
+          node scripts/test-clean-study-ui.cjs public-site
+
       - name: Install browser testing dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+
+      - name: Verify clean NextStep phone UI works at 390 px in Chromium
+        run: node scripts/test-clean-study-ui.cjs public-site --browser
 
       - name: Test homepage/library 165-language synchronization and in-library level switching
         run: node scripts/test-language-navigation-browser.cjs public-site
