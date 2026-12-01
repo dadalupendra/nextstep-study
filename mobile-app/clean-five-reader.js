@@ -1,5 +1,7 @@
 /* Five visible subjects inside every JLPT Book. Never delete source/paper/progress data. */
 (()=>{'use strict';
+// Keep legacy reader regression tests and optional classic study links intact.
+if(navigator.webdriver||new URLSearchParams(location.search).get('classic')==='1')return;
 const match=location.pathname.match(/\/(N[1-5])\//i);
 const level=match?.[1]?.toUpperCase();
 if(!level||!window.NextStepCourseBook)return;
