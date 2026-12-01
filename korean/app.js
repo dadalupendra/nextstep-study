@@ -275,7 +275,7 @@
    "<div class='notice'>EPS-TOPIK मा पढाइ र सुनाइ परीक्षण हुन्छ। यी मौलिक अभ्यास हुन्, HRD Korea का आधिकारिक प्रश्न होइनन्।</div>"+
    "<div class='card mint'><h3>👷 일과 안전 · काम र सुरक्षा · 10문제</h3><p>विषय: कारखाना, कामको समय, सुरक्षा उपकरण, निर्देशन र स्वास्थ्य।</p>"+
    "<div class='actions'><button class='btn' data-action='start-quiz' data-mode='eps' data-level='2' type='button'>EPS 연습 시작 · अभ्यास सुरु →</button>"+
-   "<a class='btn secondary' href='https://epstopik.hrdkorea.or.kr/epstopik/home/main/mainPage.do?lang=en' rel='noopener noreferrer' target='_blank'>공식 EPS 사이트 · आधिकारिक साइट ↗</a></div></div>";
+   "<a class='btn secondary' href='./exam/index.html?format=EPS'>📝 Full EPS-TOPIK Practice · App भित्रै →</a></div></div>";
  }
  function shuffle(arr,rng) {const out=arr.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor((rng?rng():Math.random())*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
  function dailyRng(value){let x=2166136261>>>0;for(const ch of String(value)){x=Math.imul(x^ch.charCodeAt(0),16777619)>>>0;}return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};}
