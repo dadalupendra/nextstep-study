@@ -106,7 +106,9 @@ document.querySelectorAll('[data-link]').forEach(a=>a.addEventListener('click',(
  }
 }));
 function japanToday(d=new Date()){
- return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);
+ const fields=Object.fromEntries(parts.map(p=>[p.type,p.value]));
+ return fields.year+'-'+fields.month+'-'+fields.day;
 }
 function renderDaily(){
  const mobile=json('nextstep-mobile-v1')||{};
@@ -129,7 +131,9 @@ const dialog=$('nsLanguageDialog'),langPicker=$('nsLanguageSelect');
 if(dialog&&langPicker){
  const langs=window.NextStepLanguages;
  if(langs?.fill){
-  langs.fill(langPicker,langs.get?.()||read('nextstep-home-lang')||'ne');
+  langs.fill(langPicker);
+  const savedLanguage=read('nextstep-home-lang')||json('nextstep-unified-prefs')?.lang||'ne';
+  if(langs.has(savedLanguage))langPicker.value=savedLanguage;
  }else{
   [['ne','नेपाली'],['en','English'],['ja','日本語'],['hi','हिन्दी']].forEach(([code,name])=>langPicker.add(new Option(name,code)));
  }
