@@ -153,18 +153,31 @@ function renderDaily(){
  const note=$('dailyNote');if(note&&todayMinutes>=target)note.textContent='आजको अध्ययन लक्ष्य पूरा भयो।';
 }
 const dialog=$('nsLanguageDialog'),langPicker=$('nsLanguageSelect');
+const i18n=window.NextStepHomeI18n;
+function renderLanguageStatus(chosen){
+ const note=$('nsLanguageStatus');
+ if(!note)return;
+ const fallback=Boolean(i18n&&!i18n.supported.includes(chosen));
+ note.textContent=fallback
+  ?'This language is saved for word meanings where supported. The Home interface currently displays English.'
+  :'';
+ note.hidden=!fallback;
+}
 if(dialog&&langPicker){
  const langs=window.NextStepLanguages;
- if(langs?.fill){
-  langs.fill(langPicker);
-  const savedLanguage=read('nextstep-home-lang')||json('nextstep-unified-prefs')?.lang||'ne';
-  if(langs.has(savedLanguage))langPicker.value=savedLanguage;
- }else{
-  [['ne','नेपाली'],['en','English'],['ja','日本語'],['hi','हिन्दी']].forEach(([code,name])=>langPicker.add(new Option(name,code)));
- }
+ if(langs?.fill)langs.fill(langPicker);
+ else [['ne','नेपाली'],['en','English'],['ja','日本語'],['hi','हिन्दी'],['ko','한국어']].forEach(([code,name])=>langPicker.add(new Option(name,code)));
+ const current=()=>i18n?.getSaved()||read('nextstep-home-lang')||json('nextstep-unified-prefs')?.lang||'ne';
  const launch=$('openLanguage');
- if(launch)launch.addEventListener('click',()=>dialog.showModal());
- const dismiss=$('closeLanguage');if(dismiss)dismiss.addEventListener('click',()=>dialog.close());
+ if(launch)launch.addEventListener('click',()=>{
+  const saved=current();
+  if(Array.from(langPicker.options).some(o=>o.value===saved))langPicker.value=saved;
+  renderLanguageStatus(langPicker.value);
+  dialog.showModal();
+ });
+ const dismiss=$('closeLanguage');
+ if(dismiss)dismiss.addEventListener('click',()=>dialog.close());
+ langPicker.addEventListener('change',()=>renderLanguageStatus(langPicker.value));
  const save=$('saveLanguage');
  if(save)save.addEventListener('click',()=>{
   const chosen=langPicker.value;
@@ -172,10 +185,18 @@ if(dialog&&langPicker){
   store('nextstep-home-lang',chosen);
   const prefs=json('nextstep-unified-prefs')||{};
   store('nextstep-unified-prefs',JSON.stringify({...prefs,lang:chosen}));
+  // Update the actual on-screen labels, not just the language selector.
+  i18n?.apply(chosen);
+  window.dispatchEvent(new CustomEvent('nextstep-meaning-language',{detail:chosen}));
   dialog.close();
  });
+ renderLanguageStatus(current());
 }
-updateLinks();renderDaily();
+updateLinks();renderDaily();i18n?.apply(i18n.getSaved());
+window.addEventListener('pageshow',()=>i18n?.apply(i18n.getSaved()));
+window.addEventListener('storage',event=>{
+ if(event.key==='nextstep-home-lang'||event.key==='nextstep-unified-prefs')i18n?.apply(i18n.getSaved());
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderDaily()});
 if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}
 })();
