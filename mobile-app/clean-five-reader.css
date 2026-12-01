@@ -25,3 +25,32 @@ body.ns-five-only .ns-five-bottom a[aria-current="page"]{background:#EEEAFE;colo
 body.ns-five-only .ns-five-bottom svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:470px){body.ns-five-only .ns-five-menu{grid-template-columns:repeat(3,minmax(0,1fr))}body.ns-five-only .ns-five-menu :is(button,a){min-height:56px;font-size:12px!important}}
 @media(max-width:360px){body.ns-five-only .ns-five-menu{gap:5px}body.ns-five-only .ns-five-menu :is(button,a){font-size:11px!important}}
+
+/* Final learner-facing theme after the legacy global reader CSS. */
+body.ns-five-only .ns-study-toolbar{display:none!important}
+body.ns-five-only :is(.ns-reader-strip,.ns-single-compact-tools,.ns-single-bottom){display:none!important}
+body.ns-five-only #nsBankPanel{
+ --ns-one-ink:#1E1B3A;--ns-one-line:#E2E0F2;--ns-one-paper:#FFFFFF;--ns-one-bg:#F6F5FC;
+ background:#fff!important;border-color:#E2E0F2!important;color:#1E1B3A!important
+}
+body.ns-five-only #nsBankPanel :is(.ns-course-section-intro,.ns-bank-word,.ns-course-kanji-item,.ns-course-grammar,.ns-bank-summary,.ns-course-question,.ns-course-content){
+ border-color:#E2E0F2!important;color:#1E1B3A!important;background:#fff!important
+}
+body.ns-five-only #nsBankPanel :is(.ns-bank-controls,.ns-course-search,.ns-course-studytools-body){
+ color:#1E1B3A!important;border-color:#E2E0F2!important
+}
+body.ns-five-only #nsBankPanel :is(button,.ns-bank-pager button,a.ns-course-translate){
+ border-color:#E2E0F2!important;border-radius:12px!important
+}
+body.ns-five-only #nsBankPanel :is(button.active,button[aria-pressed="true"]){
+ background:#4A3FB5!important;color:#fff!important;border-color:#4A3FB5!important
+}
+body.ns-five-only #nsBankPanel :is(.ns-bank-word,.ns-course-kanji-item,.ns-course-grammar){box-shadow:none!important}
+body.ns-five-only .ns-five-menu button[aria-pressed="true"]{color:#fff!important}
+body.ns-five-only .ns-five-menu a{color:#1E1B3A}
+body.ns-five-only .ns-five-header h1{overflow-wrap:anywhere}
+body.ns-five-only .ns-course-story-dialog{max-width:min(96vw,780px);max-height:88dvh}
+@media(max-width:390px){
+ body.ns-five-only .ns-five-bottom a{font-size:10px!important}
+ body.ns-five-only .ns-five-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
