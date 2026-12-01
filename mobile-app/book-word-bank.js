@@ -29,7 +29,10 @@ const sectionTypes=[
  ['reading','📖 Picture Story + Listen'],['quiz','📝 Quiz']
 ];
 const button=(label,onClick,klass)=>{const b=$('button',klass||null,label);b.type='button';b.addEventListener('click',onClick);return b;};
-const tab=button('📚 Lessons '+start+'–'+finish,()=>activate(),'ns-bank-tab');
+// Preserve the legacy lesson route and IDs, but do NOT show a competing
+// Lessons 76–100 (or any level) card beside the canonical subject tabs.
+const tab=button('Archived lesson route',()=>activate(),'ns-bank-tab');
+tab.hidden=true;tab.tabIndex=-1;tab.setAttribute('aria-hidden','true');
 tab.id='nsBankTab';tab.setAttribute('aria-controls','nsBankPanel');tab.setAttribute('aria-expanded','false');
 const wordTab=tabs.querySelector('button[data-section="vocab"]');
 (wordTab||tabs.lastElementChild).insertAdjacentElement('afterend',tab);
@@ -114,7 +117,7 @@ storyDialog.addEventListener('close',()=>{
   state.mode='words';state.day=1;setAddress();render();
  }
 });
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'lesson',kanjiPage:0};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -229,10 +232,14 @@ function renderWords(){
   practice.append(link('🧊 Explore 3D Vocabulary by Word Class','../mobile-app/learn.html?level='+level+'&section=vocab&view=3d'));
   content.append(practice);
  }
- const kanji=$('section','ns-bank-kanji');
- kanji.append($('h3',null,'漢字 in these words'));
- kanji.append(kanjiList(segment));
- content.append(kanji);
+ // Kanji are in the one Kanji section. Do not repeat a second Kanji list
+ // beneath every page of the unified Vocabulary Book.
+ if(state.scope!=='all'){
+  const kanji=$('section','ns-bank-kanji');
+  kanji.append($('h3',null,'漢字 in these words'));
+  kanji.append(kanjiList(segment));
+  content.append(kanji);
+ }
  const list=$('div','ns-bank-list');
  segment.forEach((row,i)=>list.append(renderWord(row,state.page*20+i)));
  if(!segment.length)list.append($('p','ns-bank-empty','No matching words. Try another Japanese word or meaning.'));
@@ -589,11 +596,26 @@ function render(){
  if(panel.hidden)return;
  const isGrammar=state.mode==='grammar';
  panel.classList.toggle('ns-bank-grammar-view',isGrammar);
- panel.classList.toggle('ns-global-reference',state.scope==='all');
+ const canonical=state.scope==='all';
+ panel.classList.toggle('ns-global-reference',canonical);
+ panel.classList.toggle('ns-bank-kanji-view',canonical&&state.mode==='kanji');
+ panel.classList.toggle('ns-bank-vocab-view',canonical&&state.mode==='words');
+ // All 25 lesson records survive in their original files, routes and
+ // progress keys. The visible Book has one subject view, not a second
+ // numbered-lesson navigation with duplicate Vocabulary/Kanji cards.
+ for(const element of [lessonContents,lessonTurn,weekPlan,modeBar,lessonTitle,doneLine,toolsPanel]){
+  element.hidden=canonical;
+ }
+ lab.hidden=canonical;
+ controls.hidden=canonical&&state.mode!=='words';
  h.textContent=isGrammar?'JLPT '+level+' · Grammar':state.scope==='all'&&state.mode==='words'?'JLPT '+level+' · Vocabulary':state.scope==='all'&&state.mode==='kanji'?'JLPT '+level+' · Kanji':'JLPT '+level+' · Lessons '+start+'–'+finish;
  subtitle.textContent=isGrammar
-  ?'All original JLPT '+level+' patterns, additional explanations, foundational particles, formation and example sentences in one searchable book. No repeated cards.'
-  :'25 NextStep lessons · sourced Japanese · vocabulary, kanji, grammar, readings and practice. Cross-level extra words are clearly labeled; not official JLPT or publisher textbook lessons.';
+  ?'All original JLPT '+level+' grammar patterns, particles, formation and examples in one searchable book.'
+  :canonical&&state.mode==='words'
+   ?'One Vocabulary Book · all 2,000 unique sourced words, readings, meanings and available sentences. Cross-level review words are labeled.'
+   :canonical&&state.mode==='kanji'
+    ?'One Kanji Book · unique level Kanji with readings, radicals, stroke counts, meanings and compound examples.'
+    :'Original legacy study lessons remain available through saved links without adding duplicate main-menu cards.';
  if(state.status==='error'){status.textContent='Source files unavailable. Check internet and retry.';content.replaceChildren(button('↻ Retry',()=>{state.status='idle';state.promise=null;load()},'ns-bank-retry'));pager.hidden=true;return;}
  if(state.status!=='ready'){status.textContent='Loading sourced 125-lesson curriculum…';content.replaceChildren();pager.hidden=true;return;}
  const lesson=lessonAt();
@@ -603,7 +625,11 @@ function render(){
  const core=lesson.words.filter(w=>!w.review).length;
  status.textContent=state.mode==='grammar'
   ?level+' Grammar Book · '+state.allGrammar.length+' unique patterns, all chapters and foundational particles in one place'
-  :'Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' grammar patterns available in the single Grammar Book';
+  :canonical&&state.mode==='words'
+   ?'Vocabulary · '+state.pack.words.length+' unique words · '+state.pack.nativeCount+' '+level+' core · '+state.pack.reviewCount+' labeled cross-level review'
+   :canonical&&state.mode==='kanji'
+    ?'Kanji · '+state.kanji.length+' sourced level-specific characters, each shown only once'
+    :'Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' Grammar patterns';
  modeBar.replaceChildren(...sectionTypes.map(([mode,label])=>{
   const b=button(label,()=>setMode(mode),'ns-course-mode'+(mode===state.mode?' active':''));
   b.setAttribute('aria-pressed',String(mode===state.mode));return b;
@@ -627,11 +653,11 @@ function render(){
  }
  else showQuiz();
  const cross=$('div','ns-course-cross');
- if(!isGrammar&&state.lesson===0&&tier>0){
+ if(!canonical&&!isGrammar&&state.lesson===0&&tier>0){
   const previous=order[tier-1],last=start-1;
   cross.append(link('← '+previous+' Lesson '+last,'../'+previous+'/'+(previous==='N1'?'':'master.html')+'?section=course&lesson='+last));
  }
- if(!isGrammar&&state.lesson===24&&tier<4){
+ if(!canonical&&!isGrammar&&state.lesson===24&&tier<4){
   const nextLevel=order[tier+1],num=finish+1;
   cross.append(link('Next level → '+nextLevel+' Lesson '+num,'../'+nextLevel+'/'+(nextLevel==='N1'?'':'master.html')+'?section=course&lesson='+num));
  }
@@ -771,6 +797,8 @@ function deactivate(){
  tab.classList.remove('active');tab.setAttribute('aria-expanded','false');
  native.hidden=false;
 }
+// Historic lesson links remain functional, but the tab is intentionally
+// hidden from the main UI. Saved lesson IDs and study history remain intact.
 tab.addEventListener('click',()=>{state.mode='words';state.scope='lesson';state.day=1;activate();});
 // The native engine may finish loading after the course opens and reactivate
 // its old Grammar tab. Keep only ONE active Book tab at a time.
@@ -806,16 +834,24 @@ furi?.addEventListener('change',()=>{if(!panel.hidden&&state.mode==='reading')re
 const params=new URLSearchParams(location.search);
 const startSection=params.get('section');
 const firstDay=Number(params.get('day'));
+const legacyStudy=(params.get('subject')==='reading'||params.get('subject')==='weekly'||
+ params.get('subject')==='quiz'||(Number.isInteger(firstDay)&&firstDay>=2&&firstDay<=7&&
+ startSection==='course'));
+// Plain ?section=course&lesson=76 bookmarks open the single Vocabulary Book;
+// explicit lesson-day/reading/quiz routes still preserve the older exercises.
+if((!startSection||startSection==='course'||startSection==='wordbank')&&!legacyStudy){
+ state.mode='words';state.scope='all';state.day=1;
+}
 if(startSection==='vocab'||startSection==='kanji'){
  state.mode=startSection==='vocab'?'words':'kanji';state.scope='all';
 }else if(params.get('subject')==='weekly'){
- state.mode='weekly';state.day=Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7?firstDay:1;
+ state.scope='lesson';state.mode='weekly';state.day=Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7?firstDay:1;
 }else if(startSection==='grammar'||['grammar','particles'].includes(params.get('subject'))){
  state.mode='grammar';state.day=3;state.scope='all';
 }else if(params.get('subject')==='reading'){
- state.mode='reading';state.day=firstDay===5?5:4;
-}else if(Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7){
- state.day=firstDay;
+ state.scope='lesson';state.mode='reading';state.day=firstDay===5?5:4;
+}else if(legacyStudy&&Number.isInteger(firstDay)&&firstDay>=1&&firstDay<=7){
+ state.scope='lesson';state.day=firstDay;
  state.mode=({1:'words',2:'kanji',3:'grammar',4:'reading',5:'reading',6:'quiz',7:'quiz'})[firstDay];
  if(firstDay===3){
   const initialLesson=Number(params.get('lesson'));
@@ -827,7 +863,7 @@ if(!startSection||['course','wordbank','grammar','kanji','vocab'].includes(start
 window.NextStepCourseBook={
  open(section){
   if(section==='papers'){location.assign('../exams/?level='+level);return}
-  if(section==='lesson'){state.scope='lesson';state.mode='words';state.day=1}
+  if(section==='lesson'){state.scope='all';state.mode='words';state.day=1}
   else if(section==='vocab'){state.scope='all';state.mode='words';state.day=1}
   else if(section==='kanji'){state.scope='all';state.mode='kanji';state.day=2}
   else if(section==='grammar'){state.scope='all';state.mode='grammar';state.day=3;state.grammarFilter='all';state.grammarPage=0;state.grammarQuery=''}
