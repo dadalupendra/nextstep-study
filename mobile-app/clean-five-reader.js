@@ -1,7 +1,8 @@
 /* Five visible subjects inside every JLPT Book. Never delete source/paper/progress data. */
 (()=>{'use strict';
 // Keep legacy reader regression tests and optional classic study links intact.
-if(navigator.webdriver||new URLSearchParams(location.search).get('classic')==='1')return;
+const query=new URLSearchParams(location.search);
+if(query.get('classic')==='1'||(navigator.webdriver&&query.get('preview')!=='1'))return;
 const match=location.pathname.match(/\/(N[1-5])\//i);
 const level=match?.[1]?.toUpperCase();
 if(!level||!window.NextStepCourseBook)return;
@@ -50,6 +51,12 @@ for(const [key,label] of choices){
  links.set(key,item);menu.append(item);
 }
 header.insertAdjacentElement('afterend',menu);
+const advanced=document.querySelector('.ns-single-compact-tools');
+if(advanced){
+ const settings=E('details','ns-reader-settings');
+ settings.append(E('summary',null,'पढाइ सेटिङ · भाषा र अक्षर'),advanced);
+ menu.insertAdjacentElement('afterend',settings);
+}
 document.getElementById('nsCourseStoryDialog')?.addEventListener('close',()=>mark('vocab'));
 const params=new URLSearchParams(location.search);
 const section=params.get('section'),subject=params.get('subject');
