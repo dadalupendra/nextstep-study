@@ -37,7 +37,8 @@ function walk(dir){
   // These standalone screens already own their theme and five-tab navigation.
   const standaloneCleanPages=new Set([
     'mobile-app/home.html','mobile-app/books.html',
-    'mobile-app/level.html','mobile-app/exams.html'
+    'mobile-app/level.html','mobile-app/exams.html',
+    'daily/index.html'
   ]);
   if(standaloneCleanPages.has(pagePath)){skipped++;continue;}
   const isCanonicalFive=/^N[1-5]\/(?:index|master)\.html$/.test(pagePath);
