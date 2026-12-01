@@ -11,8 +11,8 @@
      return {ko:p[0],en:p[1],ne:p[2],level:Number(p[3]),category:entry[0]};
    });
  });
- const categories = Object.keys(DATA.categories);
- const categoryNames={"Greetings & Courtesy":"인사 · अभिवादन","People & Family":"가족 · परिवार","Numbers & Time":"숫자/시간 · संख्या/समय","Food & Drinks":"음식 · खाना","Transport & Directions":"교통 · यातायात","Places & Home":"장소/집 · ठाउँ/घर","Daily Verbs":"동사 · क्रिया","Adjectives & Feelings":"형용사 · विशेषण","Shopping & Money":"쇼핑 · किनमेल","Work & EPS":"직장/EPS · काम","Health & Safety":"건강/안전 · सुरक्षा","Education & Language":"학교/언어 · शिक्षा","Technology & Communication":"기술/통신 · प्रविधि","Intermediate & Advanced":"중급/고급 · मध्यम/उच्च","My Words":"나의 단어 · मेरा शब्द","All":"전체 · सबै"};
+ const categories = Object.keys(DATA.categories).concat(["Extended Dictionary"]);
+ const categoryNames={"Greetings & Courtesy":"인사 · अभिवादन","People & Family":"가족 · परिवार","Numbers & Time":"숫자/시간 · संख्या/समय","Food & Drinks":"음식 · खाना","Transport & Directions":"교통 · यातायात","Places & Home":"장소/집 · ठाउँ/घर","Daily Verbs":"동사 · क्रिया","Adjectives & Feelings":"형용사 · विशेषण","Shopping & Money":"쇼핑 · किनमेल","Work & EPS":"직장/EPS · काम","Health & Safety":"건강/안전 · सुरक्षा","Education & Language":"학교/언어 · शिक्षा","Technology & Communication":"기술/통신 · प्रविधि","Intermediate & Advanced":"중급/고급 · मध्यम/उच्च","My Words":"나의 단어 · मेरा शब्द","Extended Dictionary":"21,187-word library · मूल शब्दकोश","All":"전체 · सबै"};
  const labelCategory=name=>categoryNames[name]||name;
  const tabs = new Set(["overview","hangul","vocab","grammar","dialogue","reading","listening","speaking","writing","dictionary","cards","topik","eps","mywords","progress","daily","notebook","units"]);
  function esc(value) { return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
@@ -240,9 +240,9 @@
    (ui.showExample?"<p class='notice'><strong>अभ्यास उदाहरण (अङ्क दिइएको होइन):</strong> "+esc(prompt.sample)+"</p>":"")+"</article>";
  }
  function dictionary() {
-   return heading("한국어 사전 · Korean शब्दकोश","किताबमा भएका र आफैँ थपेका Korean शब्द खोज्नुहोस्। अन्य शब्दका लागि आधिकारिक शब्दकोश हेर्नुहोस्।")+
+   return heading("한국어 사전 · Korean शब्दकोश","NEXTSTEP भित्रै Korean शब्द खोज्नुहोस्। स्थानीय 21,187 शब्दको संग्रह प्रयोग हुन्छ।")+
    "<div class='filter'><label for='dictSearch'>Korean or meaning<input type='search' id='dictSearch' value='"+esc(ui.query)+"' placeholder='사람 / student / काम'></label>"+
-   "<a class='btn secondary' href='https://krdict.korean.go.kr/m/eng' rel='noopener noreferrer' target='_blank'>공식 사전 · आधिकारिक शब्दकोश ↗</a></div>"+
+   "<a class='btn secondary' href='./lexicon/index.html'>📚 NEXTSTEP Vocabulary &amp; Sentences →</a></div>"+
    "<p id='dictCount' class='muted'></p><div id='dictResults' class='search-results'></div>";
  }
  function fillDictionary() {
@@ -250,7 +250,7 @@
    const q=ui.query.trim().toLocaleLowerCase();
    const selected=q?allWords().filter(w=>(w.ko+" "+w.en+" "+w.ne).toLocaleLowerCase().includes(q)):[];
    document.getElementById("dictCount").textContent= q ? selected.length+" matches in the local book" : "Enter a word to search.";
-   wrap.innerHTML=q?wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>다음 40개 · थप 40 →</button></div>":""):"<p class='notice'>Type any Korean word. If it is not in the starter collection, open the official dictionary or add it to My Words.</p>";
+   wrap.innerHTML=q?wordCards(selected,{limit:ui.visible})+(selected.length>ui.visible?"<div class='actions'><button class='btn secondary' data-action='load-more' type='button'>다음 40개 · थप 40 →</button></div>":""):"<p class='notice'>Type any Korean word. The book loads 21,187 local dictionary words for in-app search; personal words can also be added.</p>";
  }
  function cards() {
    const pool=allWords();if(!pool.length)return heading("Flashcards","No vocabulary available.");
@@ -409,15 +409,15 @@
      [String(store.quizzes.length),"시험 완료 · पूरा अभ्यास"]
    ].map(m=>"<div class='metric'><b>"+esc(m[0])+"</b><span>"+esc(m[1])+"</span></div>").join("");
    const packStatus=document.getElementById("koreanWordBankStatus");
-   if(packStatus)packStatus.textContent="📚 "+words.length.toLocaleString()+" real Korean vocabulary headwords loaded · goal 200,000 · "+DATA.grammar.length+" original grammar patterns · "+Object.keys(window.NextStepKoreanPictures||{}).length+" illustrated words.";
-   // The 20K display is a learning goal, never a fabricated corpus count.
+   if(packStatus)packStatus.textContent="📚 "+words.length.toLocaleString()+" Korean vocabulary entries loaded in NEXTSTEP · 21,187 locally hosted dictionary words · "+DATA.grammar.length+" original grammar patterns · "+Object.keys(window.NextStepKoreanPictures||{}).length+" illustrated words.";
+   // The banner reports actually loaded entries. The licensed local corpus has 21,187 headwords.
    const wordCount=words.length;
    const bannerCount=document.getElementById("koreanBannerLoaded");
    const bannerProgress=document.getElementById("koreanBannerProgress");
    if(bannerCount)bannerCount.textContent=wordCount.toLocaleString();
    if(bannerProgress){
-     bannerProgress.value=Math.min(200000,wordCount);
-     bannerProgress.setAttribute("aria-label",wordCount.toLocaleString()+" actual Korean words currently available out of a 200,000-word learning goal");
+     bannerProgress.value=Math.min(21187,wordCount);
+     bannerProgress.setAttribute("aria-label",wordCount.toLocaleString()+" currently loaded Korean entries; 21,187 licensed terms are hosted inside NEXTSTEP");
    }
    if(ui.quiz) {view.innerHTML=quiz();if(!ui.quizFinished)ensureTimer();else stopTimer();applyPrefs();return;}
    stopTimer();
