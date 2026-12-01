@@ -284,3 +284,21 @@ body #nsBankPanel.ns-global-reference > h2{font-size:clamp(23px,4vw,33px);line-h
 body #nsBankPanel.ns-global-reference .ns-bank-desc{font-size:14px;line-height:1.55;max-width:780px}
 body #nsBankPanel.ns-global-reference .ns-bank-summary{font-size:13px;font-weight:700}
 body #nsBankPanel.ns-global-reference .ns-bank-list{min-width:0}
+
+
+/* Supplementary cross-level Kanji are part of the SAME searchable Book,
+   never a separate duplicate reference page. */
+#nsBankPanel .ns-single-kanji-filter{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0 14px}
+#nsBankPanel .ns-single-kanji-filter-button{
+ min-height:44px;border:1px solid #b9d2e9;border-radius:10px;padding:9px 13px;
+ background:#f7fbff;color:#1d517c;font-size:13px;font-weight:800;cursor:pointer
+}
+#nsBankPanel .ns-single-kanji-filter-button.active{
+ background:#235ca9;color:#fff;border-color:#235ca9
+}
+#nsBankPanel .ns-course-kanji-source{
+ display:block;color:#52708c;font-size:11px;font-weight:750;white-space:normal
+}
+@media(max-width:420px){
+ #nsBankPanel .ns-single-kanji-filter-button{flex:1 1 100%;font-size:12px}
+}
