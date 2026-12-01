@@ -31,7 +31,10 @@
   if(el.id!=='ns-reader-story-btn')el.remove();
  });
  const story=document.getElementById('ns-reader-story-btn');
- if(story){story.textContent='📖 Reading · Stories';story.setAttribute('aria-label','Read illustrated stories and hear example sentences');}
+ if(story){
+  story.hidden=true;story.tabIndex=-1;story.setAttribute('aria-hidden','true');
+  // Existing story lessons stay in source files and their saved links still work.
+ }
  const gram=tabs.querySelector('button.tab[data-section="grammar"]');
  const vocab=tabs.querySelector('button.tab[data-section="vocab"]');
  const kanji=tabs.querySelector('button.tab[data-section="kanji"]');
@@ -42,7 +45,7 @@
  if(gram)gram.textContent='📙 Grammar';
  if(vocab)vocab.textContent='📘 Vocabulary';
  if(kanji)kanji.textContent='📗 Kanji';
- if(papers)papers.textContent='📝 Mock & Papers';
+ if(papers)papers.textContent='📝 Exam Papers';
  if(lesson){lesson.hidden=true;lesson.tabIndex=-1;lesson.setAttribute('aria-hidden','true');}
  // One set of papers, shared between all top-level entry points.
  tabs.addEventListener('click',event=>{
@@ -56,13 +59,12 @@
   if(extra){extra.classList.remove('active');extra.setAttribute('aria-expanded','false')}
   app.open(name);
  },true);
- // Existing story reader is the canonical reading destination.
- const listening=make('a','tab ns-single-listening','🎧 Listening');
- listening.href='../exams/?level='+encodeURIComponent(level)+'&section=listening';
- listening.setAttribute('aria-label','Open '+level+' listening exercises in Exam Studio');
- tabs.append(listening);
+ // Reading and Listening remain accessible within Exam Papers.
+ // Do not add another Listening or Daily card to the four-option Book menu.
  const daily=tabs.querySelector('a[href*="/daily/"]');
- if(daily){daily.textContent='📅 Daily Challenge';daily.classList.add('ns-single-daily')}
+ if(daily){
+  daily.hidden=true;daily.tabIndex=-1;daily.setAttribute('aria-hidden','true');
+ }
  // Less commonly used utilities belong under Tools, not between study cards.
  const guide=tabs.querySelector('button[data-section="guide"]');
  const notes=document.getElementById('nsBookMoreTab');
@@ -79,7 +81,11 @@
  // remains a compatibility / optional 3D reader, never a competing hub.
  document.querySelector('.ns-unified-book-cover .ns-book-exam-link')?.remove();
  const heroSummary=document.querySelector('.ns-book-summary');
- if(heroSummary)heroSummary.textContent='One library · Grammar · Vocabulary · Kanji · Reading · Exams';
+ if(heroSummary)heroSummary.textContent='Kanji · Vocabulary · Grammar · Exam Papers';
+ // One book selector exists above all N1–N5 textbooks.
+ const hubLink=make('a','ns-japanese-book-back','← Japanese Books · N1–N5');
+ hubLink.href='../japanese/index.html';
+ hubLink.setAttribute('aria-label','Back to the five Japanese JLPT Books');
  const compact=make('div','ns-single-compact-tools');
  compact.setAttribute('role','group');compact.setAttribute('aria-label','JLPT level and reader settings');
  const levelLabel=make('label','ns-single-picker','🎓 JLPT level');
@@ -134,8 +140,13 @@
   applyTheme();compact.append(theme);
  }
  const header=document.querySelector('.ns-unified-book-cover');
- if(header)header.insertAdjacentElement('afterend',compact);
- else tabs.parentElement?.insertBefore(compact,tabs);
+ if(header){
+  header.insertAdjacentElement('afterend',compact);
+  compact.insertAdjacentElement('beforebegin',hubLink);
+ }else{
+  tabs.parentElement?.insertBefore(compact,tabs);
+  compact.insertAdjacentElement('beforebegin',hubLink);
+ }
  // Avoid a second, full-height Level / Book Info / Notes / How-to grid.
  // Their content is still available in Tools, and hidden sections retain handlers.
  const homeLink=document.querySelector('.level-jump');
