@@ -166,7 +166,6 @@ function speech(text){
 function furigana(parent,source){
  const text=String(source||'');
  const syntax=/\{([^|{}]+)\|([^{}]+)\}/g;
- if(!document.getElementById('furiganaToggle')?.checked){parent.textContent=text.replace(syntax,'$1');return;}
  let cursor=0,match;
  while((match=syntax.exec(text))!==null){
   if(match.index>cursor)parent.append(document.createTextNode(text.slice(cursor,match.index)));
@@ -190,7 +189,7 @@ function renderWord(word,index){
  const header=$('div','ns-bank-word-header');
  const wordBox=$('div','ns-bank-word-top');
  const ruby=$('ruby',null,word.word);
- if(word.reading&&word.reading!==word.word&&document.getElementById('furiganaToggle')?.checked)ruby.append($('rt',null,word.reading));
+ if(word.reading&&word.reading!==word.word)ruby.append($('rt',null,word.reading));
  wordBox.append(ruby);
  const tag=$('span','ns-bank-source'+(word.review?' ns-bank-review':''),levelTag(word));
  header.append(wordBox,tag,button('🔊',()=>speech(word.word),'ns-bank-listen'));
