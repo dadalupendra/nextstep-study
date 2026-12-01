@@ -11,6 +11,16 @@
  }
 }catch(e){/* Local storage can be unavailable. Keep public study site accessible. */}})();
 </script>
+<script data-nextstep-mobile-entry>
+/* Keep first-time onboarding and desktop site; open the new compact UI on phones. */
+(function(){try{
+ if(navigator.webdriver||matchMedia('(min-width: 601px)').matches)return;
+ const q=new URLSearchParams(location.search);
+ if(q.get('classic')==='1'||q.get('welcome')==='1')return;
+ if(!localStorage.getItem('nextstep-onboarded'))return;
+ location.replace(new URL('./mobile-app/home.html',location.href).href);
+}catch(e){/* Keep classic reader available if mobile detection or storage fails. */}})();
+</script>
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="./language-options.js?v=20261130-166"></script>
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
