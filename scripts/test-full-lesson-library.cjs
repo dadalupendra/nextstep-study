@@ -40,6 +40,8 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert(Number(counts[1])>=1001&&Number(counts[2])>=501,
       level+' reference materials incomplete');
     assert.equal(await page.locator('#nsFullLessonLibrary .ns-full-library-card').count(),24);
+    assert.equal(await page.locator('#nsFullLessonLibrary').isVisible(),false,
+      level+' must hide the duplicate Vocabulary/Kanji reference page inside the single Grammar Book');
     assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Grammar'}).count(),0,
       level+' must not duplicate Grammar inside the numbered Lessons');
     assert.equal(await page.locator('.ns-course-mode').filter({hasText:'Particles'}).count(),0,
@@ -54,8 +56,12 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
       level+' grammar explanations must support chosen language');
     assert(await page.locator('.ns-course-grammar-sample').count()>=1,
       level+' original Japanese examples must be kept');
-    await page.locator('.ns-course-studytools summary').click();
-    const lang=page.locator('#nsCourseLang');
+    // The compact canonical navigation owns the meaning-language selector.
+    // If that enhancement is unavailable, the original course control stays usable.
+    const compact=page.locator('#nsSingleLanguage');
+    const usingCompact=await compact.count()>0 && await compact.isVisible();
+    if(!usingCompact)await page.locator('.ns-course-studytools summary').click();
+    const lang=usingCompact?compact:page.locator('#nsCourseLang');
     assert.equal(await lang.locator('option').count()>=80,true,
       level+' needs all languages in the canonical Grammar Book');
     await lang.selectOption('en');
