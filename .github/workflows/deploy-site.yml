@@ -71,6 +71,8 @@ on:
       - 'scripts/audit-duplicate-resources.cjs'
       - 'exam-plus/**'
       - 'korean/**'
+      - 'conversation/**'
+      - 'scripts/test-conversation.cjs'
       - 'scripts/test-korean-book.cjs'
       - 'scripts/test-korean-exams.cjs'
       - 'scripts/test-korean-ui.cjs'
@@ -122,6 +124,8 @@ on:
       - 'N5/**'
       - 'mobile-app/**'
       - 'korean/**'
+      - 'conversation/**'
+      - 'scripts/test-conversation.cjs'
       - 'scripts/test-korean-book.cjs'
       - 'scripts/test-korean-exams.cjs'
       - 'scripts/test-korean-ui.cjs'
@@ -186,6 +190,7 @@ jobs:
           node --check korean/data.js
           node --check korean/app.js
           node scripts/test-korean-book.cjs .
+          node scripts/test-conversation.cjs .
           node --check korean/exam/engine.js
           node --check korean/exam/app.js
           node --check korean/tutor/app.js
@@ -268,12 +273,18 @@ jobs:
           mkdir -p public-site/feedback/admin
           cp feedback/index.html feedback/feedback.css feedback/feedback.js feedback/feedback-upgrade.js feedback/feedback-buttons.js public-site/feedback/
           cp feedback/admin/index.html feedback/admin/admin.js public-site/feedback/admin/
-          cp -R exams exam-plus korean public-site/
+          cp -R exams exam-plus korean conversation public-site/
           test -s public-site/korean/index.html
           test -s public-site/korean/lexicon/index.html
           test -s public-site/korean/lexicon/app.js
           test -s public-site/korean/lexicon/data/index.json
           test -s public-site/korean/lexicon/data/pack-common-14.json
+          test -s public-site/conversation/index.html
+          test -s public-site/conversation/app.js
+          test -s public-site/conversation/scenarios.js
+          test -s public-site/conversation/style.css
+          node --check public-site/conversation/app.js
+          node --check public-site/conversation/scenarios.js
           node --check public-site/korean/lexicon/app.js
           test -s public-site/exam-plus/app.js
           cp .nojekyll public-site/
@@ -281,6 +292,7 @@ jobs:
             cp -R "$level" public-site/
           done
           node scripts/test-korean-book.cjs public-site
+          node scripts/test-conversation.cjs public-site
           node scripts/test-korean-exams.cjs public-site
           node scripts/test-korean-ui.cjs public-site
           node scripts/test-korean-picture-bank.cjs public-site
@@ -564,6 +576,17 @@ jobs:
             "$SITE/lexicon/data/pack-common-14.json?revision=${{ github.sha }}" -o /tmp/korean-words.json
           grep -q 'CC BY-SA 2.0 KR' /tmp/korean-words.json
           echo 'PASS: Korean Book, exam engine, in-app 21K word reader and licensed data are published.'
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/conversation/index.html?revision=${{ github.sha }}" -o /tmp/nextstep-speaking.html
+          grep -q 'Conversation Coach' /tmp/nextstep-speaking.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/conversation/scenarios.js?revision=${{ github.sha }}" -o /tmp/nextstep-scenarios.js
+          grep -q 'NextStepConversationData' /tmp/nextstep-scenarios.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/conversation/app.js?revision=${{ github.sha }}" -o /tmp/nextstep-speaking-app.js
+          grep -q 'function recognitionStart' /tmp/nextstep-speaking-app.js
+          echo 'PASS: Japanese and Korean in-app speaking coach is published.'
 
       - name: Confirm all 125 unique illustrated stories reached the live site
         run: |
