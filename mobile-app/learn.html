@@ -3,6 +3,12 @@
 (()=>{
  const q=new URLSearchParams(location.search);
  const lv=q.get('level');
+ // Unnamed Japanese Book entrance always shows ONLY N1,N2,N3,N4,N5.
+ // Explicit subject and 3D/legacy links keep their existing behavior.
+ if(!q.has('level')&&!q.has('section')&&!q.has('view')){
+  location.replace(new URL('../japanese/index.html',location.href).href);
+  return;
+ }
  const level=/^N[1-5]$/.test(lv||'')?lv:'N5';
  const section=q.get('section')||'original';
  const view=q.get('view');
