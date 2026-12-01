@@ -17,6 +17,58 @@
   mode:"words",page:0,importing:false,stop:false,query:"",lastError:"",bookmarks:new Set(),requestSerial:0};
  let shown=[],debounce=0;
  const trCache=new Map(),requestCache=new Map(),fallbackWords=window.KOREAN_BOOK?.categories||null;
+ // Keep verified compact dictionary entries across visits without saving personal notes.
+ // IndexedDB is optional: private-mode and storage-restricted browsers still work online.
+ let databasePromise=null;
+ function database(){
+  if(databasePromise)return databasePromise;
+  if(!("indexedDB" in window))return Promise.resolve(null);
+  databasePromise=new Promise(resolve=>{
+   try{
+    const req=indexedDB.open("nextstep-korean-licensed-lexicon-v1",1);
+    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("shards"))db.createObjectStore("shards",{keyPath:"key"})};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>resolve(null);
+    req.onblocked=()=>resolve(null);
+   }catch(_){resolve(null)}
+  });
+  return databasePromise;
+ }
+ async function storeOffline(key,rows){
+  const db=await database();
+  if(!db||!rows.length)return;
+  await new Promise(resolve=>{
+   try{
+    const transaction=db.transaction("shards","readwrite");
+    transaction.objectStore("shards").put({key,rows});
+    transaction.oncomplete=resolve;transaction.onerror=resolve;transaction.onabort=resolve;
+   }catch(_){resolve()}
+  });
+ }
+ async function restoreOffline(){
+  const db=await database();
+  if(!db)return 0;
+  let result=[];
+  await new Promise(resolve=>{
+   try{
+    const req=db.transaction("shards","readonly").objectStore("shards").getAll();
+    req.onsuccess=()=>{result=Array.isArray(req.result)?req.result:[];resolve()};
+    req.onerror=resolve;
+   }catch(_){resolve()}
+  });
+  let restored=0;
+  for(const pack of result){
+   if(!/^[a-f0-9]{4}$/.test(pack?.key||"")||!Array.isArray(pack.rows))continue;
+   for(const word of pack.rows){
+    if(!word||!hasKorean(word.ko||"")||typeof word.en!=="string"||!Array.isArray(word.examples))continue;
+    state.words.set(word.ko,{...word,source:"NIKL",shard:pack.key});
+    state.verified.add(word.ko);restored++;
+   }
+   state.loaded.add(pack.key);
+  }
+  updateTotals();return restored;
+ }
+
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const hasKorean=s=>/^[가-힣]/u.test(s);
  function announce(message){status.textContent=message;}
@@ -72,6 +124,7 @@
   return match?Number(match[1]):0;
  }
  function appendShard(key,core,english){
+  const packed=[];
   if(!core||typeof core!=="object"||Array.isArray(core))throw Error("Invalid core dictionary data");
   if(!english||typeof english!=="object"||Array.isArray(english))throw Error("Missing English meanings");
   for(const [ko,entries] of Object.entries(core)){
@@ -90,16 +143,19 @@
    const entry=entries.find(e=>e?.s?.length)||entries[0]||{};
    const definition=(entry.s||[]).find(s=>typeof s.d==="string")?.d||"";
    state.verified.add(ko);
-   state.words.set(ko,{ko,en:gloss,definition,examples:examples.slice(0,3),
-    pos:String(entry.p||""),level:parseGrade(entry.lv),shard:key,source:"NIKL"});
+   const stored={ko,en:gloss,definition,examples:examples.slice(0,3),
+    pos:String(entry.p||""),level:parseGrade(entry.lv),shard:key,source:"NIKL"};
+   state.words.set(ko,stored);packed.push(stored);
   }
+  return packed;
  }
  async function loadKey(key){
   if(state.loaded.has(key))return;
   if(state.pending.has(key))return state.pending.get(key);
   const task=(async()=>{
    const [core,en]=await Promise.all([loadJson("core/"+key+".json"),loadJson("tr/en/"+key+".json")]);
-   appendShard(key,core,en);state.loaded.add(key);updateTotals();
+   const entries=appendShard(key,core,en);state.loaded.add(key);updateTotals();
+   await storeOffline(key,entries);
   })();
   state.pending.set(key,task);
   try{await task}finally{state.pending.delete(key)}
@@ -352,6 +408,8 @@
   if(window.NextStepLanguages?.fill)window.NextStepLanguages.fill(picker);
   keepPreferredLanguage();
   addCuratedFallback();
+  render();announce("Restoring saved Korean vocabulary…");
+  await restoreOffline();
   render();announce("Connecting to the verified Korean learner dictionary…");
   try{
    await readManifest();
