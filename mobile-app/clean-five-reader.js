@@ -7,6 +7,8 @@ const level=match?.[1]?.toUpperCase();
 if(!level||!window.NextStepCourseBook)return;
 if(document.body.classList.contains('ns-five-only'))return;
 document.body.classList.add('ns-five-only');
+// Use the requested consistent purple reading theme without changing saved preferences.
+document.body.classList.remove('ns-single-dark');
 const app=window.NextStepCourseBook;
 const E=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
 const icon=(name)=>{
@@ -48,6 +50,7 @@ for(const [key,label] of choices){
  links.set(key,item);menu.append(item);
 }
 header.insertAdjacentElement('afterend',menu);
+document.getElementById('nsCourseStoryDialog')?.addEventListener('close',()=>mark('vocab'));
 const params=new URLSearchParams(location.search);
 const section=params.get('section'),subject=params.get('subject');
 mark(subject==='reading'?'story':['vocab','kanji','grammar'].includes(section)?section:'vocab');
