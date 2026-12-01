@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eff5ff">
+<meta name="description" content="Browse sourced Korean headwords and authentic dictionary example sentences. TOPIK study, daily Korean and on-demand multilingual explanations.">
+<title>Korean Vocabulary & Sentences · NextStep Study</title>
+<link rel="stylesheet" href="./style.css?v=20261201-a">
+</head>
+<body>
+<a href="#results" class="skip">Skip to Korean words</a>
+<header class="header">
+ <div class="header-inside">
+  <a class="back" href="../index.html?tab=vocab" aria-label="Back to Korean Book">←</a>
+  <a class="brand" href="../index.html">📚 NextStep <span>Study</span><small>Korean Book</small></a>
+  <a href="../exam/index.html" class="exam-link">📝 TOPIK Practice</a>
+ </div>
+</header>
+<main class="shell">
+ <section class="hero">
+  <p class="eyebrow">🇰🇷 KOREAN LANGUAGE · DICTIONARY & DAILY STUDY</p>
+  <h1>한국어 단어 & 실생활 예문</h1>
+  <p>Korean Vocabulary & Real-World Sentences</p>
+  <div class="hero-metrics">
+   <div><strong id="loadedCount">0</strong><small>Unique words loaded</small></div>
+   <div><strong id="sentenceCount">0</strong><small>Words with real examples</small></div>
+   <div><strong>20,000+</strong><small>Import target · not preloaded</small></div>
+  </div>
+ </section>
+ <div class="info"><strong>About this collection</strong> — Authentic headwords, definitions and example sentences are loaded on demand from the Korean Basic Dictionary dataset (NIKL). This is vocabulary study material, <strong>not a collection of 20,000 official TOPIK exam questions</strong>. Counts above show actual entries loaded in this browser session. Internet access is needed for new dictionary entries.</div>
+ <section class="panel controls" aria-label="Study settings">
+  <div class="controls-top">
+   <label>🌐 Meaning / अर्थको भाषा
+    <select id="meaningLanguage" aria-label="Translation language"></select>
+   </label>
+   <label>🎓 Learner grade
+    <select id="grade"><option value="all">All grades</option><option value="1-2">Beginner · 1–2</option><option value="3-4">Intermediate · 3–4</option><option value="5-6">Advanced · 5–6</option></select>
+   </label>
+  </div>
+  <label class="search-label">🔎 Search Korean vocabulary
+   <input type="search" id="search" lang="ko" placeholder="e.g. 학교, 일하다, 가족 …" autocomplete="off">
+  </label>
+  <p class="helper">Korean search loads its matching dictionary section. English search is limited to sections already loaded.</p>
+  <div class="modes" role="group" aria-label="Study mode">
+   <button type="button" class="selected" data-mode="words" aria-pressed="true">📘 Vocabulary</button>
+   <button type="button" data-mode="sentences" aria-pressed="false">💬 Sentences</button>
+   <button type="button" data-mode="daily" aria-pressed="false">📅 Daily 12</button>
+   <button type="button" data-mode="saved" aria-pressed="false">★ Saved</button>
+  </div>
+  <div class="actions">
+   <button type="button" id="more">＋ Load more real words</button>
+   <button type="button" id="loadTarget" class="outline">📚 Import up to 20,000</button>
+   <button type="button" id="translateVisible" class="outline">🌐 Translate visible cards</button>
+  </div>
+  <p class="helper">Translations: English and 11 source-dictionary languages where provided; others are requested from an external machine-translation service. Accuracy and availability vary. Translation requests send only study text to the service.</p>
+ </section>
+ <p id="status" class="status" role="status" aria-live="polite">Preparing dictionary…</p>
+ <section id="results" class="results" aria-label="Korean learning entries" aria-live="polite"></section>
+ <nav class="pagination" aria-label="Vocabulary pages"><button type="button" id="prev" disabled>← Previous</button><span id="pageInfo">Page 1</span><button type="button" id="next" disabled>Next →</button></nav>
+ <section class="panel resources">
+  <h2>📝 Korean Exam Practice</h2>
+  <p>Prepare vocabulary for TOPIK I, TOPIK II and EPS-TOPIK. Korean learner grades are not official exam-question labels.</p>
+  <div class="links"><a href="../exam/index.html">Original NextStep practice exams</a><a href="../official-exams/index.html">Official released exam resources</a></div>
+ </section>
+ <footer class="source">
+  <p>Source: National Institute of Korean Language, <a href="https://krdict.korean.go.kr" rel="noopener noreferrer" target="_blank">Korean Basic Dictionary (한국어기초사전)</a>, via <a href="https://github.com/basickorean/basickorean-vocab" rel="noopener noreferrer" target="_blank">basickorean-vocab</a>. Dataset license: <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/" rel="noopener noreferrer" target="_blank">CC BY-SA 2.0 Korea</a>. Dictionary examples are licensed source material, not NextStep-authored exam questions. Exam questions are separately identified in the exam studio.</p>
+ </footer>
+</main>
+<script src="../../language-options.js?v=20261130-166"></script>
+<script src="./app.js?v=20261201-a"></script>
+</body>
+</html>
