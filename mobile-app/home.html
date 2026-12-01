@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F6F5FC">
 <meta name="description" content="NextStep Study: नेपाली JLPT N5–N1 पढाइ, अभ्यास र परीक्षा।">
-<title>होम | NextStep Study</title>
+<title>NextStep Study | Study Home</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,33 +13,32 @@
 <script src="../language-options.js?v=20261130-166" defer></script>
 <script src="./nextstep-ui.js?v=20261201-a2" defer></script>
 </head><body class="ns-mobile">
-<div class="ns-app"><main class="ns-content" id="main">
-<header class="ns-header" aria-label="NextStep Study">
-<div class="ns-headcopy"><p class="ns-greeting">नमस्ते · JLPT <span data-study-level>N3</span></p><h1 class="ns-app-title">NextStep Study</h1></div>
-<div class="ns-actions">
-<a class="ns-icon-button" data-link="dictionary" href="../dictionary/" aria-label="शब्दकोश खोल्नुहोस्"><span data-icon="search"></span></a>
-<button class="ns-icon-button" type="button" id="openLanguage" aria-label="भाषा छान्नुहोस्" aria-haspopup="dialog"><span data-icon="languages"></span></button>
-</div>
+<div class="ns-app ns-clear-shell"><main class="ns-content" id="main">
+<header class="ns-header ns-clear-header">
+<div class="ns-headcopy"><p class="ns-greeting">भाषा सिक्ने सजिलो ठाउँ</p><h1 class="ns-app-title">NextStep Study</h1></div>
+<div class="ns-actions"><a class="ns-icon-button" data-link="dictionary" href="../dictionary/" aria-label="शब्दकोश"><span data-icon="search"></span></a><a class="ns-icon-button" data-link="daily" href="../daily/" aria-label="आजको अभ्यास"><span data-icon="calendar"></span></a><button id="openLanguage" type="button" class="ns-icon-button" aria-label="भाषा बदल्नुहोस्"><span data-icon="languages"></span></button></div>
 </header>
-<section class="ns-hero" aria-labelledby="continueHeading"><div class="ns-hero-copy">
-<p class="ns-hero-kicker">आजको पाठ · कान्जी</p>
-<h2 id="continueHeading" data-continue-lesson>Lesson 1</h2>
-<a class="ns-hero-action" data-link="continue" href="../N3/master.html?section=course&amp;lesson=51">पढाइ जारी राख्नुहोस्</a>
-</div><span class="ns-hero-icon ns-icon--hero" data-icon="book-open" aria-hidden="true"></span></section>
-<section class="ns-card ns-goal" aria-labelledby="goalHeading">
-<div class="ns-goal-head"><h2 id="goalHeading">आजको अध्ययन लक्ष्य</h2><span class="ns-streak"><span data-icon="flame" aria-hidden="true"></span><span id="streakDays">0 दिन</span></span></div>
-<p class="ns-progress-value" id="dailyMinutes">0 / 30 min</p>
-<div class="ns-track" id="dailyProgress" role="progressbar" aria-label="आजको अध्ययन प्रगति" aria-valuenow="0" aria-valuemin="0" aria-valuemax="30"><div class="ns-fill" id="dailyFill"></div></div>
-<p class="ns-goal-note" id="dailyNote">आजको पहिलो सत्र सुरु गरौँ।</p></section>
-<section aria-labelledby="skillsTitle"><h2 class="ns-section-heading" id="skillsTitle">अभ्यास गर्नुहोस्</h2>
-<div class="ns-skills">
-<a class="ns-skill" data-link="kanji" href="../N3/master.html?section=kanji"><span data-icon="book-text"></span><strong>कान्जी</strong><small>अक्षर, अर्थ र प्रयोग</small></a>
-<a class="ns-skill" data-link="vocab" href="../N3/master.html?section=vocab"><span data-icon="layers"></span><strong>शब्दावली</strong><small>नयाँ शब्द सिक्नुहोस्</small></a>
-<a class="ns-skill" data-link="grammar" href="../N3/master.html?section=grammar"><span data-icon="sliders"></span><strong>व्याकरण</strong><small>नियम र उदाहरण</small></a>
-<a class="ns-skill" data-link="reading" href="./learn.html?level=N3&amp;section=reading"><span data-icon="book-open"></span><strong>पठन</strong><small>छोटो पाठ पढेर बुझ्नुहोस्</small></a>
-<a class="ns-skill" data-link="listening" href="./learn.html?level=N3&amp;section=listening"><span data-icon="headphones"></span><strong>श्रवण</strong><small>सुनेर बुझ्ने अभ्यास</small></a>
+<section class="ns-featured-books" aria-labelledby="booksTitle">
+<h2 class="ns-section-heading" id="booksTitle">पढ्न सुरु गर्नुहोस्</h2>
+<div class="ns-feature-grid">
+<a class="ns-feature-card ns-feature-jp" data-link="japanese-book" href="./books.html"><span class="ns-feature-icon" data-icon="book-open"></span><span class="ns-feature-text"><strong>Japanese Book</strong><small>JLPT N5 देखि N1 सम्म</small><span class="ns-feature-cta">पुस्तक खोल्नुहोस् <span data-icon="chevron-right"></span></span></span></a>
+<a class="ns-feature-card ns-feature-ko" data-link="korean-book" href="../korean/index.html"><span class="ns-feature-icon" data-icon="book-text"></span><span class="ns-feature-text"><strong>Korean Book</strong><small>한국어 · शब्द, व्याकरण र अभ्यास</small><span class="ns-feature-cta">पुस्तक खोल्नुहोस् <span data-icon="chevron-right"></span></span></span></a>
+</div>
+</section>
+<section class="ns-home-quick" aria-labelledby="shortcutsTitle">
+<h2 id="shortcutsTitle" class="ns-section-heading">सिधै खोल्नुहोस्</h2>
+<div class="ns-quick-grid">
+<a class="ns-quick-item" data-link="dictionary" href="../dictionary/"><span data-icon="search"></span><strong>शब्दकोश</strong><span data-icon="chevron-right"></span></a>
+<a class="ns-quick-item" data-link="challenge" href="../daily/"><span data-icon="calendar"></span><strong>दैनिक Challenge</strong><span data-icon="chevron-right"></span></a>
+</div>
+</section>
+<aside class="ns-side-library" aria-label="पुस्तक सूची">
+<section><h2 class="ns-section-heading">Japanese · JLPT स्तर</h2>
+<div class="ns-side-levels">
+<a data-level-link="N5" href="./level.html?level=N5">N5</a><a data-level-link="N4" href="./level.html?level=N4">N4</a><a data-level-link="N3" href="./level.html?level=N3">N3</a><a data-level-link="N2" href="./level.html?level=N2">N2</a><a data-level-link="N1" href="./level.html?level=N1">N1</a>
 </div></section>
-<a class="ns-card ns-challenge" data-link="challenge" href="../daily/?level=N3"><span data-icon="target"></span><span>आजको Challenge</span><span class="ns-chevron" data-icon="chevron-right"></span></a>
+<a class="ns-side-korean" data-link="korean-book" href="../korean/index.html"><span data-icon="book-open"></span><span><strong>Korean Study Book</strong><small>한국어 पढाइ खोल्नुहोस्</small></span><span data-icon="chevron-right"></span></a>
+</aside>
 </main>
 <nav class="ns-bottom" aria-label="मुख्य नेभिगेसन">
 <a data-link="home" href="./home.html" aria-current="page"><span data-icon="home"></span><span>होम</span></a>
