@@ -13,7 +13,7 @@
  ];
  const referenceLanguages=new Set(["mn","ar","zh","vi","th","id","ru","en","ja","fr","es"]);
  const curatedKeys=["ac00","b098","c0ac","d558","c544","d55c","b2e4","b9c8","bc00","c790","d558"];
- const state={words:new Map(),keys:[],keysReady:false,loaded:new Set(),pending:new Map(),queue:[],
+ const state={words:new Map(),verified:new Set(),keys:[],keysReady:false,loaded:new Set(),pending:new Map(),queue:[],
   mode:"words",page:0,importing:false,stop:false,query:"",lastError:"",bookmarks:new Set(),requestSerial:0};
  let shown=[],debounce=0;
  const trCache=new Map(),requestCache=new Map(),fallbackWords=window.KOREAN_BOOK?.categories||null;
@@ -75,7 +75,8 @@
   if(!core||typeof core!=="object"||Array.isArray(core))throw Error("Invalid core dictionary data");
   if(!english||typeof english!=="object"||Array.isArray(english))throw Error("Missing English meanings");
   for(const [ko,entries] of Object.entries(core)){
-   if(!/^[가-힣][가-힣\s-]{0,48}$/u.test(ko)||!Array.isArray(entries)||state.words.has(ko))continue;
+   if(!/^[가-힣][가-힣\s-]{0,48}$/u.test(ko)||!Array.isArray(entries))continue;
+   if(state.words.has(ko)&&state.words.get(ko).source==="NIKL")continue;
    const gloss=firstGloss(english[ko]);
    if(!gloss||gloss.length>200)continue;
    const examples=[],seen=new Set();
@@ -88,6 +89,7 @@
     }
    const entry=entries.find(e=>e?.s?.length)||entries[0]||{};
    const definition=(entry.s||[]).find(s=>typeof s.d==="string")?.d||"";
+   state.verified.add(ko);
    state.words.set(ko,{ko,en:gloss,definition,examples:examples.slice(0,3),
     pos:String(entry.p||""),level:parseGrade(entry.lv),shard:key,source:"NIKL"});
   }
@@ -170,7 +172,7 @@
    "<button type='button' data-bookmark='"+esc(w.ko)+"' aria-pressed='"+String(saved)+"'>"+(saved?"★ Saved":"☆ Save")+"</button>"+
    "<button type='button' data-translate='"+esc(w.ko)+"'>🌐 Translate</button></div>"+
    "<p class='translation-result' data-translation-result role='status'></p>"+
-   "<small class='tag'>NIKL dictionary data · CC BY-SA 2.0 KR</small></article>";
+   "<small class='tag'>"+(w.source==="NIKL"?"NIKL dictionary data · CC BY-SA 2.0 KR":"NextStep starter lesson")+"</small></article>";
  }
  function render(){
   const matches=filterWords(),maxPages=Math.max(1,Math.ceil(matches.length/12));
@@ -242,7 +244,7 @@
   const target=picker.value,result=card.querySelector("[data-translation-result]");
   const button=card.querySelector("[data-translate]");
   if(!result||!button)return false;
-  const serial=++state.requestSerial;
+  ++state.requestSerial;
   button.disabled=true;result.textContent="⏳ Translating study text…";
   try{
    const gloss=await sourceGloss(w,target);
@@ -274,7 +276,7 @@
   state.importing=true;state.stop=false;render();
   let consecutiveErrors=0;
   try{
-   while(!state.stop&&state.words.size<20001&&state.queue.length){
+   while(!state.stop&&state.verified.size<20001&&state.queue.length){
     const list=getNextKeys(5);
     if(!list.length)break;
     const outcomes=await Promise.allSettled(list.map(loadKey));
@@ -282,13 +284,13 @@
     if(failed.length){state.queue.push(...failed);consecutiveErrors++}
     else consecutiveErrors=0;
     render();
-    announce("Authentic words loaded: "+state.words.size.toLocaleString()+" / 20,001 minimum target · "+
+    announce("Verified dictionary words: "+state.verified.size.toLocaleString()+" / 20,001 minimum target · "+
       state.loaded.size+" verified dictionary sections.");
     if(consecutiveErrors>=3){announce("Source network is unavailable or rate-limited; loaded "+
       state.words.size.toLocaleString()+" real entries. Retry when online.");break}
     await new Promise(resolve=>setTimeout(resolve,0));
    }
-   if(state.words.size>=20001)announce("✓ "+state.words.size.toLocaleString()+
+   if(state.verified.size>=20001)announce("✓ "+state.verified.size.toLocaleString()+
     " unique Korean words imported from licensed dictionary records in this browser session. Translations remain on demand.");
    else if(!state.stop&&!state.queue.length)announce("Dictionary sections exhausted. "+state.words.size.toLocaleString()+
     " unique valid Korean-English entries found. No invented entries were added.");
