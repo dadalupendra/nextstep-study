@@ -147,7 +147,17 @@ function init(){
  // The conversation coach already owns its header. Keep one toolbar.
  if(relative.startsWith('conversation/')){
   const host=document.querySelector('.header-inner');
-  if(host){attachFuriganaButton(host);syncReaderFurigana();return;}
+  if(host){
+   attachFuriganaButton(host);
+   const language=document.getElementById('studyLanguage');
+   const button=document.getElementById('nsGlobalFurigana');
+   if(language&&button){
+    const showForJapanese=()=>{button.hidden=language.value!=='ja'};
+    language.addEventListener('change',showForJapanese);
+    showForJapanese();
+   }
+   syncReaderFurigana();return;
+  }
  }
  const existing=document.querySelector('.ns-study-toolbar');
  if(existing){
