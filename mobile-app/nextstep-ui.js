@@ -32,7 +32,7 @@ document.querySelectorAll('[data-icon]').forEach(host=>{
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function json(key){try{return JSON.parse(read(key)||'null')}catch{return null}}
 function store(key,value){try{localStorage.setItem(key,value)}catch{}}
-let level=read('nextstep-selected-level')||json('nextstep-onboarding')?.level||'N3';
+let level=new URLSearchParams(location.search).get('level')||read('nextstep-selected-level')||json('nextstep-onboarding')?.level||'N3';
 if(!levels.includes(level))level='N3';
 const start={N5:1,N4:26,N3:51,N2:76,N1:101};
 function bookURL(section,globalLesson){
@@ -72,7 +72,9 @@ function updateLinks(){
   if(key==='home')target=new URL('./home.html',location.href).href;
   else if(key==='books')target=new URL('./books.html',location.href).href;
   else if(key==='daily')target=new URL('../daily/?level='+level,location.href).href;
-  else if(key==='exam')target=examURL();
+  else if(key==='exam')target=new URL('./exams.html',location.href).href;
+  else if(key==='japanese-book')target=new URL('./books.html',location.href).href;
+  else if(key==='korean-book')target=new URL('../korean/index.html',location.href).href;
   else if(key==='profile')target=new URL('../account/',location.href).href;
   else if(key==='dictionary')target=new URL('../dictionary/',location.href).href;
   else if(key==='kanji')target=bookURL('kanji');
@@ -82,9 +84,27 @@ function updateLinks(){
   else if(key==='listening')target=learnURL('listening');
   else if(key==='papers')target=examURL();
   else if(key==='challenge')target=new URL('../daily/?level='+level,location.href).href;
-  else if(key==='more')target=bookURL('course');
+  else if(key==='more')target=new URL('./level.html?level='+level,location.href).href;
   else if(key==='continue')target=bookURL(study.section,study.lesson);
   if(target)a.href=target;
+ });
+ document.querySelectorAll('[data-level-link]').forEach(a=>{
+  const lv=a.dataset.levelLink;
+  if(levels.includes(lv))a.href=new URL('./level.html?level='+lv,location.href).href;
+ });
+ document.querySelectorAll('[data-exam-level]').forEach(a=>{
+  const lv=a.dataset.examLevel;
+  if(levels.includes(lv))a.href=new URL('../exams/?level='+lv,location.href).href;
+ });
+ document.querySelectorAll('[data-subject]').forEach(a=>{
+  const subject=a.dataset.subject;
+  if(subject==='exam'){a.href=examURL();return;}
+  if(subject==='story'){
+    const url=new URL(bookURL('course',start[level]));
+    url.searchParams.set('subject','reading');
+    a.href=url.href;return;
+  }
+  if(['kanji','vocab','grammar'].includes(subject))a.href=bookURL(subject);
  });
  document.querySelectorAll('[data-continue-lesson]').forEach(x=>x.textContent='Lesson '+localNum(study.lesson));
  document.querySelectorAll('[data-study-kicker]').forEach(x=>x.textContent=study.recent?'अन्तिम अध्ययन':'सुरु गर्ने पाठ');
@@ -98,6 +118,11 @@ document.querySelectorAll('[data-level-chip]').forEach(button=>button.addEventLi
  const prefs=json('nextstep-onboarding');if(prefs&&typeof prefs==='object')store('nextstep-onboarding',JSON.stringify({...prefs,level}));
  const unified=json('nextstep-unified-prefs');if(unified&&typeof unified==='object')store('nextstep-unified-prefs',JSON.stringify({...unified,level}));
  study=recentStudy();updateLinks();
+}));
+document.querySelectorAll('[data-subject]').forEach(a=>a.addEventListener('click',()=>{
+ const key=a.dataset.subject;
+ if(!['kanji','vocab','grammar','story'].includes(key))return;
+ store('nextstep-ui-last-study-'+level,JSON.stringify({lesson:study.lesson,section:key==='story'?'course':key}));
 }));
 document.querySelectorAll('[data-link]').forEach(a=>a.addEventListener('click',()=>{
  const section=a.dataset.link;
