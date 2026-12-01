@@ -1,426 +1,390 @@
-/* NextStep Korean · authentic vocabulary explorer
- * Source is NIKL Korean Basic Dictionary via basickorean/basickorean-vocab.
- * CC BY-SA 2.0 Korea. Original exam papers are linked, not reproduced.
+/* NextStep Korean Library — in-app, first-party word, sentence and quiz reader.
+ * Dictionary content: NIKL Korean Basic Dictionary via basickorean-vocab,
+ * CC BY-SA 2.0 Korea; details in ./data/ATTRIBUTION.md.
+ * No external study site or third-party vocabulary loading.
  */
-(function () {
- "use strict";
- const $=id=>document.getElementById(id);
- const picker=$("meaningLanguage"),status=$("status"),root=$("results");
- const levelPicker=$("grade"),search=$("search");
- const BASES=[
-  "https://cdn.jsdelivr.net/gh/basickorean/basickorean-vocab@main/shards/",
-  "https://raw.githubusercontent.com/basickorean/basickorean-vocab/main/shards/"
- ];
- const referenceLanguages=new Set(["mn","ar","zh","vi","th","id","ru","en","ja","fr","es"]);
- const curatedKeys=["ac00","b098","c0ac","d558","c544","d55c","b2e4","b9c8","bc00","c790","d558"];
- const state={words:new Map(),verified:new Set(),keys:[],keysReady:false,loaded:new Set(),pending:new Map(),queue:[],
-  mode:"words",page:0,importing:false,stop:false,query:"",lastError:"",bookmarks:new Set(),requestSerial:0};
- let shown=[],debounce=0;
- const trCache=new Map(),requestCache=new Map(),fallbackWords=window.KOREAN_BOOK?.categories||null;
- // Keep verified compact dictionary entries across visits without saving personal notes.
- // IndexedDB is optional: private-mode and storage-restricted browsers still work online.
- let databasePromise=null;
- function database(){
-  if(databasePromise)return databasePromise;
-  if(!("indexedDB" in window))return Promise.resolve(null);
-  databasePromise=new Promise(resolve=>{
-   try{
-    const req=indexedDB.open("nextstep-korean-licensed-lexicon-v1",1);
-    req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("shards"))db.createObjectStore("shards",{keyPath:"key"})};
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>resolve(null);
-    req.onblocked=()=>resolve(null);
-   }catch(_){resolve(null)}
-  });
-  return databasePromise;
- }
- async function storeOffline(key,rows){
-  const db=await database();
-  if(!db||!rows.length)return;
-  await new Promise(resolve=>{
-   try{
-    const transaction=db.transaction("shards","readwrite");
-    transaction.objectStore("shards").put({key,rows});
-    transaction.oncomplete=resolve;transaction.onerror=resolve;transaction.onabort=resolve;
-   }catch(_){resolve()}
-  });
- }
- async function restoreOffline(){
-  const db=await database();
-  if(!db)return 0;
-  let result=[];
-  await new Promise(resolve=>{
-   try{
-    const req=db.transaction("shards","readonly").objectStore("shards").getAll();
-    req.onsuccess=()=>{result=Array.isArray(req.result)?req.result:[];resolve()};
-    req.onerror=resolve;
-   }catch(_){resolve()}
-  });
-  let restored=0;
-  for(const pack of result){
-   if(!/^[a-f0-9]{4}$/.test(pack?.key||"")||!Array.isArray(pack.rows))continue;
-   for(const word of pack.rows){
-    if(!word||!hasKorean(word.ko||"")||typeof word.en!=="string"||!Array.isArray(word.examples))continue;
-    state.words.set(word.ko,{...word,source:"NIKL",shard:pack.key});
-    state.verified.add(word.ko);restored++;
-   }
-   state.loaded.add(pack.key);
-  }
-  updateTotals();return restored;
- }
-
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const hasKorean=s=>/^[가-힣]/u.test(s);
- function announce(message){status.textContent=message;}
- function updateTotals(){
-  $("loadedCount").textContent=state.words.size.toLocaleString();
-  let count=0;for(const w of state.words.values())if(w.examples.length)count++;
-  $("sentenceCount").textContent=count.toLocaleString();
- }
- function loadSaved(){
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const view=$("results"),status=$("status"),language=$("meaningLanguage");
+const grade=$("grade"),search=$("search");
+const files=Array.from({length:14},(_,i)=>"pack-common-"+String(i+1).padStart(2,"0")+".json");
+const pagesize=12,sourceWords=new Map(),curated=new Map(),saved=new Set();
+const loaded=new Set(),failed=new Set(),translations=new Map();
+const state={mode:"words",page:0,query:"",loading:false,expected:null,quiz:null,sequence:0};
+const modes=["words","sentences","daily","saved","quiz"];
+const clean=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label=date=>date.toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"});
+const day=()=>label(new Date());
+const update=msg=>{status.textContent=msg};
+let filterTimer=0,dbPromise=null;
+function getDB(){
+ if(dbPromise)return dbPromise;
+ if(!window.indexedDB)return Promise.resolve(null);
+ dbPromise=new Promise(resolve=>{
   try{
-   const raw=JSON.parse(localStorage.getItem("nextstep-korean-saved-words-v1")||"[]");
-   if(Array.isArray(raw))state.bookmarks=new Set(raw.filter(x=>typeof x==="string"&&x.length<=80).slice(0,500));
+   const request=indexedDB.open("nextstep-korean-local-dictionary-v1",1);
+   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("packs"))request.result.createObjectStore("packs")};
+   request.onsuccess=()=>resolve(request.result);
+   request.onerror=()=>resolve(null);
+   request.onblocked=()=>resolve(null);
+  }catch(_){resolve(null)}
+ });
+ return dbPromise;
+}
+async function diskRead(filename){
+ const db=await getDB();
+ if(!db)return null;
+ return new Promise(resolve=>{
+  try{
+   const request=db.transaction("packs","readonly").objectStore("packs").get(filename);
+   request.onsuccess=()=>resolve(request.result||null);
+   request.onerror=()=>resolve(null);
+  }catch(_){resolve(null)}
+ });
+}
+async function diskWrite(filename,content){
+ const db=await getDB();
+ if(!db)return;
+ await new Promise(resolve=>{
+  try{
+   const tx=db.transaction("packs","readwrite");tx.objectStore("packs").put(content,filename);
+   tx.oncomplete=resolve;tx.onerror=resolve;tx.onabort=resolve;
+  }catch(_){resolve()}
+ });
+}
+function readLocalProgress(){
+ try{
+  const values=JSON.parse(localStorage.getItem("nextstep-korean-saved-words-v1")||"[]");
+  if(Array.isArray(values))for(const x of values.slice(0,1000))if(typeof x==="string"&&x.length<=80)saved.add(x);
+ }catch(_){}
+}
+function storeSaved(){
+ try{localStorage.setItem("nextstep-korean-saved-words-v1",JSON.stringify([...saved].slice(0,1000)))}catch(_){}
+}
+function readCurated(){
+ const book=window.KOREAN_BOOK;
+ if(!book?.categories)return;
+ for(const lines of Object.values(book.categories))for(const line of lines){
+  const [ko,en,ne,rank]=String(line).split("|");
+  if(!ko||!en||curated.has(ko))continue;
+  const w={ko,en,ne,level:Number(rank)||0,definition:"",examples:[],source:"NextStep starter"};
+  curated.set(ko,w);
+ }
+}
+function insertPack(filename,body){
+ if(!body||body.schema!==1||!Array.isArray(body.words)||body.words.length>6000)return false;
+ let added=0;
+ for(const item of body.words){
+  if(!item||typeof item.ko!=="string"||!/[가-힣]/u.test(item.ko)||
+    typeof item.en!=="string"||!item.en.trim()||item.ko.length>75||item.en.length>240)continue;
+  const examples=Array.isArray(item.examples)?item.examples.filter(
+    s=>typeof s==="string"&&s.length<=230&&/[가-힣]/u.test(s)).slice(0,3):[];
+  if(sourceWords.has(item.ko))continue;
+  sourceWords.set(item.ko,{
+   ko:item.ko,en:item.en,ne:curated.get(item.ko)?.ne||"",
+   definition:typeof item.definition==="string"?item.definition.slice(0,550):"",
+   examples,level:Number.isInteger(item.level)&&item.level>=1&&item.level<=6?item.level:0,
+   source:"NIKL",file:filename
+  });
+  added++;
+ }
+ loaded.add(filename);failed.delete(filename);
+ return true;
+}
+async function fetchPack(filename){
+ if(!files.includes(filename))throw Error("Unexpected pack name");
+ let body=null,fromCache=false;
+ try{
+  const response=await fetch("./data/"+filename,{cache:"force-cache"});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  body=await response.json();
+ }catch(error){
+  body=await diskRead(filename);
+  fromCache=true;
+  if(!body)throw new Error("Local app data could not load: "+error.message);
+ }
+ if(!insertPack(filename,body))throw Error("Invalid local Korean word pack: "+filename);
+ if(!fromCache)await diskWrite(filename,body);
+}
+function stats(){
+ $("loadedCount").textContent=sourceWords.size.toLocaleString();
+ let examples=0;for(const word of sourceWords.values())if(word.examples.length)examples++;
+ $("sentenceCount").textContent=examples.toLocaleString();
+ if($("loadedPacks"))$("loadedPacks").textContent=loaded.size+" / "+files.length+" data packs";
+ if($("expectedCount"))$("expectedCount").textContent=(state.expected||"21,187")+" words";
+}
+function allWords(){
+ const list=[...sourceWords.values()];
+ for(const [ko,w] of curated)if(!sourceWords.has(ko))list.push(w);
+ return list;
+}
+function filterWords(){
+ const term=state.query.trim().toLocaleLowerCase(),tier=grade.value;
+ let arr=allWords().filter(w=>{
+  if(tier==="1-2"&&!(w.level>=1&&w.level<=2))return false;
+  if(tier==="3-4"&&!(w.level>=3&&w.level<=4))return false;
+  if(tier==="5-6"&&!(w.level>=5&&w.level<=6))return false;
+  if(term&&!(w.ko+" "+w.en+" "+w.ne+" "+w.definition).toLocaleLowerCase().includes(term))return false;
+  if(state.mode==="saved"&&!saved.has(w.ko))return false;
+  if((state.mode==="daily"||state.mode==="sentences")&&!w.examples.length)return false;
+  return true;
+ });
+ if(state.mode==="daily"){
+  const seed=day();
+  const rank=(word)=>{let h=2166136261;for(const character of seed+word){h=Math.imul(h^character.charCodeAt(0),16777619)}return h>>>0};
+  arr.sort((a,b)=>rank(a.ko)-rank(b.ko));
+  arr=arr.slice(0,12);
+ }else if(state.mode!=="quiz"){
+  arr.sort((a,b)=>a.ko.localeCompare(b.ko,"ko"));
+ }
+ return arr;
+}
+function picture(word){
+ const pic=window.NextStepKoreanPictures?.[word.ko];
+ if(!pic||!/^[a-z]{2,30}$/.test(pic.file||""))return "";
+ return "<img class='local-picture' alt='"+clean(pic.alt||word.ko)+"' loading='lazy' width='62' height='62' src='../illustrations/"+clean(pic.file)+".svg'>";
+}
+function card(word){
+ const example=word.examples[0]||"",marked=saved.has(word.ko);
+ const definition=word.definition?"<p class='korean-definition' lang='ko'>"+clean(word.definition)+"</p>":"";
+ const translation=language.value==="ne"&&word.ne?word.ne:word.en;
+ return "<article class='word-card' data-word='"+clean(word.ko)+"'>"+
+ "<div class='word-head'><div><h3 lang='ko'>"+clean(word.ko)+"</h3>"+
+ "<span class='tag'>"+(word.level?"Learner grade "+word.level:"Dictionary / ungraded")+"</span></div>"+picture(word)+"</div>"+
+ "<p class='english'>"+clean(translation)+"</p>"+definition+
+ (example?"<div class='example'><small class='tag'>KOREAN EXAMPLE · 예문</small><p class='ko-sentence' lang='ko'>"+clean(example)+"</p></div>":
+ "<p class='helper'>No source example attached to this entry.</p>")+
+ "<div class='card-actions'><button type='button' data-say='word' aria-label='Listen to Korean word'>🔊 Word</button>"+
+ (example?"<button type='button' data-say='sentence'>🔊 Sentence</button>":"")+
+ "<button type='button' data-save='1' aria-pressed='"+marked+"'>"+(marked?"★ Saved":"☆ Save")+"</button>"+
+ "<button type='button' data-translate='1'>🌐 Meaning</button></div>"+
+ "<p class='translation-result' data-result role='status'></p>"+
+ "<span class='tag'>"+(word.source==="NIKL"?"Korean Basic Dictionary · CC BY-SA 2.0 KR":"NextStep curated starter word")+"</span></article>";
+}
+function showCards(){
+ const arr=filterWords();const last=Math.max(1,Math.ceil(arr.length/pagesize));
+ state.page=Math.max(0,Math.min(state.page,last-1));
+ const current=arr.slice(state.page*pagesize,(state.page+1)*pagesize);
+ view.innerHTML=current.length?current.map(card).join(""):
+  "<div class='no-results'>No matching Korean words are loaded. Try another search, level or study section.</div>";
+ $("pageInfo").textContent="Page "+(state.page+1)+" / "+last+" · "+arr.length.toLocaleString()+" matches";
+ $("prev").disabled=state.page===0;
+ $("next").disabled=state.page>=last-1;
+}
+function hash32(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function shuffle(list,seed){
+ const a=[...list];let h=hash32(seed);
+ for(let i=a.length-1;i>0;i--){h=(Math.imul(1664525,h)+1013904223)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+function startQuiz(){
+ const eligible=allWords().filter(w=>w.ko&&w.en&&(!grade.value.includes("-")||
+  (grade.value==="1-2"?w.level>=1&&w.level<=2:grade.value==="3-4"?w.level>=3&&w.level<=4:w.level>=5&&w.level<=6)));
+ const pool=shuffle(eligible,day()+"|Korean quiz").filter(w=>w.en.length<=95);
+ const used=new Set(),questions=[];
+ for(const word of pool){
+  if(questions.length===10)break;
+  if(used.has(word.en))continue;
+  const distractors=shuffle(eligible,word.ko+" distractors").filter(w=>w.ko!==word.ko&&w.en!==word.en&&w.en.length<=95);
+  const options=[],set=new Set([word.en]);
+  for(const d of distractors){if(set.has(d.en))continue;set.add(d.en);options.push(d.en);if(options.length===3)break}
+  if(options.length<3)continue;
+  used.add(word.en);
+  questions.push({ko:word.ko,answer:word.en,options:shuffle([word.en,...options],word.ko+day())});
+ }
+ state.quiz={questions,index:0,score:0,choice:null};
+}
+function showQuiz(){
+ if(!state.quiz)startQuiz();
+ const q=state.quiz;
+ if(!q.questions.length){view.innerHTML="<div class='no-results'>Load local word data to begin the quiz.</div>";return}
+ if(q.index>=q.questions.length){
+  const summary=q.score+" / "+q.questions.length;
+  try{localStorage.setItem("nextstep-korean-last-quiz-v1",JSON.stringify({date:day(),score:q.score,total:q.questions.length}))}catch(_){}
+  view.innerHTML="<section class='quiz-panel'><h2>🎉 오늘의 퀴즈 완료</h2><p>Daily Korean practice completed.</p><strong class='quiz-score'>"+summary+"</strong><button type='button' data-quiz-restart='1'>↻ Practice again</button></section>";
+  return;
+ }
+ const item=q.questions[q.index],locked=q.choice!==null;
+ view.innerHTML="<section class='quiz-panel'><span class='tag'>NEXTSTEP ORIGINAL QUIZ · "+(q.index+1)+" / "+q.questions.length+"</span>"+
+ "<h2 lang='ko'>"+clean(item.ko)+"</h2><p>Choose the correct English meaning of this Korean word.</p>"+
+ "<div class='quiz-options'>"+item.options.map((text,i)=>{
+  const selected=locked&&i===q.choice,correct=locked&&text===item.answer;
+  return "<button type='button' data-choice='"+i+"' "+(locked?"disabled":"")+
+  " class='"+(correct?"correct":selected?"wrong":"")+"'>"+(i+1)+". "+clean(text)+"</button>"
+ }).join("")+"</div>"+
+ (locked?"<p class='quiz-feedback'>"+(item.options[q.choice]===item.answer?"✅ Correct!":"Correct meaning: "+clean(item.answer))+"</p><button type='button' data-quiz-next='1'>"+(q.index===q.questions.length-1?"Finish quiz":"Next question →")+"</button>":"")+"</section>";
+ $("prev").disabled=true;$("next").disabled=true;$("pageInfo").textContent="Practice · "+(q.index+1)+" / "+q.questions.length;
+}
+function render(){
+ for(const button of document.querySelectorAll("[data-mode]")){
+  const active=button.dataset.mode===state.mode;
+  button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
+ }
+ if(state.mode==="quiz")showQuiz();
+ else showCards();
+ stats();
+}
+function playKorean(text){
+ if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){update("Korean TTS is not supported on this device.");return}
+ try{
+  speechSynthesis.cancel();const sound=new SpeechSynthesisUtterance(text);
+  sound.lang="ko-KR";sound.rate=.86;
+  const voice=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));
+  if(voice)sound.voice=voice;
+  speechSynthesis.speak(sound);
+ }catch(_){update("Korean voice unavailable on this device.")}
+}
+function decodeHTML(value){
+ const t=document.createElement("textarea");t.innerHTML=value;return t.value;
+}
+async function translate(text,src,dst){
+ if(src===dst)return text;
+ if(!text?.trim())return "";
+ if(new TextEncoder().encode(text).length>440)throw Error("This example is too long for the free translator");
+ const cachekey=src+"|"+dst+"|"+text;
+ if(translations.has(cachekey))return translations.get(cachekey);
+ // Only Korean study text is sent, never bookmarks, device identity or notes.
+ const req=await fetch("https://api.mymemory.translated.net/get?"+new URLSearchParams({q:text,langpair:src+"|"+dst}),{signal:AbortSignal.timeout(14000)});
+ if(!req.ok)throw Error("Translation service is unavailable");
+ const result=await req.json();
+ if(Number(result.responseStatus)!==200||result.quotaFinished||
+  !result.responseData?.translatedText||/MYMEMORY WARNING/i.test(result.responseData.translatedText))
+  throw Error("This language is unavailable or translation quota was reached");
+ const value=decodeHTML(result.responseData.translatedText);
+ if(translations.size>500)translations.clear();
+ translations.set(cachekey,value);return value;
+}
+async function translateCard(element){
+ if(!element?.isConnected)return false;
+ const word=sourceWords.get(element.dataset.word)||curated.get(element.dataset.word);
+ if(!word)return false;
+ const target=language.value,out=element.querySelector("[data-result]");
+ const button=element.querySelector("[data-translate]");
+ if(!out||!button)return false;
+ button.disabled=true;
+ out.textContent="⏳ Translating inside NextStep…";
+ try{
+  let gloss=target==="en"?word.en:target==="ko"?(word.definition||word.ko):
+   target==="ne"&&word.ne?word.ne:await translate(word.en,"en",target);
+  let sentence="";
+  if(word.examples.length){
+   sentence=target==="ko"?word.examples[0]:await translate(word.examples[0],"ko",target);
+  }
+  if(element.isConnected&&language.value===target){
+   out.textContent=gloss+(sentence?"\nExample: "+sentence:"")+
+    ((target==="en"||target==="ko"||(target==="ne"&&word.ne))?"":"\n(Machine translation: verify before relying on it.)");
+   out.lang=target;
+  }
+  return true;
+ }catch(error){
+  if(element.isConnected)out.textContent="Translation not available: "+error.message+". Korean and English remain available.";
+  return false;
+ }finally{button.disabled=false}
+}
+async function translateVisible(){
+ const cards=[...view.querySelectorAll(".word-card")];
+ const button=$("translateVisible");button.disabled=true;
+ let successful=0;
+ for(const card of cards){if(await translateCard(card))successful++;else break}
+ button.disabled=false;
+ update(successful+"/"+cards.length+" visible words translated in NextStep. Other languages may require the online translation service.");
+}
+async function loadAll(){
+ if(state.loading)return;
+ state.loading=true;failed.clear();
+ try{
+  let manifest;
+  try{
+   const r=await fetch("./data/index.json",{cache:"force-cache"});
+   if(r.ok)manifest=await r.json();
+   if(manifest?.schema===1&&manifest.total>=20000)state.expected=manifest.total;
   }catch(_){}
- }
- function saveBookmarks(){
-  try{localStorage.setItem("nextstep-korean-saved-words-v1",JSON.stringify([...state.bookmarks].slice(0,500)))}catch(_){}
- }
- function keepPreferredLanguage(){
-  try{
-   const preferred=localStorage.getItem("nextstep-korean-meaning")||
-    localStorage.getItem("nextstep-home-lang")||"ne";
-   if(window.NextStepLanguages?.has(preferred))picker.value=preferred;
-  }catch(_){}
- }
- async function loadJson(file){
-  if(!/^(manifest\.json|(core|tr\/[a-z]{2})\/[a-f0-9]{2,8}\.json)$/.test(file))
-   throw new Error("Unexpected dictionary resource");
-  if(requestCache.has(file))return requestCache.get(file);
-  const promise=(async()=>{
-   let error;
-   for(const base of BASES){
-    try{
-     const response=await fetch(base+file,{mode:"cors",signal:AbortSignal.timeout(14000)});
-     if(!response.ok)throw new Error("HTTP "+response.status);
-     return await response.json();
-    }catch(e){error=e;}
-   }
-   throw new Error("Dictionary server unavailable ("+(error?.message||"network")+")");
-  })();
-  requestCache.set(file,promise);
-  try{return await promise}
-  catch(error){requestCache.delete(file);throw error}
- }
- const firstGloss=(entry)=>{
-  if(!Array.isArray(entry))return "";
-  for(const group of entry)if(Array.isArray(group))
-   for(const phrase of group)if(Array.isArray(phrase)&&typeof phrase[0]==="string"&&phrase[0].trim())
-    return phrase[0].trim();
-  return "";
- };
- function parseGrade(value){
-  const match=String(value||"").match(/([1-6])급/);
-  return match?Number(match[1]):0;
- }
- function appendShard(key,core,english){
-  const packed=[];
-  if(!core||typeof core!=="object"||Array.isArray(core))throw Error("Invalid core dictionary data");
-  if(!english||typeof english!=="object"||Array.isArray(english))throw Error("Missing English meanings");
-  for(const [ko,entries] of Object.entries(core)){
-   if(!/^[가-힣][가-힣\s-]{0,48}$/u.test(ko)||!Array.isArray(entries))continue;
-   if(state.words.has(ko)&&state.words.get(ko).source==="NIKL")continue;
-   const gloss=firstGloss(english[ko]);
-   if(!gloss||gloss.length>200)continue;
-   const examples=[],seen=new Set();
-   for(const entry of entries)for(const sense of Array.isArray(entry?.s)?entry.s:[])
-    for(const sentence of Array.isArray(sense.ex)?sense.ex:[]){
-     if(typeof sentence==="string"&&sentence.length<=210&&sentence.length>6&&/[가-힣]/u.test(sentence)&&!seen.has(sentence)){
-      seen.add(sentence);examples.push(sentence);
-     }
-     if(examples.length>=3)break;
-    }
-   const entry=entries.find(e=>e?.s?.length)||entries[0]||{};
-   const definition=(entry.s||[]).find(s=>typeof s.d==="string")?.d||"";
-   state.verified.add(ko);
-   const stored={ko,en:gloss,definition,examples:examples.slice(0,3),
-    pos:String(entry.p||""),level:parseGrade(entry.lv),shard:key,source:"NIKL"};
-   state.words.set(ko,stored);packed.push(stored);
-  }
-  return packed;
- }
- async function loadKey(key){
-  if(state.loaded.has(key))return;
-  if(state.pending.has(key))return state.pending.get(key);
-  const task=(async()=>{
-   const [core,en]=await Promise.all([loadJson("core/"+key+".json"),loadJson("tr/en/"+key+".json")]);
-   const entries=appendShard(key,core,en);state.loaded.add(key);updateTotals();
-   await storeOffline(key,entries);
-  })();
-  state.pending.set(key,task);
-  try{await task}finally{state.pending.delete(key)}
- }
- async function readManifest(){
-  const metadata=await loadJson("manifest.json");
-  if(!Array.isArray(metadata.keys))throw Error("Invalid Korean dictionary manifest");
-  const keys=[...new Set(metadata.keys.filter(key=>/^[a-f0-9]{4}$/.test(key)&&
-   Number.parseInt(key,16)>=0xAC00&&Number.parseInt(key,16)<=0xD7A3))];
-  if(!keys.length)throw Error("No Korean dictionary indexes available");
-  state.keys=keys;state.keysReady=true;
-  state.queue=[...new Set(curatedKeys.concat(keys))].filter(key=>keys.includes(key));
- }
- function getNextKeys(amount){
-  const list=[];
-  while(state.queue.length&&list.length<amount){
-   const candidate=state.queue.shift();
-   if(!state.loaded.has(candidate)&&!state.pending.has(candidate))list.push(candidate);
-  }
-  return list;
- }
- async function loadMore(amount=4){
-  if(!state.keysReady){announce("Dictionary manifest has not loaded.");return}
-  const next=getNextKeys(amount);
-  if(!next.length){announce("All available dictionary sections have been checked.");return}
-  announce("Loading "+next.length+" authentic Korean dictionary sections…");
-  const done=await Promise.allSettled(next.map(loadKey));
-  const good=done.filter(x=>x.status==="fulfilled").length;
-  if(good!==next.length){
-   state.lastError=String(done.find(x=>x.status==="rejected")?.reason?.message||"network error");
-   state.queue.push(...next.filter((k,i)=>done[i].status==="rejected"));
-  }
-  render();
-  announce("Loaded "+state.words.size.toLocaleString()+" unique Korean words from "+state.loaded.size+
-   " dictionary sections."+ (good<next.length?" Some sections failed: "+state.lastError:""));
- }
- function filterWords(){
-  const q=state.query.trim().toLocaleLowerCase();
-  const tier=levelPicker.value;
-  let words=[...state.words.values()].filter(w=>{
-   if(tier==="1-2"&&!(w.level>=1&&w.level<=2))return false;
-   if(tier==="3-4"&&!(w.level>=3&&w.level<=4))return false;
-   if(tier==="5-6"&&!(w.level>=5&&w.level<=6))return false;
-   if(q&&!(w.ko+" "+w.en+" "+w.definition).toLocaleLowerCase().includes(q))return false;
-   if(state.mode==="saved"&&!state.bookmarks.has(w.ko))return false;
-   if((state.mode==="daily"||state.mode==="sentences")&&!w.examples.length)return false;
-   return true;
-  });
-  if(state.mode==="daily"){
-   const today=new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"});
-   const hash=word=>{let v=2166136261;for(const ch of today+"|"+word){v=Math.imul(v^ch.charCodeAt(0),16777619)}return v>>>0};
-   words.sort((a,b)=>hash(a.ko)-hash(b.ko));
-   words=words.slice(0,12);
-  }
-  return words;
- }
- function cardHTML(w){
-  const saved=state.bookmarks.has(w.ko);
-  const example=w.examples[0]||"";
-  const koreanDetail=w.definition?"<p class='korean-definition' lang='"+(w.source==="NIKL"?"ko":"ne")+"'>"+esc(w.definition)+"</p>":"";
-  return "<article class='word-card' data-word='"+esc(w.ko)+"'>"+
-   "<div class='word-head'><h3 lang='ko'>"+esc(w.ko)+"</h3>"+
-   "<span class='grade'>"+(w.level?"Grade "+w.level:"Dictionary")+"</span></div>"+
-   "<p class='english'><span class='tag'>ENGLISH MEANING</span>"+esc(w.en)+"</p>"+
-   koreanDetail+
-   (example?"<div class='example'><span class='tag'>AUTHENTIC EXAMPLE · 실생활 예문</span>"+
-    "<p class='ko-sentence' lang='ko'>"+esc(example)+"</p></div>":"<p class='helper'>No source example for this entry.</p>")+
-   "<div class='card-actions'><button type='button' data-say='"+esc(w.ko)+"'>🔊 Word</button>"+
-   (example?"<button type='button' data-say-example='"+esc(w.ko)+"'>🔊 Sentence</button>":"")+
-   "<button type='button' data-bookmark='"+esc(w.ko)+"' aria-pressed='"+String(saved)+"'>"+(saved?"★ Saved":"☆ Save")+"</button>"+
-   "<button type='button' data-translate='"+esc(w.ko)+"'>🌐 Translate</button></div>"+
-   "<p class='translation-result' data-translation-result role='status'></p>"+
-   "<small class='tag'>"+(w.source==="NIKL"?"NIKL dictionary data · CC BY-SA 2.0 KR":"NextStep starter lesson")+"</small></article>";
- }
- function render(){
-  const matches=filterWords(),maxPages=Math.max(1,Math.ceil(matches.length/12));
-  state.page=Math.min(state.page,maxPages-1);
-  const start=state.page*12;shown=matches.slice(start,start+12);
-  root.innerHTML=shown.length?shown.map(cardHTML).join(""):
-   "<div class='no-results'>No matching entry is loaded. Try Korean search, choose another grade, or load more verified words.</div>";
-  $("pageInfo").textContent="Page "+(state.page+1)+" / "+maxPages+" · "+matches.length.toLocaleString()+" matches";
-  $("prev").disabled=state.page===0;$("next").disabled=state.page>=maxPages-1;
-  for(const button of document.querySelectorAll(".modes button")){
-   const active=button.dataset.mode===state.mode;
-   button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));
-  }
-  $("loadTarget").textContent=state.importing?"■ Stop after current batch":"📚 Import up to 20,000+";
-  updateTotals();
- }
- function say(text){
-  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
-   announce("Korean voice is not supported on this device.");return;
-  }
-  try{
-   speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);
-   utterance.lang="ko-KR";utterance.rate=.86;
-   const voice=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));
-   if(voice)utterance.voice=voice;speechSynthesis.speak(utterance);
-  }catch(_){announce("Korean voice unavailable. Check device language and speech settings.")}
- }
- function chosenSourceLang(target){
-  if(target==="zh-CN")return "zh";
-  return referenceLanguages.has(target)?target:"";
- }
- function decodeHtml(raw){
-  const element=document.createElement("textarea");
-  element.innerHTML=String(raw);return element.value;
- }
- async function machineTranslate(text,from,to){
-  if(!text)return "";
-  if(from===to)return text;
-  const key=from+"|"+to+"|"+text;
-  if(trCache.has(key))return trCache.get(key);
-  if(new TextEncoder().encode(text).length>480)throw Error("Text is too large for the translation service");
-  const url="https://api.mymemory.translated.net/get?"+new URLSearchParams({q:text,langpair:from+"|"+to});
-  const response=await fetch(url,{signal:AbortSignal.timeout(14000)});
-  if(!response.ok)throw Error("Translation service HTTP "+response.status);
-  const data=await response.json();
-  if(Number(data.responseStatus)!==200||data.quotaFinished||!data.responseData?.translatedText||
-   /MYMEMORY WARNING|INVALID LANGUAGE/i.test(data.responseData.translatedText))
-   throw Error("Translation unavailable for this language or daily quota reached");
-  const result=decodeHtml(data.responseData.translatedText);
-  if(trCache.size>700)trCache.clear();
-  trCache.set(key,result);return result;
- }
- async function sourceGloss(w,target){
-  if(target==="en")return w.en;
-  if(target==="ko")return w.source==="NIKL"?(w.definition||w.ko):w.ko;
-  if(target==="ne"&&w.source!=="NIKL"&&w.definition)return w.definition;
-  const code=chosenSourceLang(target);
-  if(code){
-   try{
-    const translations=await loadJson("tr/"+code+"/"+w.shard+".json");
-    const translated=firstGloss(translations[w.ko]);
-    if(translated)return translated;
-   }catch(_){/* Switch to machine translation for unsupported entries. */}
-  }
-  return machineTranslate(w.en,"en",target);
- }
- async function translateCard(card){
-  const w=state.words.get(card.dataset.word);
-  if(!w||!card.isConnected)return false;
-  const target=picker.value,result=card.querySelector("[data-translation-result]");
-  const button=card.querySelector("[data-translate]");
-  if(!result||!button)return false;
-  ++state.requestSerial;
-  button.disabled=true;result.textContent="⏳ Translating study text…";
-  try{
-   const gloss=await sourceGloss(w,target);
-   let sentence="";
-   if(w.examples[0])sentence=await machineTranslate(w.examples[0],"ko",target);
-   if(!card.isConnected||picker.value!==target)return false;
-   result.textContent=gloss+(sentence?"\nExample (machine translation): "+sentence:"")+
-    ((target==="en"||target==="ko"||chosenSourceLang(target))?"":"\n(Machine translation; verify important meanings.)");
-   result.lang=target;return true;
-  }catch(e){
-   if(card.isConnected&&picker.value===target)result.textContent="Translation unavailable: "+(e.message||"network error")+". English and Korean source text remain above.";
-   return false;
-  }finally{button.disabled=false;}
- }
- async function translateVisible(max=8){
-  const cards=[...root.querySelectorAll(".word-card")].slice(0,max);
-  if(!cards.length)return;
-  $("translateVisible").disabled=true;
-  let n=0;
-  for(const card of cards){
-   if(await translateCard(card))n++;
-  }
-  $("translateVisible").disabled=false;
-  announce(n+"/"+cards.length+" visible cards translated to "+picker.value+". Machine translation depends on the external service.");
- }
- async function importTarget(){
-  if(state.importing){state.stop=true;announce("Stopping after this dictionary batch…");return}
-  if(!state.keysReady){announce("Dictionary manifest is not ready.");return}
-  state.importing=true;state.stop=false;render();
-  let consecutiveErrors=0;
-  try{
-   while(!state.stop&&state.verified.size<20001&&state.queue.length){
-    const list=getNextKeys(5);
-    if(!list.length)break;
-    const outcomes=await Promise.allSettled(list.map(loadKey));
-    const failed=list.filter((_,i)=>outcomes[i].status==="rejected");
-    if(failed.length){state.queue.push(...failed);consecutiveErrors++}
-    else consecutiveErrors=0;
-    render();
-    announce("Verified dictionary words: "+state.verified.size.toLocaleString()+" / 20,001 minimum target · "+
-      state.loaded.size+" verified dictionary sections.");
-    if(consecutiveErrors>=3){announce("Source network is unavailable or rate-limited; loaded "+
-      state.words.size.toLocaleString()+" real entries. Retry when online.");break}
-    await new Promise(resolve=>setTimeout(resolve,0));
-   }
-   if(state.verified.size>=20001)announce("✓ "+state.verified.size.toLocaleString()+
-    " unique Korean words imported from licensed dictionary records in this browser session. Translations remain on demand.");
-   else if(!state.stop&&!state.queue.length)announce("Dictionary sections exhausted. "+state.words.size.toLocaleString()+
-    " unique valid Korean-English entries found. No invented entries were added.");
-  }finally{state.importing=false;state.stop=false;render()}
- }
- function addCuratedFallback(){
-  if(!fallbackWords)return;
-  for(const rows of Object.values(fallbackWords))for(const line of rows){
-   const [ko,en,ne,lv]=line.split("|");
-   if(!ko||!en||!hasKorean(ko)||state.words.has(ko))continue;
-   state.words.set(ko,{ko,en,definition:ne||"",examples:[],level:Number(lv)||0,shard:"",pos:"",source:"NextStep starter"});
-  }
-  updateTotals();
- }
- document.querySelectorAll("[data-mode]").forEach(btn=>btn.addEventListener("click",()=>{
-  state.mode=btn.dataset.mode;state.page=0;render();
- }));
- $("more").addEventListener("click",()=>loadMore(5).catch(e=>announce("Failed to load words: "+e.message)));
- $("loadTarget").addEventListener("click",()=>importTarget().catch(e=>announce("Import failed: "+e.message)));
- $("translateVisible").addEventListener("click",()=>translateVisible(12));
- $("prev").addEventListener("click",()=>{state.page=Math.max(0,state.page-1);render();root.scrollIntoView({behavior:"smooth"})});
- $("next").addEventListener("click",()=>{state.page++;render();root.scrollIntoView({behavior:"smooth"})});
- levelPicker.addEventListener("change",()=>{state.page=0;render()});
- picker.addEventListener("change",()=>{
-  try{localStorage.setItem("nextstep-korean-meaning",picker.value);
-      localStorage.setItem("nextstep-home-lang",picker.value)}catch(_){}
-  render();announce("Selected "+picker.value+". Tap Translate visible cards to view supported meanings and example translations.");
- });
- search.addEventListener("input",()=>{
-  clearTimeout(debounce);
-  debounce=setTimeout(async()=>{
-   state.query=search.value.trim();state.page=0;
-   if(hasKorean(state.query)&&state.keysReady){
-    const key=Array.from(state.query)[0].codePointAt(0).toString(16);
-    if(state.keys.includes(key)&&!state.loaded.has(key)){
-     announce("Searching verified Korean dictionary entries for "+state.query+"…");
-     try{await loadKey(key)}catch(e){announce("Dictionary search unavailable: "+e.message)}
-    }
-   }
+  for(let offset=0;offset<files.length;offset+=3){
+   const group=files.slice(offset,offset+3).filter(f=>!loaded.has(f));
+   if(!group.length)continue;
+   const results=await Promise.allSettled(group.map(fetchPack));
+   results.forEach((r,i)=>{if(r.status==="rejected")failed.add(group[i])});
+   update("📚 In-app Korean word data: "+sourceWords.size.toLocaleString()+
+    " unique entries · "+loaded.size+"/"+files.length+" local packs.");
    render();
-  },280);
- });
- root.addEventListener("click",event=>{
-  const btn=event.target.closest("button");if(!btn)return;
-  const row=btn.closest(".word-card");
-  const w=row&&state.words.get(row.dataset.word);
-  if(!w)return;
-  if(btn.hasAttribute("data-say"))say(w.ko);
-  if(btn.hasAttribute("data-say-example")&&w.examples.length)say(w.examples[0]);
-  if(btn.hasAttribute("data-bookmark")){
-   if(state.bookmarks.has(w.ko))state.bookmarks.delete(w.ko);else state.bookmarks.add(w.ko);
-   saveBookmarks();render();
+   await new Promise(resolve=>setTimeout(resolve,0));
   }
-  if(btn.hasAttribute("data-translate"))translateCard(row);
- });
- async function init(){
-  loadSaved();
-  if(window.NextStepLanguages?.fill)window.NextStepLanguages.fill(picker);
-  keepPreferredLanguage();
-  addCuratedFallback();
-  render();announce("Restoring saved Korean vocabulary…");
-  await restoreOffline();
-  render();announce("Connecting to the verified Korean learner dictionary…");
-  try{
-   await readManifest();
-   const first=getNextKeys(3);
-   const results=await Promise.allSettled(first.map(loadKey));
-   if(results.every(r=>r.status==="rejected"))throw Error(String(results[0].reason?.message||"dictionary source unavailable"));
+  if(!failed.size)update("✅ "+sourceWords.size.toLocaleString()+
+   " authentic Korean words loaded inside NEXTSTEP Study. "+loaded.size+" locally hosted data packs ready.");
+  else update("⚠️ "+sourceWords.size.toLocaleString()+" words loaded. "+
+   failed.size+" local packs unavailable; tap Retry local data to restore them.");
+ }finally{state.loading=false;render()}
+}
+async function retryFailed(){
+ if(state.loading)return;
+ if(!failed.size){update("All local word packs are already loaded.");return}
+ state.loading=true;
+ try{
+  const list=[...failed];let successes=0;
+  for(let i=0;i<list.length;i+=3){
+   const slice=list.slice(i,i+3),out=await Promise.allSettled(slice.map(fetchPack));
+   successes+=out.filter(x=>x.status==="fulfilled").length;
    render();
-   announce("Ready: "+state.words.size.toLocaleString()+" unique Korean words. Search Korean or import more authentic entries.");
-  }catch(e){
-   announce("Full dictionary currently unavailable ("+e.message+"). Starter words remain accessible. Check connection and retry.");
   }
+  update("Restored "+successes+" missing local packs. Available words: "+sourceWords.size.toLocaleString());
+ }finally{state.loading=false;render()}
+}
+function setMode(mode){
+ if(!modes.includes(mode))return;
+ state.mode=mode;state.page=0;
+ if(mode==="quiz")state.quiz=null;
+ render();
+}
+document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener("click",()=>setMode(button.dataset.mode)));
+$("retry").addEventListener("click",()=>retryFailed());
+$("translateVisible").addEventListener("click",()=>translateVisible());
+$("prev").addEventListener("click",()=>{state.page=Math.max(0,state.page-1);render();view.scrollIntoView({behavior:"smooth"})});
+$("next").addEventListener("click",()=>{state.page++;render();view.scrollIntoView({behavior:"smooth"})});
+grade.addEventListener("change",()=>{state.page=0;if(state.mode==="quiz")state.quiz=null;render()});
+search.addEventListener("input",()=>{clearTimeout(filterTimer);filterTimer=setTimeout(()=>{
+ state.query=search.value.trim();state.page=0;render();
+},160)});
+language.addEventListener("change",()=>{
+ try{localStorage.setItem("nextstep-korean-meaning",language.value);localStorage.setItem("nextstep-home-lang",language.value)}catch(_){}
+ render();update("Language changed to "+language.value+". Meaning translation stays inside this app.");
+});
+view.addEventListener("click",event=>{
+ const button=event.target.closest("button");if(!button)return;
+ if(button.hasAttribute("data-choice")){
+  const quiz=state.quiz,choice=Number(button.dataset.choice);
+  if(!quiz||quiz.choice!==null||!Number.isInteger(choice)||choice<0||choice>3)return;
+  quiz.choice=choice;
+  if(quiz.questions[quiz.index].options[choice]===quiz.questions[quiz.index].answer)quiz.score++;
+  render();return;
  }
- init();
+ if(button.hasAttribute("data-quiz-next")){
+  if(state.quiz){state.quiz.index++;state.quiz.choice=null;render()}return;
+ }
+ if(button.hasAttribute("data-quiz-restart")){state.quiz=null;render();return}
+ const card=button.closest(".word-card");
+ const word=card&&(sourceWords.get(card.dataset.word)||curated.get(card.dataset.word));
+ if(!word)return;
+ if(button.dataset.say==="word")playKorean(word.ko);
+ if(button.dataset.say==="sentence"&&word.examples.length)playKorean(word.examples[0]);
+ if(button.hasAttribute("data-save")){
+  if(saved.has(word.ko))saved.delete(word.ko);else saved.add(word.ko);
+  storeSaved();render();
+ }
+ if(button.hasAttribute("data-translate"))translateCard(card);
+});
+async function init(){
+ readSaved();
+ readCurated();
+ if(window.NextStepLanguages?.fill)window.NextStepLanguages.fill(language);
+ try{
+  const chosen=localStorage.getItem("nextstep-korean-meaning")||localStorage.getItem("nextstep-home-lang");
+  if(chosen&&[...language.options].some(x=>x.value===chosen))language.value=chosen;
+ }catch(_){}
+ render();
+ update("📖 Opening Korean words from NEXTSTEP's own library…");
+ await loadAll();
+}
+function readSaved(){readLocalProgress();}
+init().catch(e=>update("Study screen failed to initialize: "+e.message));
 })();
