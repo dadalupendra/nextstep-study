@@ -25,6 +25,8 @@ on:
       - 'scripts/test-kanji-2383.cjs'
       - 'scripts/test-book-kanji-1000.cjs'
       - 'scripts/build-book-kanji-expanded.py'
+      - 'scripts/build-two-kanji-compounds.py'
+      - 'scripts/test-two-kanji-compounds.cjs'
       - 'mobile-app/**'
       - 'onboarding/**'
       - 'privacy/**'
@@ -334,6 +336,13 @@ jobs:
           for level in N1 N2 N3 N4 N5; do
             test -s "public-site/mobile-app/data/book-vocab-$level.json"
           done
+
+      - name: Publish real double-Kanji compounds with readings and meanings
+        run: |
+          python3 scripts/build-two-kanji-compounds.py public-site
+          test -s public-site/mobile-app/data/book-2kanji-compounds.json
+          node --check scripts/test-two-kanji-compounds.cjs
+          node scripts/test-two-kanji-compounds.cjs public-site
 
       - name: Verify 1000+ unique sourced Kanji in each Japanese Book
         run: |
