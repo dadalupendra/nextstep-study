@@ -168,3 +168,26 @@ body.ns-daily-clean .ns-daily-bottom a[aria-current="page"]{
  body.ns-daily-clean .face.front.kanji .word{font-size:42px}
 }
 @media(prefers-reduced-motion:reduce){body.ns-daily-clean .flip-inner{transition:none}}
+
+/* Optional theme switch inside Advanced options; LIGHT remains the default. */
+body.ns-daily-clean.dark{
+ --bg:#17162A;--card:#26243D;--ink:#F6F3FF;--muted:#D8D1EE;--stroke:#595272;
+ --indigo:#B9AEFF;--yellow:#514773;--mint:#33304E;--sky:#34314F;
+ background:#17162A!important;color:#F6F3FF!important;
+}
+body.ns-daily-clean.dark .ns-daily-header,
+body.ns-daily-clean.dark .ns-daily-main{background:#17162A!important;color:#F6F3FF!important}
+body.ns-daily-clean.dark :is(.ns-daily-header h1,.section-head h2,.ns-daily-progress h2,.ns-library-overview h2){color:#F6F3FF!important}
+body.ns-daily-clean.dark :is(.ns-daily-header a,.controls,.ns-advanced-settings,.ns-daily-progress,.ns-library-overview,.ns-daily-bottom,.face.front,.card-actions button){
+ background:#26243D!important;color:#F6F3FF!important;border-color:#595272!important
+}
+body.ns-daily-clean.dark :is(.controls label,.ns-advanced-body label,.ns-furigana-control span,.ns-library-overview p,.summary .stat,.ns-card-reading){color:#E0DAF5!important}
+body.ns-daily-clean.dark :is(.controls select,.ns-advanced-body select,#furigana,.face.back,.face .ns-card-meaning,.summary .stat){
+ background:#34304D!important;color:#F6F3FF!important;border-color:#595272!important
+}
+body.ns-daily-clean.dark .face .word{color:#F6F3FF!important}
+body.ns-daily-clean.dark .face.front.kanji,
+body.ns-daily-clean.dark .face.front.vocab{background:#26243D!important}
+body.ns-daily-clean.dark .card-actions .details{background:#5A4BC0!important;color:#fff!important}
+body.ns-daily-clean.dark .ns-full-book-link,
+body.ns-daily-clean.dark .ns-daily-bottom a[aria-current="page"]{background:#41396B!important;color:#fff!important}
