@@ -188,7 +188,7 @@ function render(host,opts={}){
    const btn=el('button','ns-story-token',item.text);
    btn.type='button';btn.lang='ja';btn.setAttribute('aria-label',item.text+' · show meaning and sound');
    btn.addEventListener('click',()=>openWord(item.text,item.entry));
-   if(item.entry?.reading&&item.entry.reading!==item.text&&document.getElementById('furiganaToggle')?.checked){
+   if(item.entry?.reading&&item.entry.reading!==item.text){
     btn.replaceChildren();const ruby=el('ruby',null,item.text);ruby.append(el('rt',null,item.entry.reading));btn.append(ruby)
    }
    p.append(btn);
