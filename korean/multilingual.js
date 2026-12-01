@@ -9,13 +9,13 @@ const words=new Map(Object.values(window.KOREAN_BOOK.categories).flat().map(row=
 }));
 const memory=new Map();
 function current(){return picker.value}
-async function translate(text,lang){
- if(lang==='en')return text;
+async function translate(text,lang,from="en"){
+ if(lang===from)return text;
  if(!text.trim())throw Error('No source meaning');
- const key=lang+'|'+text;if(memory.has(key))return memory.get(key);
+ const key=from+'|'+lang+'|'+text;if(memory.has(key))return memory.get(key);
  const bytes=new TextEncoder().encode(text).length;
  if(bytes>450)throw Error('Passage exceeds service size limit');
- const req=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:text,langpair:'en|'+lang}),{signal:AbortSignal.timeout(12000)});
+ const req=await fetch('https://api.mymemory.translated.net/get?'+new URLSearchParams({q:text,langpair:from+'|'+lang}),{signal:AbortSignal.timeout(12000)});
  if(!req.ok)throw Error('Translation HTTP '+req.status);
  const result=await req.json();
  if(Number(result.responseStatus)!==200||result.quotaFinished||!result.responseData?.translatedText||/MYMEMORY WARNING/i.test(result.responseData.translatedText))
@@ -58,6 +58,35 @@ batch.addEventListener('click',async()=>{
  if(n<selected.length)status.textContent='Translated '+n+'/'+selected.length+'. Free service may be unavailable or limited; original definitions remain visible.';
 });
 const observe=new MutationObserver(()=>addTools());
-observe.observe(view,{childList:true,subtree:false});
+observe.observe(view,{childList:true,subtree:true});
+const sentenceBatch=document.getElementById('koreanTranslateSentences');
+sentenceBatch?.addEventListener('click',async()=>{
+ const target=current(),all=[...view.querySelectorAll('.ko,.reading-text,[lang="ko"]')];
+ const selected=[],seen=new Set();
+ for(const node of all){
+  if(node.closest('button,input,textarea,select,.korean-multilingual-result'))continue;
+  const korean=node.textContent.trim();
+  if(korean.length<8||korean.length>240||!/[가-힣]/u.test(korean)||seen.has(korean))continue;
+  if(node.querySelector('.ko,.reading-text,[lang="ko"]'))continue;
+  seen.add(korean);selected.push({node,korean});
+  if(selected.length>=8)break;
+ }
+ if(!selected.length){status.textContent='Open Dialogue, Reading, Grammar or a lesson with Korean sentences first.';return}
+ sentenceBatch.disabled=true;let translated=0;
+ for(const {node,korean} of selected){
+  try{
+   const result=await translate(korean,target,'ko');
+   if(!node.isConnected||current()!==target)break;
+   let box=node.nextElementSibling;
+   if(!box?.classList.contains('korean-sentence-translation')){
+    box=document.createElement('p');box.className='korean-sentence-translation korean-multilingual-result';
+    box.setAttribute('role','status');node.insertAdjacentElement('afterend',box);
+   }
+   box.textContent=result+(target==='ko'?'':' · automated translation');box.lang=target;
+   translated++;status.textContent=translated+'/'+selected.length+' Korean sentences translated.';
+  }catch(err){status.textContent='Translation unavailable: '+err.message+'. Korean original remains visible.';break}
+ }
+ sentenceBatch.disabled=false;
+});
 addTools();
 })();
