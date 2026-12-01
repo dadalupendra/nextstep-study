@@ -101,7 +101,16 @@ for(const [value,label] of allTabs){
  tabs.append(button);
 }
 tabs.setAttribute('role','tablist');
-back.onclick=()=>{selectedLevel=null;showCategory(category);chooser.scrollIntoView({behavior:'smooth',block:'start'})};
+back.onclick=()=>{
+ // The paper list belongs to the single clean JLPT Exam chooser, not
+ // the legacy in-page duplicate level grid. Keep the classic exam QA route.
+ if(params.get('view')==='classic'){
+  selectedLevel=null;showCategory(category);
+  chooser.scrollIntoView({behavior:'smooth',block:'start'});
+  return;
+ }
+ location.assign(new URL('../mobile-app/exams.html',location.href).href);
+};
 papers.addEventListener('click',event=>{
  if(!event.target.closest('.studio-paper-card'))return;
  document.body.classList.add('fulltest-testing');
