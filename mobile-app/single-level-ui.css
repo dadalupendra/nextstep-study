@@ -258,3 +258,29 @@ body.ns-single-level.ns-single-dark .ns-single-bottom a.active{
 
 /* The single Grammar index never repeats its lesson subject/navigation strip. */
 body.ns-single-level #nsBankPanel.ns-bank-grammar-view :is(.ns-course-subjects,.ns-course-focus,.ns-course-studytools,.ns-course-index,.ns-course-lesson-turn){display:none!important}
+
+
+/* 2026-12-01: Canonical single-subject books, no second numbered Lessons grid.
+   Intentionally unscoped to ns-single-level because the older reader may
+   initialize before the optional navigation enhancer on some devices. */
+body #nsBankTab[hidden],body .tabs #nsBankTab[hidden],
+body.ns-single-level .tabs #nsBankTab[hidden]{
+ display:none!important;visibility:hidden!important;
+}
+body #nsBankPanel.ns-global-reference :is(
+ .ns-course-index,.ns-course-lesson-turn,.ns-course-subjects,.ns-course-focus,
+ .ns-course-done,.ns-textbook-week-plan,.ns-course-studytools,
+ #nsFullLessonLibrary,.ns-full-library,.ns-course-cross
+){display:none!important}
+body #nsBankPanel.ns-global-reference .ns-bank-controls label:has(#nsBankChapter){display:none!important}
+body #nsBankPanel.ns-global-reference .ns-bank-controls{
+ display:block!important;max-width:760px;margin:10px 0;
+}
+body #nsBankPanel.ns-global-reference.ns-bank-kanji-view .ns-bank-controls,
+body #nsBankPanel.ns-global-reference.ns-bank-grammar-view .ns-bank-controls{display:none!important}
+body #nsBankPanel.ns-global-reference .ns-bank-kanji{display:none!important}
+body #nsBankPanel.ns-global-reference [hidden]{display:none!important}
+body #nsBankPanel.ns-global-reference > h2{font-size:clamp(23px,4vw,33px);line-height:1.28}
+body #nsBankPanel.ns-global-reference .ns-bank-desc{font-size:14px;line-height:1.55;max-width:780px}
+body #nsBankPanel.ns-global-reference .ns-bank-summary{font-size:13px;font-weight:700}
+body #nsBankPanel.ns-global-reference .ns-bank-list{min-width:0}
