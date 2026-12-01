@@ -34,6 +34,15 @@ function walk(dir){
   const isLessonBook=html.includes('complete-book.css');
   const bookUrl=path.relative(path.dirname(file),bookTheme).split(path.sep).join('/')+'?v=20261129-book2';
   const pagePath=path.relative(root,file).split(path.sep).join('/');
+  // These standalone screens already own their theme and five-tab navigation.
+  const standaloneCleanPages=new Set([
+    'mobile-app/home.html','mobile-app/books.html',
+    'mobile-app/level.html','mobile-app/exams.html'
+  ]);
+  if(standaloneCleanPages.has(pagePath)){skipped++;continue;}
+  const isCanonicalFive=/^N[1-5]\/(?:index|master)\.html$/.test(pagePath);
+  const cleanTag=isCanonicalFive?(html.match(/<link\b[^>]*href=["'][^"']*clean-five-reader\.css[^"']*["'][^>]*>/i)||[])[0]:'';
+  if(cleanTag)html=html.replace(cleanTag,'');
   const isHome=pagePath==='index.html';
   const isKorean=pagePath==='korean/index.html';
   const homeUrl=path.relative(path.dirname(file),homeTheme).split(path.sep).join('/')+'?v=20261130-language-panel-v12';
@@ -52,7 +61,7 @@ function walk(dir){
   const homeTag=isHome?'<link rel="stylesheet" href="'+homeUrl+'" data-ns-home-design="circle-header-v4">':'';
   const koreanTag=isKorean?'<link rel="stylesheet" href="'+koreanUrl+'" data-ns-korean-polish="textbook-v1">':'';
   // Last in head: wins over old embedded navy and teal styles.
-  html=html.replace(/<\/head\s*>/i,tag+'\n'+paperTag+'\n'+(bookTag?bookTag+'\n':'')+(homeTag?homeTag+'\n':'')+(koreanTag?koreanTag+'\n':'')+'</head>');
+  html=html.replace(/<\/head\s*>/i,tag+'\n'+paperTag+'\n'+(bookTag?bookTag+'\n':'')+(homeTag?homeTag+'\n':'')+(koreanTag?koreanTag+'\n':'')+(cleanTag?cleanTag+'\n':'')+'</head>');
   if(/<\/body\s*>/i.test(html))html=html.replace(/<\/body\s*>/i,navTag+'\n</body>');
   const theme=/<meta\b[^>]*\bname=["']theme-color["'][^>]*>/i;
   if(theme.test(html)){
