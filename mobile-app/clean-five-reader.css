@@ -14,7 +14,7 @@ body.ns-five-only.ns-bank-active .workarea{display:none!important}
 body.ns-five-only #nsBankPanel{display:block;max-width:1016px;margin:0 auto 18px!important;border:1px solid var(--ns5-edge)!important;border-radius:20px!important;background:white!important;color:var(--ns5-text)!important;box-shadow:none!important;min-width:0}
 body.ns-five-only #nsBankPanel[hidden]{display:none!important}
 body.ns-five-only #nsBankPanel>h2{color:var(--ns5-text)!important;font-size:clamp(19px,4vw,27px)!important}
-body.ns-five-only #nsBankPanel :is(.ns-course-subjects,.ns-course-index,.ns-course-lesson-turn,.ns-course-focus,.ns-course-done,.ns-course-studytools,.ns-full-library,.ns-single-kanji-filter){display:none!important}
+body.ns-five-only #nsBankPanel :is(.ns-course-subjects,.ns-course-index,.ns-course-lesson-turn,.ns-course-focus,.ns-course-done,.ns-course-studytools,.ns-full-library){display:none!important}
 body.ns-five-only #nsFullLessonLibrary{display:none!important}
 body.ns-five-only #nsBankPanel .ns-bank-panel{box-shadow:none!important}
 body.ns-five-only #nsBankPanel .ns-bank-desc{color:#504D71!important}
@@ -66,3 +66,52 @@ body.ns-five-only .ns-reader-settings .ns-single-compact-tools{display:none!impo
 body.ns-five-only .ns-reader-settings[open] .ns-single-compact-tools{display:grid!important}
 body.ns-five-only .ns-reader-settings .ns-single-picker{color:var(--ns5-text)!important}
 body.ns-five-only .ns-reader-settings select{color:var(--ns5-text)!important;border-color:var(--ns5-edge)!important;background:#fff!important}
+
+/* One complete Kanji book: N-level core first, other-level references labeled. */
+body.ns-five-only #nsBankPanel .ns-single-kanji-filter{
+ display:flex!important;flex-wrap:wrap;gap:9px;margin:12px 0 14px;
+ border:0;background:transparent;box-shadow:none
+}
+body.ns-five-only #nsBankPanel .ns-single-kanji-filter-button{
+ min-height:44px;padding:10px 14px;border:1px solid #D7D2EC;
+ border-radius:12px;background:#fff;color:#3F339F;font-size:13px;font-weight:750
+}
+body.ns-five-only #nsBankPanel .ns-single-kanji-filter-button.active{
+ color:#fff!important;background:#4A3FB5!important;border-color:#4A3FB5!important
+}
+body.ns-five-only #nsBankPanel #nsKanjiCountNotice{
+ padding:13px 15px;margin:0 0 12px;background:#F4F1FF!important;
+ color:#32298A!important;border:1px solid #E2E0F2!important;
+ border-radius:14px;font-size:13px;line-height:1.65;font-weight:650
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-search-label{
+ display:grid;gap:7px;margin:0 0 12px;color:#393277;font-size:13px;font-weight:750
+}
+body.ns-five-only #nsBankPanel #nsKanjiSearch{
+ width:100%;min-width:0;min-height:49px;background:#fff!important;
+ border:1px solid #CFC9E9!important;border-radius:13px!important;
+ color:#1E1B3A!important;padding:11px 13px;font-size:15px
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-result-count{
+ color:#504D71;font-size:12px;margin:0 0 9px
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;max-width:100%
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-item{
+ min-width:0;max-width:100%;overflow-wrap:anywhere;
+ border:1px solid #E2E0F2!important;border-radius:16px!important;
+ background:#fff!important;padding:13px!important
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-item summary{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-item summary strong{
+ font-size:clamp(25px,7vw,39px);color:#236749
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-source{
+ display:inline-block;border-radius:8px;background:#EEEAFE;padding:4px 7px;
+ font-size:10px;color:#393294;font-weight:750
+}
+@media(max-width:350px){body.ns-five-only #nsBankPanel .ns-course-kanji-grid{grid-template-columns:1fr}}
