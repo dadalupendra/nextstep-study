@@ -22,11 +22,16 @@ function verify(filename){
  const rel=path.relative(root,filename).split(path.sep).join('/');
  const standalone=new Set([
    'mobile-app/home.html','mobile-app/books.html',
-   'mobile-app/level.html','mobile-app/exams.html'
+   'mobile-app/level.html','mobile-app/exams.html','daily/index.html'
  ]);
  if(standalone.has(rel)){
-   assert(source.includes('nextstep-ui.css'),'Missing clean purple stylesheet: '+rel);
-   assert(source.includes('nextstep-ui.js'),'Missing clean navigation script: '+rel);
+   if(rel==='daily/index.html'){
+     assert(source.includes('clean-study.css'),'Missing readable Daily stylesheet');
+     assert(source.includes('app.js'),'Daily source-driven learning code missing');
+   }else{
+     assert(source.includes('nextstep-ui.css'),'Missing clean purple stylesheet: '+rel);
+     assert(source.includes('nextstep-ui.js'),'Missing clean navigation script: '+rel);
+   }
    assert(!source.includes('data-ns-current-design='),'Do not inject old design: '+rel);
    assert(!source.includes('data-ns-navigation='),'Do not inject old navigation: '+rel);
    all++;return;
