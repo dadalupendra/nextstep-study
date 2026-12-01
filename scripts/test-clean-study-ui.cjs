@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+'use strict';
+/* NextStep clean UI regression: verify the published files and, optionally,
+ * follow the real phone-size navigation in Chromium. No fake content or network APIs.
+ */
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(process.argv[2]||'public-site');
+const browserRequested=process.argv.includes('--browser');
+function read(file){return fs.readFileSync(path.join(root,file),'utf8')}
+function count(source,pattern){return [...source.matchAll(pattern)].length}
+const levels=['N5','N4','N3','N2','N1'];
+const names=['home','books','level','exams'];
+for(const name of names){
+ const html=read('mobile-app/'+name+'.html');
+ assert(html.includes('nextstep-ui.css'),'Missing standalone style: '+name);
+ assert(html.includes('nextstep-ui.js'),'Missing mobile navigation script: '+name);
+ assert(!html.includes('data-ns-navigation='),'Duplicate global navigation: '+name);
+ assert(!html.includes('data-ns-current-design='),'Old global theme conflicts with '+name);
+ const nav=html.match(/<nav class="ns-bottom"[\s\S]*?<\/nav>/)?.[0]||'';
+ assert.equal(count(nav,/data-link=/g),5,'Five tabs only: '+name);
+}
+const home=read('mobile-app/home.html');
+assert.equal(count(home,/class="ns-feature-card/g),2,'Home needs exactly Japanese + Korean');
+assert(home.includes('data-link="dictionary"')&&home.includes('data-link="daily"'),'Top study tools are missing');
+assert.equal(count(home,/data-level-link="N[1-5]"/g),5,'Home side levels should be N5–N1');
+const books=read('mobile-app/books.html');
+assert.equal(count(books,/data-level-link="N[1-5]"/g),5,'Books should list five levels only');
+const level=read('mobile-app/level.html');
+for(const name of ['kanji','vocab','grammar','exam','story'])assert(level.includes('data-subject="'+name+'"'),'Missing subject: '+name);
+assert.equal(count(level,/data-subject=/g),5,'Exactly five study options per JLPT book');
+const exams=read('mobile-app/exams.html');
+assert.equal(count(exams,/data-exam-level=/g),5,'Exam chooser must show N5–N1 only');
+assert(!exams.includes('data-exam-level="Korean"'),'Exam chooser must not duplicate Korean exams');
+const homeJS=read('mobile-app/nextstep-ui.js'),readerJS=read('mobile-app/clean-five-reader.js');
+const readerCSS=read('mobile-app/clean-five-reader.css');
+new (require('node:vm').Script)(homeJS,{filename:'nextstep-ui.js'});
+new (require('node:vm').Script)(readerJS,{filename:'clean-five-reader.js'});
+assert(homeJS.includes("subject','reading'"),'Story deep-link is not connected');
+assert(readerJS.includes("app.openStory()"),'Story open action is missing');
+assert(readerCSS.includes('.ns-study-toolbar'),'Duplicate legacy study toolbar not hidden');
+assert(read('mobile-app/book-word-bank.js').includes("String(entry?.sourceLevel||entry?.level||level).toUpperCase()!==level"),
+  'Cross-level Kanji must not be mixed into the selected level');
+for(const n of levels){
+ const html=read(n+'/'+(n==='N1'?'index.html':'master.html'));
+ assert(html.includes('clean-five-reader.css')&&html.includes('clean-five-reader.js'),
+  'Five-section reader is missing: '+n);
+ if(html.includes('data-ns-current-design=')){
+  assert(html.lastIndexOf('clean-five-reader.css')>html.lastIndexOf('data-ns-current-design='),
+    'Purple reader CSS must load after the old global stylesheet: '+n);
+ }
+}
+console.log('PASS clean NextStep structure: two books, N5–N1, five subjects, exam-only and Kanji source isolation.');
+if(!browserRequested)process.exit(0);
+const {spawn}=require('node:child_process');
+const {chromium}=require('playwright-core');
+const chrome=process.env.CHROME_PATH||['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/google-chrome-stable'].find(fs.existsSync);
+if(!chrome)throw Error('Chromium is required for real 390px browser testing');
+const port=8987,base='http://127.0.0.1:'+port;
+const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',root],{stdio:'ignore'});
+let browser;
+(async()=>{
+ await new Promise(resolve=>setTimeout(resolve,900));
+ browser=await chromium.launch({executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+ const page=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});
+ const errors=[];
+ page.on('pageerror',err=>errors.push(err.message));
+ async function visit(url){
+  const response=await page.goto(base+url,{waitUntil:'domcontentloaded',timeout:20000});
+  assert.equal(response.status(),200,'HTTP 200 '+url);
+ }
+ async function noOverflow(label){
+  const width=await page.evaluate(()=>document.documentElement.scrollWidth);
+  assert(width<=392,'Horizontal overflow on '+label+': '+width+' px');
+ }
+ await visit('/mobile-app/home.html');
+ assert.equal(await page.locator('.ns-feature-card').count(),2);
+ await noOverflow('Home');
+ await page.locator('.ns-feature-jp').click();
+ await page.waitForURL(/\/mobile-app\/books\.html/);
+ assert.equal(await page.locator('.ns-level-list>a').count(),5);
+ await noOverflow('Books');
+ await page.locator('[data-level-link="N5"]').last().click();
+ await page.waitForURL(/\/mobile-app\/level\.html\?level=N5/);
+ assert.equal(await page.locator('.ns-five-subjects>a').count(),5);
+ for(const subject of ['kanji','vocab','grammar','exam','story']){
+  const url=await page.locator('[data-subject="'+subject+'"]').getAttribute('href');
+  assert(url&&url.includes('N5'),'N5 '+subject+' must use only N5 content');
+ }
+ await noOverflow('N5 chooser');
+ // Preview=1 bypasses the old test-only classic-reader guard.
+ await visit('/N5/master.html?section=kanji&preview=1');
+ await page.waitForFunction(()=>document.body.classList.contains('ns-five-only'),null,{timeout:15000});
+ assert.equal(await page.locator('.ns-five-menu > *').count(),5);
+ assert(await page.locator('.ns-study-toolbar').isHidden(),'Old toolbar is still visible');
+ await page.locator('.ns-reader-settings>summary').click();
+ assert(await page.locator('#nsSingleLanguage').isVisible(),'Language controls must be reachable');
+ await noOverflow('N5 Kanji');
+ await visit('/mobile-app/exams.html');
+ assert.equal(await page.locator('[data-exam-level]').count(),5);
+ await noOverflow('Exam chooser');
+ assert.equal(errors.length,0,'Browser exceptions: '+errors.join('; '));
+ console.log('PASS 390px browser navigation, N5 reader, reachable language settings, exam chooser, no overflow.');
+})().catch(err=>{console.error('CLEAN STUDY UI BROWSER TEST FAILED:',err);process.exitCode=1})
+.finally(async()=>{if(browser)await browser.close();server.kill()});
