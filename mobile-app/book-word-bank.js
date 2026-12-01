@@ -827,9 +827,53 @@ async function load(){
     return item;
    }));
   }catch(e){console.warn('NextStep Complete Course:',e);state.status='error';}
-  finally{state.promise=null;render();}
+  finally{
+   state.promise=null;
+   render();
+   if(state.status==='ready')void loadExpandedKanji();
+  }
  })();
  return state.promise;
+}
+// Kanji supplementary source is needed whenever Kanji opens from its main
+// five-subject menu. The old reference loader only ran from a hidden tab,
+// leaving N2 stuck at 398 even though more authentic Kanji already existed.
+async function loadExpandedKanji(){
+ if(state.referenceLoading||state.referenceLoaded)return;
+ state.referenceLoading=true;state.referenceError='';
+ try{
+  const response=await fetch('../mobile-app/data/book-kanji-'+level+'.json?v=20261202-1200-v1',{cache:'no-cache'});
+  if(!response.ok)throw Error('Reference source HTTP '+response.status);
+  const pack=await response.json();
+  if(pack.level!==level||!Array.isArray(pack.items)||
+     pack.total!==pack.items.length||pack.total<1000||
+     pack.coreCount!==state.kanji.length)throw Error('Reference pack is incomplete or belongs to another level');
+  const unique=new Set();
+  for(const entry of pack.items){
+   const char=String(entry?.character||'').trim();
+   const source=String(entry?.sourceLevel||'');
+   if(!char||unique.has(char)||!order.includes(source)||!entry?.meanings?.length||
+       !(entry?.onyomi?.length||entry?.kunyomi?.length))throw Error('Duplicate or incomplete sourced Kanji');
+   unique.add(char);
+  }
+  for(let i=0;i<state.kanji.length;i++){
+   if(pack.items[i].character!==state.kanji[i].character||
+       pack.items[i].sourceLevel!==level)throw Error('Original level core is missing from reference');
+  }
+  // Preserve a previously loaded, larger verified cross-level reference list.
+  // Every character is still shown once, and supplemental source levels
+  // remain labeled, never misrepresented as JLPT-level requirements.
+  if(state.referenceKanji.length<pack.total){
+   window.NextStepCourseBook?.setSupplementaryKanji?.(pack.items);
+  }
+  state.referenceLoaded=true;
+ }catch(error){
+  state.referenceError=String(error?.message||error);
+  console.warn('NextStep supplementary Kanji unavailable; original level Kanji retained:',error);
+ }finally{
+  state.referenceLoading=false;
+  if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
+ }
 }
 function activate(){
  courseFuri.checked=!!document.getElementById('furiganaToggle')?.checked;
