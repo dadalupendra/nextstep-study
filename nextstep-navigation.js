@@ -97,7 +97,7 @@ function syncReaderFurigana(){
    if(!control)continue;
    if(control.tagName==='BUTTON'){
     const pressed=control.getAttribute('aria-pressed');
-    if((pressed==='true'||pressed==='false')==true&&(pressed==='true')!==furiganaEnabled)control.click();
+    if((pressed==='true'||pressed==='false')&&(pressed==='true')!==furiganaEnabled)control.click();
    }else if(control.tagName==='SELECT'&&
      [...control.options].some(option=>option.value==='on')&&
      control.value!==(furiganaEnabled?'on':'off')){
@@ -111,7 +111,7 @@ function setFuriganaEverywhere(enabled,origin){
  const changed=furiganaEnabled!==!!enabled;
  furiganaEnabled=!!enabled;
  showFuriganaSetting();
- if(origin!=='reader')syncReaderFurigana();
+ syncReaderFurigana();
  saveFuriganaSetting();
  if(changed)window.dispatchEvent(new CustomEvent(FURI_EVENT,{detail:{enabled:furiganaEnabled}}));
 }
@@ -144,6 +144,11 @@ function init(){
  // Home already has native header links and an Update Center sidebar.
  // Do not inject a redundant upgrade shortcut.
  if(isHome||isKorean)return;
+ // The conversation coach already owns its header. Keep one toolbar.
+ if(relative.startsWith('conversation/')){
+  const host=document.querySelector('.header-inner');
+  if(host){attachFuriganaButton(host);syncReaderFurigana();return;}
+ }
  const existing=document.querySelector('.ns-study-toolbar');
  if(existing){
   attachFuriganaButton(existing);syncReaderFurigana();return;
