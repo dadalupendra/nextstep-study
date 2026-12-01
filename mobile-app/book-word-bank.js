@@ -603,7 +603,7 @@ function render(){
  // All 25 lesson records survive in their original files, routes and
  // progress keys. The visible Book has one subject view, not a second
  // numbered-lesson navigation with duplicate Vocabulary/Kanji cards.
- for(const element of [lessonContents,lessonTurn,weekPlan,modeBar,lessonTitle,doneLine,toolsPanel]){
+ for(const element of [lessonContents,lessonTurn,weekPlan,modeBar,lessonTitle,doneLine]){
   element.hidden=canonical;
  }
  lab.hidden=canonical;
