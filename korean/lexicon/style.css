@@ -12,7 +12,7 @@
 .quiz-panel>h2{font-size:clamp(29px,7vw,46px);line-height:1.35;color:#1d5086;margin:14px 0 9px}
 .quiz-panel>p{font-size:14px;color:#536a84;margin:8px 0 18px}
 .quiz-options{display:grid;gap:10px}
-.quiz-options>button{cursor:pointer;text-align:left;border:1.5px solid #d2dfef;border-radius:13px;background:#f7faff;color:#213d5b;font:700 15px/1.5 inherit;padding:14px 16px;min-height:55px}
+.quiz-options>button{cursor:pointer;text-align:left;border:1.5px solid #d2dfef;border-radius:13px;background:#f7faff;color:#213d5b;font-size:15px;font-weight:700;line-height:1.5;padding:14px 16px;min-height:55px}
 .quiz-options>button.correct{background:#e5f8ee;border-color:#21a16a;color:#145c3f}
 .quiz-options>button.wrong{background:#fff0f0;border-color:#c86b6b;color:#8a3030}
 .quiz-options>button:disabled{cursor:default;opacity:1}
