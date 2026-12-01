@@ -1,32 +1,50 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#FFF8EE">
-<meta name="description" content="NextStep Study daily JLPT N1–N5 Japanese Kanji and vocabulary with 3D flashcards, full explanations and multilingual translation.">
-<title>NextStep Study · Daily 3D Kanji & Vocabulary</title>
+<html lang="ne"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F5FC">
+<meta name="description" content="NextStep Study daily Japanese Kanji and Vocabulary: 10 source-backed Kanji and 10 words per day, with links to full N5–N1 level libraries.">
+<title>NextStep Study | Daily Kanji & Vocabulary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css?v=5">
-<link rel="stylesheet" href="../nextstep-design.css?v=20261129" data-ns-current-design="home-pastel-2026">
-<link rel="stylesheet" href="../nextstep-notebook.css?v=20261129-r2" data-ns-paper-design="notebook-2026">
-</head><body>
-<header class="header"><a class="logo" href="../">📚 NextStep Study</a>
-<nav aria-label="Study navigation"><a class="navlink" href="../mobile-app/learn.html">📖 JLPT Library</a></nav></header>
-<main class="container">
-<section class="hero"><h1>🧊 Daily Kanji & Vocabulary</h1></section>
-<section class="controls" aria-label="Daily study settings">
-<label>🎓 JLPT Level<select id="level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label>
-<label>🌍 Meaning language<select id="lang" aria-label="Meaning language"><option value="ne">नेपाली</option><option value="en">English</option><option value="ja">日本語</option><option value="hi">हिन्दी</option><option value="ko">한국어</option></select></label>
-<label>📚 Show<select id="filter"><option value="all">Kanji + Vocabulary</option><option value="kanji">Kanji only</option><option value="vocab">Vocabulary only</option><option value="pending">Not learned yet</option></select></label>
-<button class="action light" type="button" id="theme" aria-label="Toggle dark and light mode">🌙 Dark mode</button>
-<button class="action" type="button" id="furigana" aria-pressed="true">ふりがな ON</button>
+<link rel="stylesheet" href="./clean-study.css?v=20261202-clean1">
+</head>
+<body class="ns-daily-clean">
+<header class="ns-daily-header" aria-label="Daily study">
+<a href="../mobile-app/home.html" aria-label="पछाडि होममा फर्कनुहोस्"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></a>
+<h1>आजको Kanji & Vocabulary</h1>
+<a class="ns-daily-dictionary" href="../dictionary/" aria-label="Dictionary खोल्नुहोस्"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><span>Dictionary</span></a>
+</header>
+<main class="container ns-daily-main">
+<section class="controls" aria-label="Study settings">
+<label>JLPT Level
+<select id="level" aria-label="JLPT Level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label>
+<label>Meaning Language
+<select id="lang" aria-label="Meaning language"><option value="ne">नेपाली</option><option value="en">English</option><option value="ja">日本語</option><option value="hi">हिन्दी</option><option value="ko">한국어</option></select></label>
+<div class="ns-furigana-control"><span>ふりがな · Furigana</span><button id="furigana" type="button" aria-pressed="true">ON</button></div>
 </section>
-<div id="status" class="loader" role="status" aria-live="polite">Loading level-specific Japanese study sources…</div>
-<div class="offline-tools" style="margin:0 0 15px"><button id="saveOffline" type="button" class="action indigo">⬇ Save this level for offline use</button><span id="offlineStatus" role="status" aria-live="polite">Save this level for offline practice.</span></div>
+<details class="ns-advanced-settings" id="nsDailyOptions">
+<summary>थप विकल्प · Show, Theme, Offline</summary>
+<div class="ns-advanced-body">
+<label>कार्ड देखाउनुहोस्
+<select id="filter" aria-label="Study card filter"><option value="all">Kanji + Vocabulary</option><option value="kanji">Kanji only</option><option value="vocab">Vocabulary only</option><option value="pending">Not learned yet</option></select></label>
+<button type="button" id="theme" aria-label="Switch Daily light or dark theme">Dark mode</button>
+<div class="offline-tools"><button type="button" id="saveOffline">यो level Offline राख्नुहोस्</button><span id="offlineStatus" role="status" aria-live="polite">Offline प्रयोगका लागि level डाउनलोड गर्नुहोस्।</span></div>
+</div></details>
+<div id="status" class="loader" role="status" aria-live="polite">स्तरका जापानी शब्दहरू खोलिँदै छन्…</div>
 <div id="ready" hidden>
+<section class="ns-daily-progress" aria-labelledby="nsProgressHeading">
+<h2 id="nsProgressHeading">आजको अध्ययन प्रगति</h2>
 <div class="summary" aria-label="Daily progress"><span class="stat" id="day"></span><span class="stat" id="count"></span><span class="stat" id="learned"></span><span class="stat" id="streak"></span></div>
-<section id="kanjiSection" aria-labelledby="kanjiTitle"><div class="section-head"><h2 id="kanjiTitle">🈶 Today's Kanji</h2></div><div class="tiles" id="kanjiCards"></div></section>
-<section id="vocabSection" aria-labelledby="vocabTitle"><div class="section-head"><h2 id="vocabTitle">🗾 Today's Vocabulary</h2></div><div class="tiles" id="vocabCards"></div></section>
+</section>
+<section class="ns-library-overview" aria-labelledby="nsLibraryHeading">
+<h2 id="nsLibraryHeading"><span id="nsCurrentLevel">N2</span> को पूरा अध्ययन सामग्री</h2>
+<p id="nsSourceCounts" role="status" aria-live="polite">अध्ययन सामग्रीको वास्तविक संख्या जाँचिँदै छ…</p>
+<p>Daily मा 10 Kanji र 10 Vocabulary मात्र छन्। पूर्ण Kanji, Vocabulary, Grammar र Story पढ्न पुस्तक खोल्नुहोस्।</p>
+<a class="ns-full-book-link" id="nsFullLevelLink" href="../mobile-app/level.html?level=N2">यस स्तरको पूरा पुस्तक खोल्नुहोस् <span aria-hidden="true">→</span></a>
+</section>
+<section id="kanjiSection" aria-labelledby="kanjiTitle"><div class="section-head"><h2 id="kanjiTitle">आजको Kanji · 10</h2></div><div class="tiles" id="kanjiCards"></div></section>
+<section id="vocabSection" aria-labelledby="vocabTitle"><div class="section-head"><h2 id="vocabTitle">आजको Vocabulary · 10</h2></div><div class="tiles" id="vocabCards"></div></section>
 </div>
 <dialog id="detail" aria-label="Kanji or vocabulary complete details"><div class="detail-top"><strong id="detailLabel">Study entry</strong><button class="action light" id="close" type="button">✕ Close</button></div>
 <div id="detailBody"></div>
@@ -45,7 +63,14 @@
 <p class="small" id="aiPrivacy">Your questions are not sent to an external AI server.</p>
 </section>
 </dialog>
-</main><footer class="footer">NextStep Study · Independent JLPT practice</footer>
+</main>
+<nav class="ns-daily-bottom" aria-label="मुख्य नेभिगेसन">
+<a href="../mobile-app/home.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z"/></svg><span>होम</span></a>
+<a href="../mobile-app/books.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 3 3 3v16c3 0 6 1 9 3 3-2 6-3 9-3V3c-3 0-6 1-9 3zm0 0v16"/></svg><span>पुस्तकहरू</span></a>
+<a href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></svg><span>दैनिक</span></a>
+<a href="../mobile-app/exams.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4h6V2H9v2Zm0 11 2 2 4-4"/></svg><span>परीक्षा</span></a>
+<a href="../account/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>प्रोफाइल</span></a>
+</nav>
 <script src="./boot.js?v=1"></script>
 <script src="./data.js?v=5" defer></script>
 <script src="../mobile-app/shared-languages.js" defer></script>
@@ -53,6 +78,7 @@
 <script src="../mobile-app/book-meanings.js" defer></script>
 <script src="./compounds.js?v=4" defer></script>
 <script src="./offline-ai.js?v=1" defer></script>
-<script src="./app.js?v=5" defer></script>
-<script defer src="../auth/firebase-config.js"></script><script defer src="../auth/client.js"></script><script defer src="../auth/usage.js"></script><script src="../nextstep-navigation.js?v=20261129-r2" data-ns-navigation="back-and-dictionary" defer></script>
+<script src="./app.js?v=20261202-clean1" defer></script>
+<script defer src="../auth/firebase-config.js"></script><script defer src="../auth/client.js"></script><script defer src="../auth/usage.js"></script>
+
 </body></html>
