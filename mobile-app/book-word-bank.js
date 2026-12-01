@@ -256,8 +256,38 @@ function renderWords(){
  prev.disabled=state.page===0;next.disabled=state.page+1>=pages;
  pager.hidden=false;
 }
+// Every Book has a published 1,200+ source-backed reference pack.
+// It is loaded ONLY for the Kanji tab, never the 20-card Daily Challenge.
+async function ensureExtendedKanji(){
+ if(state.referenceKanji.length>=1000||state.referenceLoading)return;
+ state.referenceLoading=true;state.referenceError='';
+ try{
+  const response=await fetch('../mobile-app/data/book-kanji-'+level+'.json',{cache:'force-cache'});
+  if(!response.ok)throw Error('Kanji reference HTTP '+response.status);
+  const pack=await response.json();
+  if(pack.level!==level||!Array.isArray(pack.items)||pack.items.length<1000)
+   throw Error('The Kanji reference file is incomplete');
+  const seen=new Set(),items=[];
+  for(const entry of [...state.kanji.map(k=>({...k,sourceLevel:level})),...pack.items]){
+   const character=String(entry?.character||'').trim();
+   const sourceLevel=String(entry?.sourceLevel||entry?.level||level).toUpperCase();
+   if(!character||seen.has(character)||!order.includes(sourceLevel))continue;
+   seen.add(character);items.push({...entry,sourceLevel});
+  }
+  if(items.length<1000)throw Error('Fewer than 1,000 distinct sourced Kanji were loaded');
+  // Another independently loaded reader may have the full 2,383 entries already.
+  if(items.length>state.referenceKanji.length)state.referenceKanji=items;
+ }catch(error){
+  state.referenceError=String(error?.message||error);
+  console.warn('Extended Kanji source unavailable:',error);
+ }finally{
+  state.referenceLoading=false;
+  if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
+ }
+}
 function showKanji(){
  const global=state.scope==='all';
+ if(global&&state.referenceKanji.length<1000&&!state.referenceLoading&&!state.referenceError)void ensureExtendedKanji();
  const all=global&&state.kanjiScope==='all'&&state.referenceKanji.length?
   state.referenceKanji:global?state.kanji:lessonAt().kanji;
  if(global&&state.referenceKanji.length>state.kanji.length){
@@ -283,9 +313,10 @@ function showKanji(){
     ?level+' मुख्य Kanji: '+state.kanji.length+' · जम्मा '+state.referenceKanji.length+
      ' फरक Kanji (N5–N1 स्रोत). थप Kanji अन्य स्तरका Reference हुन्; '+level+' को आधिकारिक सूची होइन।'
     :level+' मुख्य Kanji: '+state.kanji.length+
-     ' · अन्य स्तरका Reference Kanji लोड हुँदै छन्…');
+     (state.referenceError?' · 1,000+ अतिरिक्त स्रोत लोड भएन। तल फेरि प्रयास गर्नुहोस्।':' · अन्य स्तरका Reference Kanji लोड हुँदै छन्…'));
   note.id='nsKanjiCountNotice';
   content.append(note);
+  if(state.referenceError)content.append(button('↻ अतिरिक्त Kanji फेरि लोड गर्नुहोस्',()=>{state.referenceError='';void ensureExtendedKanji()},'ns-bank-retry'));
  }
  const foundQuery=String(state.kanjiQuery||'').trim().toLocaleLowerCase();
  const matched=foundQuery?all.filter(k=>
@@ -1003,7 +1034,8 @@ window.NextStepCourseBook={
    if(!character||found.has(character))continue;
    found.add(character);supplementary.push({...entry,sourceLevel});
   }
-  state.referenceKanji=supplementary;
+  // Do not replace a complete 2,383-character reference with an incomplete source.
+  if(supplementary.length>state.referenceKanji.length)state.referenceKanji=supplementary;
   if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
  },
  grammarSummary:()=>state.allGrammar.map(g=>({
