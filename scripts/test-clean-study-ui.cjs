@@ -49,8 +49,15 @@ new (require('node:vm').Script)(readerJS,{filename:'clean-five-reader.js'});
 assert(homeJS.includes("subject','reading'"),'Story deep-link is not connected');
 assert(readerJS.includes("app.openStory()"),'Story open action is missing');
 assert(readerCSS.includes('.ns-study-toolbar'),'Duplicate legacy study toolbar not hidden');
-assert(read('mobile-app/book-word-bank.js').includes("String(entry?.sourceLevel||entry?.level||level).toUpperCase()!==level"),
-  'Cross-level Kanji must not be mixed into the selected level');
+const kanjiBook=read('mobile-app/book-word-bank.js');
+assert(kanjiBook.includes('const sourceLevel=String(entry?.sourceLevel||entry?.level||level).toUpperCase()'),
+  'Kanji reference must keep the true source level');
+assert(kanjiBook.includes('supplementary.push({...entry,sourceLevel})'),
+  'Cross-level references must be clearly tagged and deduplicated');
+assert(kanjiBook.includes("field.id='nsKanjiSearch'"),
+  'Every Book must offer a searchable Kanji list');
+assert(readerCSS.includes('#nsKanjiCountNotice'),
+  'Kanji core vs cross-level total must be readable');
 for(const n of levels){
  const html=read(n+'/'+(n==='N1'?'index.html':'master.html'));
  assert(html.includes('clean-five-reader.css')&&html.includes('clean-five-reader.js'),
@@ -129,7 +136,17 @@ let browser;
  assert(await page.locator('.ns-study-toolbar').isHidden(),'Old toolbar is still visible');
  await page.locator('.ns-reader-settings>summary').click();
  assert(await page.locator('#nsSingleLanguage').isVisible(),'Language controls must be reachable');
- await noOverflow('N5 Kanji');
+ await page.waitForFunction(()=>{
+   const note=document.querySelector('#nsKanjiCountNotice')?.textContent||'';
+   const match=note.match(/जम्मा\\s+(\\d+)\\s+फरक Kanji/);
+   return match&&Number(match[1])>=1000;
+ },null,{timeout:30000});
+ assert.equal(await page.locator('.ns-single-kanji-filter-button').count(),2,
+  'One Kanji section needs all-source and core switches');
+ await page.locator('#nsKanjiSearch').fill('日');
+ await page.waitForFunction(()=>document.querySelector('.ns-course-kanji-result-count'));
+ await page.locator('#nsKanjiSearch').fill('');
+  await noOverflow('N5 Kanji');
  await visit('/mobile-app/exams.html');
  assert.equal(await page.locator('[data-exam-level]').count(),5);
  await noOverflow('Exam chooser');
