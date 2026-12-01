@@ -138,7 +138,7 @@ let browser;
  assert(await page.locator('#nsSingleLanguage').isVisible(),'Language controls must be reachable');
  await page.waitForFunction(()=>{
    const note=document.querySelector('#nsKanjiCountNotice')?.textContent||'';
-   const match=note.match(/जम्मा\\s+(\\d+)\\s+फरक Kanji/);
+   const match=note.match(/जम्मा\s+(\d+)\s+फरक Kanji/);
    return match&&Number(match[1])>=1000;
  },null,{timeout:30000});
  assert.equal(await page.locator('.ns-single-kanji-filter-button').count(),2,
