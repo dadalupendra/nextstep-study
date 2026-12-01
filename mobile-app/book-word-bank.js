@@ -117,7 +117,7 @@ storyDialog.addEventListener('close',()=>{
   state.mode='words';state.day=1;setAddress();render();
  }
 });
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'level',referenceKanji:[]};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'all',referenceKanji:[]};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
