@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef4fd">
+<meta name="description" content="Practice real-world Japanese and Korean conversations in NextStep Study. Speak or type across 31 daily situations, with example replies and voice playback.">
+<title>Japanese & Korean Conversation Coach | NextStep Study</title>
+<link rel="stylesheet" href="./style.css?v=20261201-1">
+</head>
+<body>
+<a class="skip" href="#chatSection">Skip to conversation</a>
+<header class="app-header">
+ <div class="header-inner">
+   <a id="backBook" class="back" href="../mobile-app/learn.html?level=N5">← Book</a>
+   <a class="brand" href="../index.html">📚 <span>NextStep <b>Study</b></span><small>Speaking Studio</small></a>
+   <a class="home-link" href="../index.html" aria-label="NextStep home">⌂ Home</a>
+ </div>
+</header>
+<main class="layout">
+ <section class="hero">
+  <p class="eyebrow">🗣️ NEXTSTEP · SPEAKING PRACTICE</p>
+  <h1>Japanese &amp; Korean Conversation Coach</h1>
+  <p>Restaurant • Hotel • Station • Hospital • Shopping • Interviews • 31 everyday situations</p>
+  <div class="hero-stats"><span id="coverage">31 situations · 248 prompts</span><span id="progressStat">0 practiced</span></div>
+ </section>
+ <section class="controls" aria-label="Speaking preferences">
+  <label>📖 Study language
+   <select id="studyLanguage"><option value="ja">🇯🇵 Japanese · 日本語</option><option value="ko">🇰🇷 Korean · 한국어</option></select>
+  </label>
+  <label>🎓 Practice level
+   <select id="studyLevel"><option value="beginner">Beginner · Hints</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced · Try yourself</option></select>
+  </label>
+  <label>🌐 Meaning language
+   <select id="meaningLanguage" aria-label="Language for optional translations"><option value="ne">नेपाली</option><option value="en">English</option></select>
+  </label>
+  <label class="sound-switch"><input type="checkbox" id="autoSpeak" checked> 🔊 Read partner's lines</label>
+ </section>
+ <details class="picker" id="scenarioPicker" open>
+  <summary><span>📍 Choose a situation <small id="currentScenarioLabel">Restaurant</small></span><span aria-hidden="true">⌄</span></summary>
+  <div class="place-filter">
+   <label class="visually-hidden" for="searchPlace">Search situations</label>
+   <input type="search" id="searchPlace" placeholder="Search: restaurant, hotel, hospital…" autocomplete="off">
+   <div class="place-categories" role="group" aria-label="Situation categories">
+    <button type="button" class="selected" data-category="all" aria-pressed="true">All places</button>
+    <button type="button" data-category="Daily life" aria-pressed="false">Daily life</button>
+    <button type="button" data-category="Study and work" aria-pressed="false">Work &amp; study</button>
+    <button type="button" data-category="Community" aria-pressed="false">Community</button>
+   </div>
+  </div>
+  <div id="scenarioGrid" class="scenario-grid" aria-label="Available conversation situations"></div>
+ </details>
+ <section class="studio" id="chatSection" aria-label="Speaking practice">
+  <div class="studio-top">
+   <div class="role-avatar" aria-hidden="true">🤖</div>
+   <div class="studio-heading"><h2 id="chatTitle">Restaurant</h2><p id="chatSubtitle">Your partner speaks Japanese. Reply naturally.</p></div>
+   <button class="reset-button" type="button" id="restart">↻ Restart</button>
+  </div>
+  <div class="mode-bar" role="group" aria-label="Conversation mode">
+   <button type="button" class="selected" data-chatmode="guided" aria-pressed="true">💬 Guided conversation</button>
+   <button type="button" data-chatmode="free" aria-pressed="false">✨ Freestyle practice</button>
+  </div>
+  <div class="safety-note" id="modelNote">Local guided chatbot with authored replies, not unrestricted AI. Answers are not professionally graded. Speech recognition may require browser microphone support or a network connection.</div>
+  <div class="lesson-progress"><span id="stepLabel">Step 1 of 4</span><progress id="stepProgress" value="0" max="4">0 / 4</progress></div>
+  <div class="chat" id="chatMessages" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions"></div>
+  <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+  <section id="coach" class="coach">
+   <div class="coach-title"><strong>💡 Suggested response</strong><span id="hintState">Show a sample when needed</span></div>
+   <p id="suggestion" lang="ja">—</p>
+   <div class="coach-actions">
+    <button type="button" id="hintButton">👀 Show hint</button>
+    <button type="button" id="sampleVoice">🔊 Hear sample</button>
+    <button type="button" id="useSample">↳ Use sample</button>
+    <button type="button" id="translateSample">🌐 Meaning</button>
+   </div>
+   <p id="translationOutput" class="translation" role="status" aria-live="polite"></p>
+  </section>
+  <form id="messageForm" class="composer" autocomplete="off">
+   <label class="visually-hidden" for="replyInput">Your spoken or typed response</label>
+   <textarea id="replyInput" rows="2" maxlength="250" placeholder="Type your reply in Japanese…" enterkeyhint="send"></textarea>
+   <div class="composer-bottom">
+    <button type="button" id="micButton" class="mic" aria-label="Start speech recognition">🎙️ Speak</button>
+    <span id="micStatus" role="status" aria-live="polite">Speak or type</span>
+    <button type="submit" class="send" id="sendButton">Send <span aria-hidden="true">➤</span></button>
+   </div>
+  </form>
+  <div id="completion" class="completion" hidden></div>
+ </section>
+ <section class="study-footer">
+  <p><strong>How this works:</strong> Choose a place. The local conversation partner asks a question. Speak or type a response, compare it with a natural example, and practice again. Your selected place, completed scenes and preferences are stored only on this device.</p>
+  <p>Optional translation works within NextStep but uses an external translation API when selected. Microphone recognition and text-to-speech depend on your device/browser. Do not use emergency practice instead of calling real emergency services.</p>
+ </section>
+</main>
+<script src="../language-options.js?v=20261130-166"></script>
+<script src="./scenarios.js?v=20261201-1"></script>
+<script src="./app.js?v=20261201-1"></script>
+</body>
+</html>
