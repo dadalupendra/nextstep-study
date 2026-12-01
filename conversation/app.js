@@ -127,6 +127,8 @@ function spokenPrompt(text){
 function setPlaceLinks(){
  const q=new URLSearchParams();
  q.set("lang",state.lang);q.set("level",state.level);q.set("place",state.place);
+ const book=params.get("book");
+ if(/^N[1-5]$/.test(book||""))q.set("book",book);
  history.replaceState(null,"",location.pathname+"?"+q.toString());
 }
 function renderPlaces(){
