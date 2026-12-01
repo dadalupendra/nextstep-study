@@ -115,3 +115,64 @@ body.ns-five-only #nsBankPanel .ns-course-kanji-source{
  font-size:10px;color:#393294;font-weight:750
 }
 @media(max-width:350px){body.ns-five-only #nsBankPanel .ns-course-kanji-grid{grid-template-columns:1fr}}
+
+/* One vocabulary list (2,000 sourced words) with clearly marked core/review filters. */
+body.ns-five-only #nsBankPanel .ns-vocab-scope{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 11px
+}
+body.ns-five-only #nsBankPanel .ns-vocab-scope-button{
+ min-width:0;min-height:47px;padding:10px 7px;border:1px solid #E2E0F2!important;
+ border-radius:13px;background:#fff;color:#1E1B3A;font:700 12px/1.45
+ 'Noto Sans','Noto Sans Devanagari','Noto Sans JP',sans-serif;overflow-wrap:anywhere
+}
+body.ns-five-only #nsBankPanel .ns-vocab-scope-button.active,
+body.ns-five-only #nsBankPanel .ns-vocab-scope-button[aria-pressed="true"]{
+ background:#4A3FB5!important;color:#fff!important;border-color:#4A3FB5!important
+}
+/* Actual two-Kanji words, readings and meanings live INSIDE each Kanji card. */
+body.ns-five-only #nsBankPanel .ns-course-compounds-summary{
+ background:#F3F0FF;border:1px solid #E2E0F2;border-radius:14px;color:#302766;
+ padding:12px 14px;font-size:13px;line-height:1.6;margin:10px 0 12px
+}
+body.ns-five-only #nsBankPanel .ns-course-compounds{
+ padding:13px 12px;margin:12px 0 6px;background:#F8F7FF;
+ border:1px solid #E2E0F2;border-radius:14px
+}
+body.ns-five-only #nsBankPanel .ns-course-compounds-title{
+ font-size:14px;line-height:1.4;font-weight:800;color:#1E1B3A;margin:0 0 9px
+}
+body.ns-five-only #nsBankPanel .ns-course-compounds-note{
+ font-size:12px;line-height:1.6;color:#504D71;margin:0
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-list{display:grid;gap:7px}
+body.ns-five-only #nsBankPanel .ns-course-compound-item{
+ display:grid;gap:4px;min-width:0;padding:11px;border:1px solid #E2E0F2;
+ border-radius:11px;background:#fff;color:#1E1B3A
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-heading{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-word{
+ font:800 21px/1.3 'Noto Sans JP',sans-serif;color:#372B9E;
+ min-height:36px;display:inline-flex;align-items:center;text-underline-offset:3px
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-reading{
+ color:#504D71;font:600 12px/1.5 'Noto Sans JP',sans-serif;overflow-wrap:anywhere
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-level{
+ font-size:10px;color:#504D71;background:#F3F0FF;border-radius:8px;
+ padding:3px 6px;margin-left:auto
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-meaning{
+ margin:0;font-size:12px;line-height:1.6;color:#1E1B3A;overflow-wrap:anywhere
+}
+body.ns-five-only #nsBankPanel .ns-course-compound-more{
+ min-height:44px;width:100%;margin-top:9px;background:#EEEAFE;color:#332991;
+ border:1px solid #DAD5F0;border-radius:10px;font-weight:750;font-size:12px
+}
+@media(max-width:390px){
+ body.ns-five-only #nsBankPanel .ns-vocab-scope{grid-template-columns:1fr 1fr}
+ body.ns-five-only #nsBankPanel .ns-vocab-scope-button:first-child{grid-column:1/-1}
+ body.ns-five-only #nsBankPanel .ns-course-compounds{padding:10px 8px}
+ body.ns-five-only #nsBankPanel .ns-course-compound-word{font-size:19px}
+}
