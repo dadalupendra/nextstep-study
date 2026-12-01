@@ -11,26 +11,26 @@
       "initials": [
         "ac00",
         "b098",
-        "c0ac",
-        "c544",
-        "d55c",
         "b2e4",
         "b9c8",
-        "bc14"
+        "bc00",
+        "c0ac",
+        "c544",
+        "d55c"
       ]
     },
     {
       "file": "pack-common-02.json",
       "count": 2055,
       "initials": [
-        "ae30",
-        "ad50",
         "acf5",
         "acfc",
         "ad00",
+        "ad50",
         "ad6c",
         "ad6d",
-        "ae08"
+        "ae08",
+        "ae30"
       ]
     },
     {
@@ -136,7 +136,6 @@
       "count": 635,
       "initials": [
         "c548",
-        "c54c",
         "c55e",
         "c57d",
         "c5b4",
