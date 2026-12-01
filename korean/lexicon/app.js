@@ -159,7 +159,7 @@
  function cardHTML(w){
   const saved=state.bookmarks.has(w.ko);
   const example=w.examples[0]||"";
-  const koreanDetail=w.definition?"<p class='korean-definition' lang='ko'>"+esc(w.definition)+"</p>":"";
+  const koreanDetail=w.definition?"<p class='korean-definition' lang='"+(w.source==="NIKL"?"ko":"ne")+"'>"+esc(w.definition)+"</p>":"";
   return "<article class='word-card' data-word='"+esc(w.ko)+"'>"+
    "<div class='word-head'><h3 lang='ko'>"+esc(w.ko)+"</h3>"+
    "<span class='grade'>"+(w.level?"Grade "+w.level:"Dictionary")+"</span></div>"+
@@ -227,7 +227,8 @@
  }
  async function sourceGloss(w,target){
   if(target==="en")return w.en;
-  if(target==="ko")return w.definition||w.ko;
+  if(target==="ko")return w.source==="NIKL"?(w.definition||w.ko):w.ko;
+  if(target==="ne"&&w.source!=="NIKL"&&w.definition)return w.definition;
   const code=chosenSourceLang(target);
   if(code){
    try{
@@ -251,7 +252,7 @@
    let sentence="";
    if(w.examples[0])sentence=await machineTranslate(w.examples[0],"ko",target);
    if(!card.isConnected||picker.value!==target)return false;
-   result.textContent=gloss+(sentence?"\nExample: "+sentence:"")+
+   result.textContent=gloss+(sentence?"\nExample (machine translation): "+sentence:"")+
     ((target==="en"||target==="ko"||chosenSourceLang(target))?"":"\n(Machine translation; verify important meanings.)");
    result.lang=target;return true;
   }catch(e){
