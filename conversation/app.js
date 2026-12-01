@@ -303,12 +303,12 @@ function sendText(text){
  }
  reactMessage(answer);
  state.turn++;
- renderStage();
  if(state.turn>=steps().length){
   state.finished=true;
   renderStage();
   noteCompletion();
  }else{
+  renderStage();
   spokenPrompt(steps()[state.turn][0]);
  }
 }
