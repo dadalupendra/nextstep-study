@@ -11,7 +11,7 @@ for(const file of ['korean/practice-1000/index.html','korean/practice-1000/pract
  assert(fs.statSync(path.join(root,file)).isFile(),'Missing Korean expansion asset: '+file);
 }
 const official=fs.readFileSync(path.join(root,'korean/official-exams/index.html'),'utf8');
-assert(official.includes('https://www.topik.go.kr/')&&official.includes('publicbookDesc.do?lang=en'));
+assert(official.includes('../exam/index.html?format=TOPIK-I')&&official.includes('../exam/index.html?format=TOPIK-II')&&official.includes('../exam/index.html?format=EPS'), 'In-app Korean exam study hub must link to three NextStep original exams');
 const pageSource=fs.readFileSync(path.join(root,'korean/practice-1000/practice.js'),'utf8');
 assert(pageSource.includes('const count=1000')&&pageSource.includes('translatePage(button)'));
 const port=8974,server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1','--directory',root],{stdio:'ignore'});
@@ -39,6 +39,6 @@ let browser;
  assert((await page.locator('.word-card').count())>0,'Original Korean vocabulary must remain');
  assert((await page.locator('.korean-vocab-picture').count())>=1,'Korean Book must show source-backed picture cards');
  assert.equal(errors.length,0,'Browser script errors: '+errors.join('; '));
- console.log('PASS Korean 1000 practice pages sampled, 165 language choices, tap meanings, official links, original book intact');
+ console.log('PASS Korean practice pages, 165 language choices, tap meanings, in-app study hub and original book');
 })().catch(e=>{console.error('KOREAN EXPANSION FAILED:',e);process.exitCode=1})
  .finally(async()=>{if(browser)await browser.close();server.kill()});
