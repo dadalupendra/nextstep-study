@@ -25,7 +25,7 @@ for(const w of compounds.words){
  const original=vocabulary.get(w.word);
  assert(original,w.word+' not found in native verified source');
  assert.equal(w.reading,original.reading);
- assert.deepEqual(w.meanings,original.meanings.slice(0,5));
+ assert.deepEqual(w.meanings,original.meanings.map(m=>String(m).trim()).filter(Boolean).slice(0,5));
  assert.equal(w.sourceLevel,original.sourceLevel);
  assert(w.reading&&w.meanings.length>0);
 }
