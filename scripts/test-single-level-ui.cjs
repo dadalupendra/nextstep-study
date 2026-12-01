@@ -17,7 +17,9 @@ assert(ui.includes('nsSingleLanguage')&&ui.includes('nsSingleTextSize'),'Languag
 assert(ui.includes('nextstep-selected-level'),'Level switch must preserve shared level');
 assert(css.includes('.ns-single-bottom')&&css.includes('@media(max-width:750px)'),'Mobile book layout missing');
 assert(css.includes('.ns-global-reference'),'Global study list must avoid duplicate chapter cards');
-assert(bank.includes("scope:'lesson'")&&bank.includes("state.scope==='all'"),'Source engines must share vocabulary/Kanji data');
+assert(bank.includes("scope:'all'")&&bank.includes("state.scope==='all'"),'The Book must open a single combined vocabulary/Kanji source by default');
+assert(bank.includes("tab.hidden=true")&&bank.includes("legacyStudy"),'Numbered duplicate lesson tab must be hidden while old lesson links remain compatible');
+assert(css.includes('#nsBankTab[hidden]')&&css.includes('#nsFullLessonLibrary'),'Duplicate lesson navigation and reference cards must be hidden');
 const origin='https://example.test/nextstep-study/mobile-app/learn.html';
 function route(level,section,view=''){
  const location={search:'?level='+level+'&section='+section+(view?'&view='+view:''),href:origin,redirect:null};
@@ -40,7 +42,7 @@ for(const level of levels){
  assert.equal(route(level,'kanji','3d'),null,'Explicit 3D Kanji practice must remain available');
  assert.equal(route(level,'vocab','3d'),null,'Explicit 3D Vocabulary practice must remain available');
  assert.equal(route(level,'grammar','legacy'),null,'Old learning bookmarks and internal tests must be preserved');
- console.log('PASS '+level+': one grammar, vocabulary, Kanji and lesson Book; 3D retained');
+ console.log('PASS '+level+': one Grammar, Vocabulary, Kanji view; old lesson deep links and 3D retained');
 }
 assert(master.includes('href=\\"../credits/\\"')||master.includes('href="../credits/"'),'Source attribution must link to Credits');
 assert(!master.includes('🌸 Hanabira · Creative Commons source'),'Publisher credit must not interrupt study cards');
