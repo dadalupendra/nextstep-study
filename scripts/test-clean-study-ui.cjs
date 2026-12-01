@@ -34,6 +34,12 @@ assert.equal(count(level,/data-subject=/g),5,'Exactly five study options per JLP
 const exams=read('mobile-app/exams.html');
 assert.equal(count(exams,/data-exam-level=/g),5,'Exam chooser must show N5–N1 only');
 assert(!exams.includes('data-exam-level="Korean"'),'Exam chooser must not duplicate Korean exams');
+const paperView=read('exams/fulltest-ui.js'),legacyExam=read('exams/index.html');
+assert(paperView.includes("location.assign(new URL('../mobile-app/exams.html',location.href).href)"),
+ 'Paper-list Back must return to one clean Exam level chooser');
+assert(legacyExam.includes('data-nextstep-exam-entry')&&legacyExam.includes("location.replace(new URL('../mobile-app/exams.html',location.href).href)"),
+ 'Legacy no-level exam must redirect to the clean Exam chooser');
+new (require('node:vm').Script)(paperView,{filename:'fulltest-ui.js'});
 const homeJS=read('mobile-app/nextstep-ui.js'),readerJS=read('mobile-app/clean-five-reader.js');
 const readerCSS=read('mobile-app/clean-five-reader.css');
 new (require('node:vm').Script)(homeJS,{filename:'nextstep-ui.js'});
@@ -127,6 +133,18 @@ let browser;
  await visit('/mobile-app/exams.html');
  assert.equal(await page.locator('[data-exam-level]').count(),5);
  await noOverflow('Exam chooser');
+ // A paper level's Back must go to the NEW chooser, never the old built-in grid.
+ await page.locator('[data-exam-level="N2"]').click();
+ await page.waitForURL(url=>url.pathname==='/exams/'&&url.searchParams.get('level')==='N2',{timeout:15000});
+ await page.locator('.fulltest-back').waitFor({state:'visible',timeout:15000});
+ await page.locator('.fulltest-back').click();
+ await page.waitForURL(url=>url.pathname==='/mobile-app/exams.html',{timeout:15000});
+ assert.equal(await page.locator('[data-exam-level]').count(),5,'Paper Back must return to the five-level clean Exam page');
+ await noOverflow('Exam Back');
+ // Direct visits to the old no-level route are also redirected for learners.
+ await visit('/exams/?preview=1');
+ await page.waitForURL(url=>url.pathname==='/mobile-app/exams.html',{timeout:15000});
+ assert.equal(await page.locator('[data-exam-level]').count(),5);
  assert.equal(errors.length,0,'Browser exceptions: '+errors.join('; '));
  console.log('PASS 390px browser navigation, N5 reader, reachable language settings, exam chooser, no overflow.');
 })().catch(err=>{console.error('CLEAN STUDY UI BROWSER TEST FAILED:',err);process.exitCode=1})
