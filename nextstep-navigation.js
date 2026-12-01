@@ -45,13 +45,109 @@ function accessibleBack(){
  const fallback=level?new URL('mobile-app/learn.html?level='+level+'&section=overview',base):home;
  if(fallback.href===location.href)location.assign(home);else location.assign(fallback);
 }
+
+// One Furigana preference for the Japanese app (reader, quiz, cards and stories).
+// This changes presentation only: it never invents readings or exposes exam keys.
+const FURI_PREF='nextstep-unified-prefs';
+const FURI_EVENT='nextstep-furigana-change';
+function storedFurigana(){
+ try{return JSON.parse(localStorage.getItem(FURI_PREF)||'{}')?.furi!==false}catch{return true}
+}
+let furiganaEnabled=storedFurigana(),syncingFurigana=false;
+const furiganaStyle=document.createElement('style');
+furiganaStyle.textContent='html[data-ns-furigana="off"] ruby rt{display:none!important}'+
+ ' .ns-global-furigana{margin-left:auto;min-height:44px;min-width:115px;padding:7px 12px;'+
+ 'border:1.5px solid #a6a0d0;border-radius:12px;background:#fff;color:#252044;'+
+ 'font:700 13px/1.3 system-ui;white-space:nowrap;cursor:pointer}'+
+ ' .ns-global-furigana[aria-pressed="true"]{background:#e1f7eb;border-color:#4d9675;color:#164d36}'+
+ ' .ns-global-furigana:focus-visible{outline:3px solid #4338ca;outline-offset:2px}';
+(document.head||document.documentElement).append(furiganaStyle);
+function showFuriganaSetting(){
+ document.documentElement.setAttribute('data-ns-furigana',furiganaEnabled?'on':'off');
+ const button=document.getElementById('nsGlobalFurigana');
+ if(button){
+  button.textContent=furiganaEnabled?'ふりがな ON':'ふりがな OFF';
+  button.setAttribute('aria-pressed',String(furiganaEnabled));
+  button.setAttribute('aria-label','Furigana '+(furiganaEnabled?'on':'off')+'. Toggle readings across Japanese study pages');
+ }
+}
+function saveFuriganaSetting(){
+ try{
+  const previous=JSON.parse(localStorage.getItem(FURI_PREF)||'{}')||{};
+  localStorage.setItem(FURI_PREF,JSON.stringify({...previous,furi:furiganaEnabled}));
+  localStorage.setItem('nextstep-n2-furigana',furiganaEnabled?'yes':'no');
+ }catch{}
+}
+function syncReaderFurigana(){
+ if(syncingFurigana)return;
+ syncingFurigana=true;
+ try{
+  // The existing complete books use an input and re-render on its change.
+  for(const id of ['furiganaToggle','nsCourseFuri']){
+   const input=document.getElementById(id);
+   if(input?.type==='checkbox'&&input.checked!==furiganaEnabled){
+    input.checked=furiganaEnabled;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  }
+  // Standalone flashcards and N2 questions already have safe re-render
+  // handlers, including preservation of marked answers on the N2 quiz.
+  for(const id of ['furiganatoggle','furi','furigana']){
+   const control=document.getElementById(id);
+   if(!control)continue;
+   if(control.tagName==='BUTTON'){
+    const pressed=control.getAttribute('aria-pressed');
+    if((pressed==='true'||pressed==='false')==true&&(pressed==='true')!==furiganaEnabled)control.click();
+   }else if(control.tagName==='SELECT'&&
+     [...control.options].some(option=>option.value==='on')&&
+     control.value!==(furiganaEnabled?'on':'off')){
+    control.value=furiganaEnabled?'on':'off';
+    control.dispatchEvent(new Event('change',{bubbles:true}));
+   }
+  }
+ }finally{syncingFurigana=false}
+}
+function setFuriganaEverywhere(enabled,origin){
+ const changed=furiganaEnabled!==!!enabled;
+ furiganaEnabled=!!enabled;
+ showFuriganaSetting();
+ if(origin!=='reader')syncReaderFurigana();
+ saveFuriganaSetting();
+ if(changed)window.dispatchEvent(new CustomEvent(FURI_EVENT,{detail:{enabled:furiganaEnabled}}));
+}
+showFuriganaSetting();
+document.addEventListener('change',event=>{
+ if(syncingFurigana)return;
+ const input=event.target;
+ if(input?.id==='furiganaToggle'||input?.id==='nsCourseFuri'){
+  setFuriganaEverywhere(input.checked,'reader');
+ }else if(input?.id==='furigana'&&input.tagName==='SELECT'){
+  setFuriganaEverywhere(input.value==='on','reader');
+ }
+});
+document.addEventListener('click',event=>{
+ if(syncingFurigana)return;
+ const button=event.target?.closest?.('button#furiganatoggle,button#furi,button#furigana');
+ const pressed=button?.getAttribute('aria-pressed');
+ if(pressed==='true'||pressed==='false')setFuriganaEverywhere(pressed==='true','reader');
+});
+window.addEventListener('storage',event=>{
+ if(event.key!==FURI_PREF)return;
+ furiganaEnabled=storedFurigana();
+ showFuriganaSetting();
+ syncReaderFurigana();
+});
+
 function init(){
  // Hide leftover oversize panels from cached HTML across every NextStep page.
  document.querySelectorAll('#daily-reminder-root,.ns-reminder-panel,#ns-feedback-dock').forEach(el=>el.remove());
  // Home already has native header links and an Update Center sidebar.
  // Do not inject a redundant upgrade shortcut.
- if(isHome)return
- if(document.querySelector('.ns-study-toolbar'))return;
+ if(isHome||isKorean)return;
+ const existing=document.querySelector('.ns-study-toolbar');
+ if(existing){
+  attachFuriganaButton(existing);syncReaderFurigana();return;
+ }
  const nav=el('nav','','ns-study-toolbar');
  nav.setAttribute('aria-label','NextStep back and dictionary navigation');
  if(!isHome){
@@ -68,7 +164,16 @@ function init(){
   a.setAttribute('aria-label','Search Japanese dictionary, type or draw unknown kanji');
   nav.append(a);
  }
+ attachFuriganaButton(nav);
  document.body.prepend(nav);
+ syncReaderFurigana();
+}
+function attachFuriganaButton(nav){
+ if(document.getElementById('nsGlobalFurigana'))return;
+ const button=el('button','','ns-global-furigana');
+ button.type='button';button.id='nsGlobalFurigana';
+ button.addEventListener('click',()=>setFuriganaEverywhere(!furiganaEnabled,'global'));
+ nav.append(button);showFuriganaSetting();
 }
 // A double-clicked selected Japanese word can be sent to the existing dictionary
 // without injecting scripts into quiz questions or reading user notes.
