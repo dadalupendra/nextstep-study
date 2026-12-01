@@ -71,7 +71,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </header>
 <main>
 <nav class="ns-main-nav" aria-label="Main study navigation">
- <a class="active" href="./">⌂ Home</a><a href="./mobile-app/learn.html">📖 Study</a><a href="./daily/">🎯 Practice</a><a href="./exams/">📝 Exam</a><a href="./dictionary/">🔎 Dictionary</a>
+ <a class="active" href="./">⌂ Home</a><a href="./japanese/index.html">📖 Study</a><a href="./daily/">🎯 Practice</a><a href="./exams/">📝 Exam</a><a href="./dictionary/">🔎 Dictionary</a>
 </nav>
 <aside class="ns-home-sidebar" aria-label="JLPT information and Korean learning">
  <section class="ns-korean-banner" aria-labelledby="nsKoreanBannerTitle">
@@ -172,7 +172,7 @@ main{padding-top:10px;padding-bottom:56px}h1{font-size:clamp(27px,5vw,39px);line
 </main>
 <nav class="sakura-bottom" aria-label="Mobile main navigation">
   <a aria-current="page" href="./"><span aria-hidden="true">⌂</span>Home</a>
-  <a href="./mobile-app/learn.html"><span aria-hidden="true">📖</span>Books</a>
+  <a href="./japanese/index.html"><span aria-hidden="true">📖</span>Books</a>
   <a href="./daily/"><span aria-hidden="true">🌸</span>Daily</a>
   <a href="./exams/"><span aria-hidden="true">📝</span>Exam</a>
   <a href="./account/"><span aria-hidden="true">👤</span>Profile</a>
@@ -291,7 +291,7 @@ function renderSakura(selected){
  document.querySelectorAll('[data-level]').forEach(a=>a.classList.toggle('selected',a.dataset.level===selected));
  $('nsTodayLevel').textContent=selected;
  $('nsTodayLink').href='./daily/?level='+encodeURIComponent(selected);
- const bookTab=document.querySelector('.sakura-bottom a[href="./mobile-app/learn.html"]');
+ const bookTab=document.querySelector('.sakura-bottom a[href="./japanese/index.html"]');
  if(bookTab)bookTab.href='./mobile-app/learn.html?level='+encodeURIComponent(selected);
 }
 function render(){
