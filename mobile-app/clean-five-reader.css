@@ -1,0 +1,27 @@
+/* A single visible course menu for N1–N5. Existing data engines remain untouched. */
+body.ns-five-only{--ns5-p:#4A3FB5;--ns5-bg:#F6F5FC;--ns5-text:#1E1B3A;--ns5-edge:#E2E0F2;background:var(--ns5-bg)!important;color:var(--ns5-text)!important;font-family:'Noto Sans','Noto Sans Devanagari','Noto Sans JP',system-ui,sans-serif!important;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+body.ns-five-only *{box-sizing:border-box}
+body.ns-five-only .ns-five-header{max-width:1040px;margin:0 auto 12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px}
+body.ns-five-only .ns-five-header h1{font:800 clamp(18px,4.4vw,25px)/1.25 'Noto Sans','Noto Sans Devanagari',system-ui!important;color:var(--ns5-text)!important;margin:0;text-align:center}
+body.ns-five-only .ns-five-header a{display:grid;place-items:center;min-height:44px;min-width:44px;padding:9px;color:var(--ns5-p);background:#fff;border:1px solid var(--ns5-edge);border-radius:14px;text-decoration:none}
+body.ns-five-only .ns-five-header svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.ns-five-only .ns-five-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:1040px;margin:0 auto 15px;padding:0 12px}
+body.ns-five-only .ns-five-menu button,body.ns-five-only .ns-five-menu a{display:flex;align-items:center;justify-content:center;min-height:55px;min-width:0;padding:8px 5px;text-align:center;font:750 clamp(10px,2vw,14px)/1.35 'Noto Sans','Noto Sans Devanagari',system-ui!important;background:#fff;color:var(--ns5-text);border:1px solid var(--ns5-edge);border-radius:15px;text-decoration:none;overflow-wrap:anywhere}
+body.ns-five-only .ns-five-menu :is(button,a)[aria-current="page"],body.ns-five-only .ns-five-menu button[aria-pressed="true"]{background:var(--ns5-p);color:#fff;border-color:var(--ns5-p)}
+body.ns-five-only :is(.level-jump,.topbar,.hero.ns-unified-book-cover,.ns-reader-strip,.ns-single-compact-tools,.ns-japanese-book-back,.tabs,.ns-single-bottom,.ns-reader-tools,.ns-book-more-panel,.ns-extra-duplicate){display:none!important}
+body.ns-five-only .app-shell{max-width:1040px!important;margin:0 auto!important;padding:0 12px 30px!important}
+body.ns-five-only.ns-bank-active .workarea{display:none!important}
+body.ns-five-only #nsBankPanel{display:block;max-width:1016px;margin:0 auto 18px!important;border:1px solid var(--ns5-edge)!important;border-radius:20px!important;background:white!important;color:var(--ns5-text)!important;box-shadow:none!important;min-width:0}
+body.ns-five-only #nsBankPanel[hidden]{display:none!important}
+body.ns-five-only #nsBankPanel>h2{color:var(--ns5-text)!important;font-size:clamp(19px,4vw,27px)!important}
+body.ns-five-only #nsBankPanel :is(.ns-course-subjects,.ns-course-index,.ns-course-lesson-turn,.ns-course-focus,.ns-course-done,.ns-course-studytools,.ns-full-library,.ns-single-kanji-filter){display:none!important}
+body.ns-five-only #nsFullLessonLibrary{display:none!important}
+body.ns-five-only #nsBankPanel .ns-bank-panel{box-shadow:none!important}
+body.ns-five-only #nsBankPanel .ns-bank-desc{color:#504D71!important}
+body.ns-five-only #nsBankPanel :is(button,a,input,select,summary):focus-visible{outline:3px solid var(--ns5-p)!important;outline-offset:2px!important}
+body.ns-five-only .ns-five-bottom{position:fixed;z-index:1400;bottom:0;left:0;right:0;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px 9px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--ns5-edge)}
+body.ns-five-only .ns-five-bottom a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:53px;min-width:0;padding:4px 1px;text-align:center;color:var(--ns5-text);font:600 10px/1.3 'Noto Sans','Noto Sans Devanagari',system-ui!important;text-decoration:none;border-radius:14px}
+body.ns-five-only .ns-five-bottom a[aria-current="page"]{background:#EEEAFE;color:#35289C;font-weight:800!important}
+body.ns-five-only .ns-five-bottom svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:470px){body.ns-five-only .ns-five-menu{grid-template-columns:repeat(3,minmax(0,1fr))}body.ns-five-only .ns-five-menu :is(button,a){min-height:56px;font-size:12px!important}}
+@media(max-width:360px){body.ns-five-only .ns-five-menu{gap:5px}body.ns-five-only .ns-five-menu :is(button,a){font-size:11px!important}}
