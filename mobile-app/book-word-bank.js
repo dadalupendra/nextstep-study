@@ -117,7 +117,7 @@ storyDialog.addEventListener('close',()=>{
   state.mode='words';state.day=1;setAddress();render();
  }
 });
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'all',kanjiQuery:'',referenceKanji:[],referenceLoading:false};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'all',kanjiQuery:'',vocabScope:'all',referenceKanji:[],referenceLoading:false};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -220,20 +220,40 @@ function kanjiList(words){
  return holder;
 }
 function renderWords(){
- const words=state.scope==='all'?state.pack.words:lessonAt().words;
- // The new level-only UI shows strictly the vocabulary sourced for this level.
- // Archived lessons retain the earlier 2,000-word mixed-level course for history.
+ const allWords=state.scope==='all'?state.pack.words:lessonAt().words;
+ // One visible Vocabulary Book: 2,000 authentic, non-duplicated words.
+ // Every cross-level extra retains its actual source-level label.
  const focused=document.body.classList.contains('ns-five-only')&&state.scope==='all';
- const visibleWords=focused?words.slice(0,state.pack.nativeCount):words;
- const sourceForSearch=focused?state.pack.words.slice(0,state.pack.nativeCount):state.pack.words;
- const match=state.query?sourceForSearch.filter(w=>[w.word,w.reading,...(w.meanings||[])].join(' ').toLocaleLowerCase().includes(state.query.toLocaleLowerCase())):visibleWords;
+ const visibleWords=focused&&state.vocabScope==='core'
+  ?allWords.filter(w=>!w.review)
+  :focused&&state.vocabScope==='review'?allWords.filter(w=>w.review):allWords;
+ const query=state.query.toLocaleLowerCase();
+ const match=query?visibleWords.filter(w=>[w.word,w.reading,...(w.meanings||[])]
+  .join(' ').toLocaleLowerCase().includes(query)):visibleWords;
  const pages=Math.max(1,Math.ceil(match.length/20));
- state.page=Math.min(state.page,pages-1);
+ state.page=Math.max(0,Math.min(state.page,pages-1));
  const segment=match.slice(state.page*20,(state.page+1)*20);
- const core=visibleWords.filter(x=>!x.review).length;
+ if(focused){
+  const filter=$('div','ns-vocab-scope');
+  filter.setAttribute('role','group');filter.setAttribute('aria-label','Vocabulary study list');
+  for(const [key,title] of [
+   ['all','सबै 2,000 शब्द'],['core',level+' मूल · '+state.pack.nativeCount],
+   ['review','थप अभ्यास · '+state.pack.reviewCount]
+  ]){
+   const item=button(title,()=>{state.vocabScope=key;state.page=0;render()},
+    'ns-vocab-scope-button'+(state.vocabScope===key?' active':''));
+   item.setAttribute('aria-pressed',String(state.vocabScope===key));filter.append(item);
+  }
+  content.append(filter);
+ }
  const summary=focused
-  ?(state.query?'Search '+visibleWords.length+' '+level+' vocabulary entries':'All '+visibleWords.length+' '+level+' level vocabulary entries')
-  :state.query?'Search across 2,000 sourced words':state.scope==='all'?'All 2,000 sourced words · '+core+' '+level+' core · cross-level words labeled':'80 words in this lesson · '+core+' '+level+' core · '+(80-core)+' clearly labeled extra-level words';
+  ?'जम्मा 2,000 फरक, स्रोत-आधारित Vocabulary · '+state.pack.nativeCount+' '+level+
+    ' मूल + '+state.pack.reviewCount+' अन्य स्तरबाट अभ्यासका शब्द। अहिले '+match.length+' देखाइँदै।'
+  :state.query?'Search across 2,000 sourced words'
+   :state.scope==='all'?'All 2,000 sourced words · '+state.pack.nativeCount+' '+level+
+      ' core · cross-level words labeled'
+   :'80 words in this lesson · '+allWords.filter(w=>!w.review).length+
+     ' '+level+' core · review words clearly labeled';
  add(content,$('p','ns-course-section-intro',summary));
  if(state.scope==='all'){
   const practice=$('div','ns-single-study-tools');
