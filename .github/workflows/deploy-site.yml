@@ -22,6 +22,8 @@ on:
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
       - 'scripts/test-clean-study-ui.cjs'
+      - 'scripts/test-book-kanji-1000.cjs'
+      - 'scripts/build-book-kanji-expanded.py'
       - 'mobile-app/**'
       - 'onboarding/**'
       - 'privacy/**'
@@ -331,6 +333,11 @@ jobs:
           for level in N1 N2 N3 N4 N5; do
             test -s "public-site/mobile-app/data/book-vocab-$level.json"
           done
+
+      - name: Verify 1000+ unique sourced Kanji in each Japanese Book
+        run: |
+          python3 scripts/build-book-kanji-expanded.py public-site
+          node scripts/test-book-kanji-1000.cjs public-site
 
       - name: Prepare compact source-backed 3D Daily JLPT packs (all five levels)
         run: |
