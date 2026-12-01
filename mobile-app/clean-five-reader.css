@@ -54,3 +54,15 @@ body.ns-five-only .ns-course-story-dialog{max-width:min(96vw,780px);max-height:8
  body.ns-five-only .ns-five-bottom a{font-size:10px!important}
  body.ns-five-only .ns-five-menu{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* Avoid a second header/navigation injected by the legacy universal bundle. */
+body.ns-five-only :is(.ns-study-toolbar,.ns-reader-jump){display:none!important}
+/* Existing language, font and furigana options stay available in one
+ * collapsed settings area, outside the five study subject choices. */
+body.ns-five-only .ns-reader-settings{max-width:1040px;margin:0 auto 13px;padding:0 12px}
+body.ns-five-only .ns-reader-settings>summary{display:flex;align-items:center;min-height:44px;padding:9px 13px;cursor:pointer;border:1px solid var(--ns5-edge);background:#fff;border-radius:13px;color:#3C319D;font:700 13px/1.45 'Noto Sans','Noto Sans Devanagari',sans-serif}
+body.ns-five-only .ns-reader-settings[open]>summary{border-radius:13px 13px 0 0}
+body.ns-five-only .ns-reader-settings .ns-single-compact-tools{display:none!important;margin:0!important;border:1px solid var(--ns5-edge)!important;border-top:0!important;border-radius:0 0 13px 13px!important;background:#fff!important}
+body.ns-five-only .ns-reader-settings[open] .ns-single-compact-tools{display:grid!important}
+body.ns-five-only .ns-reader-settings .ns-single-picker{color:var(--ns5-text)!important}
+body.ns-five-only .ns-reader-settings select{color:var(--ns5-text)!important;border-color:var(--ns5-edge)!important;background:#fff!important}
