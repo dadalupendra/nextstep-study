@@ -43,7 +43,7 @@
  if(vocab)vocab.textContent='📘 Vocabulary';
  if(kanji)kanji.textContent='📗 Kanji';
  if(papers)papers.textContent='📝 Mock & Papers';
- if(lesson)lesson.textContent='📚 Lessons';
+ if(lesson){lesson.hidden=true;lesson.tabIndex=-1;lesson.setAttribute('aria-hidden','true');}
  // One set of papers, shared between all top-level entry points.
  tabs.addEventListener('click',event=>{
   const target=event.target.closest('button.tab[data-section]');
@@ -79,7 +79,7 @@
  // remains a compatibility / optional 3D reader, never a competing hub.
  document.querySelector('.ns-unified-book-cover .ns-book-exam-link')?.remove();
  const heroSummary=document.querySelector('.ns-book-summary');
- if(heroSummary)heroSummary.textContent='One library · Grammar · Vocabulary · Kanji · Lessons · Exams';
+ if(heroSummary)heroSummary.textContent='One library · Grammar · Vocabulary · Kanji · Reading · Exams';
  const compact=make('div','ns-single-compact-tools');
  compact.setAttribute('role','group');compact.setAttribute('aria-label','JLPT level and reader settings');
  const levelLabel=make('label','ns-single-picker','🎓 JLPT level');
@@ -143,8 +143,8 @@
  const updateActive=()=>{
   const params=new URLSearchParams(location.search);
   const selected=params.get('section');
-  const active=selected==='grammar'?gram:selected==='vocab'?vocab:selected==='kanji'?kanji:lesson;
-  for(const el of [gram,vocab,kanji,lesson]){
+  const active=selected==='grammar'?gram:selected==='kanji'?kanji:vocab;
+  for(const el of [gram,vocab,kanji]){
    if(!el)continue;
    const activeNow=el===active;
    el.setAttribute('aria-pressed',String(activeNow));
