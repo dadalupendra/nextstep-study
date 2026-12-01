@@ -39,34 +39,54 @@ for(const [mode,n]of [["TOPIK-I",70],["TOPIK-II",104],["EPS",40]]){
  }
 }
 const main=read("korean/index.html"),examHtml=read("korean/exam/index.html");
-assert(main.includes('id="koreanVocabGoalTitle"')&&main.includes('200,000')&&
- main.includes('id="koreanBannerProgress"')&&main.includes('id="koreanBannerLoaded"'),
- "200,000 vocabulary goal banner and honest count/progress controls missing");
-assert(main.includes('href="./index.html?tab=vocab"'),
- "200K vocabulary banner must link to study cards");
-assert(read("korean/app.js").includes('bannerProgress.value=Math.min(200000,wordCount)'),
- "200K vocabulary progress must reflect verified loaded data, not a fake count");
-
+assert(main.includes('id="koreanVocabGoalTitle"')&&main.includes("21,187")&&main.includes('id="koreanBannerProgress"')&&main.includes('id="koreanBannerLoaded"'),"Current sourced vocabulary count/progress missing");
+assert(main.includes('href="./lexicon/index.html"')&&main.includes('href="./exam/index.html"'),"Korean in-app study navigation missing");
 for(const html of [main,examHtml]){
- assert(html.includes("picture-map.js"),"Korean page missing original pictures");
- assert(html.includes("word-pack-loader.js"),"Korean page missing scalable word importer");
+ assert(html.includes("picture-map.js"),"Original Korean illustrations missing");
+ assert(html.includes("word-pack-local.js"),"App must use its own locally hosted Korean vocabulary loader");
 }
-const official=read("korean/official-exams/index.html");
-assert(official.includes("https://www.topik.go.kr/")&&
- official.includes("publicWorkBookList.do?lang=en"),"Missing actual official source portals");
+const catalog=JSON.parse(read("korean/lexicon/data/index.json"));
+const manifest=JSON.parse(read("korean/lexicon/data/manifest.json"));
+assert.equal(catalog.schema,1);assert.equal(manifest.schema,2);
+assert.equal(catalog.total,21187);
+assert.equal(manifest.total,catalog.total);
+assert.equal(catalog.files.length,14);assert.equal(manifest.files.length,14);
+assert.equal(catalog.license,"CC BY-SA 2.0 KR");
+assert(exists("korean/lexicon/data/ATTRIBUTION.md"),"Source attribution and license missing");
+let verified=0,examples=0;const unique=new Set();
+for(const item of catalog.files){
+ const filename="korean/lexicon/data/"+item.file;
+ assert(/^pack-common-\d{2}\.json$/.test(item.file)&&exists(filename),"Missing local Korean word pack: "+filename);
+ const chunk=JSON.parse(read(filename));
+ assert.equal(chunk.schema,1);
+ assert.equal(chunk.license,"CC BY-SA 2.0 KR");
+ assert.equal(chunk.words.length,item.count,"Published pack count mismatch: "+filename);
+ for(const w of chunk.words){
+  assert(typeof w.ko==="string"&&/^[가-힣]/u.test(w.ko),"Invalid Korean word");
+  assert(typeof w.en==="string"&&w.en.trim(),"Missing sourced English meaning");
+  assert(!unique.has(w.ko),"Duplicate Korean headword: "+w.ko);
+  unique.add(w.ko);
+  if(Array.isArray(w.examples)&&w.examples.length)examples++;
+ }
+ verified+=chunk.words.length;
+}
+assert.equal(verified,catalog.total,"Do not report unprovided Korean words");
+assert(examples>=20000,"Most sourced Korean words should include example sentences");
+const lexicon=read("korean/lexicon/index.html"),reader=read("korean/lexicon/app.js");
+assert(lexicon.includes('data-mode="quiz"')&&lexicon.includes("./app.js?v=20261201-localquiz1"),"In-app Korean quiz link missing");
+assert(reader.includes('fetch("./data/"+filename')&&reader.includes("function startQuiz"),"Locally hosted dictionary and quiz unavailable");
+assert(!reader.includes("raw.githubusercontent.com")&&!reader.includes("cdn.jsdelivr.net"),"Dictionary must not rely on external study-site scripts");
+const hub=read("korean/official-exams/index.html");
+assert(hub.includes("../exam/index.html?format=TOPIK-I")&&hub.includes("../exam/index.html?format=EPS"),"Korean study hub must use in-app exams");
 const pack=JSON.parse(read("korean/word-packs/index.json"));
 assert.equal(pack.goal,200000);
 assert(Array.isArray(pack.files));
-assert(pack.files.length<=200,"More than 200 static pack shards");
-assert(read("korean/word-pack-loader.js").includes("maxWords=200000"),"Word loader must support true 200K cap");
 assert(Number.isInteger(pack.total)&&pack.total>=0);
-assert(pack.total+base.length<200000 || pack.files.length>0,
- "Do not claim unbuilt Korean word data");
 for(const p of ["korean/app.js","korean/word-pack-loader.js","korean/exam/app.js",
                 "korean/practice-1000/practice.js"])
  new vm.Script(read(p),{filename:p});
 new vm.Script(fs.readFileSync(path.resolve(__dirname,"import-korean-vocab.cjs"),"utf8"),{filename:"import-korean-vocab.cjs"});
 console.log("PASS Korean core: "+base.length+" actual words, "+db.grammar.length+
  " grammar entries, "+Object.keys(pics).length+" original pictures.");
-console.log("PASS TOPIK I 70, TOPIK II 104, EPS 40; image items and official links valid.");
-console.log("WORD BANK: "+pack.total+" sourced expanded words of a 200,000-word target (not fabricated).");
+console.log("PASS TOPIK I 70, TOPIK II 104, EPS 40 and local study links.");
+console.log("WORD BANK: "+verified+" locally hosted Korean terms, "+examples+" with source example sentences; 200,000 is a separate expansion goal.");
