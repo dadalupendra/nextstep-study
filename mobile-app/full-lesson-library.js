@@ -119,10 +119,9 @@ function renderItem(row){
  }
  const title=make('div','ns-full-library-card-title');
  const ruby=make('ruby',null,jp);ruby.lang='ja';
- if(reading&&reading!==jp&&document.getElementById('furiganaToggle')?.checked)ruby.append(make('rt',null,reading));
+ if(reading&&reading!==jp)ruby.append(make('rt',null,reading));
  title.append(ruby,make('small','ns-full-library-level',entryLevel(row)),speechButton(jp));
  card.append(title);
- if(reading&&!document.getElementById('furiganaToggle')?.checked)card.append(make('p','ns-full-library-reading','読み方 · '+reading));
  if(meaning){
   const translated=make('p','ns-full-library-meaning');
   translated.append(gloss(meaning));card.append(translated);
