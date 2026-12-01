@@ -117,7 +117,7 @@ storyDialog.addEventListener('close',()=>{
   state.mode='words';state.day=1;setAddress();render();
  }
 });
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'all',referenceKanji:[]};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'all',kanjiQuery:'',referenceKanji:[],referenceLoading:false};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -264,8 +264,8 @@ function showKanji(){
   const selector=$('div','ns-single-kanji-filter');
   selector.setAttribute('role','group');selector.setAttribute('aria-label','Kanji study source');
   for(const [key,label] of [
-   ['level',level+' Core · '+state.kanji.length],
-   ['all','All unique reference · '+state.referenceKanji.length]
+   ['all','सबै स्रोतका Kanji · '+state.referenceKanji.length],
+   ['level',level+' मुख्य Kanji · '+state.kanji.length]
   ]){
    const option=button(label,()=>{
     state.kanjiScope=key;state.kanjiPage=0;render();
@@ -275,12 +275,41 @@ function showKanji(){
   }
   content.append(selector);
  }
- const pages=Math.max(1,Math.ceil(all.length/20));
+ // This is ONE Kanji section. Core level characters come first; other source
+ // levels are explicitly marked as references and never counted as level core.
+ if(global){
+  const note=$('p','ns-course-section-intro',
+   state.referenceKanji.length>state.kanji.length
+    ?level+' मुख्य Kanji: '+state.kanji.length+' · जम्मा '+state.referenceKanji.length+
+     ' फरक Kanji (N5–N1 स्रोत). थप Kanji अन्य स्तरका Reference हुन्; '+level+' को आधिकारिक सूची होइन।'
+    :level+' मुख्य Kanji: '+state.kanji.length+
+     ' · अन्य स्तरका Reference Kanji लोड हुँदै छन्…');
+  note.id='nsKanjiCountNotice';
+  content.append(note);
+ }
+ const foundQuery=String(state.kanjiQuery||'').trim().toLocaleLowerCase();
+ const matched=foundQuery?all.filter(k=>
+  [k.character,k.sourceLevel||k.level||level,
+   ...(k.meanings||[]),...(k.onyomi||[]),...(k.kunyomi||[]),
+   ...(k.words||[])].join(' ').toLocaleLowerCase().includes(foundQuery)):all;
+ if(global){
+  const searchBox=$('label','ns-course-kanji-search-label','कान्जी खोज्नुहोस् · Kanji search');
+  const field=$('input','ns-course-kanji-search');
+  field.type='search';field.id='nsKanjiSearch';
+  field.placeholder='漢字 · かんじ · English meaning';
+  field.value=state.kanjiQuery;field.autocomplete='off';
+  field.addEventListener('input',()=>{
+   const cursor=field.selectionStart;
+   state.kanjiQuery=field.value;state.kanjiPage=0;render();
+   const next=document.getElementById('nsKanjiSearch');
+   if(next){next.focus({preventScroll:true});try{next.setSelectionRange(cursor,cursor)}catch{}}
+  });
+  searchBox.append(field);content.append(searchBox);
+  if(foundQuery)content.append($('p','ns-course-kanji-result-count',matched.length+' मिल्ने Kanji'));
+ }
+ const pages=Math.max(1,Math.ceil(matched.length/20));
  state.kanjiPage=Math.max(0,Math.min(state.kanjiPage,pages-1));
- const items=all.slice(state.kanjiPage*20,(state.kanjiPage+1)*20);
- add(content,$('p','ns-course-section-intro',all.length+
-  (global&&state.kanjiScope==='all'?' unique cross-level reference Kanji, source level labeled.':' core '+level+' Kanji,')+
-  ' with readings, meanings, radicals and compound examples.'));
+ const items=matched.slice(state.kanjiPage*20,(state.kanjiPage+1)*20);
  if(state.scope==='all'){
   const tools=$('div','ns-single-study-tools');
   tools.append(link('🧊 3D Kanji + Compounds','../mobile-app/learn.html?level='+level+'&section=kanji&view=3d'));
@@ -303,7 +332,7 @@ function showKanji(){
   details.append(link('🔎 Dictionary','../dictionary/?q='+encodeURIComponent(k.character)));
   grid.append(details);
  }
- if(!items.length)grid.append($('p',null,'No level-specific Kanji source entries in this lesson.'));
+ if(!items.length)grid.append($('p',null,'मिल्ने Kanji भेटिएन। अक्षर वा अर्थ फेरि खोज्नुहोस्।'));
  content.append(grid);
  if(pages>1){
   const navigation=$('nav','ns-course-grammar-pages');
@@ -643,7 +672,7 @@ function render(){
   :canonical&&state.mode==='words'
    ?'One Vocabulary Book · all 2,000 unique sourced words, readings, meanings and available sentences. Cross-level review words are labeled.'
    :canonical&&state.mode==='kanji'
-    ?'One Kanji Book · unique level Kanji with readings, radicals, stroke counts and compounds. Optional cross-level Kanji reference is in the same tab.'
+    ?'One Kanji Book · all verified N5–N1 source characters in one list. Each character appears once; level core and cross-level references are clearly labeled.'
     :'Original legacy study lessons remain available through saved links without adding duplicate main-menu cards.';
  if(state.status==='error'){status.textContent='Source files unavailable. Check internet and retry.';content.replaceChildren(button('↻ Retry',()=>{state.status='idle';state.promise=null;load()},'ns-bank-retry'));pager.hidden=true;return;}
  if(state.status!=='ready'){status.textContent='Loading sourced 125-lesson curriculum…';content.replaceChildren();pager.hidden=true;return;}
@@ -922,11 +951,13 @@ window.NextStepCourseBook={
   if(!Array.isArray(rows))return;
   const found=new Set(),supplementary=[];
   for(const entry of [...state.kanji.map(k=>({...k,sourceLevel:level})),...rows]){
-   // Books are level-scoped: never mix N4–N1 Kanji into an N5 reader.
-   if(String(entry?.sourceLevel||entry?.level||level).toUpperCase()!==level)continue;
+   // 1000+ can be shown only by including authentic other-level references.
+   // Keep provenance and label each external source; do not call it level core.
+   const sourceLevel=String(entry?.sourceLevel||entry?.level||level).toUpperCase();
+   if(!order.includes(sourceLevel))continue;
    const character=String(entry?.character||'').trim();
    if(!character||found.has(character))continue;
-   found.add(character);supplementary.push(entry);
+   found.add(character);supplementary.push({...entry,sourceLevel});
   }
   state.referenceKanji=supplementary;
   if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
