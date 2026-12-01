@@ -117,7 +117,7 @@ storyDialog.addEventListener('close',()=>{
   state.mode='words';state.day=1;setAddress();render();
  }
 });
-const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0};
+const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'level',referenceKanji:[]};
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -249,11 +249,30 @@ function renderWords(){
  pager.hidden=false;
 }
 function showKanji(){
- const all=state.scope==='all'?state.kanji:lessonAt().kanji;
+ const global=state.scope==='all';
+ const all=global&&state.kanjiScope==='all'&&state.referenceKanji.length?
+  state.referenceKanji:global?state.kanji:lessonAt().kanji;
+ if(global&&state.referenceKanji.length>state.kanji.length){
+  const selector=$('div','ns-single-kanji-filter');
+  selector.setAttribute('role','group');selector.setAttribute('aria-label','Kanji study source');
+  for(const [key,label] of [
+   ['level',level+' Core · '+state.kanji.length],
+   ['all','All unique reference · '+state.referenceKanji.length]
+  ]){
+   const option=button(label,()=>{
+    state.kanjiScope=key;state.kanjiPage=0;render();
+   },'ns-single-kanji-filter-button'+(state.kanjiScope===key?' active':''));
+   option.setAttribute('aria-pressed',String(state.kanjiScope===key));
+   selector.append(option);
+  }
+  content.append(selector);
+ }
  const pages=Math.max(1,Math.ceil(all.length/20));
  state.kanjiPage=Math.max(0,Math.min(state.kanjiPage,pages-1));
  const items=all.slice(state.kanjiPage*20,(state.kanjiPage+1)*20);
- add(content,$('p','ns-course-section-intro',all.length+' original '+level+' Kanji with readings, meaning, radicals and compound examples.'));
+ add(content,$('p','ns-course-section-intro',all.length+
+  (global&&state.kanjiScope==='all'?' unique cross-level reference Kanji, source level labeled.':' core '+level+' Kanji,')+
+  ' with readings, meanings, radicals and compound examples.'));
  if(state.scope==='all'){
   const tools=$('div','ns-single-study-tools');
   tools.append(link('🧊 3D Kanji + Compounds','../mobile-app/learn.html?level='+level+'&section=kanji&view=3d'));
@@ -264,6 +283,8 @@ function showKanji(){
   const details=$('details','ns-course-kanji-item');
   const head=$('summary');
   head.append($('strong',null,k.character),gloss((k.meanings||[]).slice(0,2).join(' · ')));
+  if(global&&state.kanjiScope==='all')head.append($('small','ns-course-kanji-source',
+   (k.sourceLevel||k.level||level)===level?level+' core':'Cross-level '+(k.sourceLevel||k.level||'?')));
   details.append(head);
   const readings=[...(k.onyomi||[]),...(k.kunyomi||[])].join(' ・ ');
   details.append($('p',null,'読み方 · '+(readings||'Not supplied')));
@@ -614,7 +635,7 @@ function render(){
   :canonical&&state.mode==='words'
    ?'One Vocabulary Book · all 2,000 unique sourced words, readings, meanings and available sentences. Cross-level review words are labeled.'
    :canonical&&state.mode==='kanji'
-    ?'One Kanji Book · unique level Kanji with readings, radicals, stroke counts, meanings and compound examples.'
+    ?'One Kanji Book · unique level Kanji with readings, radicals, stroke counts and compounds. Optional cross-level Kanji reference is in the same tab.'
     :'Original legacy study lessons remain available through saved links without adding duplicate main-menu cards.';
  if(state.status==='error'){status.textContent='Source files unavailable. Check internet and retry.';content.replaceChildren(button('↻ Retry',()=>{state.status='idle';state.promise=null;load()},'ns-bank-retry'));pager.hidden=true;return;}
  if(state.status!=='ready'){status.textContent='Loading sourced 125-lesson curriculum…';content.replaceChildren();pager.hidden=true;return;}
@@ -628,7 +649,8 @@ function render(){
   :canonical&&state.mode==='words'
    ?'Vocabulary · '+state.pack.words.length+' unique words · '+state.pack.nativeCount+' '+level+' core · '+state.pack.reviewCount+' labeled cross-level review'
    :canonical&&state.mode==='kanji'
-    ?'Kanji · '+state.kanji.length+' sourced level-specific characters, each shown only once'
+    ?'Kanji · '+(state.kanjiScope==='all'&&state.referenceKanji.length?state.referenceKanji.length:state.kanji.length)+
+      ' unique characters · '+state.kanji.length+' '+level+' core'
     :'Lesson '+lessonNum(state.lesson)+' / '+finish+' · 80 words ('+core+' '+level+' core) · '+lesson.kanji.length+' Kanji · '+lesson.grammar.length+' Grammar patterns';
  modeBar.replaceChildren(...sectionTypes.map(([mode,label])=>{
   const b=button(label,()=>setMode(mode),'ns-course-mode'+(mode===state.mode?' active':''));
@@ -886,6 +908,19 @@ window.NextStepCourseBook={
  currentLesson:()=>lessonNum(state.lesson),
  // Read-only, source-backed summary for regression checks; no learner
  // profile, answers, history or private information is exposed.
+ // Reuse all cross-level Kanji previously shown in the duplicate reference.
+ // They stay in the same Kanji tab and are shown only once per character.
+ setSupplementaryKanji(rows){
+  if(!Array.isArray(rows))return;
+  const found=new Set(),supplementary=[];
+  for(const entry of [...state.kanji.map(k=>({...k,sourceLevel:level})),...rows]){
+   const character=String(entry?.character||'').trim();
+   if(!character||found.has(character))continue;
+   found.add(character);supplementary.push(entry);
+  }
+  state.referenceKanji=supplementary;
+  if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
+ },
  grammarSummary:()=>state.allGrammar.map(g=>({
   pattern:g.pattern,meaning:g.meaning,formation:g.formation,
   notes:g.notes,lessonNumbers:[...(g.lessonNumbers||[])],
