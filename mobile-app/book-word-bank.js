@@ -813,18 +813,25 @@ const navSync=new MutationObserver(()=>{
  if(preferred&&!preferred.classList.contains('active'))preferred.classList.add('active');
 });
 navSync.observe(tabs,{subtree:true,attributes:true,attributeFilter:['class']});
+// Be the single primary click router for these three visible subjects.
+// Capture before the older native tab handlers, even if the optional
+// single-level navigation enhancement fails to initialize.
 tabs.addEventListener('click',event=>{
- const target=event.target.closest('[data-section],#nsBookMoreTab');
+ const target=event.target.closest('button.tab[data-section]');
  if(!target)return;
- if(target.dataset.section==='grammar'){
-  // The top Grammar tab is the ONLY entry to the merged Grammar Book.
-  state.mode='grammar';state.day=3;state.grammarFilter='all';state.grammarPage=0;
-  activate();
-  panel.scrollIntoView({block:'start',behavior:'smooth'});
+ const name=target.dataset.section;
+ if(['grammar','vocab','kanji'].includes(name)){
+  event.preventDefault();event.stopImmediatePropagation();
+  window.NextStepCourseBook?.open(name);
+  return;
+ }
+ if(name==='quiz'){
+  event.preventDefault();event.stopImmediatePropagation();
+  location.assign('../exams/?level='+level);
   return;
  }
  deactivate();
-});
+},true);
 chapter.addEventListener('change',()=>setLesson(Number(chapter.value)||0));
 search.addEventListener('input',()=>{
  state.query=search.value.trim();state.page=0;state.mode='words';state.day=1;render();
