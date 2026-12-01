@@ -16,6 +16,7 @@ for(const name of names){
  const html=read('mobile-app/'+name+'.html');
  assert(html.includes('nextstep-ui.css'),'Missing standalone style: '+name);
  assert(html.includes('nextstep-ui.js'),'Missing mobile navigation script: '+name);
+ assert(html.includes('nextstep-i18n.js'),'Missing live UI translation script: '+name);
  assert(!html.includes('data-ns-navigation='),'Duplicate global navigation: '+name);
  assert(!html.includes('data-ns-current-design='),'Old global theme conflicts with '+name);
  const nav=html.match(/<nav class="ns-bottom"[\s\S]*?<\/nav>/)?.[0]||'';
@@ -36,6 +37,8 @@ assert(!exams.includes('data-exam-level="Korean"'),'Exam chooser must not duplic
 const homeJS=read('mobile-app/nextstep-ui.js'),readerJS=read('mobile-app/clean-five-reader.js');
 const readerCSS=read('mobile-app/clean-five-reader.css');
 new (require('node:vm').Script)(homeJS,{filename:'nextstep-ui.js'});
+new (require('node:vm').Script)(read('mobile-app/nextstep-i18n.js'),{filename:'nextstep-i18n.js'});
+assert(homeJS.includes('i18n?.apply(chosen)'),'Apply language must translate actual screen text');
 new (require('node:vm').Script)(readerJS,{filename:'clean-five-reader.js'});
 assert(homeJS.includes("subject','reading'"),'Story deep-link is not connected');
 assert(readerJS.includes("app.openStory()"),'Story open action is missing');
@@ -76,6 +79,29 @@ let browser;
  }
  await visit('/mobile-app/home.html');
  assert.equal(await page.locator('.ns-feature-card').count(),2);
+ // Switching language must change the actual Home labels and persist on reload.
+ await page.locator('#openLanguage').click();
+ assert((await page.locator('#nsLanguageSelect option').count())>=150,'Full language catalog missing');
+ await page.locator('#nsLanguageSelect').selectOption('en');
+ await page.locator('#saveLanguage').click();
+ assert.equal((await page.locator('#booksTitle').innerText()).trim(),'Start learning');
+ assert.equal((await page.locator('#nsCurrentLocale').innerText()).trim(),'EN');
+ await page.reload({waitUntil:'domcontentloaded'});
+ assert.equal((await page.locator('#booksTitle').innerText()).trim(),'Start learning','Saved UI language lost after reload');
+ await page.locator('#openLanguage').click();
+ await page.locator('#nsLanguageSelect').selectOption('ja');
+ await page.locator('#saveLanguage').click();
+ assert.equal((await page.locator('#booksTitle').innerText()).trim(),'学習を始めましょう','Japanese Home text did not change');
+ await page.locator('#openLanguage').click();
+ await page.locator('#nsLanguageSelect').selectOption('fr');
+ assert(await page.locator('#nsLanguageStatus').isVisible(),'Unsupported language fallback must be disclosed');
+ await page.locator('#saveLanguage').click();
+ assert.equal((await page.locator('#booksTitle').innerText()).trim(),'Start learning','Fallback to English must be explicit');
+ await page.locator('#openLanguage').click();
+ await page.locator('#nsLanguageSelect').selectOption('ne');
+ await page.locator('#saveLanguage').click();
+ assert.equal((await page.locator('#booksTitle').innerText()).trim(),'पढ्न सुरु गर्नुहोस्');
+
  await noOverflow('Home');
  await page.locator('.ns-feature-jp').click();
  await page.waitForURL(/\/mobile-app\/books\.html/);
