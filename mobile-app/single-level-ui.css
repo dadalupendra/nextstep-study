@@ -269,7 +269,7 @@ body.ns-single-level .tabs #nsBankTab[hidden]{
 }
 body #nsBankPanel.ns-global-reference :is(
  .ns-course-index,.ns-course-lesson-turn,.ns-course-subjects,.ns-course-focus,
- .ns-course-done,.ns-textbook-week-plan,.ns-course-studytools,
+ .ns-course-done,.ns-textbook-week-plan,
  #nsFullLessonLibrary,.ns-full-library,.ns-course-cross
 ){display:none!important}
 body #nsBankPanel.ns-global-reference .ns-bank-controls label:has(#nsBankChapter){display:none!important}
