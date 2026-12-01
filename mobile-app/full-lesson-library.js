@@ -218,6 +218,9 @@ async function load(){
   });
   state.source.words=uniqueRows(all.words,'word');
   state.source.kanji=uniqueRows(all.kanji,'character');
+  // Retain the supplementary sourced Kanji in the ONE canonical Kanji tab.
+  // This reference list is no longer repeated as a second visible page.
+  window.NextStepCourseBook?.setSupplementaryKanji?.(state.source.kanji);
   state.warning=failures.join(', ');
   state.loaded=true;
   if(!state.source.words.length||!state.source.kanji.length){
