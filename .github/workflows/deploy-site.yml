@@ -22,6 +22,7 @@ on:
       - 'scripts/apply-unified-design.cjs'
       - 'scripts/test-unified-design.cjs'
       - 'scripts/test-clean-study-ui.cjs'
+      - 'scripts/test-kanji-2383.cjs'
       - 'scripts/test-book-kanji-1000.cjs'
       - 'scripts/build-book-kanji-expanded.py'
       - 'mobile-app/**'
@@ -402,6 +403,11 @@ jobs:
           node scripts/test-hanabira-import.cjs public-site
           node --check scripts/test-notebook-dictionary.cjs
           node scripts/test-notebook-dictionary.cjs public-site
+
+      - name: Validate 1000+ unique sourced Kanji in all five Japanese Books
+        run: |
+          node --check scripts/test-kanji-2383.cjs
+          node scripts/test-kanji-2383.cjs public-site
 
       - name: Validate the clean two-book and five-subject UI before browser testing
         run: |
