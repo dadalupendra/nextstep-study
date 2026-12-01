@@ -221,12 +221,20 @@ function kanjiList(words){
 }
 function renderWords(){
  const words=state.scope==='all'?state.pack.words:lessonAt().words;
- const match=state.query?state.pack.words.filter(w=>[w.word,w.reading,...(w.meanings||[])].join(' ').toLocaleLowerCase().includes(state.query.toLocaleLowerCase())):words;
+ // The new level-only UI shows strictly the vocabulary sourced for this level.
+ // Archived lessons retain the earlier 2,000-word mixed-level course for history.
+ const focused=document.body.classList.contains('ns-five-only')&&state.scope==='all';
+ const visibleWords=focused?words.slice(0,state.pack.nativeCount):words;
+ const sourceForSearch=focused?state.pack.words.slice(0,state.pack.nativeCount):state.pack.words;
+ const match=state.query?sourceForSearch.filter(w=>[w.word,w.reading,...(w.meanings||[])].join(' ').toLocaleLowerCase().includes(state.query.toLocaleLowerCase())):visibleWords;
  const pages=Math.max(1,Math.ceil(match.length/20));
  state.page=Math.min(state.page,pages-1);
  const segment=match.slice(state.page*20,(state.page+1)*20);
- const core=words.filter(x=>!x.review).length;
- add(content,$('p','ns-course-section-intro',state.query?'Search across 2,000 sourced words':state.scope==='all'?'All 2,000 sourced words · '+core+' '+level+' core · cross-level words labeled':'80 words in this lesson · '+core+' '+level+' core · '+(80-core)+' clearly labeled extra-level words'));
+ const core=visibleWords.filter(x=>!x.review).length;
+ const summary=focused
+  ?(state.query?'Search '+visibleWords.length+' '+level+' vocabulary entries':'All '+visibleWords.length+' '+level+' level vocabulary entries')
+  :state.query?'Search across 2,000 sourced words':state.scope==='all'?'All 2,000 sourced words · '+core+' '+level+' core · cross-level words labeled':'80 words in this lesson · '+core+' '+level+' core · '+(80-core)+' clearly labeled extra-level words';
+ add(content,$('p','ns-course-section-intro',summary));
  if(state.scope==='all'){
   const practice=$('div','ns-single-study-tools');
   practice.append(link('🧊 Explore 3D Vocabulary by Word Class','../mobile-app/learn.html?level='+level+'&section=vocab&view=3d'));
