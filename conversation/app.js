@@ -158,7 +158,7 @@ function setBack(){
  $("backBook").textContent=label;
  const original=/^N[1-5]$/.test(params.get("book")||"")?params.get("book"):null;
  $("backBook").href=state.lang==="ko"?"../korean/index.html":
-  original?"../"+original+"/master.html":"../mobile-app/learn.html?level=N5";
+  original?(original==="N1"?"../N1/index.html":"../"+original+"/master.html"):"../mobile-app/learn.html?level=N5";
 }
 function displayHeader(){
  $("studyLanguage").value=state.lang;
