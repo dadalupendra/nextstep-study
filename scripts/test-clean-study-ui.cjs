@@ -83,6 +83,7 @@ let browser;
  await noOverflow('Books');
  await page.locator('[data-level-link="N5"]').last().click();
  await page.waitForURL(/\/mobile-app\/level\.html\?level=N5/);
+ await page.waitForFunction(()=>document.querySelector('[data-study-level]')?.textContent==='N5');
  assert.equal(await page.locator('.ns-five-subjects>a').count(),5);
  for(const subject of ['kanji','vocab','grammar','exam','story']){
   const url=await page.locator('[data-subject="'+subject+'"]').getAttribute('href');
