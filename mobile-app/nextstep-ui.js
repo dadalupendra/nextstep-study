@@ -1,0 +1,152 @@
+/* NextStep Study mobile UI; original courses and progress remain the source of truth. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const root=new URL('../',location.href);
+const levels=['N5','N4','N3','N2','N1'];
+const icons={
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
+ languages:'<path d="m5 8 6 6m-7 0 6-6 2-3H3m5-2v3m5 9 5-10 5 10m-8-3h6"/>',
+ 'arrow-left':'<path d="m12 19-7-7 7-7M5 12h14"/>',
+ 'chevron-right':'<path d="m9 18 6-6-6-6"/>',
+ 'book-open':'<path d="M12 7c-2-2-5-3-9-3v15c4 0 7 1 9 3m0-15c2-2 5-3 9-3v15c-4 0-7 1-9 3M12 7v15"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+ sliders:'<path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+ headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14v4a3 3 0 0 0 3 3h2v-8H6a3 3 0 0 0-3 3m18-2v4a3 3 0 0 1-3 3h-2v-8h2a3 3 0 0 1 3 3"/>',
+ 'clipboard-check':'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5h6V2H9v2.5Zm0 11 2 2 4-4"/>',
+ home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 4h.01m4 0h.01m4 0h.01"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+ target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ flame:'<path d="M12 22c5 0 8-3 8-8 0-4-2-7-5-10 0 4-2 5-3 6-1-3-3-5-5-7 0 4-3 7-3 11 0 5 3 8 8 8Z"/>',
+ 'book-text':'<path d="M12 7c-2-2-5-3-9-3v15c4 0 7 1 9 3m0-15c2-2 5-3 9-3v15c-4 0-7 1-9 3M12 7v15M6 9h3m-3 4h3m6-4h3m-3 4h3"/>',
+ 'file-text':'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z M14 2v6h6 M8 13h8M8 17h8"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'
+};
+document.querySelectorAll('[data-icon]').forEach(host=>{
+ const name=host.getAttribute('data-icon');if(!Object.hasOwn(icons,name))return;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.innerHTML=icons[name];host.classList.add('ns-icon');host.append(svg);
+});
+function read(key){try{return localStorage.getItem(key)}catch{return null}}
+function json(key){try{return JSON.parse(read(key)||'null')}catch{return null}}
+function store(key,value){try{localStorage.setItem(key,value)}catch{}}
+let level=read('nextstep-selected-level')||json('nextstep-onboarding')?.level||'N3';
+if(!levels.includes(level))level='N3';
+const start={N5:1,N4:26,N3:51,N2:76,N1:101};
+function bookURL(section,globalLesson){
+ const url=new URL('../'+level+'/'+(level==='N1'?'index.html':'master.html'),location.href);
+ url.searchParams.set('section',section);
+ if(Number.isFinite(globalLesson))url.searchParams.set('lesson',String(globalLesson));
+ return url.href;
+}
+function learnURL(section){
+ const url=new URL('../mobile-app/learn.html',location.href);
+ url.searchParams.set('level',level);url.searchParams.set('section',section);
+ return url.href;
+}
+function examURL(){return new URL('../exams/?level='+level,location.href).href}
+function recentStudy(){
+ const last=json('nextstep-ui-last-study-'+level);
+ const saved=json('nextstep-course-lessons-v1-'+level)||{};
+ const rows=Object.entries(saved).filter(([n,v])=>Number(n)>=start[level]&&Number(n)<start[level]+25&&v?.studied&&v?.updated);
+ rows.sort((a,b)=>String(b[1].updated).localeCompare(String(a[1].updated)));
+ if(rows.length){
+  const absolute=Number(rows[0][0]);
+  return {lesson:absolute,section:'course',recent:true};
+ }
+ if(last&&Number.isInteger(last.lesson)&&last.lesson>=start[level]&&last.lesson<start[level]+25){
+  return {lesson:last.lesson,section:['course','kanji','vocab','grammar'].includes(last.section)?last.section:'course',recent:true};
+ }
+ return {lesson:start[level],section:'course',recent:false};
+}
+let study=recentStudy();
+function localNum(absolute){return absolute-start[level]+1}
+function labelLevel(){document.querySelectorAll('[data-study-level]').forEach(x=>x.textContent=level)}
+function updateLinks(){
+ labelLevel();
+ document.querySelectorAll('[data-link]').forEach(a=>{
+  const key=a.dataset.link;
+  let target;
+  if(key==='home')target=new URL('./home.html',location.href).href;
+  else if(key==='books')target=new URL('./books.html',location.href).href;
+  else if(key==='daily')target=new URL('../daily/?level='+level,location.href).href;
+  else if(key==='exam')target=examURL();
+  else if(key==='profile')target=new URL('../account/',location.href).href;
+  else if(key==='dictionary')target=new URL('../dictionary/',location.href).href;
+  else if(key==='kanji')target=bookURL('kanji');
+  else if(key==='vocab')target=bookURL('vocab');
+  else if(key==='grammar')target=bookURL('grammar');
+  else if(key==='reading')target=learnURL('reading');
+  else if(key==='listening')target=learnURL('listening');
+  else if(key==='papers')target=examURL();
+  else if(key==='challenge')target=new URL('../daily/?level='+level,location.href).href;
+  else if(key==='more')target=bookURL('course');
+  else if(key==='continue')target=bookURL(study.section,study.lesson);
+  if(target)a.href=target;
+ });
+ document.querySelectorAll('[data-continue-lesson]').forEach(x=>x.textContent='Lesson '+localNum(study.lesson));
+ document.querySelectorAll('[data-study-kicker]').forEach(x=>x.textContent=study.recent?'अन्तिम अध्ययन':'सुरु गर्ने पाठ');
+ document.querySelectorAll('[data-continue-label]').forEach(x=>x.textContent=study.recent?'जारी राख्नुहोस्':'पढाइ सुरु गर्नुहोस्');
+ document.querySelectorAll('[data-level-chip]').forEach(b=>{
+  const active=b.dataset.levelChip===level;b.setAttribute('aria-pressed',String(active));
+ });
+}
+document.querySelectorAll('[data-level-chip]').forEach(button=>button.addEventListener('click',()=>{
+ level=button.dataset.levelChip;store('nextstep-selected-level',level);
+ const prefs=json('nextstep-onboarding');if(prefs&&typeof prefs==='object')store('nextstep-onboarding',JSON.stringify({...prefs,level}));
+ const unified=json('nextstep-unified-prefs');if(unified&&typeof unified==='object')store('nextstep-unified-prefs',JSON.stringify({...unified,level}));
+ study=recentStudy();updateLinks();
+}));
+document.querySelectorAll('[data-link]').forEach(a=>a.addEventListener('click',()=>{
+ const section=a.dataset.link;
+ if(['kanji','vocab','grammar','continue'].includes(section)){
+  store('nextstep-ui-last-study-'+level,JSON.stringify({lesson:study.lesson,section:section==='continue'?study.section:section}));
+ }
+}));
+function japanToday(d=new Date()){
+ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+}
+function renderDaily(){
+ const mobile=json('nextstep-mobile-v1')||{};
+ const sessions=Array.isArray(mobile.sessions)?mobile.sessions:[];
+ const today=japanToday();
+ const todayMinutes=Math.max(0,Math.round(sessions.filter(s=>s?.date===today).reduce((sum,s)=>sum+(Number(s?.min)||0),0)));
+ const target=Math.max(1,Math.min(1440,Number(read('nextstep-daily-target-minutes'))||Number(json('nextstep-onboarding')?.minutes)||30));
+ let streak=0;const days=new Set(sessions.filter(s=>Number(s?.min)>0&&typeof s?.date==='string').map(s=>s.date));
+ let d=new Date();
+ if(!days.has(japanToday(d)))d.setDate(d.getDate()-1);
+ while(streak<366&&days.has(japanToday(d))){streak++;d.setDate(d.getDate()-1)}
+ const text=$('dailyMinutes'),bar=$('dailyFill'),meter=$('dailyProgress'),badge=$('streakDays');
+ if(text)text.textContent=todayMinutes+' / '+target+' min';
+ if(bar)bar.style.width=Math.min(100,100*todayMinutes/target)+'%';
+ if(meter){meter.setAttribute('aria-valuenow',String(Math.min(target,todayMinutes)));meter.setAttribute('aria-valuemax',String(target));}
+ if(badge)badge.textContent=streak+' दिन';
+ const note=$('dailyNote');if(note&&todayMinutes>=target)note.textContent='आजको अध्ययन लक्ष्य पूरा भयो।';
+}
+const dialog=$('nsLanguageDialog'),langPicker=$('nsLanguageSelect');
+if(dialog&&langPicker){
+ const langs=window.NextStepLanguages;
+ if(langs?.fill){
+  langs.fill(langPicker,langs.get?.()||read('nextstep-home-lang')||'ne');
+ }else{
+  [['ne','नेपाली'],['en','English'],['ja','日本語'],['hi','हिन्दी']].forEach(([code,name])=>langPicker.add(new Option(name,code)));
+ }
+ const launch=$('openLanguage');
+ if(launch)launch.addEventListener('click',()=>dialog.showModal());
+ const dismiss=$('closeLanguage');if(dismiss)dismiss.addEventListener('click',()=>dialog.close());
+ const save=$('saveLanguage');
+ if(save)save.addEventListener('click',()=>{
+  const chosen=langPicker.value;
+  if(langs?.set)langs.set(chosen);
+  store('nextstep-home-lang',chosen);
+  const prefs=json('nextstep-unified-prefs')||{};
+  store('nextstep-unified-prefs',JSON.stringify({...prefs,lang:chosen}));
+  dialog.close();
+ });
+}
+updateLinks();renderDaily();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderDaily()});
+if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}
+})();
