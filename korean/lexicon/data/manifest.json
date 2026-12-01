@@ -1,0 +1,205 @@
+{
+  "schema": 2,
+  "version": "2026-12-01",
+  "source": "National Institute of Korean Language Korean Basic Dictionary, curated packaging via basickorean-vocab",
+  "license": "CC BY-SA 2.0 KR",
+  "total": 21187,
+  "files": [
+    {
+      "file": "pack-common-01.json",
+      "count": 2149,
+      "initials": [
+        "ac00",
+        "b098",
+        "c0ac",
+        "c544",
+        "d55c",
+        "b2e4",
+        "b9c8",
+        "bc14"
+      ]
+    },
+    {
+      "file": "pack-common-02.json",
+      "count": 2055,
+      "initials": [
+        "ae30",
+        "ad50",
+        "acf5",
+        "acfc",
+        "ad00",
+        "ad6c",
+        "ad6d",
+        "ae08"
+      ]
+    },
+    {
+      "file": "pack-common-03.json",
+      "count": 1192,
+      "initials": [
+        "ae38",
+        "afc8",
+        "b0b4",
+        "b108",
+        "b178",
+        "b208",
+        "b298",
+        "b300"
+      ]
+    },
+    {
+      "file": "pack-common-04.json",
+      "count": 1215,
+      "initials": [
+        "b354",
+        "b3c4",
+        "b3d9",
+        "b450",
+        "b4a4",
+        "b4e4",
+        "b4f1",
+        "b9cc"
+      ]
+    },
+    {
+      "file": "pack-common-05.json",
+      "count": 1284,
+      "initials": [
+        "b9d0",
+        "b9db",
+        "b9e4",
+        "ba38",
+        "baa8",
+        "baa9",
+        "bb34",
+        "bb3c"
+      ]
+    },
+    {
+      "file": "pack-common-06.json",
+      "count": 1684,
+      "initials": [
+        "bb38",
+        "bbf8",
+        "bc18",
+        "bc1c",
+        "bc29",
+        "bc30",
+        "bc84",
+        "bcf4"
+      ]
+    },
+    {
+      "file": "pack-common-07.json",
+      "count": 1879,
+      "initials": [
+        "bcf5",
+        "bcf8",
+        "bd80",
+        "bd84",
+        "bd88",
+        "be44",
+        "c0b0",
+        "c0c1"
+      ]
+    },
+    {
+      "file": "pack-common-08.json",
+      "count": 1565,
+      "initials": [
+        "c0c8",
+        "c0dd",
+        "c11c",
+        "c120",
+        "c131",
+        "c138",
+        "c18c",
+        "c18d"
+      ]
+    },
+    {
+      "file": "pack-common-09.json",
+      "count": 1669,
+      "initials": [
+        "c190",
+        "c218",
+        "c21c",
+        "c220",
+        "c2dc",
+        "c2e0",
+        "c2e4",
+        "c2ec"
+      ]
+    },
+    {
+      "file": "pack-common-10.json",
+      "count": 635,
+      "initials": [
+        "c548",
+        "c54c",
+        "c55e",
+        "c57d",
+        "c5b4",
+        "c5b8",
+        "c5c4",
+        "c5c5"
+      ]
+    },
+    {
+      "file": "pack-common-11.json",
+      "count": 1190,
+      "initials": [
+        "c5ec",
+        "c5ed",
+        "c5f0",
+        "c5f4",
+        "c601",
+        "c608",
+        "c624",
+        "c628"
+      ]
+    },
+    {
+      "file": "pack-common-12.json",
+      "count": 944,
+      "initials": [
+        "c62c",
+        "c678",
+        "c694",
+        "c6a9",
+        "c6b0",
+        "c6b4",
+        "c6d0",
+        "c6d4"
+      ]
+    },
+    {
+      "file": "pack-common-13.json",
+      "count": 1934,
+      "initials": [
+        "c704",
+        "c720",
+        "c721",
+        "c74c",
+        "c758",
+        "c774",
+        "c778",
+        "c77c"
+      ]
+    },
+    {
+      "file": "pack-common-14.json",
+      "count": 1792,
+      "initials": [
+        "c785",
+        "c791",
+        "c7a5",
+        "c7ac",
+        "c800",
+        "c801",
+        "c804",
+        "c815"
+      ]
+    }
+  ]
+}
