@@ -26,7 +26,7 @@ let browser;
   page.on('pageerror', e => errors.push(e.message));
   let response = await page.goto(host + '/mobile-app/learn.html?level=N5&section=grammar&view=legacy', {waitUntil:'domcontentloaded'});
   assert.equal(response.status(), 200);
-  await page.locator('#lang option').first().waitFor();
+  await page.locator('#lang option').first().waitFor({state:'attached'});
   assert((await page.locator('#lang option').count()) >= 150, 'Library language selector needs full catalog');
   await page.locator('#lang').selectOption('ko');
   assert.equal(await page.evaluate(() => localStorage.getItem('nextstep-home-lang')), 'ko',
