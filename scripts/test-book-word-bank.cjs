@@ -31,10 +31,24 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     const response=await page.goto('http://127.0.0.1:'+port+'/'+entry,
       {waitUntil:'domcontentloaded',timeout:60000});
     assert.equal(response.status(),200);
-    await page.locator('#nsBankTab').waitFor({state:'visible',timeout:16000});
+    await page.locator('#nsBankPanel').waitFor({state:'visible',timeout:16000});
     await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,
       null,{timeout:30000});
     assert.equal(await page.locator('#nsBankPanel').isVisible(),true);
+    // Main Book opens the ONE Vocabulary page: no duplicate Lessons card,
+    // 25 old lesson records remain behind compatibility links only.
+    assert.equal(await page.locator('#nsBankTab').isVisible(),false,
+      level+' must not show duplicate numbered Lessons next to Vocabulary/Kanji');
+    assert(await page.locator('#nsBankPanel').evaluate(el=>el.classList.contains('ns-global-reference')),
+      level+' must open one canonical subject view');
+    assert((await page.locator('#nsBankPanel > h2').innerText()).includes('Vocabulary'),
+      level+' must use one Vocabulary title');
+    assert.equal(await page.locator('#nsBankPanel .ns-bank-kanji').count(),0,
+      level+' Kanji entries must not repeat inside global Vocabulary');
+    // Exercise old lesson data without advertising a second Book tab.
+    await page.evaluate(()=>document.getElementById('nsBankTab').click());
+    await page.waitForFunction(()=>document.querySelectorAll('#nsBankList .ns-bank-word').length===20,
+      null,{timeout:30000});
     assert.equal(await page.locator('#nsBankChapter option').count(),25);
     await page.locator('#nsCourseIndex summary').click();
     assert.equal(await page.locator('#nsCourseIndexGrid button').count(),25,level+' needs a 25-chapter table of contents');
@@ -81,7 +95,7 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     await page.locator('#nsBankPanel .ns-course-grammar').first().waitFor({state:'visible',timeout:15000});
     assert.equal(await page.locator('#nsGrammarLessonFilter').inputValue(),'all',
       level+' top Grammar tab should open the complete merged reference');
-    await page.locator('#nsBankTab').click();
+    await page.evaluate(()=>document.getElementById('nsBankTab').click());
     // The old Reading tab was renamed to Picture Story + Listen. Its content
     // now opens a five-paragraph original story; source examples remain in a
     // collapsible appendix rather than cluttering the primary reader.
@@ -117,7 +131,7 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     assert.equal(await page.locator('.tabs button.tab[data-section="kanji"]').count(),1,
       level+' Kanji entry must occur only once');
     assert.equal(errors.length,0,level+' JS runtime exception: '+errors.slice(0,3).join('; '));
-    console.log('PASS '+level+': exactly 2000 unique native/revision words, 25 lessons, per-lesson Kanji, search and original Kanji quick index');
+    console.log('PASS '+level+': one visible Vocabulary/Kanji Book, no duplicate Lessons card, 2000 sourced words, preserved 25 legacy lesson records');
    } finally {await page.close();}
   }
  } finally {await browser.close();}
