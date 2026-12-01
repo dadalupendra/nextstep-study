@@ -305,8 +305,91 @@ async function ensureExtendedKanji(){
   if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
  }
 }
+// Authentic two-character compounds from the existing native-level vocabulary.
+// No arbitrary Kanji pairs, invented readings, or invented translations.
+let compoundState='idle',compoundIndex=new Map(),compoundTotal=0,compoundError='';
+function indexVerifiedCompounds(rows){
+ const index=new Map(),seen=new Set();
+ const sorted=[...rows].filter(w=>w&&typeof w.word==='string'&&
+  /^\p{Script=Han}{2}$/u.test(w.word)&&String(w.reading||'').trim()&&
+  Array.isArray(w.meanings)&&w.meanings.some(m=>String(m).trim()))
+  .sort((a,b)=>Number(b.sourceLevel===level)-Number(a.sourceLevel===level));
+ for(const word of sorted){
+  if(seen.has(word.word))continue;seen.add(word.word);
+  for(const ch of new Set([...word.word])){
+   if(!index.has(ch))index.set(ch,[]);
+   index.get(ch).push(word);
+  }
+ }
+ compoundIndex=index;compoundTotal=seen.size;
+}
+async function ensureCompoundIndex(retry=false){
+ if(compoundState==='loading'||compoundState==='ready'||(compoundState==='partial'&&!retry))return;
+ compoundState='loading';compoundError='';
+ try{
+  const response=await fetch('../mobile-app/data/book-2kanji-compounds.json',
+   {cache:'force-cache'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const pack=await response.json();
+  if(pack.kind!=='sourced-two-kanji-compounds'||!Array.isArray(pack.words))
+   throw Error('Compound source invalid');
+  indexVerifiedCompounds(pack.words);
+  compoundState='ready';
+ }catch(error){
+  // A missing offline add-on cannot break the Kanji Book. Fall back to the
+  // same verified 2,000-word book while preserving the error explanation.
+  compoundError=String(error?.message||error);
+  indexVerifiedCompounds(state.pack?.words||[]);
+  compoundState='partial';
+ }finally{
+  if(!panel.hidden&&state.status==='ready'&&state.mode==='kanji'&&state.scope==='all')render();
+ }
+}
+function compoundPanel(character){
+ const section=$('section','ns-course-compounds');
+ const list=compoundIndex.get(character)||[];
+ const heading=$('h4','ns-course-compounds-title',
+  '二字熟語 · 2-Kanji शब्द ('+list.length+')');
+ section.append(heading);
+ if(compoundState==='loading'||compoundState==='idle'){
+  section.append($('p','ns-course-compounds-note','पढाइका वास्तविक संयुक्त शब्द लोड हुँदैछन्…'));
+  return section;
+ }
+ if(!list.length){
+  section.append($('p','ns-course-compounds-note',
+   'यो Kanji का लागि स्रोतमा पढाइ र अर्थसहितको दुई-अक्षर शब्द भेटिएन।'));
+  return section;
+ }
+ const holder=$('div','ns-course-compound-list');section.append(holder);
+ const draw=limit=>{
+  holder.replaceChildren();
+  list.slice(0,limit).forEach(word=>{
+   const item=$('div','ns-course-compound-item');
+   const row=$('div','ns-course-compound-heading');
+   const japanese=link(word.word,'../dictionary/?q='+encodeURIComponent(word.word));
+   japanese.lang='ja';japanese.className='ns-course-compound-word';
+   const reading=$('span','ns-course-compound-reading',word.reading);reading.lang='ja';
+   const source=$('small','ns-course-compound-level',
+    word.sourceLevel===level?level+' मूल':'अतिरिक्त · '+(word.sourceLevel||'अन्य'));
+   row.append(japanese,reading,source);
+   const meaning=$('p','ns-course-compound-meaning');
+   meaning.append(gloss(word.meanings.slice(0,3).join(' · ')));
+   item.append(row,meaning);
+   holder.append(item);
+  });
+ };
+ draw(8);
+ if(list.length>8){
+  const more=button('सबै '+list.length+' संयुक्त शब्द देखाउनुहोस्',()=>{
+   draw(list.length);more.remove();
+  },'ns-course-compound-more');
+  section.append(more);
+ }
+ return section;
+}
 function showKanji(){
  const global=state.scope==='all';
+ if(global&&compoundState==='idle'&&state.status==='ready')void ensureCompoundIndex();
  if(global&&state.referenceKanji.length<1000&&!state.referenceLoading&&!state.referenceError)void ensureExtendedKanji();
  const all=global&&state.kanjiScope==='all'&&state.referenceKanji.length?
   state.referenceKanji:global?state.kanji:lessonAt().kanji;
@@ -336,6 +419,16 @@ function showKanji(){
      (state.referenceError?' · 1,000+ अतिरिक्त स्रोत लोड भएन। तल फेरि प्रयास गर्नुहोस्।':' · अन्य स्तरका Reference Kanji लोड हुँदै छन्…'));
   note.id='nsKanjiCountNotice';
   content.append(note);
+  const compoundSummary=$('p','ns-course-compounds-summary',
+   compoundState==='ready'
+    ?'स्रोतमा '+compoundTotal+' वटा अर्थ र reading भएका वास्तविक दुई-Kanji संयुक्त शब्द उपलब्ध छन्। Kanji खोल्नुहोस्।'
+    :compoundState==='partial'
+     ?'मुख्य संयुक्त-शब्द स्रोत उपलब्ध छैन; पुस्तकका '+compoundTotal+' प्रमाणित शब्द देखाइएका छन्।'
+     :'दुई-Kanji संयुक्त शब्दहरू तयार हुँदै छन्…');
+  content.append(compoundSummary);
+  if(compoundState==='partial')content.append(button('संयुक्त शब्द पुनः लोड गर्नुहोस्',
+   ()=>void ensureCompoundIndex(true),'ns-bank-retry'));
+
   if(state.referenceError)content.append(button('↻ अतिरिक्त Kanji फेरि लोड गर्नुहोस्',()=>{state.referenceError='';void ensureExtendedKanji()},'ns-bank-retry'));
  }
  const foundQuery=String(state.kanjiQuery||'').trim().toLocaleLowerCase();
@@ -378,7 +471,8 @@ function showKanji(){
   details.append($('p',null,'読み方 · '+(readings||'Not supplied')));
   details.append($('p',null,'Radical: '+(k.radical||'—')+' · Strokes: '+(k.strokes??'—')));
   const terms=(k.words||[]).slice(0,8);
-  if(terms.length)details.append($('p',null,'熟語 · '+terms.join('、')));
+  if(state.scope==='all')details.append(compoundPanel(k.character));
+  else if(terms.length)details.append($('p',null,'熟語 · '+terms.join('、')));
   details.append(button('🔊 Hear',()=>speech(k.character),'ns-course-hear'));
   details.append(link('🔎 Dictionary','../dictionary/?q='+encodeURIComponent(k.character)));
   grid.append(details);
