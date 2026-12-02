@@ -176,3 +176,36 @@ body.ns-five-only #nsBankPanel .ns-course-compound-more{
  body.ns-five-only #nsBankPanel .ns-course-compounds{padding:10px 8px}
  body.ns-five-only #nsBankPanel .ns-course-compound-word{font-size:19px}
 }
+
+/* Exact source totals shown inside the one existing Kanji/Vocabulary Book. */
+body.ns-five-only .ns-five-library-meta{
+ display:block;
+ width:calc(100% - 24px);
+ max-width:1016px;
+ margin:0 auto 14px;
+ padding:12px 16px;
+ border:1px solid #cddbf3;
+ border-left:4px solid #5144bd;
+ border-radius:13px;
+ background:#eff4ff;
+ color:#25345b;
+ overflow-wrap:anywhere;
+}
+body.ns-five-only .ns-five-library-line{
+ font:800 clamp(12px,2.4vw,15px)/1.65 'Noto Sans','Noto Sans Devanagari','Noto Sans JP',system-ui,sans-serif;
+ color:#273b71!important;
+ margin:0 0 4px!important;
+}
+body.ns-five-only .ns-five-library-note{
+ color:#50617f!important;
+ font-size:11px;
+ line-height:1.6;
+ margin:0!important;
+}
+@media(min-width:1100px){
+ body.ns-five-only .ns-five-header,
+ body.ns-five-only .ns-five-menu,
+ body.ns-five-only .app-shell{max-width:1220px!important}
+ body.ns-five-only #nsBankPanel{max-width:1180px!important}
+ body.ns-five-only .ns-five-library-meta{max-width:1196px}
+}
