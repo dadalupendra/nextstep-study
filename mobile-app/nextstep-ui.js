@@ -64,8 +64,29 @@ function recentStudy(){
 let study=recentStudy();
 function localNum(absolute){return absolute-start[level]+1}
 function labelLevel(){document.querySelectorAll('[data-study-level]').forEach(x=>x.textContent=level)}
+// Verified source totals, including visibly labeled cross-level references.
+const bookTotals={
+ N5:{kanji:1200,coreKanji:84,vocab:2000,coreVocab:674},
+ N4:{kanji:1200,coreKanji:169,vocab:2000,coreVocab:630},
+ N3:{kanji:1200,coreKanji:387,vocab:2000,coreVocab:1659},
+ N2:{kanji:1200,coreKanji:398,vocab:2000,coreVocab:1778},
+ N1:{kanji:1345,coreKanji:1345,vocab:2000,coreVocab:2000}
+};
+function updateBookCoverage(){
+ const d=bookTotals[level];if(!d)return;
+ const summary=document.getElementById('nsLevelSourceSummary');
+ if(summary)summary.textContent='📗 '+d.kanji.toLocaleString()+' Kanji ('+d.coreKanji+
+  ' '+level+' मूल + '+(d.kanji-d.coreKanji)+' Reference) · 📘 '+
+  d.vocab.toLocaleString()+' Vocabulary ('+d.coreVocab+' मूल + '+
+  (d.vocab-d.coreVocab)+' Reference)';
+ const kanji=document.querySelector('[data-source-count="kanji"]');
+ if(kanji)kanji.textContent=d.kanji.toLocaleString()+' वास्तविक Kanji · '+d.coreKanji+' '+level+' मुख्य';
+ const vocab=document.querySelector('[data-source-count="vocab"]');
+ if(vocab)vocab.textContent=d.vocab.toLocaleString()+' वास्तविक शब्द · '+d.coreVocab+' '+level+' मुख्य';
+}
 function updateLinks(){
  labelLevel();
+ updateBookCoverage();
  document.querySelectorAll('[data-daily-library]').forEach(a=>{
   a.href=new URL('../daily/?level='+level+'&library=1',location.href).href;
  });
