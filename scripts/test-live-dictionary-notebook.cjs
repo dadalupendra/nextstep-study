@@ -58,6 +58,13 @@ let browser;
  assert.equal(await page.locator('.ns-five-header a[aria-label^="पछाडि"]').count(),1,'Book back button missing');
  const studyCard=page.locator('#nsBankPanel .ns-course-kanji-item').first();
  await studyCard.waitFor({state:'visible',timeout:40000});
+ // Mobile emulation sometimes resolves the element's visibility before
+ // the final layout frame gives the details card its full width.
+ await studyCard.scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>{
+  const card=document.querySelector('#nsBankPanel .ns-course-kanji-item');
+  return card&&card.getBoundingClientRect().width>30;
+ },null,{timeout:15000});
  const box=await studyCard.evaluate(e=>{
   const style=getComputedStyle(e);return {bg:style.backgroundColor,fg:style.color,visible:e.getBoundingClientRect().width>30};
  });
