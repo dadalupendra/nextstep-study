@@ -298,7 +298,7 @@ async function prepareOffline(){
  button.disabled=true;
  const base=new URL('./',location.href);
  const relative=[
-  'index.html','style.css?v=5','clean-study.css?v=20261202-clean2','boot.js?v=1','data.js?v=5','app.js?v=20261202-clean2','compounds.js?v=4','offline-ai.js?v=1',
+  'index.html','style.css?v=5','clean-study.css?v=20261202-clean2','library.css?v=20261202-book1','library.js?v=20261202-book1','boot.js?v=1','data.js?v=5','app.js?v=20261202-clean2','compounds.js?v=4','offline-ai.js?v=1',
   '../mobile-app/shared-languages.js','../mobile-app/translate.js?v=2','../mobile-app/book-meanings.js',
   './packs/'+level+'.json?v=20261129-packs1'
  ];
@@ -317,7 +317,7 @@ async function prepareOffline(){
    }catch(error){failed.push(path)}
    status.textContent='Saving offline files: '+success+'/'+relative.length+'…';
   }
-  const essential=['index.html','style.css?v=5','clean-study.css?v=20261202-clean2','boot.js?v=1','data.js?v=5','app.js?v=20261202-clean2','compounds.js?v=4','offline-ai.js?v=1','../mobile-app/shared-languages.js','../mobile-app/book-meanings.js','./packs/'+level+'.json?v=20261129-packs1'];
+  const essential=['index.html','style.css?v=5','clean-study.css?v=20261202-clean2','library.css?v=20261202-book1','library.js?v=20261202-book1','boot.js?v=1','data.js?v=5','app.js?v=20261202-clean2','compounds.js?v=4','offline-ai.js?v=1','../mobile-app/shared-languages.js','../mobile-app/book-meanings.js','./packs/'+level+'.json?v=20261129-packs1'];
   const done=essential.every(path=>!failed.includes(path));
   status.textContent=done?'✅ '+level+' offline pack saved ('+success+' files). Open this page once while online; use it offline after caching.':
    '⚠ Some required files were not cached ('+failed.join(', ')+'). Please retry with internet.';
