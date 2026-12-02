@@ -275,17 +275,118 @@ function renderWords(){
  prev.disabled=state.page===0;next.disabled=state.page+1>=pages;
  pager.hidden=false;
 }
+// The book pack is committed, but the original five licensed datasets also
+// provide an offline-safe source fallback if a GitHub Pages build is outdated.
+async function loadVerifiedVocabPack(){
+ const target=2000,filename='../mobile-app/data/book-vocab-'+level+'.json';
+ try{
+  const response=await fetch(filename,{cache:'no-cache'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const pack=await response.json();
+  if(pack.level!==level||pack.count!==target||!Array.isArray(pack.words)||
+   pack.words.length!==target||new Set(pack.words.map(w=>w.word)).size!==target||
+   !Number.isInteger(pack.nativeCount)||pack.nativeCount<1||
+   pack.words.some((w,i)=>!w.word||!w.reading||!Array.isArray(w.meanings)||
+    !w.meanings.length||!order.includes(w.sourceLevel)||Boolean(w.review)!==(i>=pack.nativeCount)))
+   throw Error('Incomplete vocabulary book source');
+  return pack;
+ }catch(primaryError){
+  console.warn('Published vocabulary pack unavailable, trying original level data:',primaryError);
+ }
+ const datasets={};
+ await Promise.all(order.map(async sourceLevel=>{
+  try{
+   let rows;
+   if(sourceLevel==='N2'){
+    const r=await fetch('../N2/data.js',{cache:'no-cache'});
+    if(!r.ok)throw Error('N2 HTTP '+r.status);
+    const raw=await r.text(),prefix='window.NEXTSTEP_N2_DATA=';
+    const start=raw.indexOf(prefix);
+    if(start<0)throw Error('N2 data missing source');
+    rows=JSON.parse(raw.slice(start+prefix.length).trim().replace(/;\s*$/,'')).words;
+   }else{
+    const r=await fetch('../'+sourceLevel+'/data/vocab.json',{cache:'no-cache'});
+    if(!r.ok)throw Error(sourceLevel+' HTTP '+r.status);
+    rows=await r.json();
+   }
+   const seen=new Set();
+   datasets[sourceLevel]=(Array.isArray(rows)?rows:[]).map(row=>{
+    if(!row)return null;
+    const word=String(Array.isArray(row)?row[0]:row.word||'').trim();
+    const reading=String(Array.isArray(row)?row[1]:row.reading||'').trim();
+    const rawMeanings=Array.isArray(row)?[row[2]]:row.meanings;
+    const meanings=(Array.isArray(rawMeanings)?rawMeanings:[rawMeanings])
+     .filter(v=>String(v||'').trim()).map(String);
+    if(!word||!reading||!meanings.length||seen.has(word))return null;
+    seen.add(word);
+    const rawExamples=Array.isArray(row)?
+     [[5,6,9],[7,8,10]].filter(([j])=>row[j]).map(([j,e,f])=>
+      ({ja:row[j],en:row[e]||'',furigana:row[f]||''})):
+     Array.isArray(row.examples)?row.examples:[];
+    const item={word,reading,meanings,sourceLevel};
+    if(rawExamples.length)item.examples=rawExamples.filter(x=>x?.ja).slice(0,2);
+    const pos=Array.isArray(row)?String(row[4]||'').split(', '):row.pos;
+    if(Array.isArray(pos)&&pos.length)item.pos=pos;
+    return item;
+   }).filter(Boolean);
+  }catch(error){datasets[sourceLevel]=[];console.warn('Study dataset missing: '+sourceLevel,error);}
+ }));
+ if(!datasets[level]?.length)throw Error('Cannot load original '+level+' Vocabulary data. Check the source files.');
+ const words=[],seen=new Set();
+ const add=(row,review)=>{
+  if(words.length>=target||seen.has(row.word))return false;
+  seen.add(row.word);words.push({...row,review});return true;
+ };
+ datasets[level].forEach(row=>add(row,false));
+ const nativeCount=words.length;
+ const others=order.filter(l=>l!==level).sort((a,b)=>
+  Math.abs(order.indexOf(a)-tier)-Math.abs(order.indexOf(b)-tier)||
+  order.indexOf(a)-order.indexOf(b));
+ const offsets=Object.fromEntries(others.map(l=>[l,0]));
+ while(words.length<target){
+  let moved=false;
+  for(const l of others){
+   const pool=datasets[l]||[];
+   while(offsets[l]<pool.length){
+    if(add(pool[offsets[l]++],true)){moved=true;break}
+   }
+   if(words.length>=target)break;
+  }
+  if(!moved)break;
+ }
+ if(words.length!==target)throw Error(level+': '+words.length+
+  ' verified words found, but 2000 are required. No made-up words added.');
+ return {level,kind:'sourced-level-plus-cross-level-review',count:target,
+  nativeCount,reviewCount:target-nativeCount,lessonSize:80,words};
+}
+
 // Every Book has a published 1,200+ source-backed reference pack.
 // It is loaded ONLY for the Kanji tab, never the 20-card Daily Challenge.
 async function ensureExtendedKanji(){
  if(state.referenceKanji.length>=1000||state.referenceLoading)return;
  state.referenceLoading=true;state.referenceError='';
  try{
-  const response=await fetch('../mobile-app/data/book-kanji-'+level+'.json',{cache:'force-cache'});
-  if(!response.ok)throw Error('Kanji reference HTTP '+response.status);
-  const pack=await response.json();
-  if(pack.level!==level||!Array.isArray(pack.items)||pack.items.length<1000)
-   throw Error('The Kanji reference file is incomplete');
+  let pack;
+  try{
+   const response=await fetch('../mobile-app/data/book-kanji-'+level+'.json',{cache:'no-cache'});
+   if(!response.ok)throw Error('Kanji reference HTTP '+response.status);
+   pack=await response.json();
+   if(pack.level!==level||!Array.isArray(pack.items)||pack.items.length<1000)
+    throw Error('The Kanji reference file is incomplete');
+  }catch(preparedError){
+   // Only authentic N5–N1 source files. Reference levels remain attributed.
+   const files=await Promise.allSettled(order.map(l=>
+    fetch('../'+l+'/data/kanji.json',{cache:'no-cache'}).then(async r=>{
+     if(!r.ok)throw Error(l+' source HTTP '+r.status);
+     const rows=await r.json();
+     if(!Array.isArray(rows))throw Error(l+' invalid source');
+     return rows.map(item=>({...item,sourceLevel:l}));
+    })));
+   const assembled=files.filter(x=>x.status==='fulfilled')
+    .flatMap(x=>x.value);
+   if(assembled.length<1000)throw Error('Kanji references unavailable: '+preparedError.message);
+   pack={level,items:assembled};
+  }
   const seen=new Set(),items=[];
   for(const entry of [...state.kanji.map(k=>({...k,sourceLevel:level})),...pack.items]){
    const character=String(entry?.character||'').trim();
@@ -872,13 +973,13 @@ async function load(){
  state.status='loading';render();
  state.promise=(async()=>{
   try{
-   const [vr,kr,gr]=await Promise.all([
-    fetch('../mobile-app/data/book-vocab-'+level+'.json',{cache:'no-cache'}),
+   const [pack,kr,gr]=await Promise.all([
+    loadVerifiedVocabPack(),
     fetch('./data/kanji.json',{cache:'no-cache'}),
     fetch('./data/grammar.json',{cache:'no-cache'})
    ]);
-   if(!vr.ok||!kr.ok||!gr.ok)throw Error('Course data HTTP status '+[vr.status,kr.status,gr.status].join('/'));
-   const [pack,kanji,grammar]=await Promise.all([vr.json(),kr.json(),gr.json()]);
+   if(!kr.ok||!gr.ok)throw Error('Course data HTTP status '+[kr.status,gr.status].join('/'));
+   const [kanji,grammar]=await Promise.all([kr.json(),gr.json()]);
    if(pack.level!==level||pack.count!==2000||pack.words?.length!==2000||
       new Set(pack.words.map(w=>w.word)).size!==2000||
       !Array.isArray(kanji)||!kanji.length||!Array.isArray(grammar)||!grammar.length)throw Error('Incomplete or mismatched lesson source');
