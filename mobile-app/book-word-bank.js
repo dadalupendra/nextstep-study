@@ -1085,7 +1085,7 @@ async function load(){
     return item;
    }));
   }catch(e){console.warn('NextStep Complete Course:',e);state.status='error';}
-  finally{state.promise=null;render();reportBookCounts();}
+  finally{state.promise=null;render();reportBookCounts();if(state.status==='ready'&&state.referenceKanji.length<1000&&!state.referenceLoading)void ensureExtendedKanji();}
  })();
  return state.promise;
 }
