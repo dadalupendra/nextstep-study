@@ -69,8 +69,10 @@ function refreshBookCounts(){
   return;
  }
  if(data.kanjiTotal<1000){
-  sourceCount.textContent='📚 '+level+' मूल Kanji '+data.kanjiCore+' · '+
-   data.vocabTotal+' Vocabulary · 1000+ Kanji Reference लोड हुँदै छ…';
+  sourceCount.textContent=data.referenceError
+   ?'⚠ '+level+' Kanji Reference उपलब्ध छैन। Kanji खोल्नुहोस् र ↻ Retry थिच्नुहोस्।'
+   :'📚 '+level+' मूल Kanji '+data.kanjiCore+' · '+
+    data.vocabTotal+' Vocabulary · अतिरिक्त Kanji स्रोत जाँचिँदै छ…';
   return;
  }
  sourceCount.textContent='✅ '+level+' Book · '+data.kanjiTotal+' Kanji ('+
