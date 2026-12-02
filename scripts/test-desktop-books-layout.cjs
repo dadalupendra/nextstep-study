@@ -76,10 +76,24 @@ async function test(){
    response=await p.goto(host+'/'+level+'/'+entry+'?section=kanji&preview=1',{waitUntil:'domcontentloaded'});
    assert.equal(response.status(),200,'Missing '+level+' Book');
    await p.locator('body.ns-five-only').waitFor({timeout:20000});
-   await p.waitForFunction(expected=>{
+   try{
+    await p.waitForFunction(expected=>{
+     const source=window.NextStepCourseBook?.summary?.();
+     return source?.status==='ready'&&source.kanjiTotal>=expected&&source.vocabTotal===2000;
+    },kanjiCount,{timeout:30000});
+    await p.waitForFunction(expected=>{
      const line=document.querySelector('#nsFiveBookCounts')?.textContent||'';
-     return line.includes('✅')&&line.includes(expected+' Kanji')&&line.includes('2000 Vocabulary');
-   },kanjiCount,{timeout:35000});
+     return line.includes(expected+' Kanji')&&line.includes('2000 Vocabulary');
+    },kanjiCount,{timeout:10000});
+   }catch(error){
+    const diagnostic=await p.evaluate(()=>({
+     summary:window.NextStepCourseBook?.summary?.()||null,
+     visibleCount:document.querySelector('#nsFiveBookCounts')?.textContent||null,
+     visibleKanji:document.querySelector('#nsKanjiCountNotice')?.textContent||null,
+     activeClasses:document.body.className
+    }));
+    throw Error(level+' source count not visible: '+JSON.stringify({diagnostic,errors:failures})+'; '+error.message);
+   }
    const summary=await p.locator('#nsFiveBookCounts').innerText();
    assert(summary.includes('Reference')||level==='N1','Core and Reference provenance missing');
    await p.locator('.ns-five-menu button').filter({hasText:'शब्दावली'}).click();
