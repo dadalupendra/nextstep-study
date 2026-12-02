@@ -49,6 +49,7 @@ on:
       - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
       - 'scripts/test-daily-five-books.cjs'
+      - 'scripts/test-desktop-books-layout.cjs'
       - 'scripts/test-daily-real-sources.cjs'
       - 'scripts/build-daily-packs.py'
       - 'native-privacy/**'
@@ -501,6 +502,11 @@ jobs:
 
       - name: Test new 3D daily Kanji/Vocabulary decks and source fidelity
         run: node scripts/test-daily-3d.cjs public-site
+
+      - name: Verify PC Home layout and 1200+ Kanji and 2000 Vocabulary in all Japanese Books
+        run: |
+          node --check scripts/test-desktop-books-layout.cjs
+          node scripts/test-desktop-books-layout.cjs public-site
 
       - name: Confirm real Daily Challenge source packs work on mobile without mocked API responses
         run: node scripts/test-daily-real-sources.cjs public-site
