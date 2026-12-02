@@ -413,3 +413,29 @@ body.ns-five-only #nsBankPanel .ns-course-grammar-pages{
   font-size:15px!important;
  }
 }
+
+/* On desktop this is a book, not a phone screen: navigation is a footer,
+   never an overlay covering the Grammar examples or exercises. */
+@media(min-width:900px){
+ body.ns-five-only .ns-five-bottom{
+  position:relative!important;
+  left:auto!important;right:auto!important;bottom:auto!important;
+  z-index:1!important;
+  width:calc(100% - 32px)!important;
+  max-width:1200px;
+  margin:28px auto 16px!important;
+  padding:10px 16px!important;
+  border:1px solid #e1e4f0!important;
+  border-radius:17px!important;
+  box-shadow:0 4px 16px #1f27590d!important;
+ }
+ body.ns-five-only .ns-five-bottom a{
+  flex-direction:row!important;
+  gap:9px!important;
+  min-height:46px!important;
+  font-size:12px!important;
+ }
+ body.ns-five-only .ns-five-bottom svg{
+  width:19px!important;height:19px!important;
+ }
+}
