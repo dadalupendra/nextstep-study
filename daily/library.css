@@ -85,6 +85,8 @@ body.ns-daily-clean .ns-book-note{
  color:#54647c;font-size:11px;padding:10px 12px;line-height:1.65;
  border-radius:6px 11px 11px 6px;margin:14px 0 0;
 }
+body.ns-daily-clean .ns-library-overview{background:#f7faff;border:1px solid #d9e5f4;border-radius:14px;margin-bottom:16px}
+body.ns-daily-clean .ns-library-overview summary{cursor:pointer;font-size:13px;font-weight:800;color:#314f7c;min-height:46px;display:flex;align-items:center;gap:6px}
 body.ns-daily-clean .ns-bank-panel{
  border-top:1px solid #dde5ef;margin-top:17px;padding-top:17px
 }
@@ -208,7 +210,8 @@ body.ns-daily-clean .ns-bank-detail-tools :is(button,a){
  background:#eaf0fd;color:#294d89;font:750 13px system-ui;
  text-decoration:none;cursor:pointer
 }
-body.ns-daily-clean #nsDailyLibrary.ns-furi-off ruby rt{
+body.ns-daily-clean #nsDailyLibrary.ns-furi-off ruby rt,
+body.ns-daily-clean.ns-daily-furi-off #nsBankDetail ruby rt{
  display:none!important
 }
 body.ns-daily-clean.dark :is(.ns-book-library,.ns-bank-detail){
