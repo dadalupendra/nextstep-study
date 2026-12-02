@@ -82,6 +82,17 @@ function refreshBookCounts(){
 }
 window.addEventListener('nextstep-book-counts',refreshBookCounts);
 refreshBookCounts();
+// Async source data may resolve between the original reader and the
+// condensed five-subject UI initialization. Keep the visible numbers in sync
+// even when that first event was emitted before this listener existed.
+let countChecks=0;
+const countWatcher=window.setInterval(()=>{
+ refreshBookCounts();
+ const data=app.summary?.();
+ if(data?.status==='error'||data?.kanjiTotal>=1000||++countChecks>=100)
+  window.clearInterval(countWatcher);
+},400);
+window.addEventListener('pagehide',()=>window.clearInterval(countWatcher),{once:true});
 const advanced=document.querySelector('.ns-single-compact-tools');
 if(advanced){
  const settings=E('details','ns-reader-settings');
