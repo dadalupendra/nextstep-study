@@ -82,8 +82,13 @@ async function test(){
      return source?.status==='ready'&&source.kanjiTotal>=expected&&source.vocabTotal===2000;
     },kanjiCount,{timeout:30000});
     await p.waitForFunction(expected=>{
+     const source=window.NextStepCourseBook?.summary?.();
      const line=document.querySelector('#nsFiveBookCounts')?.textContent||'';
-     return line.includes(expected+' Kanji')&&line.includes('2000 Vocabulary');
+     // The dedicated 1200+ Book is also augmented with up to 2383
+     // source-backed Kanji by the already-existing reference reader.
+     return source?.kanjiTotal>=expected&&line.includes('✅')&&
+      line.includes(String(source.kanjiTotal)+' Kanji')&&
+      line.includes('2000 Vocabulary');
     },kanjiCount,{timeout:10000});
    }catch(error){
     const diagnostic=await p.evaluate(()=>({
