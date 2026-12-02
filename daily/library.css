@@ -1,0 +1,253 @@
+/* NextStep Daily 2026 — readable book library for N5, N4, N3, N2 and N1. */
+body.ns-daily-clean .ns-daily-book-hero{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(125deg,#193764 0%,#254b8a 56%,#373a95 100%);
+ color:#fff;padding:23px clamp(18px,4vw,34px);
+ border:1px solid #344e80;border-radius:23px;margin:4px 0 16px;
+ box-shadow:0 10px 25px #1e355322;
+}
+body.ns-daily-clean .ns-daily-book-hero::after{
+ content:"本";position:absolute;right:12px;bottom:-46px;
+ color:#ffffff0e;font:900 180px/1 "Noto Sans JP",sans-serif;
+ pointer-events:none;z-index:-1;transform:rotate(-12deg)
+}
+body.ns-daily-clean .ns-daily-book-hero .ns-daily-eyebrow{
+ display:inline-flex;align-items:center;padding:5px 11px;border-radius:50px;
+ background:#ffffff24;border:1px solid #ffffff38;
+ font-weight:800;font-size:11px;letter-spacing:.06em;
+}
+body.ns-daily-clean .ns-daily-book-hero h2{
+ color:#fff!important;font-size:clamp(23px,5vw,34px);line-height:1.2;
+ font-weight:900;margin:12px 0 6px;max-width:670px
+}
+body.ns-daily-clean .ns-daily-book-hero p{
+ max-width:580px;font-size:13px;color:#e5efff!important;margin:0;line-height:1.7
+}
+body.ns-daily-clean .ns-book-library{
+ background:#fff;border:1px solid #dbe5f1;border-radius:21px;
+ box-shadow:0 9px 24px #1e355314;margin-bottom:15px;
+ padding:clamp(15px,3vw,25px);color:#20334f
+}
+body.ns-daily-clean .ns-book-heading{
+ display:flex;align-items:start;gap:12px;justify-content:space-between;flex-wrap:wrap;
+ margin:0 0 15px
+}
+body.ns-daily-clean .ns-book-heading h2{
+ font-size:clamp(17px,3vw,22px);line-height:1.35;margin:0;color:#1d3556;
+ font-weight:850
+}
+body.ns-daily-clean .ns-book-heading p{font-size:12px;color:#61708b;margin:6px 0 0;max-width:610px}
+body.ns-daily-clean .ns-book-mini-badge{
+ display:inline-block;color:#244b88;background:#eaf1ff;border-radius:50px;
+ padding:7px 12px;font-size:11px;font-weight:850
+}
+body.ns-daily-clean .ns-level-rail{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;
+ margin:12px 0 18px
+}
+body.ns-daily-clean .ns-level-rail button{
+ min-width:0;min-height:88px;padding:10px 5px;border-radius:17px;
+ border:1.5px solid #dce5f3;background:#f6f9fd;color:#233955;
+ cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ transition:border-color .15s,background-color .15s,transform .15s;
+}
+body.ns-daily-clean .ns-level-rail button strong{font-size:22px;font-weight:900}
+body.ns-daily-clean .ns-level-rail button small{
+ font-size:10px;font-weight:750;white-space:nowrap;
+ color:#4e6080;line-height:1.3
+}
+body.ns-daily-clean .ns-level-rail button.active{
+ background:linear-gradient(160deg,#e9efff,#dbe7ff);color:#263f91;
+ border-color:#5472c4;box-shadow:inset 0 0 0 1px #5472c4,0 7px 14px #4564aa18;
+}
+body.ns-daily-clean .ns-level-rail button.active small{color:#293f82}
+body.ns-daily-clean .ns-level-rail button:active{transform:translateY(1px)}
+body.ns-daily-clean .ns-book-actions{
+ display:flex;gap:9px;align-items:center;flex-wrap:wrap
+}
+body.ns-daily-clean .ns-book-actions :is(a,button){
+ min-height:48px;display:inline-flex;align-items:center;justify-content:center;
+ padding:11px 16px;border-radius:13px;font-size:13px;font-weight:800;
+ text-decoration:none;cursor:pointer
+}
+body.ns-daily-clean #nsBankOpen{
+ background:#284b93;color:#fff;border:1px solid #284b93;flex:1 1 230px
+}
+body.ns-daily-clean #nsBankLibraryLink{
+ background:#edf3fd;color:#2b4782;border:1px solid #cbd9f1;flex:1 1 175px
+}
+body.ns-daily-clean #nsBookDailyMessage{
+ padding:11px 14px;background:#f5f7ff;border:1px dashed #cfdaf3;
+ border-radius:11px;font-size:12px;color:#364d76;margin:14px 0 0
+}
+body.ns-daily-clean .ns-book-note{
+ border-left:3px solid #7ca2d8;background:#f7faff;
+ color:#54647c;font-size:11px;padding:10px 12px;line-height:1.65;
+ border-radius:6px 11px 11px 6px;margin:14px 0 0;
+}
+body.ns-daily-clean .ns-bank-panel{
+ border-top:1px solid #dde5ef;margin-top:17px;padding-top:17px
+}
+body.ns-daily-clean .ns-bank-tabs{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ margin-bottom:13px
+}
+body.ns-daily-clean .ns-bank-tabs button{
+ cursor:pointer;min-height:50px;padding:10px 12px;background:#f3f6fb;color:#364d72;
+ border:1px solid #d8e4f5;border-radius:13px;font-weight:850;font-size:13px
+}
+body.ns-daily-clean .ns-bank-tabs button.active{
+ border-color:#4c6cad;background:#e5edff;color:#253f87
+}
+body.ns-daily-clean .ns-bank-filters{
+ display:grid;grid-template-columns:minmax(180px,1fr) minmax(200px,2fr);
+ gap:11px;margin:12px 0 10px
+}
+body.ns-daily-clean .ns-bank-filters label{
+ display:grid;gap:5px;min-width:0;font-size:11px;font-weight:800;color:#51647f
+}
+body.ns-daily-clean .ns-bank-filters :is(input,select){
+ width:100%;min-width:0;min-height:47px;padding:11px 12px;
+ border:1px solid #ccd8ea;border-radius:11px;background:#fff;
+ font:600 13px/1.3 "Noto Sans",system-ui,sans-serif;color:#1d314d
+}
+body.ns-daily-clean #nsBankSummary{
+ min-height:24px;margin:7px 0 13px;font-size:12px;color:#566b89;line-height:1.6
+}
+body.ns-daily-clean .ns-bank-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px
+}
+body.ns-daily-clean .ns-bank-card{
+ display:flex;flex-direction:column;min-width:0;overflow:hidden;
+ border:1px solid #dee7f2;border-radius:17px;background:#fffcf6;
+ box-shadow:0 4px 10px #1e35530a
+}
+body.ns-daily-clean .ns-bank-card-open{
+ text-align:left;cursor:pointer;border:0;background:transparent;
+ width:100%;flex:1;min-height:155px;padding:14px 15px 12px;color:#213855
+}
+body.ns-daily-clean .ns-bank-card-top{
+ display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+}
+body.ns-daily-clean .ns-bank-badge{
+ font-size:10px;font-weight:800;letter-spacing:.01em;
+ padding:4px 8px;border-radius:999px;background:#eef4ff;color:#31548f
+}
+body.ns-daily-clean .ns-bank-badge.reference{
+ background:#f1ecfb;color:#675481
+}
+body.ns-daily-clean .ns-bank-kind{font-size:10px;color:#6e7c93;font-weight:800}
+body.ns-daily-clean .ns-bank-term{
+ font:800 clamp(23px,3vw,33px)/1.7 "Noto Sans JP",system-ui,sans-serif;
+ color:#1e344d;word-break:break-word;margin:11px 0 3px
+}
+body.ns-daily-clean .ns-bank-term rt{
+ font-size:11px;font-weight:650;color:#385c9c;line-height:1.1
+}
+body.ns-daily-clean .ns-bank-meaning{
+ color:#5d6b7e;font-size:12px;line-height:1.55;margin:0;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+ overflow-wrap:anywhere
+}
+body.ns-daily-clean .ns-bank-card-foot{
+ padding:9px 12px 12px;border-top:1px solid #e6e9ed
+}
+body.ns-daily-clean .ns-bank-mark{
+ min-height:44px;width:100%;border-radius:10px;
+ background:#f5f7fb;color:#3d587c;border:1px solid #dfe6f0;
+ font:750 12px system-ui;cursor:pointer
+}
+body.ns-daily-clean .ns-bank-mark.done{
+ background:#dff4e9;color:#226d50;border-color:#a4d5ba
+}
+body.ns-daily-clean #nsBankPager{
+ display:flex;gap:14px;align-items:center;justify-content:center;margin:18px 0 2px
+}
+body.ns-daily-clean #nsBankPager button{
+ min-height:46px;border-radius:12px;padding:9px 17px;
+ background:#eaf0fc;color:#2d4c85;border:1px solid #d2def3;
+ font-size:12px;font-weight:800;cursor:pointer
+}
+body.ns-daily-clean #nsBankPager button:disabled{opacity:.45;cursor:not-allowed}
+body.ns-daily-clean #nsBankPage{font-size:12px;font-weight:800;color:#394d73}
+body.ns-daily-clean .ns-bank-empty{
+ grid-column:1/-1;background:#f4f7fd;padding:25px;text-align:center;
+ border-radius:12px;color:#576780
+}
+body.ns-daily-clean .ns-bank-detail{
+ width:min(92vw,580px);max-height:84dvh;overflow:auto;
+ border:0;border-radius:20px;background:#fff;color:#1e3552;
+ box-shadow:0 16px 60px #162c4d77;padding:22px
+}
+body.ns-daily-clean .ns-bank-detail::backdrop{background:#162844a6}
+body.ns-daily-clean #nsBankDetailClose{
+ float:right;min-width:44px;min-height:44px;background:#edf2fb;color:#25437c;
+ border:1px solid #d9e2f1;border-radius:12px;cursor:pointer;font-weight:800
+}
+body.ns-daily-clean .ns-bank-detail-title{
+ margin:8px 0;color:#253f67;font:850 30px/1.8 "Noto Sans JP",system-ui,sans-serif;
+}
+body.ns-daily-clean .ns-bank-detail-title rt{
+ font-size:12px;color:#375d9e;font-weight:600
+}
+body.ns-daily-clean .ns-bank-detail-source{
+ color:#55719c;background:#ebf2ff;display:inline-block;border-radius:99px;
+ font-size:11px;font-weight:750;padding:7px 10px
+}
+body.ns-daily-clean .ns-bank-detail-meaning{font-size:13px;color:#42536f;line-height:1.65}
+body.ns-daily-clean .ns-bank-detail-reading{font-size:13px;font-weight:750;color:#344b72}
+body.ns-daily-clean .ns-bank-detail-example{
+ padding:10px 12px;border-left:3px solid #91afd4;background:#f6f9ff;
+ border-radius:7px;font:600 17px/2 "Noto Sans JP",sans-serif;overflow-wrap:anywhere;
+}
+body.ns-daily-clean .ns-bank-detail-tools{
+ display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0
+}
+body.ns-daily-clean .ns-bank-detail-tools :is(button,a){
+ min-height:46px;padding:11px 16px;border-radius:10px;border:1px solid #cfdcf1;
+ background:#eaf0fd;color:#294d89;font:750 13px system-ui;
+ text-decoration:none;cursor:pointer
+}
+body.ns-daily-clean #nsDailyLibrary.ns-furi-off ruby rt{
+ display:none!important
+}
+body.ns-daily-clean.dark :is(.ns-book-library,.ns-bank-detail){
+ background:#272840;color:#f3efff;border-color:#595a7a
+}
+body.ns-daily-clean.dark .ns-book-heading h2{color:#f2f0ff}
+body.ns-daily-clean.dark :is(.ns-book-heading p,.ns-book-note,#nsBankSummary){color:#d8d6ee}
+body.ns-daily-clean.dark :is(.ns-bank-card,.ns-bank-card-open){
+ background:#33344c;color:#f1ecff;border-color:#575979
+}
+body.ns-daily-clean.dark :is(.ns-bank-term,.ns-bank-detail-title){color:#f6f4ff}
+body.ns-daily-clean.dark :is(.ns-bank-meaning,.ns-bank-detail-meaning,.ns-bank-detail-reading){color:#dddaf4}
+body.ns-daily-clean.dark :is(.ns-level-rail button,.ns-bank-filters input,.ns-bank-filters select,.ns-bank-mark){
+ background:#34354f;color:#f2eeff;border-color:#63617e
+}
+body.ns-daily-clean.dark .ns-level-rail button small{color:#dad5ed}
+body.ns-daily-clean.dark .ns-level-rail button.active{background:#4c4879;border-color:#ada5f8}
+body.ns-daily-clean.dark .ns-level-rail button.active small{color:#f4f1ff}
+body.ns-daily-clean.dark .ns-bank-detail-example{background:#353853;color:#f8f5ff}
+@media(max-width:800px){
+ body.ns-daily-clean .ns-bank-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-daily-clean .ns-level-rail{gap:6px}
+ body.ns-daily-clean .ns-level-rail button{padding-inline:3px;min-height:81px}
+ body.ns-daily-clean .ns-level-rail button strong{font-size:20px}
+}
+@media(max-width:480px){
+ body.ns-daily-clean .ns-daily-book-hero{padding:19px}
+ body.ns-daily-clean .ns-level-rail button small{font-size:9px}
+ body.ns-daily-clean .ns-level-rail button strong{font-size:19px}
+ body.ns-daily-clean .ns-bank-filters{grid-template-columns:1fr}
+ body.ns-daily-clean .ns-bank-card-open{min-height:155px;padding:11px}
+ body.ns-daily-clean .ns-bank-grid{gap:9px}
+ body.ns-daily-clean .ns-bank-term{font-size:clamp(20px,6vw,27px)}
+ body.ns-daily-clean .ns-bank-detail{padding:17px}
+}
+@media(max-width:340px){
+ body.ns-daily-clean .ns-level-rail button small{font-size:8px}
+ body.ns-daily-clean .ns-bank-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ body.ns-daily-clean .ns-level-rail button{transition:none}
+}
