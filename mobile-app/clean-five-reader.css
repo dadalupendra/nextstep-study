@@ -273,3 +273,143 @@ html[data-ns-furigana="off"] body.ns-five-only #nsBankPanel ruby rt{
 @media(prefers-reduced-transparency:reduce){
  body.ns-five-only .ns-five-furigana-bar{backdrop-filter:none;background:#fff}
 }
+
+/* Grammar Book: one readable column, not a two-column vocabulary-card grid.
+   Older textbook-green.css forced two columns and oversized examples.
+   These selectors are scoped to the five-subject reader only. */
+body.ns-five-only .ns-five-furigana-bar{
+ position:relative!important;
+ top:auto!important;
+ z-index:1!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-grid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ align-items:start!important;
+ gap:16px!important;
+ max-width:920px;
+ margin:16px auto 26px!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper{
+ width:100%;
+ min-width:0;
+ padding:clamp(16px,2.2vw,23px)!important;
+ margin:0!important;
+ background:#fff!important;
+ border:1px solid #e0e5f0!important;
+ border-left:4px solid #5749bc!important;
+ border-top:1px solid #e0e5f0!important;
+ border-radius:15px!important;
+ box-shadow:0 3px 14px #2128530b!important;
+ color:#263550!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper h4{
+ font:800 clamp(19px,2.2vw,25px)/1.5 'Noto Sans JP','Noto Sans',system-ui,sans-serif!important;
+ margin:0 0 4px!important;
+ color:#263d76!important;
+ letter-spacing:0!important;
+ overflow-wrap:anywhere;
+}
+body.ns-five-only #nsBankPanel .ns-course-grammar-romaji{
+ margin:0 0 9px!important;
+ font:500 12px/1.6 system-ui,sans-serif!important;
+ color:#64748b!important;
+}
+body.ns-five-only #nsBankPanel .ns-course-grammar-location{
+ font-size:12px!important;
+ margin:0 0 12px!important;
+ color:#69758a!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-meaning-box,
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper .ns-course-formation{
+ margin:0 0 10px!important;
+ padding:11px 13px!important;
+ border-radius:11px!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-meaning-box{
+ border:1px solid #e0e9e3!important;
+ border-left:3px solid #5f9676!important;
+ background:#f5faf6!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper .ns-course-formation{
+ border:1px solid #eae5d9!important;
+ border-left:3px solid #af924e!important;
+ background:#fbfaf5!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-meaning-box strong,
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper .ns-course-formation strong{
+ font-size:13px!important;
+ line-height:1.35!important;
+ margin:0 0 5px!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-meaning-box .ns-course-meaning,
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper .ns-course-formation p{
+ font-size:clamp(13px,1.3vw,15px)!important;
+ line-height:1.7!important;
+ margin:0!important;
+ color:#34445c!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-examples-title{
+ margin:13px 0 7px!important;
+ padding:0!important;
+ font:750 14px/1.5 'Noto Sans JP',system-ui,sans-serif!important;
+ color:#385f87!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-sample{
+ margin:7px 0 0!important;
+ padding:10px 12px!important;
+ border:1px solid #e0e8f1!important;
+ border-left:3px solid #89a5d1!important;
+ background:#f8faff!important;
+ border-radius:11px!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-sample .ns-bank-example{
+ font:500 clamp(15px,1.65vw,18px)/1.9 'Noto Sans JP',system-ui,sans-serif!important;
+ color:#253853!important;
+ margin:6px 0 3px!important;
+ overflow-wrap:anywhere;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-sample .ns-bank-example-en{
+ color:#596a83!important;
+ font-size:13px!important;
+ line-height:1.6!important;
+ margin:0 0 6px!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-more-examples{
+ display:block;
+ margin:10px 0 0!important;
+ padding:0!important;
+ border:1px solid #e0e6f3!important;
+ border-radius:11px!important;
+ background:#fcfdff!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-more-examples summary{
+ cursor:pointer;
+ color:#3b4d8c!important;
+ padding:10px 13px!important;
+ font-size:13px!important;
+ font-weight:750!important;
+ line-height:1.5!important;
+}
+body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-more-examples .ns-course-grammar-sample{
+ margin:7px 11px 11px!important;
+}
+body.ns-five-only #nsBankPanel .ns-course-grammar-controls,
+body.ns-five-only #nsBankPanel .ns-course-grammar-count,
+body.ns-five-only #nsBankPanel .ns-course-section-intro,
+body.ns-five-only #nsBankPanel .ns-course-grammar-pages{
+ max-width:920px;
+ margin-left:auto!important;
+ margin-right:auto!important;
+}
+@media(max-width:600px){
+ body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper{
+  padding:14px!important;border-radius:12px!important;
+ }
+ body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-paper h4{
+  font-size:19px!important;
+ }
+ body.ns-five-only.ns-reader-clean #nsBankPanel .ns-course-grammar-sample .ns-bank-example{
+  font-size:15px!important;
+ }
+}
