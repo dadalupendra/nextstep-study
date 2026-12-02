@@ -221,7 +221,7 @@ function init(){
  $('nsBankOpen').addEventListener('click',()=>{if(!state.opened)openBank();else{
   state.opened=false;$('nsBankPanel').hidden=true;
   $('nsBankOpen').setAttribute('aria-expanded','false');
-  $('nsBankOpen').textContent='📚 पूरा Kanji + Vocabulary खोल्नुहोस्';
+  $('nsBankOpen').textContent='📚 1000+ Kanji + 1000+ Vocabulary';
  }});
  host.querySelectorAll('[data-bank-type]').forEach(button=>button.addEventListener('click',()=>{
   state.type=button.dataset.bankType;state.page=0;render();
