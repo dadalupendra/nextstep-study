@@ -51,6 +51,38 @@ for(const [key,label] of choices){
  links.set(key,item);menu.append(item);
 }
 header.insertAdjacentElement('afterend',menu);
+// Visible, sticky Furigana switch for Kanji, Vocabulary and example sentences.
+// The reader's existing global checkbox owns persistence and all-page sync.
+const furiganaBar=E('div','ns-five-furigana-bar');
+furiganaBar.setAttribute('role','group');
+furiganaBar.setAttribute('aria-label','Japanese Furigana reading settings');
+const furiganaLabel=E('span','ns-five-furigana-label','漢字の読み方 · ふりがな');
+const furiganaSwitch=E('button','ns-five-furigana-switch');
+furiganaSwitch.id='nsFiveFuriganaSwitch';
+furiganaSwitch.type='button';
+furiganaSwitch.setAttribute('aria-label','Show or hide Furigana above Japanese Kanji and vocabulary');
+function updateFuriganaButton(){
+ const checkbox=document.getElementById('furiganaToggle');
+ const enabled=document.documentElement.getAttribute('data-ns-furigana')==='on'
+  ||(!document.documentElement.hasAttribute('data-ns-furigana')&&checkbox?.checked!==false);
+ furiganaSwitch.textContent=enabled?'ふりがな ON ✓':'ふりがな OFF';
+ furiganaSwitch.setAttribute('aria-pressed',String(enabled));
+ furiganaSwitch.dataset.enabled=enabled?'true':'false';
+}
+furiganaSwitch.addEventListener('click',()=>{
+ const checkbox=document.getElementById('furiganaToggle');
+ if(!checkbox)return;
+ const enabled=document.documentElement.getAttribute('data-ns-furigana')==='on';
+ checkbox.checked=!enabled;
+ checkbox.dispatchEvent(new Event('change',{bubbles:true}));
+ updateFuriganaButton();
+});
+window.addEventListener('nextstep-furigana-change',updateFuriganaButton);
+document.getElementById('furiganaToggle')?.addEventListener('change',updateFuriganaButton);
+window.addEventListener('storage',updateFuriganaButton);
+furiganaBar.append(furiganaLabel,furiganaSwitch);
+menu.insertAdjacentElement('afterend',furiganaBar);
+updateFuriganaButton();
 // Counts are the real loaded Book sources, not an inflated native JLPT claim.
 const sourcePanel=E('section','ns-five-library-meta');
 sourcePanel.setAttribute('aria-label',level+' Kanji and vocabulary book coverage');
