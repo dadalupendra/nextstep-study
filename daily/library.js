@@ -35,6 +35,7 @@ function globalFuri(){
  state.furi=prefs().furi!==false;
  host.classList.toggle('ns-furi-off',!state.furi);
  host.dataset.furigana=state.furi?'on':'off';
+ document.body.classList.toggle('ns-daily-furi-off',!state.furi);
 }
 function tagText(tag,cls,text,parent){const node=el(tag,cls,text);parent.append(node);return node}
 function rubyText(item,type){
@@ -242,6 +243,7 @@ function init(){
  $('furigana')?.addEventListener('click',()=>{
   state.furi=$('furigana').getAttribute('aria-pressed')==='true';
   host.classList.toggle('ns-furi-off',!state.furi);
+  document.body.classList.toggle('ns-daily-furi-off',!state.furi);
  });
  window.addEventListener('storage',event=>{
   if(event.key==='nextstep-unified-prefs')globalFuri();
