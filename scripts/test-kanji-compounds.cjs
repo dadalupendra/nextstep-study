@@ -41,8 +41,11 @@ let browser;
   assert(info.includes('読み方'),level+' Kanji reading missing');
   assert(info.includes('Radical:'),level+' radical missing');
   assert(info.includes('熟語'),level+' compound vocabulary missing');
-  const dictionary=card.locator('a[href*="dictionary/?q="]');
-  assert.equal(await dictionary.count(),1,level+' Dictionary link missing');
+  // Related compounds also link to the Dictionary; only the direct Kanji
+  // lookup must be unique. Counting every dictionary word link as a duplicate
+  // rejects the improved, clickable compound-word UI.
+  const dictionary=card.locator('a[href$="dictionary/?q='+encodeURIComponent(char)+'"]');
+  assert.equal(await dictionary.count(),1,level+' direct Kanji Dictionary link missing');
   assert((await dictionary.getAttribute('href')).includes(encodeURIComponent(char)),level+' Dictionary query incorrect');
   assert.equal(await card.locator('button.ns-course-hear').count(),1,level+' pronunciation button missing');
   assert.deepEqual(errs,[],level+' script errors');
