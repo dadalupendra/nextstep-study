@@ -209,3 +209,67 @@ body.ns-five-only .ns-five-library-note{
  body.ns-five-only #nsBankPanel{max-width:1180px!important}
  body.ns-five-only .ns-five-library-meta{max-width:1196px}
 }
+
+/* Persistent Japanese reading control, shared by all five JLPT Books. */
+body.ns-five-only .ns-five-furigana-bar{
+ position:sticky;top:0;z-index:55;
+ display:flex;justify-content:space-between;align-items:center;gap:14px;
+ max-width:1200px;min-height:58px;margin:0 auto 13px;padding:8px 17px;
+ border:1px solid #d4dbef;border-radius:14px;
+ background:rgba(255,255,255,.97);color:#28345f;
+ box-shadow:0 3px 15px rgba(31,40,91,.09);
+ backdrop-filter:blur(8px)
+}
+body.ns-five-only .ns-five-furigana-label{
+ font:750 clamp(12px,2.4vw,15px)/1.4 'Noto Sans JP','Noto Sans',system-ui,sans-serif;
+ color:#2d3b69;
+}
+body.ns-five-only #nsFiveFuriganaSwitch{
+ flex-shrink:0;min-height:42px;min-width:136px;
+ padding:8px 14px;border-radius:12px;
+ background:#ddf5e8;color:#185d47;border:1.5px solid #7dbb9b;
+ font:850 13px/1.3 'Noto Sans JP',system-ui,sans-serif;
+ cursor:pointer
+}
+body.ns-five-only #nsFiveFuriganaSwitch[aria-pressed="false"]{
+ background:#f2f3f8;color:#5c647a;border-color:#cdd3df
+}
+body.ns-five-only #nsFiveFuriganaSwitch:focus-visible{
+ outline:3px solid #5650bd;outline-offset:3px
+}
+/* Ruby must sit over the word, not disappear under the next line.
+ * Only a saved OFF preference may hide the readings. */
+html[data-ns-furigana="on"] body.ns-five-only #nsBankPanel ruby rt{
+ display:ruby-text!important;
+ visibility:visible!important;
+ font:700 .47em/1.4 'Noto Sans JP',system-ui,sans-serif;
+ color:#4a63ac!important;
+}
+body.ns-five-only #nsBankPanel :is(.ns-bank-word-top,.ns-bank-example,.ns-course-kanji-item summary) ruby{
+ ruby-position:over;
+}
+body.ns-five-only #nsBankPanel .ns-bank-word-top{
+ line-height:1.85!important;
+ padding-top:8px
+}
+body.ns-five-only #nsBankPanel .ns-bank-example{
+ line-height:2.1!important
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-item summary{
+ min-height:64px
+}
+body.ns-five-only #nsBankPanel .ns-course-kanji-ruby{
+ display:ruby!important;
+ margin-right:4px
+}
+html[data-ns-furigana="off"] body.ns-five-only #nsBankPanel ruby rt{
+ display:none!important
+}
+@media(max-width:500px){
+ body.ns-five-only .ns-five-furigana-bar{margin:0 12px 12px;padding:8px 12px;min-height:54px}
+ body.ns-five-only .ns-five-furigana-label{font-size:12px}
+ body.ns-five-only #nsFiveFuriganaSwitch{min-width:112px;padding:8px 9px;font-size:12px}
+}
+@media(prefers-reduced-transparency:reduce){
+ body.ns-five-only .ns-five-furigana-bar{backdrop-filter:none;background:#fff}
+}
