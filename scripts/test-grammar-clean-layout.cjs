@@ -31,6 +31,7 @@ async function run(){
      paperWidth:paper.getBoundingClientRect().width,
      headingSize:parseFloat(heading.fontSize),borderTop:parseFloat(box.borderTopWidth),
      barPosition:getComputedStyle(bar).position,
+     footerPosition:getComputedStyle(document.querySelector('.ns-five-bottom')).position,
      pageOverflow:document.documentElement.scrollWidth-window.innerWidth
     };
    });
@@ -38,6 +39,8 @@ async function run(){
    assert(info.headingSize>=18&&info.headingSize<=26,'Grammar heading too large '+JSON.stringify(info));
    assert(info.borderTop>=4,'Grammar card lost book-style border '+JSON.stringify(info));
    assert.equal(info.barPosition,'relative','Furigana bar obscures scrollable Grammar');
+   assert.equal(info.footerPosition,width>=900?'relative':'fixed',
+    'Navigation must not overlay desktop Grammar or abandon mobile navigation');
    assert(info.pageOverflow<=4,'Grammar page overflows '+JSON.stringify(info));
    const field=page.locator('#nsBankPanel .ns-course-grammar-search');
    await field.fill('おまけに');
