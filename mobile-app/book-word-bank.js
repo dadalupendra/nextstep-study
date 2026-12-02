@@ -660,7 +660,15 @@ function showGrammar(){
   grid.replaceChildren();
   for(const g of slice){
    const article=$('article','ns-course-grammar ns-course-grammar-paper');
-   article.append($('h4',null,g.pattern));
+   // Some imported patterns end with Latin romaji, e.g. "(~omake ni)".
+   // Keep the real Japanese grammar title prominent and show that reading
+   // separately rather than making a huge mixed-script heading.
+   const sourcePattern=String(g.pattern||'');
+   const trailing=sourcePattern.match(/^(.*[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}].*?)\s*[（(]([^()（）]*[a-zA-Z][^()（）]*)[）)]\s*$/u);
+   const headline=trailing?trailing[1].trim():sourcePattern;
+   const romanized=trailing?trailing[2].trim():String(g.romaji||'').trim();
+   article.append($('h4',null,headline));
+   if(romanized)article.append($('p','ns-course-grammar-romaji','Reading · '+romanized));
    const locations=$('p','ns-course-grammar-location');
    const lessons=(g.lessonNumbers||[]).map(n=>'Lesson '+n);
    locations.textContent=lessons.length?lessons.join(' · '):'🔹 Fundamental particle / prerequisite';
@@ -684,15 +692,18 @@ function showGrammar(){
    const examples=(g.examples||[]).filter(x=>x&&x.ja);
    if(examples.length)article.append($('h5','ns-course-grammar-examples-title','例文 · All '+examples.length+' example'+(examples.length===1?'':'s')));
    let extra=null;
-   if(examples.length>3){
+   // Show one complete sentence immediately; other examples are still
+   // accessible in an expandable section, without four huge repeated cards.
+   const visibleExamples=1;
+   if(examples.length>visibleExamples){
     extra=$('details','ns-course-example ns-course-grammar-more-examples');
-    extra.append($('summary',null,'See '+(examples.length-3)+' more examples'));
+    extra.append($('summary',null,'＋ अरू '+(examples.length-visibleExamples)+' उदाहरण · More examples'));
    }
    for(const [i,ex] of examples.entries()){
     const sample=$('div','ns-course-grammar-sample');
     sample.append($('span','ns-course-grammar-sample-num','例文 '+String(i+1).padStart(2,'0')));
     sourceSentence(sample,ex);
-    if(i<3)article.append(sample);else extra.append(sample);
+    if(i<visibleExamples)article.append(sample);else extra.append(sample);
    }
    if(extra)article.append(extra);
    grid.append(article);
