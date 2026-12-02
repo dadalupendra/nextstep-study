@@ -576,7 +576,15 @@ function showKanji(){
  for(const k of items){
   const details=$('details','ns-course-kanji-item');
   const head=$('summary');
-  head.append($('strong',null,k.character),gloss((k.meanings||[]).slice(0,2).join(' · ')));
+  // Put a sourced common reading directly above each standalone Kanji.
+  // Keep <strong> limited to the glyph for existing study and dictionary links.
+  const glyphRuby=$('ruby','ns-course-kanji-ruby');
+  glyphRuby.append($('strong',null,k.character));
+  const readingCandidate=[...(k.kunyomi||[]),...(k.onyomi||[])]
+   .map(x=>String(x||'').trim()).find(Boolean);
+  const primaryReading=readingCandidate?.split(/[.．]/u)[0]?.trim();
+  if(primaryReading)glyphRuby.append($('rt',null,primaryReading));
+  head.append(glyphRuby,gloss((k.meanings||[]).slice(0,2).join(' · ')));
   if(global&&state.kanjiScope==='all')head.append($('small','ns-course-kanji-source',
    (k.sourceLevel||k.level||level)===level?level+' core':'Cross-level '+(k.sourceLevel||k.level||'?')));
   details.append(head);
