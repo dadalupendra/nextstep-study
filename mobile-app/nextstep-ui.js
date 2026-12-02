@@ -66,6 +66,9 @@ function localNum(absolute){return absolute-start[level]+1}
 function labelLevel(){document.querySelectorAll('[data-study-level]').forEach(x=>x.textContent=level)}
 function updateLinks(){
  labelLevel();
+ document.querySelectorAll('[data-daily-library]').forEach(a=>{
+  a.href=new URL('../daily/?level='+level+'&library=1',location.href).href;
+ });
  document.querySelectorAll('[data-link]').forEach(a=>{
   const key=a.dataset.link;
   let target;
