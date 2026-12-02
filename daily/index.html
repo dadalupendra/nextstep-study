@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css?v=5">
 <link rel="stylesheet" href="./clean-study.css?v=20261202-clean2">
+<link rel="stylesheet" href="./library.css?v=20261202-book1">
 </head>
 <body class="ns-daily-clean">
 <header class="ns-daily-header" aria-label="Daily study">
@@ -31,6 +32,59 @@
 <button type="button" id="theme" aria-label="Switch Daily light or dark theme">Dark mode</button>
 <div class="offline-tools"><button type="button" id="saveOffline">यो level Offline राख्नुहोस्</button><span id="offlineStatus" role="status" aria-live="polite">Offline प्रयोगका लागि level डाउनलोड गर्नुहोस्।</span></div>
 </div></details>
+<section class="ns-daily-book-hero" aria-labelledby="nsBookHeroTitle">
+ <span class="ns-daily-eyebrow">📘 NEXTSTEP STUDY · DAILY BOOK</span>
+ <h2 id="nsBookHeroTitle">Japanese Daily Learning</h2>
+ <p>JLPT N5 देखि N1 सम्म अलग अध्ययन। हरेक दिन 10 Kanji + 10 Vocabulary, अनि पूरै सामग्री भएको खोज्न मिल्ने Book।</p>
+</section>
+<section class="ns-book-library" id="nsDailyLibrary" aria-labelledby="nsBookHeading">
+ <div class="ns-book-heading"><div>
+  <h2 id="nsBookHeading">📚 आफ्नो JLPT Book छान्नुहोस्</h2>
+  <p>एकै डिजाइनमा छुट्टाछुट्टै स्तर। मूल शब्दहरू र अन्य स्तरबाट लिइएका अभ्यास शब्दहरू स्पष्ट छुट्याइन्छन्।</p>
+ </div><span class="ns-book-mini-badge">N5 → N1</span></div>
+ <nav class="ns-level-rail" aria-label="Japanese level book">
+  <button type="button" data-daily-level="N5" aria-pressed="false"><strong>N5</strong><small>Beginner</small></button>
+  <button type="button" data-daily-level="N4" aria-pressed="false"><strong>N4</strong><small>Basic</small></button>
+  <button type="button" data-daily-level="N3" aria-pressed="false"><strong>N3</strong><small>Middle</small></button>
+  <button type="button" data-daily-level="N2" aria-pressed="false"><strong>N2</strong><small>Advanced</small></button>
+  <button type="button" data-daily-level="N1" aria-pressed="false"><strong>N1</strong><small>Master</small></button>
+ </nav>
+ <div class="ns-book-actions">
+  <button id="nsBankOpen" type="button" aria-controls="nsBankPanel" aria-expanded="false">📚 पूरा Kanji + Vocabulary खोल्नुहोस्</button>
+  <a id="nsBankLibraryLink" href="../mobile-app/level.html?level=N2">📖 Original Level Book →</a>
+ </div>
+ <p id="nsBookDailyMessage" role="status">आजको अभ्यास: N2 · 10 Kanji + 10 Vocabulary</p>
+ <div class="ns-bank-panel" id="nsBankPanel" hidden>
+  <div class="ns-bank-tabs" role="group" aria-label="Library section">
+   <button type="button" data-bank-type="kanji" class="active" aria-pressed="true">漢字 · Kanji</button>
+   <button type="button" data-bank-type="vocab" aria-pressed="false">言葉 · Vocabulary</button>
+  </div>
+  <div class="ns-bank-filters">
+   <label>अध्ययन सूची
+    <select id="nsBankScope" aria-label="Choose core or reference items">
+     <option value="all">सबै · Core + Reference</option>
+     <option value="core">आफ्नो JLPT स्तर मात्र</option>
+     <option value="reference">थप अभ्यास · Reference</option>
+    </select>
+   </label>
+   <label>शब्द खोज्नुहोस्
+    <input type="search" id="nsBankSearch" placeholder="日本 · にほん · meaning" autocomplete="off" aria-label="Search Japanese study words">
+   </label>
+  </div>
+  <p id="nsBankSummary" role="status" aria-live="polite">पाँचै स्तरका शब्दहरू अझै लोड गरिएका छैनन्।</p>
+  <div id="nsBankCards" class="ns-bank-grid"></div>
+  <nav id="nsBankPager" aria-label="Library pages" hidden>
+   <button type="button" id="nsBankPrevious">← Previous</button>
+   <span id="nsBankPage">1 / 1</span>
+   <button type="button" id="nsBankNext">Next →</button>
+  </nav>
+ </div>
+ <p class="ns-book-note">नोट: JLPT ले आधिकारिक N5–N1 Kanji/Vocabulary सूची प्रकाशित गर्दैन। N5 जस्ता स्तरमा 1000 फरक मूल Kanji छैनन्। 1000+ को विस्तारित अभ्यासका लागि अरू स्तरका वास्तविक शब्दहरू Reference चिह्नसहित समावेश गरिएको छ। उपलब्ध संख्या स्रोत लोड भएपछि देखिन्छ।</p>
+</section>
+<dialog id="nsBankDetail" class="ns-bank-detail" aria-label="Japanese study entry details">
+ <button type="button" id="nsBankDetailClose" aria-label="Close detail">✕</button>
+ <div id="nsBankDetailBody"></div>
+</dialog>
 <div id="status" class="loader" role="status" aria-live="polite">स्तरका जापानी शब्दहरू खोलिँदै छन्…</div>
 <div id="ready" hidden>
 <section class="ns-daily-progress" aria-labelledby="nsProgressHeading">
@@ -79,6 +133,7 @@
 <script src="./compounds.js?v=4" defer></script>
 <script src="./offline-ai.js?v=1" defer></script>
 <script src="./app.js?v=20261202-clean2" defer></script>
+<script src="./library.js?v=20261202-book1" defer></script>
 <script defer src="../auth/firebase-config.js"></script><script defer src="../auth/client.js"></script><script defer src="../auth/usage.js"></script>
 
 </body></html>
