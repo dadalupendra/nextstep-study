@@ -68,10 +68,15 @@ const server=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.
     await page.waitForFunction((expected)=>
       !!document.querySelector('#nsBankList .ns-bank-word-top')?.textContent.includes(expected),
       pack.words[Math.round(pack.nativeCount/25)].word,{timeout:12000});
-    await page.locator('#nsBankSearch').fill(pack.words[51].word);
+    // Lesson 2 starts at round(nativeCount / 25), not a constant index.
+    // N4's smaller native corpus means word[51] can belong to lesson 3.
+    const secondLessonWord=pack.words[Math.round(pack.nativeCount/25)].word;
+    await page.locator('#nsBankSearch').fill(secondLessonWord);
     await page.waitForFunction(expected=>
-      !!Array.from(document.querySelectorAll('#nsBankList .ns-bank-word-top')).find(el=>el.textContent.includes(expected)),
-      pack.words[51].word,{timeout:15000});
+      !!Array.from(document.querySelectorAll('#nsBankList .ns-bank-word-top'))
+       .find(el=>el.textContent.includes(expected)),
+      secondLessonWord,{timeout:15000});
+    await page.locator('#nsBankSearch').fill('');
     const globalStart=['N5','N4','N3','N2','N1'].indexOf(level)*25+1;
     assert((await page.locator('.ns-course-focus').innerText()).includes('Lesson '+(globalStart+1)),level+' chapter global numbering mismatch');
     await page.locator('#nsBankChapter').selectOption('24');
