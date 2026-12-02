@@ -41,7 +41,7 @@
  <div class="ns-book-heading"><div>
   <h2 id="nsBookHeading">📚 आफ्नो JLPT Book छान्नुहोस्</h2>
   <p>एकै डिजाइनमा छुट्टाछुट्टै स्तर। मूल शब्दहरू र अन्य स्तरबाट लिइएका अभ्यास शब्दहरू स्पष्ट छुट्याइन्छन्।</p>
- </div><span class="ns-book-mini-badge">N5 → N1</span></div>
+ </div><span class="ns-book-mini-badge" id="nsBookCurrent">N2</span></div>
  <nav class="ns-level-rail" aria-label="Japanese level book">
   <button type="button" data-daily-level="N5" aria-pressed="false"><strong>N5</strong><small>Beginner</small></button>
   <button type="button" data-daily-level="N4" aria-pressed="false"><strong>N4</strong><small>Basic</small></button>
@@ -91,12 +91,12 @@
 <h2 id="nsProgressHeading">आजको अध्ययन प्रगति</h2>
 <div class="summary" aria-label="Daily progress"><span class="stat" id="day"></span><span class="stat" id="count"></span><span class="stat" id="learned"></span><span class="stat" id="streak"></span></div>
 </section>
-<section class="ns-library-overview" aria-labelledby="nsLibraryHeading">
-<h2 id="nsLibraryHeading"><span id="nsCurrentLevel">N2</span> को पूरा अध्ययन सामग्री</h2>
+<details class="ns-library-overview" aria-labelledby="nsLibraryHeading">
+<summary id="nsLibraryHeading">📊 <span id="nsCurrentLevel">N2</span> को मूल सामग्रीको संख्या</summary>
 <p id="nsSourceCounts" role="status" aria-live="polite">अध्ययन सामग्रीको वास्तविक संख्या जाँचिँदै छ…</p>
-<p>Daily मा 10 Kanji र 10 Vocabulary मात्र छन्। पूर्ण Kanji, Vocabulary, Grammar र Story पढ्न पुस्तक खोल्नुहोस्।</p>
+<p>Daily मा 20 कार्ड छन्। माथिको Book Collection मा विस्तारित Kanji र Vocabulary तथा स्रोत-स्तरको स्पष्ट चिन्ह छ।</p>
 <a class="ns-full-book-link" id="nsFullLevelLink" href="../mobile-app/level.html?level=N2">यस स्तरको पूरा पुस्तक खोल्नुहोस् <span aria-hidden="true">→</span></a>
-</section>
+</details>
 <section id="kanjiSection" aria-labelledby="kanjiTitle"><div class="section-head"><h2 id="kanjiTitle">आजको Kanji · 10</h2></div><div class="tiles" id="kanjiCards"></div></section>
 <section id="vocabSection" aria-labelledby="vocabTitle"><div class="section-head"><h2 id="vocabTitle">आजको Vocabulary · 10</h2></div><div class="tiles" id="vocabCards"></div></section>
 </div>
