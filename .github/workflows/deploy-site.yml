@@ -51,6 +51,7 @@ on:
       - 'scripts/test-daily-five-books.cjs'
       - 'scripts/test-desktop-books-layout.cjs'
       - 'scripts/test-book-furigana-ruby.cjs'
+      - 'scripts/test-grammar-clean-layout.cjs'
       - 'scripts/test-daily-real-sources.cjs'
       - 'scripts/build-daily-packs.py'
       - 'native-privacy/**'
@@ -500,6 +501,11 @@ jobs:
 
       - name: Test 3D Kanji and source-backed compounds across N5–N1
         run: node scripts/test-kanji-3d.cjs public-site
+
+      - name: Enforce readable single-column Grammar Book and non-overlapping toolbar
+        run: |
+          node --check scripts/test-grammar-clean-layout.cjs
+          node scripts/test-grammar-clean-layout.cjs public-site
 
       - name: Verify readable Kanji and Vocabulary Furigana ON/OFF in Japanese Books
         run: |
