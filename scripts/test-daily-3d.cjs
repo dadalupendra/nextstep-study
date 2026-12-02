@@ -54,7 +54,8 @@ const PORT=8797,server=spawn('python3',['-m','http.server',String(PORT),'--bind'
    assert.equal(await page.locator('.ns-study-toolbar').count(),0,'Legacy duplicate top toolbar not allowed');
    assert.equal((await page.locator('#nsFullLevelLink').getAttribute('href')).includes('level='+level),true,
      'Full level book must follow selected JLPT level');
-   assert((await page.locator('#nsSourceCounts').innerText()).includes('Kanji'),'Source-backed corpus counts missing');
+   assert((await page.locator('#nsSourceCounts').textContent()).includes('Kanji'),'Source-backed corpus counts missing');
+   assert.equal(await page.locator('#nsDailyLibrary').count(),1,'Five-level Daily Book shelf missing');
    assert.equal(await page.locator('#kanjiCards .ns-card-reading').count(),10,'Kanji readings must be visible without flipping');
    assert.equal(await page.locator('#kanjiCards .ns-card-meaning').count(),10,'Kanji meanings must be visible without flipping');
 
