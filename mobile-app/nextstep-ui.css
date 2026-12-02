@@ -171,3 +171,18 @@ body.ns-mobile .ns-daily-book-cta strong{font-size:14px;font-weight:850;color:#2
 body.ns-mobile .ns-daily-book-cta span{font-size:12px;font-weight:650;color:#455c8d}
 body.ns-mobile .ns-daily-book-cta b{font-size:18px;margin-left:6px}
 body.ns-mobile .ns-daily-book-cta:focus-visible{outline:3px solid #4338ca;outline-offset:3px}
+
+/* True counts at the existing level entrance; no duplicate subject pages. */
+body.ns-mobile .ns-level-source-summary{
+ padding:13px 15px;
+ margin:0 0 16px;
+ background:#eaf2ff;
+ color:#34477e;
+ border:1px solid #cbd9f4;
+ border-left:4px solid #4a3fb5;
+ border-radius:13px;
+ font-size:12px;
+ font-weight:750;
+ line-height:1.75;
+ overflow-wrap:anywhere;
+}
