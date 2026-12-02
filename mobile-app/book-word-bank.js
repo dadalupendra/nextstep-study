@@ -118,6 +118,18 @@ storyDialog.addEventListener('close',()=>{
  }
 });
 const state={status:'idle',promise:null,pack:null,kanji:[],grammar:[],allGrammar:[],lessons:[],lesson:0,mode:'words',page:0,grammarFilter:'all',grammarPage:0,grammarQuery:'',query:'',quiz:null,day:1,scope:'all',kanjiPage:0,kanjiScope:'all',kanjiQuery:'',vocabScope:'all',referenceKanji:[],referenceLoading:false};
+function bookCounts(){
+ return {
+  level,status:state.status,kanjiCore:state.kanji.length,
+  kanjiTotal:Math.max(state.kanji.length,state.referenceKanji.length),
+  vocabTotal:state.pack?.words?.length||0,
+  vocabCore:state.pack?.nativeCount||0,
+  referenceError:state.referenceError||''
+ };
+}
+function reportBookCounts(){
+ window.dispatchEvent(new CustomEvent('nextstep-book-counts',{detail:bookCounts()}));
+}
 const storageKey='nextstep-course-lessons-v1-'+level;
 let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{saved={};}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}}
@@ -403,6 +415,7 @@ async function ensureExtendedKanji(){
  }finally{
   state.referenceLoading=false;
   if(state.scope==='all'&&state.mode==='kanji'&&!panel.hidden)render();
+  reportBookCounts();
  }
 }
 // Authentic two-character compounds from the existing native-level vocabulary.
@@ -1072,7 +1085,7 @@ async function load(){
     return item;
    }));
   }catch(e){console.warn('NextStep Complete Course:',e);state.status='error';}
-  finally{state.promise=null;render();}
+  finally{state.promise=null;render();reportBookCounts();}
  })();
  return state.promise;
 }
@@ -1172,6 +1185,7 @@ if(startSection==='vocab'||startSection==='kanji'){
 if(!startSection||['course','wordbank','grammar','kanji','vocab'].includes(startSection))activate();
 // One canonical Book owns the story view; top navigation merely opens it.
 window.NextStepCourseBook={
+ summary:bookCounts,
  open(section){
   if(section==='papers'){location.assign('../exams/?level='+level);return}
   if(section==='lesson'){state.scope='all';state.mode='words';state.day=1}
