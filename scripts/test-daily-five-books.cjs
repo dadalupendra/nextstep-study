@@ -35,7 +35,7 @@ const run=async()=>{
   assert.equal(await page.locator('#kanjiCards .flipcard').count(),10);
   assert.equal(await page.locator('#vocabCards .flipcard').count(),10);
   await page.locator('#nsBankOpen').click();
-  await page.locator('#nsBankSummary').getByText('N5 Kanji:',{exact:false}).waitFor({timeout:40000});
+  await page.locator('#nsBankCards .ns-bank-card').first().waitFor({timeout:40000});
   for(const level of LEVELS){
    if(level!=='N5'){
     await page.locator('[data-daily-level="'+level+'"]').click();
