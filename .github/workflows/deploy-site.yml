@@ -48,6 +48,7 @@ on:
       - 'scripts/test-storybook-125.cjs'
       - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
+      - 'scripts/test-daily-five-books.cjs'
       - 'scripts/test-daily-real-sources.cjs'
       - 'scripts/build-daily-packs.py'
       - 'native-privacy/**'
@@ -270,6 +271,7 @@ jobs:
           node --check kanji-3d/app.js
           test -s public-site/daily/index.html
           node --check daily/app.js
+          node --check daily/library.js
           node --check daily/data.js
           test -s public-site/mobile-app/index.html
           test -s public-site/onboarding/index.html
@@ -502,6 +504,9 @@ jobs:
 
       - name: Confirm real Daily Challenge source packs work on mobile without mocked API responses
         run: node scripts/test-daily-real-sources.cjs public-site
+
+      - name: Verify N1–N5 Daily Books, 1000+ source-backed references and Furigana switch
+        run: node scripts/test-daily-five-books.cjs public-site
 
       - name: Test daily challenge navigation and saved progress in mobile browser
         run: node scripts/test-daily-100-browser.cjs public-site
