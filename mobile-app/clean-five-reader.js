@@ -51,6 +51,35 @@ for(const [key,label] of choices){
  links.set(key,item);menu.append(item);
 }
 header.insertAdjacentElement('afterend',menu);
+// Counts are the real loaded Book sources, not an inflated native JLPT claim.
+const sourcePanel=E('section','ns-five-library-meta');
+sourcePanel.setAttribute('aria-label',level+' Kanji and vocabulary book coverage');
+const sourceCount=E('p','ns-five-library-line','📚 Book सामग्री जाँचिँदै छ…');
+sourceCount.id='nsFiveBookCounts';sourceCount.setAttribute('role','status');
+sourceCount.setAttribute('aria-live','polite');
+const sourceNote=E('p','ns-five-library-note',
+ 'आफ्नो Level का Kanji/शब्द पहिले, अन्य Level का थप अध्ययन शब्दहरू Reference भनेर छुट्टै चिनाइएको छ।');
+sourcePanel.append(sourceCount,sourceNote);
+menu.insertAdjacentElement('afterend',sourcePanel);
+function refreshBookCounts(){
+ const data=app.summary?.();
+ if(!data||data.status==='loading'||data.status==='idle')return;
+ if(data.status==='error'){
+  sourceCount.textContent='⚠ '+level+' Book डेटा लोड हुन सकेन। तल Retry गर्नुहोस्।';
+  return;
+ }
+ if(data.kanjiTotal<1000){
+  sourceCount.textContent='📚 '+level+' मूल Kanji '+data.kanjiCore+' · '+
+   data.vocabTotal+' Vocabulary · 1000+ Kanji Reference लोड हुँदै छ…';
+  return;
+ }
+ sourceCount.textContent='✅ '+level+' Book · '+data.kanjiTotal+' Kanji ('+
+  data.kanjiCore+' मूल + '+(data.kanjiTotal-data.kanjiCore)+
+  ' Reference) · '+data.vocabTotal+' Vocabulary ('+data.vocabCore+
+  ' मूल + '+(data.vocabTotal-data.vocabCore)+' Reference)';
+}
+window.addEventListener('nextstep-book-counts',refreshBookCounts);
+refreshBookCounts();
 const advanced=document.querySelector('.ns-single-compact-tools');
 if(advanced){
  const settings=E('details','ns-reader-settings');
