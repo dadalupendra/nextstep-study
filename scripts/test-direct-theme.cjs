@@ -8,7 +8,7 @@ const root=path.resolve(process.argv[2]||'.');
 const pages=['index.html','N1/index.html','N2/index.html','N2/master.html','N2/quiz.html',
  'N2/print.html','N3/master.html','N4/master.html','N5/master.html',
  'mobile-app/index.html','mobile-app/learn.html','onboarding/index.html',
- 'daily/index.html','kanji-3d/index.html','exams/index.html','exam-plus/index.html',
+ 'kanji-3d/index.html','exams/index.html','exam-plus/index.html',
  'feedback/index.html','feedback/admin/index.html','account/index.html',
  'admin-users/index.html','privacy/index.html','study-hub/index.html',
  'install/index.html','native-privacy/index.html','dictionary/index.html','korean/index.html'];
@@ -22,6 +22,13 @@ for(const name of pages){
  }
  assert(text.includes('nextstep-design.css'),'Current palette missing in '+name);
 }
+// Daily owns a standalone study UI instead of the legacy notebook shell.
+// Requiring two incompatible designs blocked all GitHub Pages deployments.
+const daily=fs.readFileSync(path.join(root,'daily/index.html'),'utf8');
+for(const asset of ['library.css','library.js'])
+ assert(daily.includes('./'+asset),'Daily design asset missing: '+asset);
+assert(daily.includes('nsDailyLibrary')&&daily.includes('ns-daily-clean'),
+ 'Daily Book must include its independent study shell');
 const home=fs.readFileSync(path.join(root,'index.html'),'utf8');
 assert(home.includes('ns-dict-home-header')&&home.includes('href="./dictionary/"'),
  'Home has no visible Dictionary header link');
