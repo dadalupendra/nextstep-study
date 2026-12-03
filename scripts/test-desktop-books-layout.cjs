@@ -40,29 +40,30 @@ async function test(){
    };
    return {home:rect('.ns-content'),books:rect('.ns-featured-books'),
      jp:rect('.ns-feature-jp'),ko:rect('.ns-feature-ko'),
-     side:rect('.ns-side-library'),daily:rect('.ns-home-daily'),
+     daily:rect('.ns-home-daily'),sidebarCount:document.querySelectorAll('.ns-side-library').length,
      nav:rect('.ns-bottom'),scrollWidth:document.documentElement.scrollWidth,
      viewport:window.innerWidth,navPosition:getComputedStyle(document.querySelector('.ns-bottom')).position,
      homeDisplay:getComputedStyle(document.querySelector('.ns-clear-shell')).display};
   });
   assert.equal(bounds.homeDisplay,'flex','Desktop shell must be a flex layout');
   assert.equal(bounds.navPosition,'static','Desktop navigation must not obstruct cards');
-  assert(bounds.books.x<bounds.side.x,'JLPT sidebar must be placed beside book cards');
+  assert.equal(bounds.sidebarCount,0,'Home must not duplicate JLPT N5–N1 buttons in a sidebar');
+  assert(bounds.books.width>=bounds.home.width*0.8,'Two book cards must use the full Home content width');
   assert(bounds.jp.right<=bounds.ko.x+2,'Japanese and Korean cards overlap');
-  assert(bounds.ko.right<=bounds.side.x+2,'Book cards overlap the JLPT sidebar');
-  assert(bounds.daily.y>=Math.min(bounds.books.bottom,bounds.side.bottom)-3,
-    'Daily study card must appear under both book columns');
+  assert(bounds.ko.right<=bounds.books.right+2,'Korean card extends beyond the books section');
+  assert(bounds.daily.y>=bounds.books.bottom-3,
+    'Daily study card must appear under both full-width book cards');
   assert(bounds.scrollWidth<=bounds.viewport+3,'Desktop Home has horizontal overflow');
   assert(bounds.nav.y<bounds.books.y,'PC navigation should appear before the book cards');
   assert.equal(errors.length,0,'Desktop Home JS exceptions: '+errors.join('; '));
-  console.log('PASS desktop layout: navigation, Japanese/Korean cards, sidebar and daily panel do not overlap');
+  console.log('PASS desktop layout: full-width Japanese/Korean photo cards, no sidebar, daily panel below');
   await desktop.close();
 
   const mobile=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   const m=await mobile.newPage();const mobileErrors=[];m.on('pageerror',e=>mobileErrors.push(e.message));
   await m.goto(host+'/mobile-app/home.html',{waitUntil:'domcontentloaded'});
   assert.equal(await m.locator('.ns-feature-card').count(),2);
-  assert.equal(await m.locator('[data-level-link]').count(),5);
+  assert.equal(await m.locator('.ns-side-library, [data-level-link]').count(),0,'Home must not repeat JLPT level buttons');
   let overflow=await m.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
   assert(overflow<=3,'Mobile Home overflow: '+overflow);
   assert.equal(mobileErrors.length,0,'Mobile Home exception: '+mobileErrors.join('; '));

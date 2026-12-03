@@ -57,7 +57,7 @@ body.ns-home-page .ns-photo-credits a{
 }
 @media(min-width:900px){
  body.ns-home-page .ns-featured-books{align-self:stretch}
- body.ns-home-page .ns-feature-card{min-height:328px!important;padding:22px!important;justify-content:space-between!important}
+ body.ns-home-page .ns-feature-card{min-height:410px!important;padding:28px!important;justify-content:space-between!important}
  body.ns-home-page .ns-feature-text{gap:6px}
  body.ns-home-page .ns-feature-card .ns-feature-cta{margin-top:16px}
 }

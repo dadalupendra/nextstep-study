@@ -25,7 +25,8 @@ for(const name of names){
 const home=read('mobile-app/home.html');
 assert.equal(count(home,/class="ns-feature-card/g),2,'Home needs exactly Japanese + Korean');
 assert(home.includes('data-link="dictionary"')&&home.includes('data-link="daily"'),'Top study tools are missing');
-assert.equal(count(home,/data-level-link="N[1-5]"/g),5,'Home side levels should be N5–N1');
+assert.equal(count(home,/data-level-link="N[1-5]"/g),0,'Home should not duplicate JLPT levels beside the country photo cards');
+assert(!home.includes('class="ns-side-library"'),'Obsolete JLPT sidebar should be removed');
 const books=read('mobile-app/books.html');
 assert.equal(count(books,/data-level-link="N[1-5]"/g),5,'Books should list five levels only');
 const level=read('mobile-app/level.html');
