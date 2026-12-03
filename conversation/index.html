@@ -59,8 +59,10 @@
   <div class="mode-bar" role="group" aria-label="Conversation mode">
    <button type="button" class="selected" data-chatmode="guided" aria-pressed="true">💬 Guided conversation</button>
    <button type="button" data-chatmode="free" aria-pressed="false">✨ Freestyle practice</button>
+   <button type="button" data-chatmode="device" aria-pressed="false">🧠 Device AI (Beta)</button>
   </div>
   <div class="safety-note" id="modelNote">Local guided chatbot with authored replies, not unrestricted AI. Answers are not professionally graded. Speech recognition may require browser microphone support or a network connection.</div>
+  <button type="button" class="device-ai-enable" id="enableDeviceAI" hidden>Download optional on-device AI model</button>
   <div class="lesson-progress"><span id="stepLabel">Step 1 of 4</span><progress id="stepProgress" value="0" max="4">0 / 4</progress></div>
   <div class="chat" id="chatMessages" role="log" aria-label="Conversation messages" aria-live="polite" aria-relevant="additions"></div>
   <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
@@ -93,7 +95,7 @@
 </main>
 <script src="../language-options.js?v=20261130-166"></script>
 <script src="./scenarios.js?v=20261201-1"></script>
-<script src="./app.js?v=20261201-1"></script>
+<script src="./app.js?v=20261203-device-ai"></script>
 <script src="../nextstep-navigation.js?v=20261202-furigana-global-v1" defer></script>
 </body>
 </html>

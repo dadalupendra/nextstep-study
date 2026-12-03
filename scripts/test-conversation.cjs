@@ -14,6 +14,8 @@ for(const src of ["./scenarios.js","./app.js","./style.css"])assert(html.include
 for(const name of ["ja","ko"])assert(html.includes('value="'+name+'"'),"Missing Japanese or Korean selector "+name);
 new vm.Script(data,{filename:"conversation/scenarios.js"});
 new vm.Script(app,{filename:"conversation/app.js"});
+assert(html.includes('data-chatmode="device"')&&html.includes('id="enableDeviceAI"'),"Device AI should be opt-in");
+assert(app.includes("LanguageModel")&&app.includes("local rule-based conversation prompts"),"Device AI requires offline fallback");
 const w={};
 vm.runInNewContext(data,{window:w},{timeout:3000});
 const items=w.NextStepConversationData.scenarios;

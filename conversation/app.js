@@ -13,7 +13,7 @@ const state={
  lang:allowedLangs.has(params.get("lang"))?params.get("lang"):"ja",
  level:["beginner","intermediate","advanced"].includes(params.get("level"))?params.get("level"):"beginner",
  place:byId.has(params.get("place"))?params.get("place"):"restaurant",
- category:"all",search:"",turn:0,mode:"guided",finished:false,attempts:0,freeStep:0,
+ category:"all",search:"",turn:0,mode:"guided",aiEnabled:false,aiSession:null,aiRequest:0,finished:false,attempts:0,freeStep:0,
  latestBot:"",latestSample:"",hintsShown:false,recognition:null,listening:false
 };
 const loc={ja:"ja-JP",ko:"ko-KR"};
@@ -177,7 +177,7 @@ function displayHeader(){
 }
 function renderStage(){
  const total=steps().length;
- $("stepLabel").textContent=state.mode==="free"?"Freestyle · guided local replies":
+ $("stepLabel").textContent=state.aiEnabled?"Device AI · local fallback available":state.mode==="free"?"Freestyle · guided local replies":
  state.finished?"Scene completed ✅":"Step "+(state.turn+1)+" of "+total;
  $("stepProgress").max=total;$("stepProgress").value=state.mode==="free"?0:state.turn;
  $("coach").hidden=state.finished;
@@ -201,6 +201,8 @@ function stopListening(){
 }
 function restart(){
  stopListening();
+ state.aiRequest++;
+ $("sendButton").disabled=false;
  state.turn=0;state.freeStep=0;state.finished=false;state.attempts=0;
  $("chatMessages").replaceChildren();$("completion").replaceChildren();
  $("completion").hidden=true;$("replyInput").value="";
@@ -214,7 +216,8 @@ function restart(){
 }
 function scenarioSelect(id){
  if(!byId.has(id))return;
- state.place=id;state.mode="guided";
+ state.place=id;state.mode="guided";state.aiEnabled=false;
+ $("enableDeviceAI").hidden=true;
  document.querySelectorAll("[data-chatmode]").forEach(btn=>{
   btn.classList.toggle("selected",btn.dataset.chatmode===state.mode);
   btn.setAttribute("aria-pressed",String(btn.dataset.chatmode===state.mode));
@@ -281,6 +284,62 @@ function freeReply(text){
  state.freeStep++;
  return (ja?"練習を続けましょう。 ":"대화를 계속 연습해 볼까요? ")+line;
 }
+
+async function aiAvailability(){
+ const Model=window.LanguageModel;
+ if(!Model?.availability||!Model?.create)return "unavailable";
+ try{return await Model.availability()}catch(_){return "unavailable"}
+}
+async function updateAIMode(){
+ if(!state.aiEnabled)return;
+ const availability=await aiAvailability();
+ if(!state.aiEnabled)return;
+ $("enableDeviceAI").hidden=state.aiSession!=null||!["downloadable","downloading"].includes(availability);
+ $("modelNote").textContent=state.aiSession||availability==="available"?
+  "On-device generative AI is available. Replies are experimental; Japanese/Korean grammar may be wrong. Your message stays on this device.":
+  availability==="downloadable"||availability==="downloading"?
+  "This browser offers a downloadable AI model. Tap the download button to opt in; otherwise authored conversation is available.":
+  "Your browser does not offer on-device AI. Offline rule-based practice still works; no remote AI API is used.";
+}
+async function deviceReply(text){
+ const sequence=++state.aiRequest;
+ try{
+  const Model=window.LanguageModel;
+  if(!Model?.create)throw Error("No on-device model");
+  if(!state.aiSession){
+   if(await aiAvailability()!=="available")throw Error("Device model missing");
+   state.aiSession=await Model.create();
+  }
+  const prompt="You are a friendly "+(state.lang==="ja"?"Japanese":"Korean")+
+    " conversation partner for a language learner. Place: "+current().en+
+    ". Learner level: "+state.level+". Reply in one short native-language sentence "+
+    "under 90 characters. Do not invent bookings, official scores or give emergency advice. "+
+    "Reply to the learner's statement: "+text;
+  const reply=String(await state.aiSession.prompt(prompt)||"").trim().slice(0,280);
+  if(!reply||!isTargetLanguage(reply))throw Error("Invalid native-language reply");
+  if(sequence!==state.aiRequest||!state.aiEnabled)return;
+  state.freeStep++;
+  spokenPrompt(reply);
+  showFeedback("🧠 On-device AI reply (experimental). This is not a certified language assessment.");
+ }catch(_){
+  if(sequence!==state.aiRequest||!state.aiEnabled)return;
+  spokenPrompt(freeReply(text));
+  showFeedback("On-device AI unavailable; original local rule-based conversation prompts are active.");
+ }finally{
+  if(sequence===state.aiRequest)$("sendButton").disabled=false;
+ }
+}
+$("enableDeviceAI").addEventListener("click",async()=>{
+ const button=$("enableDeviceAI");button.disabled=true;
+ $("modelNote").textContent="Preparing optional local language model…";
+ try{
+  if(!window.LanguageModel?.create)throw Error("Unsupported");
+  state.aiSession=await window.LanguageModel.create();
+  button.hidden=true;
+  $("modelNote").textContent="On-device model ready. All AI responses remain experimental.";
+ }catch(_){$("modelNote").textContent="Model could not be activated; local conversation still works."}
+ finally{button.disabled=false}
+});
 function sendText(text){
  if(state.finished)return;
  const answer=String(text||"").trim().slice(0,250);
@@ -296,6 +355,12 @@ function sendText(text){
  $("replyInput").value="";
  state.attempts++;
  if(state.mode==="free"){
+  if(state.aiEnabled){
+   $("sendButton").disabled=true;
+   showFeedback("Generating an on-device practice reply…");
+   deviceReply(answer);
+   return;
+  }
   const response=freeReply(answer);
   showFeedback("Freestyle uses local rule-based conversation prompts. Your expression was not automatically validated.");
   state.latestSample=steps()[state.freeStep%steps().length][1];
@@ -413,15 +478,19 @@ document.querySelectorAll("[data-category]").forEach(button=>button.addEventList
  state.category=button.dataset.category;renderPlaces();
 }));
 document.querySelectorAll("[data-chatmode]").forEach(button=>button.addEventListener("click",()=>{
- state.mode=button.dataset.chatmode==="free"?"free":"guided";
+ const selected=button.dataset.chatmode;
+ state.mode=selected==="guided"?"guided":"free";
+ state.aiEnabled=selected==="device";
+ $("enableDeviceAI").hidden=true;
  document.querySelectorAll("[data-chatmode]").forEach(btn=>{
-  btn.classList.toggle("selected",btn.dataset.chatmode===state.mode);
-  btn.setAttribute("aria-pressed",String(btn.dataset.chatmode===state.mode));
+  btn.classList.toggle("selected",btn.dataset.chatmode===selected);
+  btn.setAttribute("aria-pressed",String(btn.dataset.chatmode===selected));
  });
- $("modelNote").textContent=state.mode==="free"?
- "Freestyle mode uses local keyword and scenario rules, not a generative AI model. Replies are practice prompts and may not understand your request. No chat messages are sent to an AI server.":
- "Guided roleplay with authored conversation turns, not unrestricted AI. Responses are approximate practice feedback, not certified language or pronunciation scores.";
+ $("modelNote").textContent=state.aiEnabled?"Checking on-device AI capability…":state.mode==="free"?
+  "Freestyle uses original local rules, not a generative AI. Your messages are not sent to a remote AI server.":
+  "Guided practice with authored turns, not unrestricted AI. Responses are not certified scores.";
  restart();
+ if(state.aiEnabled)updateAIMode();
 }));
 $("chatMessages").addEventListener("click",event=>{
  const button=event.target.closest("button");if(!button)return;
