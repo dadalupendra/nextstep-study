@@ -1,0 +1,40 @@
+name: Verify Python-generated study quizzes and web UI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-python-practice.py'
+      - 'scripts/test-build-python-practice.py'
+      - 'scripts/test-study-lab.cjs'
+      - 'study-lab/**'
+      - 'mobile-app/home.html'
+      - 'mobile-app/home-photo.css'
+      - '.github/workflows/study-lab-check.yml'
+  pull_request:
+    paths:
+      - 'scripts/build-python-practice.py'
+      - 'scripts/test-build-python-practice.py'
+      - 'scripts/test-study-lab.cjs'
+      - 'study-lab/**'
+      - '.github/workflows/study-lab-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate and test actual Japanese Quiz packs
+        run: |
+          python3 scripts/test-build-python-practice.py
+          python3 scripts/build-python-practice.py .
+          node --check study-lab/app.js
+          node --check account/app.js
+          node scripts/test-study-lab.cjs .
