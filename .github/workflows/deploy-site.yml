@@ -118,6 +118,9 @@ on:
       - 'scripts/test-master-books.cjs'
       - 'scripts/test-hanabira-grammar.py'
       - 'scripts/audit-study-data.py'
+      - 'scripts/build-python-practice.py'
+      - 'scripts/test-build-python-practice.py'
+      - 'study-lab/**'
       - 'scripts/test-study-data-audit.py'
       - 'scripts/test-kanji-compounds.cjs'
       - 'scripts/fetch-n3-vocab.py'
@@ -265,7 +268,7 @@ jobs:
           mkdir -p public-site/icons
           cp icons/icon.svg public-site/icons/
           cp -R install public-site/
-          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary credits updates public-site/
+          cp -R mobile-app study-hub native-privacy daily kanji-3d onboarding auth account admin-users privacy dictionary credits updates study-lab public-site/
           cp updates.json public-site/
           python3 scripts/write-release-marker.py public-site/release-info.json
           node --check public-site/updates/updates.js
@@ -362,6 +365,13 @@ jobs:
           for level in N1 N2 N3 N4 N5; do
             test -s "public-site/daily/packs/$level.json"
           done
+
+      - name: Prepare Python-generated source-backed JLPT quizzes for GitHub Pages
+        run: |
+          python3 scripts/test-build-python-practice.py
+          python3 scripts/build-python-practice.py public-site
+          test -s public-site/study-lab/packs/index.json
+          test -s public-site/study-lab/packs/N5-vocab.json
 
       - name: Validate all 828 attributed Hanabira JLPT Grammar points
         run: python3 scripts/test-hanabira-grammar.py public-site
