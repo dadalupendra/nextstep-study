@@ -37,12 +37,17 @@ function accessibleBack(){
  try{
   if(ref){
    const previous=new URL(ref);
-   if(previous.origin===location.origin&&previous.pathname.startsWith(base.pathname)&&previous.href!==location.href){
-    history.back();return
+   // Reject same-page query navigation and the learn.html redirect proxy:
+   // either can lead Back to the current page instead of the level menu.
+   const proxy=new URL('mobile-app/learn.html',base).pathname;
+   if(previous.origin===location.origin&&previous.pathname.startsWith(base.pathname)&&
+      previous.pathname!==location.pathname&&previous.pathname!==proxy){
+    history.back();return;
    }
   }
  }catch{}
- const fallback=level?new URL('mobile-app/learn.html?level='+level+'&section=overview',base):home;
+ // Use the real level menu instead of learn.html (which redirects back here).
+ const fallback=level?new URL('mobile-app/level.html?level='+level,base):home;
  if(fallback.href===location.href)location.assign(home);else location.assign(fallback);
 }
 

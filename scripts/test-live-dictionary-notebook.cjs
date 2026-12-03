@@ -56,18 +56,15 @@ let browser;
  assert.equal(await page.locator('.ns-five-menu > *').count(),5,'Exactly five subjects must appear in the N2 reader');
  assert.equal(await page.locator('.ns-five-header a[aria-label="शब्दकोश"]').count(),1,'Dictionary button missing from study header');
  assert.equal(await page.locator('.ns-five-header a[aria-label^="पछाडि"]').count(),1,'Book back button missing');
- const studyCard=page.locator('#nsBankPanel .ns-course-kanji-item').first();
- await studyCard.waitFor({state:'visible',timeout:40000});
- // Mobile emulation sometimes resolves the element's visibility before
- // the final layout frame gives the details card its full width.
- await studyCard.scrollIntoViewIfNeeded();
- await page.waitForFunction(()=>{
+ // Cards are replaced while the Kanji pack loads; do not hold a stale DOM node.
+ // Read visibility and computed colors atomically inside the same evaluation.
+ const visual=await page.waitForFunction(()=>{
   const card=document.querySelector('#nsBankPanel .ns-course-kanji-item');
-  return card&&card.getBoundingClientRect().width>30;
- },null,{timeout:15000});
- const box=await studyCard.evaluate(e=>{
-  const style=getComputedStyle(e);return {bg:style.backgroundColor,fg:style.color,visible:e.getBoundingClientRect().width>30};
- });
+  if(!card||!card.isConnected||card.getBoundingClientRect().width<=30)return false;
+  const style=getComputedStyle(card);
+  return {bg:style.backgroundColor,fg:style.color,visible:true};
+ },null,{timeout:45000,polling:100});
+ const box=await visual.jsonValue();
  const rgb=(value)=>(value.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
  const [r,g,b]=rgb(box.bg),[fr,fg,fb]=rgb(box.fg);
  const luminance=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+[.2126,.7152,.0722][i]*v,0);
