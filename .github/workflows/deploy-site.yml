@@ -117,6 +117,8 @@ on:
       - 'scripts/test-post-jlpt-packs.cjs'
       - 'scripts/test-master-books.cjs'
       - 'scripts/test-hanabira-grammar.py'
+      - 'scripts/audit-study-data.py'
+      - 'scripts/test-study-data-audit.py'
       - 'scripts/test-kanji-compounds.cjs'
       - 'scripts/fetch-n3-vocab.py'
   pull_request:
@@ -363,6 +365,12 @@ jobs:
 
       - name: Validate all 828 attributed Hanabira JLPT Grammar points
         run: python3 scripts/test-hanabira-grammar.py public-site
+
+      - name: Python audit real JLPT books and Korean word corpus
+        run: |
+          python3 scripts/test-study-data-audit.py
+          python3 scripts/audit-study-data.py public-site --output public-site/study-data-report.json
+          python3 -m json.tool public-site/study-data-report.json >/dev/null
 
       - name: Apply responsive N3–N5 reader improvements without touching lesson data
         run: python scripts/polish-deployed-site.py public-site
