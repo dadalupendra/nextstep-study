@@ -76,3 +76,20 @@ body.ns-home-page .ns-photo-credits a{
  body.ns-home-page .ns-feature-card,
  body.ns-home-page .ns-feature-card .ns-feature-photo{transition:none}
 }
+
+/* Compact learning shortcuts below Daily Study. The Japan/Korea photo cards
+   remain the only two primary Home cards; no extra N5–N1 sidebar. */
+body.ns-home-page .ns-home-tools{grid-column:1/-1;min-width:0;width:100%;margin:0 0 20px}
+body.ns-home-page .ns-home-tools h2{font-size:18px;font-weight:800;color:#1e1b3a;margin:0 0 14px}
+body.ns-home-page .ns-home-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+body.ns-home-page .ns-home-tools-grid>a{
+ display:flex;flex-direction:column;gap:7px;min-height:105px;padding:17px;
+ border-radius:18px;border:1px solid #e2e0f2;background:#fff;color:#241d66;
+ text-decoration:none;box-shadow:0 4px 14px #1b21560a
+}
+body.ns-home-page .ns-home-tools-grid>a strong{font-size:15px;font-weight:850}
+body.ns-home-page .ns-home-tools-grid>a span{font-size:12px;line-height:1.6;color:#575371}
+body.ns-home-page .ns-home-tools-grid>a:hover{border-color:#7c6bdd;background:#fdfcff}
+body.ns-home-page .ns-home-tools-grid>a:focus-visible{outline:3px solid #8979e8;outline-offset:3px}
+@media(max-width:700px){body.ns-home-page .ns-home-tools-grid{grid-template-columns:1fr}
+body.ns-home-page .ns-home-tools-grid>a{min-height:76px}}

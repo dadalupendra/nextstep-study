@@ -120,6 +120,7 @@ on:
       - 'scripts/audit-study-data.py'
       - 'scripts/build-python-practice.py'
       - 'scripts/test-build-python-practice.py'
+      - 'scripts/test-study-lab.cjs'
       - 'study-lab/**'
       - 'scripts/test-study-data-audit.py'
       - 'scripts/test-kanji-compounds.cjs'
@@ -372,6 +373,8 @@ jobs:
           python3 scripts/build-python-practice.py public-site
           test -s public-site/study-lab/packs/index.json
           test -s public-site/study-lab/packs/N5-vocab.json
+          node --check public-site/study-lab/app.js
+          node scripts/test-study-lab.cjs public-site
 
       - name: Validate all 828 attributed Hanabira JLPT Grammar points
         run: python3 scripts/test-hanabira-grammar.py public-site
