@@ -1,0 +1,24 @@
+{
+  "name": "nextstep-study-cross-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Packaging only: the existing NextStep Study static web app is the single source of learning features.",
+  "scripts": {
+    "prepare:web": "node ../scripts/build-cross-platform.mjs",
+    "check:web": "node ../scripts/check-cross-platform.cjs",
+    "android:init": "npx cap add android",
+    "ios:init": "npx cap add ios",
+    "mobile:sync": "npx cap sync",
+    "desktop:build": "tauri build",
+    "desktop:dev": "tauri dev"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/ios": "8.6.3",
+    "@tauri-apps/cli": "2.12.6"
+  }
+}
