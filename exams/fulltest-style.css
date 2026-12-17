@@ -58,3 +58,37 @@ body.nextstep-fulltest #exam-studio[hidden]{display:none!important}
 body.nextstep-fulltest .fulltest-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
 body.nextstep-fulltest .fulltest-study-link{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 18px;border-radius:13px;background:#268f80;color:white!important;text-decoration:none;font-weight:800;margin:12px 0}
 @media(max-width:540px){body.nextstep-fulltest .fulltest-tabs button{font-size:11px;padding:10px 2px;min-width:0;white-space:normal}}
+
+/* Compact responsive JLPT papers, a single list instead of multiple full-page stacks. */
+body.nextstep-fulltest .fulltest-tabs{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border-radius:15px}
+body.nextstep-fulltest .fulltest-tabs button{min-height:51px}
+body.nextstep-fulltest .fulltest-levels{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+body.nextstep-fulltest .fulltest-level{grid-template-columns:1fr;gap:6px;text-align:center;padding:12px;min-height:118px}
+body.nextstep-fulltest .fulltest-level-icon{width:100%;height:46px;font-size:23px}
+body.nextstep-fulltest .fulltest-level-icon:after,body.nextstep-fulltest .fulltest-level-arrow{display:none}
+body.nextstep-fulltest .fulltest-level-name{font-size:14px}
+body.nextstep-fulltest .fulltest-level-info{font-size:12px}
+body.nextstep-fulltest .fulltest-level-meta{font-size:11px}
+body.nextstep-fulltest #paper-collection #papers{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+body.nextstep-fulltest #papers .studio-paper-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-width:0;min-height:130px;padding:14px}
+body.nextstep-fulltest #papers .studio-paper-card .fulltest-paper-icon{align-self:flex-start;width:37px;height:35px;font-size:21px}
+body.nextstep-fulltest #papers .studio-paper-card strong{font-size:16px;line-height:1.3}
+body.nextstep-fulltest #papers .studio-paper-count{font-size:11px}
+body.nextstep-fulltest #papers .studio-paper-action{font-size:13px;color:#176f63}
+body.nextstep-fulltest #papers .studio-paper-progress{font-size:11px}
+body.nextstep-fulltest.fulltest-active #fulltest-root,body.nextstep-fulltest.fulltest-active #paper-collection,body.nextstep-fulltest.fulltest-active #legacy-level-section,body.nextstep-fulltest.fulltest-active>main>h1{display:none!important}
+@media(max-width:740px){body.nextstep-fulltest .fulltest-levels{grid-template-columns:repeat(3,minmax(0,1fr))}body.nextstep-fulltest #paper-collection #papers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){body.nextstep-fulltest .fulltest-levels{grid-template-columns:repeat(2,minmax(0,1fr))}body.nextstep-fulltest #papers .studio-paper-card{min-height:122px;padding:12px}body.nextstep-fulltest .fulltest-tabs button{font-size:12px}}
+
+/* Separate post-JLPT study release; never duplicates or renumbers Paper 01–20. */
+#post-jlpt-root[hidden]{display:none!important}
+#post-jlpt-root{margin-top:24px;padding:15px;border:1px solid #b5d9d2;border-radius:17px;background:#f3fcfa;color:#163b37}
+#post-jlpt-root h3{margin:0;font-size:clamp(19px,2.8vw,24px);color:#173e42}
+#post-jlpt-root .post-jlpt-note{margin:4px 0 12px;font-size:13px;color:#48655f}
+.post-jlpt-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.post-jlpt-card{display:flex;flex-direction:column;gap:6px;text-align:left;align-items:stretch;background:white!important;color:#1b413f!important;border:1px solid #a8cdc6!important;border-radius:13px;min-height:136px;padding:13px 15px;font:inherit;cursor:pointer}
+.post-jlpt-card strong{font-size:18px}.post-jlpt-card span{font-size:13px;line-height:1.55}.post-jlpt-card small{font-size:12px;color:#626c72}.post-jlpt-card b{font-size:14px;color:#087a70}
+.post-jlpt-card:focus-visible{outline:3px solid #238d80;outline-offset:2px}
+@media(max-width:500px){#post-jlpt-root{padding:12px}.post-jlpt-cards{grid-template-columns:1fr}}
+
+#post-jlpt-root .post-jlpt-next{margin:0;font-size:13px;line-height:1.6;font-weight:650;color:#315d58}

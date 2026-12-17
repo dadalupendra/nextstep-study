@@ -1,0 +1,13 @@
+node_modules/
+www/
+android/
+ios/
+src-tauri/target/
+src-tauri/icons/
+.DS_Store
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env
+.env.*

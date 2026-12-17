@@ -43,12 +43,26 @@ async function load(level){
        examples:[{ja:w[5],en:w[6],furigana:w[9]},{ja:w[7],en:w[8],furigana:w[10]}].filter(x=>x.ja)}))
    }
  };
- const files=Promise.all([getJson('../'+level+'/data/kanji.json'),vocabSource()]);
- const promise=files.then(([kanji,vocab])=>{
+ // The deployment produces a compact pack from the SAME verified source files.
+ // Download one file first instead of a large N2 JS library plus separate Kanji.
+ // Still accept original datasets if the compact pack has not been published.
+ const promise=(async()=>{
+  let kanji,vocab,packError;
+  try{
+   const response=await fetch('./packs/'+level+'.json?v=20261129-packs1',{cache:'no-cache'});
+   if(!response.ok)throw Error('Compact pack HTTP '+response.status);
+   const pack=await response.json();
+   if(pack.level!==level||!Array.isArray(pack.kanji)||!Array.isArray(pack.vocab))throw Error('Invalid compact source');
+   kanji=pack.kanji;vocab=pack.vocab;
+  }catch(e){packError=e;}
+  if(!kanji||!vocab){
+   try{[kanji,vocab]=await Promise.all([getJson('../'+level+'/data/kanji.json'),vocabSource()]);}
+   catch(error){throw Error('Verified '+level+' source files unavailable: '+error.message+(packError?' (compact pack: '+packError.message+')':''));}
+  }
   const data={kanji:normalizeKanji(kanji),vocab:normalizeVocab(vocab)};
   if(data.kanji.length<10||data.vocab.length<10)throw Error('Not enough verified '+level+' study source entries. No demo cards inserted.');
-  return data
- });
+  return data;
+ })();
  CACHE.set(level,promise);
  try{return await promise}catch(e){CACHE.delete(level);throw e}
 }

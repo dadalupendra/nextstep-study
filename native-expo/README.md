@@ -10,11 +10,13 @@ Requires Node.js 22+, npm, and an Android/iPhone emulator or Expo Go.
 git clone https://github.com/dadalupendra/nextstep-study.git
 cd nextstep-study/native-expo
 npm install
-npx expo install --fix
+# From native-expo/: generate native icon assets first
+python scripts/prepare-store-assets.py
+npx expo install --check
 npx expo start
 ```
 
-Use the QR code in Expo Go or run `npm run android` / `npm run ios`. To prepare real store builds, configure your app identifiers, icons, signing accounts, and EAS CLI; then run `npx eas-cli build --platform android --profile preview` for an internal Android build. Store distribution requires additional setup, assets and independent review.
+Requires Python Pillow for the asset generator (`python -m pip install Pillow==11.3.0`). The CI workflow generates these assets automatically. Use the QR code in Expo Go or run `npm run android` / `npm run ios`. To prepare real store builds, configure your app identifiers, icons, signing accounts, and EAS CLI; then run `npx eas-cli build --platform android --profile preview` for an internal Android build. Store distribution requires additional setup, assets and independent review.
 
 ## New visual design
 
@@ -51,3 +53,7 @@ In-app Privacy Policy and Delete my local data work offline. Cloud account delet
 This is native **source code**, not an APK/IPA or Play Store/App Store listing. GitHub Pages hosts the existing **web** companion; GitHub Pages does **not** host or automatically compile an Expo native app. GitHub Actions validates TypeScript and Expo dependency compatibility. Passing those checks is not equivalent to testing on physical Android/iOS devices or certifying security and accessibility.
 
 The existing original JLPT pages and licensed datasets remain untouched; only navigation and styling were refreshed.
+
+## Store-release setup (Nov 2026)
+
+The **store build preparation and release checklist** is in [STORE-RELEASE.md](STORE-RELEASE.md). See [STORE-LISTING-DRAFT.md](STORE-LISTING-DRAFT.md) for reviewable marketing text. GitHub Actions [build-native-store.yml](../.github/workflows/build-native-store.yml) can create an Android tester APK or Android Play AAB / iOS store build once your Expo project, EXPO_TOKEN, signing credentials and developer accounts are configured. It does not submit to either store automatically. The Android/iOS project includes generated 1024-pixel store icons, dedicated version codes and reserved app IDs. Expo and store release tests are still required.

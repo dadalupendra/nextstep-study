@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F5FC">
+<meta name="description" content="Python-generated, source-backed JLPT Kanji and Vocabulary quiz with local progress and Japanese listening.">
+<title>Python Study Lab | NextStep Study</title>
+<link rel="stylesheet" href="./style.css?v=20261203-1">
+<script src="./app.js?v=20261203-1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header">
+ <a href="../mobile-app/home.html" class="brand" aria-label="NextStep Study Home">← <span>NextStep <b>Study</b></span></a>
+ <span class="product-label">PYTHON STUDY LAB</span>
+</header>
+<main id="main" class="container">
+ <section class="hero">
+  <span class="badge">🐍 PYTHON × JLPT · N5–N1</span>
+  <h1>Kanji &amp; Vocabulary Practice</h1>
+  <p>Python ले स्रोतबाट तयार गरेका वास्तविक अध्ययन शब्दहरूसँग अभ्यास गर्नुहोस्। हरेक दिन नयाँ 10 प्रश्न, Japanese आवाज, र आफ्नो Progress हेर्नुहोस्।</p>
+  <p class="plain-note">यी अभ्यास प्रश्न हुन्, JLPT का आधिकारिक पुराना प्रश्नपत्र होइनन्। N5–N1 का विस्तारित सूचीमा अन्य स्तरका Review शब्द पनि हुन सक्छन्।</p>
+ </section>
+ <section class="setup card" aria-labelledby="practiceTitle">
+  <div class="section-top"><h2 id="practiceTitle">आजको अभ्यास</h2><span id="todayLabel" class="tiny-pill"></span></div>
+  <form id="setupForm" class="selectors">
+   <label for="level">JLPT Level<select id="level" name="level"><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option></select></label>
+   <label for="kind">Practice Type<select id="kind" name="kind"><option value="vocab">Vocabulary · शब्दावली</option><option value="kanji">Kanji · 漢字</option></select></label>
+   <button type="submit" id="start" class="primary">Start 10 Questions →</button>
+  </form>
+  <p role="status" aria-live="polite" id="loadStatus">Level र प्रकार छान्नुहोस्।</p>
+ </section>
+ <section id="quizSection" class="card question-panel" aria-labelledby="questionTitle" hidden>
+  <div class="section-top"><span id="questionNumber" class="tiny-pill">Question 1 / 10</span><span id="scoreNow">0 correct</span></div>
+  <progress id="progress" max="10" value="0" aria-label="Questions answered">0/10</progress>
+  <h2 id="questionTitle">Choose the English meaning</h2>
+  <div class="word-row">
+   <div><p class="big-word" id="word" lang="ja">—</p><p id="reading" class="reading"></p><p id="provenance" class="provenance"></p></div>
+   <div class="voice-actions"><button type="button" id="speak" class="subtle">🔊 Listen</button><button type="button" id="microphone" class="subtle">🎙️ Speak</button></div>
+  </div>
+  <p id="micFeedback" class="small-note" role="status" aria-live="polite"></p>
+  <div id="answers" class="answers" role="group" aria-label="Select the correct meaning"></div>
+  <p id="feedback" role="status" aria-live="polite" class="answer-feedback"></p>
+  <button type="button" class="primary next" id="next" disabled>Next question →</button>
+ </section>
+ <section id="finish" class="card results" aria-labelledby="finishTitle" hidden>
+  <h2 id="finishTitle">✅ अभ्यास पूरा भयो</h2>
+  <p class="big-score" id="finalScore"></p>
+  <p id="finalNote">नतिजा यही डिभाइसमा मात्र सुरक्षित हुन्छ।</p>
+  <button type="button" id="again" class="primary">Practice again ↻</button>
+ </section>
+ <section class="card progress-card" aria-labelledby="historyTitle">
+  <div class="section-top"><h2 id="historyTitle">📊 My Progress</h2><button type="button" id="exportHistory" class="subtle">Export JSON ↓</button></div>
+  <p id="progressSummary" role="status">No practice completed yet.</p>
+  <div id="history" class="history"></div>
+  <p class="small-note">Study History यो browser/device मा मात्र रहन्छ। Online Account Sync सक्रिय छैन।</p>
+ </section>
+ <section class="other-tools" aria-label="More NextStep learning tools">
+  <a href="../conversation/"><strong>🗣️ Speaking Coach</strong><span>Japanese/Korean · Restaurant, Hotel र Daily Conversation</span></a>
+  <a href="../kanji-3d/"><strong>🧊 3D Kanji</strong><span>Cards, Readings, Meaning, Examples</span></a>
+  <a href="../dictionary/"><strong>📖 Dictionary</strong><span>Kanji, Japanese Words र Search</span></a>
+  <a href="../account/"><strong>👤 Profile</strong><span>Guest Profile वा Firebase Sign-in (सेटअप भएपछि)</span></a>
+ </section>
+</main>
+<footer class="footer">NextStep Study · Python-generated source practice · No fabricated exams · <a href="../mobile-app/home.html">Home</a></footer>
+</body>
+</html>

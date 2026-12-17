@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">restaurant (식당) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <rect x="24" y="48" width="80" height="57" rx="5" fill="#fff4e5" stroke="#ad8061" stroke-width="4"/><path d="M22 49l9-23h66l9 23z" fill="#f3a6a1" stroke="#b96e6d" stroke-width="4"/><path d="M40 28v18m23-18v18m21-18v18" stroke="#fff" stroke-width="6"/><rect x="37" y="62" width="25" height="27" rx="3" fill="#a7d8f4"/><path d="M78 67v27m7-27v27m-7-19h7" stroke="#8b624b" stroke-width="4" stroke-linecap="round"/>
+ </svg>

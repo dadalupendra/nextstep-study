@@ -1,0 +1,85 @@
+NextStep Study Dictionary — Sources, coverage and licenses (Nov 2026)
+
+1. NextStep original JLPT data: N1–N5/data/kanji.json, vocab.json, grammar.json.
+   Existing licenses and THIRD-PARTY-NOTICE.txt files in each level directory continue to apply.
+   The dictionary loads those files; it does NOT reproduce a second dictionary dataset.
+
+2. Online single-Kanji/compounds: https://kanjiapi.dev
+   Public KANJIDIC2 / JMdict-backed API. Japanese and English data are source-backed;
+   English source definitions may be incomplete, and translations may be approximate.
+   The app only fetches dictionary details for requested characters.
+
+3. Real Japan location lookup: Wikimedia Wikidata APIs (https://www.wikidata.org).
+   Search results are never displayed as places without coordinate evidence
+   (P625 in Japan bounding range) and verified Japan-country (P17=Q17) or
+   verifiable located-in-Japan administrative ancestry (P131). Locations
+   may still be incomplete or have inaccurate coordinates. If unavailable,
+   the app shows NO verified matches instead of unrelated results.
+   Real-world locations are shown within NextStep. Structured Wikidata
+   data is CC0. Embedded map: © OpenStreetMap contributors (ODbL).
+
+4. Optional handwritten kanji recognition: gugray/hanzi_lookup,
+   https://github.com/gugray/hanzi_lookup , GNU LGPL-3.0 license.
+   Optional JS/WASM is loaded from jsDelivr when user explicitly presses
+   Find Kanji. Template data is based on Make Me a Hanzi and is subject to
+   the Arphic Public License. See https://github.com/gugray/hanzi_lookup
+   for original source, license, and dataset attribution.
+   It covers many shared Chinese/Japanese characters, not every Japanese kanji,
+   and may be wrong for uncommon Japanese-only characters. The app now requests
+   up to 60 ranked guesses, paginated 20 at a time, not every possible kanji.
+   An arbitrary doodle cannot reliably identify all characters.
+   External WASM hosting uses pinned source commit 01f90c3ab99a8fadf0696c28e5eb097223c500db but is not independently integrity-audited;
+   verify and vendor dependencies before security-sensitive production builds.
+
+5. Optional explanations in other languages use NextStep Study's existing
+   MyMemory-based translation code. It requires network and external providers;
+   the original Japanese and English definitions are authoritative.
+   Never send confidential text to third-party dictionary/translation services.
+
+6. Sentence examples: original N1–N5 Japanese lesson/vocabulary sentences
+   plus optional searches of Tatoeba's public sentence API (https://api.tatoeba.org).
+   Check Tatoeba individual sentence licenses and attribution requirements
+   before redistribution. No source examples are invented. Only a bounded
+   subset can be shown at once; complete coverage of all sentences is impossible.
+
+7. Broader opt-in JMdict word searches: Jotoba public API (https://jotoba.de),
+   open-source Jotoba server (AGPL-3.0), based on EDRDG JMdict data.
+   Only user-initiated searches call this API. CORS, quotas and network
+   errors may make it unavailable; local NextStep source results remain.
+   Search results render entirely inside NextStep, never link to Jotoba.
+
+8. Clicking source words opens details inside NextStep, not another dictionary
+   website. A chosen-language explanation uses existing MyMemory on demand,
+   not a promise of high-quality automatic translation in every language.
+   Personal notes are saved only in localStorage on this device.
+
+No data is fabricated to fill a dictionary gap. Missing entries remain missing.
+Open providers may be rate-limited or inaccessible when offline; results are best effort.
+
+9. Unknown-Kanji fallback: the app offers a browsable, filterable list of every
+   Kanji contained in the existing original N5–N1 JSON files. Handwriting guesses
+   are statistical; neither arbitrary doodles nor all Japanese kanji are guaranteed.
+
+10. Narrow Japan-location fallback: the public OpenStreetMap Nominatim search
+    is used at most once per explicit user-initiated search when Wikidata has
+    no verified matches. Search is country-filtered (countrycodes=jp) and only
+    coordinates with address.country_code=jp and Japan-range coordinates pass.
+    Respect OSM Foundation Nominatim usage policy: no bulk scraping, no
+    autocomplete and no repeated automatic polling. Source credits: OSM/ODbL.
+    Map is a sandboxed, non-clickable embedded OSM layer; in-app zoom buttons
+    change the viewport without allowing clicks through to other websites.
+
+11. Source Japanese sentences on the current page are translatable on demand
+    into the selected language; the first few results may translate automatically.
+    Third-party translation services may limit unsupported languages and quotas.
+
+12. General dictionary search: optional English headword definitions, IPA and source
+    example sentences are fetched from https://dictionaryapi.dev (Free Dictionary
+    API, whose content includes community-sourced definitions).
+    Search phrases and words not contained in JLPT books are translated via
+    the existing MyMemory translator into Japanese and the selected language.
+    Language detection is approximate and may require manually choosing the
+    input language. Results may be incomplete or inaccurate; unsupported
+    language pairs, offline use and rate limits can prevent translation.
+    Text entered for lookup is sent to the selected third-party providers only
+    when the user initiates a lookup. No definitions or translations are invented.

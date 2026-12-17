@@ -1,7 +1,6 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),screens=[...document.querySelectorAll('.screen')];
 const Auth=window.NextStepAuth;
-const languageCodes='ja ne en hi bn zh-CN ko fr es de ar th vi id pt ru it tr uk pl nl sv fi da no el he fa ur ta te mr gu pa ms sw fil my km lo af sq am hy az eu be bs bg ca hr cs et gl ka ht hu is ig ga jv kk ku ky lv lt mk mn ps ro sr sk sl so su tg uz cy zu yo xh si or as tk fy lb mt ny st sd yi ceb'.split(' ');
 const picker=$('lang');
 for(const code of languageCodes){
  if([...picker.options].some(x=>x.value===code))continue;
@@ -33,7 +32,7 @@ function preference(){
 }
 function save(){
  const values=preference();localStorage.setItem('nextstep-onboarding',JSON.stringify(values));
- localStorage.setItem('nextstep-home-lang',(['ja','en','ne','hi'].includes(values.lang)?values.lang:'en'));
+ localStorage.setItem('nextstep-home-lang',window.NextStepLanguages?.has(values.lang)?values.lang:'en');
  localStorage.setItem('nextstep-selected-level',values.level);
  localStorage.setItem('nextstep-daily-target-minutes',String(values.minutes));
  try{
@@ -68,6 +67,17 @@ $('guest').onclick=async()=>{
 if(Auth?.configured()){
  $('authStatus').textContent='Secure online accounts are available. Your profile will be private; only you and the administrator can see it.';
  $('google').disabled=false;$('emailLogin').disabled=false;$('emailRegister').disabled=false;
+ $('forgotPassword').disabled=false;
+ $('forgotPassword').onclick=async()=>{
+  try{
+   await Auth.requestPasswordReset($('email').value);
+   $('authStatus').textContent='If the address is registered, password reset instructions will be sent. Check your email.';
+  }catch(e){$('authStatus').textContent='Password reset request unavailable. Check the email and try later.'}
+ };
+ if(window.NEXTSTEP_APPLE_LOGIN_READY===true){
+   $('apple').disabled=false;
+   $('apple').onclick=()=>login(()=>Auth.loginApple());
+ }
  $('google').onclick=()=>login(()=>Auth.loginGoogle());
  if(window.NEXTSTEP_FACEBOOK_LOGIN_READY===true){$('facebook').disabled=false;$('facebook').onclick=()=>login(()=>Auth.loginFacebook())}
  if(window.NEXTSTEP_PHONE_LOGIN_READY===true){

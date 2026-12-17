@@ -1,4 +1,23 @@
+## Cross-platform web packaging and protected owner tools (review implementation)
+
+The existing NextStep Study static HTML/CSS/JS remains the canonical N1–N5 learning source. The new [cross-platform packaging](cross-platform/README.md) stages the SAME website for Capacitor Android/iOS previews and Tauri Windows/macOS/Linux previews; no duplicate JLPT lessons, exam IDs, or new account database were created. The pre-existing native-expo Supabase prototype is kept unchanged and **not merged into Firebase identity without a migration**.
+
+The [optional Firebase staff backend](backend/admin-functions/README.md) adds server-verified Owner/Admin/Moderator roles, account actions, MFA requirements, audit records, and stored settings. It requires deployment, owner role bootstrap, MFA enablement and tests. Native Firebase JavaScript token storage in Capacitor is NOT yet secure-storage backed. Review the [security checklist and blockers](SECURITY-CROSS-PLATFORM.md) before any production mobile release.
+
 # NextStep Study — JLPT N5–N1
+
+## 🇰🇷 Korean Complete Book (separate from JLPT)
+
+The [Korean learner](korean/index.html) is reachable from the website homepage, the first-visit welcome page, and the Expo application's Study tab after the site deploys. It preserves all pre-existing Japanese URLs, paper IDs, data, and progress. This is **independent educational material**, not the official TOPIK, EPS-TOPIK, or a full licensed exam paper collection.
+
+The initial learning collection includes **40 Hangul consonant/vowel characters, 178 unique starter vocabulary entries, 26 grammar patterns, 7 conversations, 8 short reading passages, and six writing prompts**. Lessons present Korean with manually authored Nepali and English explanations. Tap-to-play Korean voice uses device/browser text-to-speech (not an authentic exam listening recording). Optional browser speech recognition lets learners practice but is **not a reliable pronunciation grade**.
+
+Additional tools: customizable topic search, reading comprehension, TOPIK I (Levels 1–2) and II (Levels 3–6) vocabulary quizzes, EPS-oriented workplace/safety practice, shuffled timed 10-question drills, flashcards, basic learned-word tracking, writing drafts, and actual completed-session statistics. Personal words can be imported/exported as JSON, saved to the current browser using a Korean-only localStorage key. Deleting Korean study data does not clear JLPT progress.
+
+**Expansion and important limitations:** The book is not literally infinite. Its reviewed offline starter dataset covers only the included terms; search never silently invents translations for unknown Korean words. For broader lookup, learners can open the official [National Institute of Korean Language dictionary](https://krdict.korean.go.kr/m/eng). To extend the shipped content, add validated `Korean|English|Nepali|Level` rows to `korean/data.js` and run `node scripts/test-korean-book.cjs .`. Browser-only personal words remain constrained by device storage and are not synced across devices. TOPIK/EPS training presently comprises original *short vocabulary drills*, not a full-format, officially scored mock exam. Expanding into complete reading, writing and natural-voice listening mock papers requires separate editorial review and properly licensed audio.
+
+Official exam information: [NIIED TOPIK](https://www.niied.go.kr/web/NIIED/contents/niiedEng/eng_topikOverview) and [HRD Korea EPS-TOPIK](https://epstopik.hrdkorea.or.kr/epstopik/home/main/mainPage.do?lang=en).
+
 
 ## 📱 New native Android + iPhone app (2026)
 

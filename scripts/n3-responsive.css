@@ -82,3 +82,65 @@ section.toolbar button,section.toolbar select{min-height:44px;touch-action:manip
   .paper table{display:table;overflow:visible}
   nav.cards{display:none}
 }
+
+/* NextStep screenshot theme inside N3's SHADOW ROOT (outside CSS cannot reach it).
+ * Keep the original 500 Japanese book pages and interactive controls intact. */
+:host,#app{
+ --bg:#FFF8EE;--background:#FFF8EE;--panel:#fff;--panel2:#F0EDFF;
+ --ink:#1B1740;--text:#1B1740;--muted:#514B70;--line:#D8D2EE;
+ --cyan:#4338CA;--blue:#4338CA;--gold:#FFC93C;--accent:#4338CA;
+ color:#1B1740!important;background:#FFF8EE!important;
+ font-family:Poppins,system-ui,"Noto Sans JP",sans-serif!important
+}
+#app :is(header,nav.cards,section.toolbar,.sidebar,.workspace,.pager,.tools){
+ color:#1B1740!important;background:#FFF8EE!important;
+ border-color:#D8D2EE!important
+}
+#app :is(.paper,.notes,.revision,.paper .model,.paper .formula,.paper .tri,.paper .index,
+.paper .entry-head,.paper .meaning,.paper .example,.paper .revision){
+ background:#fff!important;color:#1B1740!important;border-color:#D8D2EE!important;
+ border-radius:19px!important;box-shadow:0 7px 21px #24184014
+}
+#app :is(.sidebar,nav.cards button,section.toolbar,.pager,.chapters){
+ background:#fff!important;color:#1B1740!important;border-color:#D8D2EE!important;border-radius:16px!important
+}
+#app :is(nav.cards button,.chapters button,.tools button,.pager button,.revision button.choice){
+ color:#1B1740!important;background:#F0EDFF!important;border-color:#D8D2EE!important;
+ border-radius:14px!important;min-height:44px
+}
+#app :is(nav.cards button.active,.chapters button.active,.tools button.active,
+ .pager button.active,.revision button.choice.correct){
+ color:#1B1740!important;background:#FFC93C!important;border-color:#FFC93C!important
+}
+#app :is(header h1,.paper h1,.paper h2,.paper h3,.paper p,.paper .ja,.paper .en,
+.paper .ne,.paper td,.paper th,.sidebar h2,.workspace h2){color:#1B1740!important}
+#app :is(input,select,textarea){
+ background:#fff!important;color:#1B1740!important;border:1px solid #B9B1D2!important;
+ border-radius:13px!important;min-height:44px
+}
+#app :focus-visible{outline:3px solid #4338CA!important;outline-offset:2px}
+@media print{
+ :host,#app,#app .paper,#app .paper .example{background:#fff!important;color:#111!important;box-shadow:none!important}
+}
+
+/* Paper notebook variant inside N3 Shadow DOM (global stylesheet cannot pierce shadow).
+   Keep the original Japanese lesson text, chapter paging and exercises unchanged. */
+:host{--note-ink:#203148;--note-cream:#fffdf6;--note-rule:#b8d5ea60}
+#app :is(.paper,.paper .example,.paper .meaning,.paper .formula,.paper .model,
+.paper .tri,.paper .index,.paper .notes,.paper .revision){
+ color:#203148!important;background-color:#fffdf6!important;
+ background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,#b8d5ea60 32px,transparent 33px)!important;
+ border:1px solid #e1d8c7!important;border-left:4px solid #eeb9bc!important;
+ box-shadow:0 6px 17px #24354d12!important;border-radius:14px!important
+}
+#app .paper :is(h1,h2,h3,.entry-head h2){
+ font-family:"Yomogi","Kalam","Noto Sans JP",system-ui,sans-serif!important;
+ color:#223d58!important
+}
+#app .paper :is(.ja,.en,.ne,p,small,b,strong,span,li){
+ color:#23354b!important;text-shadow:none!important;opacity:1!important
+}
+#app :is(.tri,.tri > div,.trans,.translation,.explain){
+ background:#fffdf6!important;color:#203148!important;border-color:#ded6c7!important
+}
+#app :is(.tri,.tri > div,.trans,.translation,.explain) *{color:#203148!important;opacity:1!important}

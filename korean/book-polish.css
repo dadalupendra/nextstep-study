@@ -1,0 +1,176 @@
+/* NEXTSTEP Korean Book — polished, focused textbook UI.
+   Presentation only: never hide a chapter, question, translation, or reader control. */
+:root{--kr-ink:#14253a;--kr-muted:#54647b;--kr-blue:#2153b4;--kr-mint:#e8f7f0;--kr-line:#dae4ee;--kr-paper:#fff}
+body:not(.dark){background:#f6f9fd!important;color:var(--kr-ink)!important;font-family:system-ui,"Noto Sans KR","Noto Sans Devanagari",sans-serif!important}
+body:not(.dark) .topbar{max-width:1250px;padding:16px 24px;gap:16px;background:#fff!important;border-bottom:1px solid #dce6f0;box-shadow:0 2px 16px #172e4610}
+body:not(.dark) .topbar .brand{color:#16375b!important;font-weight:850;letter-spacing:-.03em}
+body:not(.dark) .topbar .brand span{color:#2358b5!important}
+body:not(.dark) .shell{max-width:1240px;padding:20px 24px 60px}
+body:not(.dark) .hero{position:relative;background:linear-gradient(115deg,#fff 0%,#eef7ff 52%,#e3f6ef 100%)!important;border:1px solid #d9e7eb!important;border-radius:24px;padding:28px 34px;min-height:225px;box-shadow:0 12px 24px #1b385515}
+body:not(.dark) .hero h1{font-size:clamp(25px,3vw,38px);line-height:1.28;letter-spacing:-.03em;color:#173554!important}
+body:not(.dark) .hero .eyebrow{font-size:12px;letter-spacing:.10em;color:#1a775d;font-weight:850}
+body:not(.dark) .hero .intro{font-size:15px;line-height:1.8;color:#32485f}
+body:not(.dark) .hero .truth{font-size:12px;line-height:1.65;color:#5d6b79;max-width:700px}
+body:not(.dark) .hero-mark{background:#fff!important;min-width:135px;width:145px;height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#13765f!important;border:3px solid #c8e9dc;border-radius:32px;box-shadow:0 10px 26px #143a351b;font-size:66px;line-height:1}
+body:not(.dark) .hero-mark small{font-size:16px;letter-spacing:.08em;margin-top:6px}
+body:not(.dark) .metrics{gap:13px;margin:15px 0 20px}
+body:not(.dark) .metric{background:#fff!important;border:1px solid var(--kr-line)!important;border-radius:16px;padding:16px;box-shadow:0 3px 10px #26395108!important}
+body:not(.dark) .metric b{color:#1854a1;font-size:23px;line-height:1.4}
+body:not(.dark) .metric span{color:#55677c;line-height:1.45}
+body:not(.dark) .navigation{position:relative;display:flex;align-items:stretch;gap:7px;margin:0 0 15px;padding:0 0 13px;scrollbar-width:thin;max-width:100%;overflow-x:auto;scroll-snap-type:x proximity}
+body:not(.dark) .navigation button{background:#fff!important;border:1px solid #d2dfee!important;color:#294563!important;border-radius:12px!important;font-size:13px;line-height:1.35;white-space:nowrap;padding:11px 15px!important;min-height:46px;box-shadow:none!important;transition:background .15s,border-color .15s}
+body:not(.dark) .navigation button[aria-current="page"]{background:#174bb2!important;color:#fff!important;border-color:#174bb2!important;box-shadow:0 3px 10px #194b951f!important}
+body:not(.dark) .korean-reader-tools{background:#fff!important;border:1px solid #dce6ef!important;border-radius:17px;box-shadow:none!important;padding:15px 17px}
+body:not(.dark) .korean-upgrades{background:#edf6ff!important;border-radius:18px;border:1px solid #d8e6fb!important;padding:15px 18px;margin:15px 0}
+body:not(.dark) .korean-upgrades .btn{background:#2351b3!important;color:#fff!important;border-radius:12px;min-height:44px}
+body:not(.dark) .korean-upgrades .btn.secondary{background:#fff!important;color:#2351b3!important;border:1px solid #cadbf1!important}
+body:not(.dark) .view{background:#fff!important;border:1px solid #dce4ee!important;border-radius:19px!important;box-shadow:0 7px 23px #1d345412!important;min-height:340px;padding:clamp(20px,3vw,34px)!important}
+body:not(.dark) .view :is(h2,h3){color:#193e67!important;line-height:1.4}
+body:not(.dark) .view .grid{gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr))}
+body:not(.dark) .view .card{border:1px solid #e0e7f0!important;border-radius:15px!important;box-shadow:none!important;padding:17px!important;background:#fff!important}
+body:not(.dark) .view .card.tint{background:#f4f3ff!important}
+body:not(.dark) .view .card.sky{background:#eff7ff!important}
+body:not(.dark) .view .card.mint{background:#effbf6!important}
+body:not(.dark) .view .card.yellow{background:#fff9e9!important}
+body:not(.dark) .view .ko{font-family:"Noto Sans KR",system-ui,sans-serif;font-weight:700;letter-spacing:0;line-height:1.6;color:#123c69!important}
+body:not(.dark) .footer{font-size:12px;color:#667589;line-height:1.7}
+@media(max-width:680px){
+ body:not(.dark) .topbar{padding:14px}
+ body:not(.dark) .shell{padding:14px 14px 45px}
+ body:not(.dark) .hero{padding:22px 19px;gap:12px;min-height:0}
+ body:not(.dark) .hero-mark{width:76px;height:76px;min-width:76px;padding:7px;border-radius:19px;font-size:36px;flex-shrink:0}
+ body:not(.dark) .hero-mark small{font-size:9px;margin-top:2px}
+ body:not(.dark) .hero h1{font-size:clamp(22px,5vw,29px)}
+ body:not(.dark) .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body:not(.dark) .view{padding:17px!important}
+}
+@media(max-width:420px){
+ body:not(.dark) .hero{align-items:flex-start}
+ body:not(.dark) .hero-mark{display:none}
+ body:not(.dark) .head-right{width:100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){body:not(.dark) .navigation button{transition:none}}
+
+/* Expanded Korean textbook discovery and translation controls */
+body:not(.dark) .korean-book-expansion{
+ margin:20px 0;background:linear-gradient(110deg,#f3fbff,#fff8f2);
+ border:1.5px solid #d7e5f1;padding:22px;border-radius:23px;
+ box-shadow:0 8px 26px #192c5410
+}
+body:not(.dark) .korean-book-expansion h2{
+ margin:0 0 11px;font-size:clamp(21px,3vw,27px);color:#17365d
+}
+body:not(.dark) .korean-book-expansion p{font-size:14px;line-height:1.7;color:#495d78}
+body:not(.dark) .korean-book-expansion .actions{display:flex;gap:9px;flex-wrap:wrap}
+body:not(.dark) .korean-book-expansion .actions a{min-height:46px}
+body:not(.dark) .korean-translation-tools{
+ padding:12px 17px;margin:15px 0;border-radius:16px;
+ background:#f0f4ff;border:1px solid #dce6fa
+}
+body:not(.dark) .korean-translation-tools p{margin:8px 0 0;font-size:12px}
+body:not(.dark) .korean-multilingual-tools{margin-top:10px;display:grid;gap:7px}
+body:not(.dark) .korean-multilingual-result:not(:empty){
+ margin:0;padding:10px;border:1px solid #d9e3f1;border-radius:11px;
+ background:#fff;color:#213859;font-size:13px;white-space:pre-wrap
+}
+@media(max-width:620px){
+ body:not(.dark) .korean-book-expansion{padding:15px}
+ body:not(.dark) .korean-book-expansion .actions a{width:100%;justify-content:center}
+}
+
+/* Original licensed-to-project vocabulary pictures; no third-party image scraping. */
+body:not(.dark) .korean-word-visual{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+body:not(.dark) .korean-vocab-picture{width:72px;height:72px;object-fit:contain;border-radius:14px;background:#f6f8ff;border:1px solid #e0e8f4}
+body:not(.dark) .word-card:has(.korean-vocab-picture){background:linear-gradient(135deg,#fff,#f7fbff)}
+@media(max-width:390px){body:not(.dark) .korean-word-visual{grid-template-columns:58px minmax(0,1fr)}body:not(.dark) .korean-vocab-picture{width:58px;height:58px}}
+
+/* Accurate official Korean exam formats and real corpus progress, with readable cards. */
+body:not(.dark) .korean-wordbank-status{padding:12px 16px;background:#eef7ff;border:1px solid #d8e8fa;border-radius:12px;color:#21486b;font-weight:700}
+body:not(.dark) .korean-exam-format-summary{margin:20px 0;padding:20px;border-radius:22px;background:white;border:1px solid #dfe6ef;box-shadow:0 5px 20px #243c5b0d}
+body:not(.dark) .korean-exam-format-summary h2{margin:0 0 14px;font-size:clamp(20px,3vw,27px)}
+body:not(.dark) .korean-format-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+body:not(.dark) .korean-format-cards>div{display:grid;gap:7px;padding:13px;border:1px solid #d8e4f1;background:#f5f9ff;border-radius:14px}
+body:not(.dark) .korean-format-cards strong{color:#28447d}
+body:not(.dark) .korean-format-cards span{font-size:12px;line-height:1.5}
+body:not(.dark) .korean-format-cards b{font-size:13px;color:#4338ca}
+body:not(.dark) .korean-exam-format-summary>a{display:inline-flex;min-height:44px;align-items:center;padding:7px 0;color:#3731a4}
+@media(max-width:720px){body:not(.dark) .korean-format-cards{grid-template-columns:1fr}}
+
+/* Korean vocabulary 20K goal banner: prominent goal, verifiable live count. */
+body:not(.dark) .korean-vocab-goal-banner{
+ display:grid;grid-template-columns:minmax(0,1.45fr) minmax(170px,.55fr);
+ gap:18px;align-items:center;overflow:hidden;position:relative;
+ margin:18px 0 16px;padding:clamp(20px,3.2vw,34px);
+ border:1px solid #5663d3;border-radius:23px;
+ background:linear-gradient(115deg,#10295f 0%,#2a3ca7 61%,#6b4ad4 100%);
+ box-shadow:0 17px 35px #17265e2f;color:white
+}
+body:not(.dark) .korean-vocab-goal-banner::after{
+ content:"";position:absolute;right:-65px;bottom:-175px;width:350px;height:350px;
+ border:1px solid #ffffff24;border-radius:50%;pointer-events:none
+}
+body:not(.dark) .korean-vocab-banner-content{position:relative;z-index:1;min-width:0}
+body:not(.dark) .korean-vocab-banner-tag{
+ display:inline-flex;align-items:center;padding:7px 11px;border-radius:99px;
+ background:#ffffff20;border:1px solid #ffffff44;color:#f0f4ff;
+ font:750 10px/1.35 system-ui,sans-serif;letter-spacing:.075em
+}
+body:not(.dark) .korean-vocab-goal-banner h2{
+ display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 13px;
+ margin:14px 0 4px!important;line-height:1.03!important;
+ font-family:system-ui,"Noto Sans KR",sans-serif!important;color:#fff!important
+}
+body:not(.dark) .korean-vocab-goal-banner h2 strong{
+ font-weight:900;font-size:clamp(42px,6.5vw,79px);letter-spacing:-.075em;
+ color:#fff;text-shadow:0 3px 20px #0d174a55
+}
+body:not(.dark) .korean-vocab-goal-banner h2 span{
+ font-weight:850;font-size:clamp(19px,2.6vw,33px);letter-spacing:-.035em;color:#f5f4ff
+}
+body:not(.dark) .korean-vocab-banner-subtitle{
+ margin:5px 0 10px;font-weight:750;color:#dce8ff;font-size:13px
+}
+body:not(.dark) .korean-vocab-banner-note{
+ max-width:610px;margin:0 0 16px;color:#edf2ff;font-size:12px;line-height:1.65
+}
+body:not(.dark) .korean-vocab-banner-track{max-width:600px;margin-bottom:17px}
+body:not(.dark) .korean-vocab-banner-numbers{
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;
+ margin-bottom:7px;color:#fff;font-size:12px;font-weight:600
+}
+body:not(.dark) .korean-vocab-banner-numbers b{color:#fff;font-size:14px;font-weight:850}
+body:not(.dark) #koreanBannerProgress{
+ display:block;appearance:none;-webkit-appearance:none;width:100%;height:9px;
+ border-radius:9px;background:#ffffff45;overflow:hidden;border:0
+}
+body:not(.dark) #koreanBannerProgress::-webkit-progress-bar{background:#ffffff45;border-radius:9px}
+body:not(.dark) #koreanBannerProgress::-webkit-progress-value{background:linear-gradient(90deg,#70f3df,#bff8dc);border-radius:9px}
+body:not(.dark) #koreanBannerProgress::-moz-progress-bar{background:#8cefd8;border-radius:9px}
+body:not(.dark) .korean-vocab-banner-actions{display:flex;flex-wrap:wrap;gap:9px}
+body:not(.dark) .korean-vocab-banner-actions a{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-height:46px;padding:10px 16px;border-radius:12px;font:800 13px/1.4 system-ui,sans-serif;
+ text-decoration:none!important
+}
+body:not(.dark) .korean-vocab-banner-start{background:#fff;color:#233c8d!important}
+body:not(.dark) .korean-vocab-banner-exams{background:#ffffff17;color:#fff!important;border:1px solid #ffffff7a}
+body:not(.dark) .korean-vocab-banner-actions a:hover{filter:brightness(.95)}
+body:not(.dark) .korean-vocab-banner-art{
+ display:grid;place-content:center;justify-items:center;position:relative;
+ min-height:225px;border-radius:50%;aspect-ratio:1;
+ background:radial-gradient(circle at 40% 36%,#ffffff26,#ffffff08 67%);
+ border:1px solid #ffffff35;transform:rotate(-8deg)
+}
+body:not(.dark) .korean-vocab-art-hangul{font:900 clamp(75px,9vw,120px)/1 "Noto Sans KR",system-ui,sans-serif;color:#fff;text-shadow:0 8px 18px #11184d60}
+body:not(.dark) .korean-vocab-art-ring{margin-top:7px;font-weight:800;color:#cef7f6}
+body:not(.dark) .korean-vocab-art-caption{font-size:9px;letter-spacing:.19em;margin-top:13px;color:#deebff}
+@media(max-width:760px){
+ body:not(.dark) .korean-vocab-goal-banner{grid-template-columns:minmax(0,1fr);padding:20px 17px}
+ body:not(.dark) .korean-vocab-banner-art{display:none}
+}
+@media(max-width:420px){
+ body:not(.dark) .korean-vocab-goal-banner{border-radius:16px}
+ body:not(.dark) .korean-vocab-banner-actions a{width:100%}
+ body:not(.dark) .korean-vocab-goal-banner h2 strong{font-size:51px}
+}
+@media(prefers-reduced-motion:reduce){body:not(.dark) .korean-vocab-banner-actions a{transition:none}}

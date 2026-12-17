@@ -1,0 +1,13 @@
+.ns-wordtap-token{display:inline!important;padding:1px 0!important;margin:0!important;white-space:normal!important;color:inherit!important;font:inherit!important;border:0!important;border-bottom:1px dotted #67cbbd!important;background:transparent!important;cursor:pointer!important;line-height:inherit!important}
+.ns-wordtap-token:hover,.ns-wordtap-token:focus-visible{background:#285c68!important;color:#fff!important;outline:2px solid #57ddcc;outline-offset:2px;border-radius:3px}
+.ns-wordtap-dialog{position:fixed;inset:auto 12px 18px;box-sizing:border-box;width:min(490px,calc(100% - 24px));max-height:80dvh;overflow:auto;padding:20px;border:1px solid #7acdbb;border-radius:18px;background:#f7fcff;color:#142c3d;box-shadow:0 16px 60px #0007;z-index:2147483600}
+.ns-wordtap-dialog::backdrop{background:#04111eb5}
+.ns-wordtap-dialog:not([open]){display:none!important}
+.ns-wordtap-title{font:800 29px/1.5 "Noto Sans JP",system-ui,sans-serif;margin:10px 0;color:#18374a}
+.ns-wordtap-reading{font:600 15px/1.5 system-ui,sans-serif;color:#395468}
+.ns-wordtap-meaning{background:#e9f4f5;border-radius:12px;padding:14px;color:#163b4e;line-height:1.7}
+.ns-wordtap-close{display:block;margin-left:auto}
+.ns-wordtap-action,.ns-wordtap-close{background:#167a79;color:white;border:0;border-radius:10px;min-height:44px;padding:9px 15px;font-weight:700;cursor:pointer}
+.ns-wordtap-link{display:block;color:#154e87;text-decoration:underline;padding:12px 0;min-height:44px}
+.studio-choice .ns-wordtap-token{position:relative;z-index:1}
+@media print{.ns-wordtap-dialog{display:none!important}.ns-wordtap-token{border-bottom:0!important}}

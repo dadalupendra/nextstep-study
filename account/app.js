@@ -1,5 +1,19 @@
 (async function(){'use strict';
 const $=id=>document.getElementById(id),status=$('status'),details=$('details'),Auth=window.NextStepAuth;
+
+function localPracticeProgress(){
+ const status=$('localQuizSummary');if(!status)return;
+ try{
+  const history=JSON.parse(localStorage.getItem('nextstep-python-study-lab-progress-v1')||'[]');
+  if(!Array.isArray(history)||!history.length){status.textContent='No completed Python Study Lab practice on this device yet.';return}
+  const valid=history.filter(row=>row&&Number.isFinite(row.score)&&Number.isFinite(row.total)&&row.total>0);
+  const score=valid.reduce((n,row)=>n+row.score,0);
+  const total=valid.reduce((n,row)=>n+row.total,0);
+  status.textContent=valid.length+' completed sessions · '+score+' / '+total+' correct · Stored locally';
+ }catch(_){status.textContent='Local quiz history cannot be read in this browser.'}
+}
+localPracticeProgress();
+
 const field=(name,value)=>{const label=document.createElement('dt'),body=document.createElement('dd');label.textContent=name;body.textContent=value||'—';details.append(label,body)};
 let local={};try{local=JSON.parse(localStorage.getItem('nextstep-onboarding')||'{}')||{}}catch{}
 field('Your selected JLPT level',local.level||'Not chosen');

@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff9ee">
+<meta name="description" content="NextStep Japanese dictionary: search Japanese words, kanji, readings and meanings in N5–N1 study data; draw an unfamiliar kanji to see recognition candidates.">
+<title>NextStep Study | Japanese Dictionary · 漢字辞典</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../nextstep-design.css?v=20261129">
+<link rel="stylesheet" href="../nextstep-notebook.css?v=20261129">
+<link rel="stylesheet" href="dictionary.css?v=20261129-v6">
+</head><body>
+<header class="dict-head"><a href="../" aria-label="NextStep Home">📚 NextStep <span>Study</span></a><a class="dict-pill" href="../mobile-app/learn.html">📖 JLPT Library</a></header>
+<main class="dict-wrap">
+<section class="dict-search" aria-labelledby="searchTitle">
+<h1 id="searchTitle">🔎 Japanese Dictionary · 検索</h1>
+<form id="searchForm">
+<label for="query">Search any word or phrase</label>
+<div class="dict-search-row"><input id="query" type="search" autocomplete="off" maxlength="80" placeholder="例: Hello Nepal · 学校 · नमस्ते · study" required>
+<button type="submit">🔍 Search</button></div></form>
+<div class="dict-search-row dict-source">
+<label for="dictSourceLang">Input language</label>
+<select id="dictSourceLang" aria-label="Language of your searched text"><option value="auto">Auto (approximate)</option></select>
+</div>
+<div class="dict-search-row dict-langs">
+<label for="dictLang">🌐 Explanation language</label>
+<select id="dictLang" aria-label="Meaning language"></select>
+<button type="button" id="dictSpeak">🔊 Hear pronunciation</button>
+</div>
+<div class="dict-search-row"><label for="dictType">JLPT book filter</label><select id="dictType"><option value="all">All JLPT book entries</option><option value="kanji">Kanji</option><option value="vocab">Words</option><option value="grammar">Grammar</option></select><button type="button" id="clearSearch">✕ Clear</button></div>
+<p id="status" role="status" aria-live="polite">Enter a word or Kanji to search.</p>
+</section>
+<div class="dict-columns">
+<section class="dict-draw" aria-labelledby="drawTitle">
+<h2 id="drawTitle">✍️ Draw Kanji · 手書き</h2>
+<p>Write one Kanji. Suggested characters appear after you draw; tap the correct one.</p>
+<canvas id="kanjiCanvas" width="330" height="330" aria-label="Draw one kanji by hand with mouse, touch or stylus."></canvas>
+<div class="dict-actions">
+<button id="undoStroke" type="button">↶ Undo</button><button id="clearCanvas" type="button">🧹 Clear</button>
+<button id="recognize" type="button">✨ Find Kanji</button>
+</div>
+<p id="drawStatus" role="status" aria-live="polite">Draw a Kanji to see suggestions.</p>
+<div id="candidates" class="dict-candidates" aria-label="Recognized candidate kanji"></div>
+<button type="button" id="moreCandidates" hidden>Show more possible characters</button>
+</section>
+<section class="dict-results" aria-labelledby="resultsTitle">
+<h2 id="resultsTitle">📖 Dictionary · Meaning · Examples</h2>
+<section id="generalResults" class="dict-general-results" aria-live="polite" hidden></section>
+<section id="wordDetail" class="dict-word-detail" aria-label="Selected Japanese word details" hidden></section>
+<section id="wordExamples" class="dict-examples" aria-label="Example sentences for selected Japanese word" hidden></section>
+<div id="results" class="dict-result-list" aria-live="polite">
+ <div class="dict-empty"><p>Search a word, or draw and choose a Kanji to view its readings, meanings and real example sentences.</p>
+ <div class="dict-quick-terms" aria-label="Try a dictionary lookup">
+  <button type="button" data-dict-example="手">手</button><button type="button" data-dict-example="一人">一人</button><button type="button" data-dict-example="学校">学校</button>
+ </div></div>
+</div>
+<section id="wordRelated" class="dict-related" aria-label="Related Japanese words" hidden></section>
+</section>
+</div>
+<section class="dict-catalog" aria-labelledby="catalogTitle">
+<h3 id="catalogTitle">📚 Kanji List</h3>
+<div class="dict-catalog-filters">
+<label for="catalogLevel">JLPT level</label>
+<select id="catalogLevel"><option value="all">All N5–N1</option><option value="N5">N5</option><option value="N4">N4</option><option value="N3">N3</option><option value="N2">N2</option><option value="N1">N1</option></select>
+<label for="catalogStrokes">Strokes</label>
+<select id="catalogStrokes"><option value="all">All stroke counts</option></select>
+<label for="catalogRadical">Radical</label>
+<select id="catalogRadical"><option value="all">All radicals</option></select>
+</div>
+<div class="dict-actions"><button type="button" id="browseKanji">📚 Browse all available Kanji</button>
+<button type="button" id="resetCatalog">Reset filters</button></div>
+<p id="catalogStatus" role="status" aria-live="polite"></p>
+<div id="kanjiCatalog" class="dict-candidates" aria-label="Kanji catalog"></div>
+<button type="button" id="moreCatalog" hidden>Show more Kanji</button>
+</section>
+<section class="dict-places" aria-labelledby="placesTitle">
+<h2 id="placesTitle">🗾 Find Real Places in Japan</h2>
+<form id="placeForm" class="dict-search-row"><label for="placeQuery">Japan location / place name</label>
+<input id="placeQuery" type="search" maxlength="70" required placeholder="京都・新宿・Tokyo・日光東照宮">
+<button type="submit">🗾 Find</button></form>
+<p id="placeStatus" role="status"></p>
+<div id="places" class="dict-result-list"></div>
+<section id="placeDetail" class="dict-place-detail" hidden aria-label="Verified Japan location details"></section>
+<div id="placeMap" class="dict-map" hidden></div>
+<p class="dict-hint">Map © OpenStreetMap contributors · Location data: Wikidata (CC0)</p>
+</section>
+<section class="dict-footer"><p>Sources: NextStep JLPT, KanjiAPI, JMdict, Free Dictionary API, MyMemory, Wikidata, Tatoeba. See <a href="CREDITS.txt">sources & licenses</a>.</p>
+<p><a href="../">← Home</a> · <a href="../mobile-app/learn.html">JLPT Library</a> · <a href="../privacy/">Privacy</a> · <a href="CREDITS.txt">Data and license notes</a></p></section>
+</main>
+<script defer src="../mobile-app/shared-languages.js"></script>
+<script defer src="../mobile-app/translate.js"></script>
+<script defer src="general-search.js?v=20261129-v1"></script>
+<script defer src="dictionary.js?v=20261129-v7"></script>
+<script defer src="../nextstep-navigation.js?v=20261202-furigana-global-v1"></script>
+</body></html>

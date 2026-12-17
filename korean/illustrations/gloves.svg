@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">gloves (장갑) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M24 102V72q-4-21 5-23 9-2 9 8V34q3-13 12-7 6 4 4 15V30q3-11 12-4 6 4 3 17V36q1-11 11-7 5 3 4 13v25q13-18 20-9 5 6-8 26L83 108z" fill="#8cc7ed" stroke="#42769c" stroke-width="4" stroke-linejoin="round"/><path d="M41 107h42" stroke="#fff" stroke-width="5" opacity=".8"/>
+ </svg>

@@ -17,6 +17,7 @@ function count(){return Object.keys(state.answers).filter(k=>Number.isInteger(st
 function time(){if(!state)return;const seconds=Math.max(0,Math.round(minutes[state.level]*60-(Date.now()-state.startedAt)/1000)),m=String(Math.floor(seconds/60)).padStart(2,'0'),s=String(seconds%60).padStart(2,'0');$('studio-timer').textContent='⏱ '+m+':'+s;if(seconds===0)$('studio-timer').setAttribute('title','Suggested practice time elapsed. You may still finish.');}
 function position(i){
  if(!state)return;
+ window.NextStepListeningAudio?.stop();
  state.index=Math.max(0,Math.min(state.questions.length-1,i));
  save();render();
  // Only navigation scrolls to the new question, not choosing an answer.
@@ -66,27 +67,43 @@ function renderQuestion(){
  if(window.NextStepExamLanguage){const helper=window.NextStepExamLanguage.translationSection(q,api(),{includeReview:false});container.append(helper);}
  if(isListening){
   const box=document.createElement('div');box.className='studio-audio';
-  const play=document.createElement('button');play.type='button';play.textContent='▶ 音声を再生 / Play Japanese';play.addEventListener('click',()=>api().speak(q.passage||'',1));
-  const slow=document.createElement('button');slow.type='button';slow.className='studio-secondary';slow.textContent='🐢 Slow';slow.addEventListener('click',()=>api().speak(q.passage||'',0.78));
-  box.append(play,slow);
-  const note=document.createElement('small');note.textContent='Japanese device voice (TTS), not a human exam recording.';box.append(note);container.append(box);
+  const status=document.createElement('small');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  status.textContent='Japanese system voice (not an official JLPT recording)';
+  const play=document.createElement('button');play.type='button';play.textContent='▶ Play Japanese / 音声を聞く';
+  play.addEventListener('click',()=>{if(window.NextStepListeningAudio)window.NextStepListeningAudio.play(q,{questionNumber:state.index+1,onStatus:t=>status.textContent=t});else api().speak(q.passage||'',1);});
+  const stop=document.createElement('button');stop.type='button';stop.className='studio-secondary';stop.textContent='■ Stop';
+  stop.addEventListener('click',()=>{window.NextStepListeningAudio?.stop();status.textContent='Stopped';});
+  box.append(play,stop);
+  if(practiceMode){const slow=document.createElement('button');slow.type='button';slow.className='studio-secondary';slow.textContent='🐢 Slow practice';
+   slow.addEventListener('click',()=>{if(window.NextStepListeningAudio)window.NextStepListeningAudio.play(q,{rate:0.8,questionNumber:state.index+1,onStatus:t=>status.textContent=t});else api().speak(q.passage||'',0.8);});box.append(slow);}
+  box.append(status);container.append(box);
   if(q.visual){const visual=document.createElement('div');visual.className='studio-visual';visual.innerHTML='<strong>🗓 '+esc(q.visual.label)+'</strong><span>日付：'+esc(q.visual.day)+'</span><span>場所：'+esc(q.visual.place)+'</span><span>時間は音声で確認してください。</span>';container.append(visual);}
  }else{
-  const play=document.createElement('button');play.type='button';play.className='studio-secondary studio-speech';play.textContent='🔊 Read Japanese';play.addEventListener('click',()=>api().speak(q.passage||q.prompt||'',0.93));container.append(play);
+  if(practiceMode){const play=document.createElement('button');play.type='button';play.className='studio-secondary studio-speech';play.textContent='🔊 Read Japanese';play.addEventListener('click',()=>api().speak(q.passage||q.prompt||'',0.93));container.append(play);}
  }
  const options=document.createElement('div');options.className='studio-options';options.setAttribute('role','group');options.setAttribute('aria-label','Choose one answer');
  q.options.forEach((option,j)=>{
+  const row=document.createElement('div');row.className='studio-choice-row';
   const button=document.createElement('button');button.type='button';button.className='studio-choice';if(state.answers[state.index]===j)button.classList.add('selected');
   if((state.submitted||(practiceMode&&state.answers[state.index]!==undefined))&&j===q.answer)button.classList.add('correct');
   if((state.submitted||practiceMode)&&state.answers[state.index]===j&&j!==q.answer)button.classList.add('incorrect');
-  button.innerHTML='<span class="studio-choice-digit">'+(j+1)+'</span><span>'+esc(option)+'</span>';
+  button.innerHTML='<span class="studio-choice-digit">'+(j+1)+'</span>';
+  button.setAttribute('aria-label','Select answer '+(j+1)+': '+option);
+  const wording=document.createElement('div');wording.className='studio-choice-words';wording.lang='ja';wording.textContent=option;
   button.setAttribute('aria-pressed',String(state.answers[state.index]===j));
-  button.disabled=state.submitted||(practiceMode&&state.answers[state.index]!==undefined);
-  button.addEventListener('click',()=>{state.answers[state.index]=j;save();renderQuestion();renderSheet();});options.append(button);
+  const locked=state.submitted||(practiceMode&&state.answers[state.index]!==undefined);
+  button.setAttribute('aria-disabled',String(locked));
+  button.addEventListener('click',()=>{if(locked)return;state.answers[state.index]=j;save();renderQuestion();renderSheet();});
+  row.append(button,wording);options.append(row);
  });container.append(options);
  // Show source-backed Kanji/word meanings directly under the same question.
  // During the exam, never mine answer choices or a hidden listening script.
- if(window.NextStepExamGlossary){container.append(window.NextStepExamGlossary.mount(q,state.level,{review:state.submitted||(practiceMode&&state.answers[state.index]!==undefined)}));}
+ if(window.NextStepExamGlossary){
+  const browse=document.createElement('details');browse.className='ns-exam-browse-words';
+  const toggle=document.createElement('summary');toggle.textContent='📘 Browse verified question words';browse.append(toggle);
+  browse.append(window.NextStepExamGlossary.mount(q,state.level,{review:state.submitted||(practiceMode&&state.answers[state.index]!==undefined)}));
+  container.append(browse);
+ }
  if(state.submitted||(practiceMode&&state.answers[state.index]!==undefined)){
   const explanation=document.createElement('div');explanation.className='studio-explanation';
   const h=document.createElement('h3');h.textContent='解説 / व्याख्या / Explanation';explanation.append(h);
@@ -105,6 +122,18 @@ function renderQuestion(){
   if(isListening){const transcript=document.createElement('details');transcript.open=true;const label=document.createElement('summary');label.textContent='🎧 Listening Script (日本語)';const text=document.createElement('p');text.textContent=q.passage||'';text.style.whiteSpace='pre-wrap';transcript.append(label,text);explanation.append(transcript);}
   if(window.NextStepExamLanguage)explanation.append(window.NextStepExamLanguage.translationSection(q,api(),{includeQuestion:false}));container.append(explanation);
  }
+ // Tap Japanese words without marking an answer or exposing a hidden script.
+ if(window.NextStepExamWordTap){
+  const targets=[
+   ...prompt.querySelectorAll('.studio-prompt>div,.studio-prompt-question'),
+   ...options.querySelectorAll('.studio-choice-words'),
+   ...container.querySelectorAll('.studio-explanation details p')
+  ];
+  window.NextStepExamWordTap.decorate({
+   level:state.level,question:q,targets,
+   review:state.submitted||(practiceMode&&state.answers[state.index]!==undefined)
+  });
+ }
  $('studio-prev').disabled=state.index===0;
  $('studio-next').disabled=state.index===state.questions.length-1;
  $('studio-flag').setAttribute('aria-pressed',String(Boolean(state.flagged[state.index])));
@@ -122,7 +151,7 @@ function stats(){
 function summary(){
  const result=$('studio-results');result.replaceChildren();const sections=stats();
  const correct=Object.values(sections).reduce((a,b)=>a+b.right,0);
- const heading=document.createElement('h2');heading.textContent='📊 '+state.level+' · Paper '+String(state.paper).padStart(2,'0')+' — Practice Results';
+ const heading=document.createElement('h2');heading.textContent='📊 '+state.level+' · '+(state.paper>20?window.NextStepPostJLPT?.title(state.paper):'Paper '+String(state.paper).padStart(2,'0'))+' — Practice Results';
  result.append(heading);
  const intro=document.createElement('p');intro.textContent='Correct: '+correct+'/'+state.questions.length+' ('+Math.round(correct/state.questions.length*100)+'%). This is not an official JLPT scaled score or a pass prediction.';result.append(intro);
  for(const [name,s] of Object.entries(sections)){
@@ -140,7 +169,8 @@ function submit(){
 async function start(levelArg,paperArg){
  const level=typeof levelArg==='string'?levelArg:$('studio-level').value;
  const paper=Number.isInteger(paperArg)?paperArg:Number($('studio-paper').value);
- if(!LEVELS.includes(level)||paper<1||paper>20)return;
+ const bonus=paper>=21&&window.NextStepPostJLPT?.hasPaper(paper)===true;
+ if(!LEVELS.includes(level)||!Number.isInteger(paper)||paper<1||(paper>20&&!bonus))return;
  $('studio-level').value=level;$('studio-paper').value=String(paper);
  $('studio-start').disabled=true;
  $('studio-test').hidden=true;$('studio-results').hidden=true;
@@ -153,10 +183,11 @@ async function start(levelArg,paperArg){
   const questions=await api().load(level,paper,{requireVerified:true});
   if(questions.length!==100)throw Error('Expected 100 questions; received '+questions.length);
   state={level,paper,questions,answers:{},flagged:{},startedAt:Date.now(),index:0,submitted:false};
-  const paperLabel=$('studio-paper-label');if(paperLabel)paperLabel.textContent=level+' · Paper '+String(paper).padStart(2,'0')+' · '+questions.length+' questions';
+  const paperLabel=$('studio-paper-label');if(paperLabel)paperLabel.textContent=level+' · '+(bonus?window.NextStepPostJLPT.title(paper):'Paper '+String(paper).padStart(2,'0'))+' · '+questions.length+' questions';
+  if($('studio-classic'))$('studio-classic').hidden=bonus;
   restore();started=true;
-  $('studio-test').hidden=false;$('studio-results').hidden=true;
-  $('studio-loader').textContent='📗 '+level+' Paper '+String(paper).padStart(2,'0')+' — Practice content, not official JLPT questions. Audio is browser Japanese TTS, not recorded exam audio.';
+  $('studio-test').hidden=false;$('studio-results').hidden=true;document.body.classList.add('fulltest-active');
+  $('studio-loader').textContent='📗 '+level+' · '+(bonus?window.NextStepPostJLPT.title(paper):'Paper '+String(paper).padStart(2,'0'))+' — Unofficial practice. Listening uses Japanese system TTS when no licensed recordings exist.';
   const sections=$('studio-sections');sections.replaceChildren();
   for(const [type,title] of Object.entries(labels))sections.append(sectionButton(type,title,questions.filter(q=>typeOf(q)===type).length));
   render();if(state.submitted)summary();
@@ -169,7 +200,8 @@ function setup(){
  if(!$('studio-start'))return;
  window.NextStepExamStudio={
   open(level,paper){return start(level,paper);},
-  getState(){return state?{level:state.level,paper:state.paper,question:state.index+1,answered:count(),submitted:state.submitted}:null;}
+  getState(){return state?{level:state.level,paper:state.paper,question:state.index+1,answered:count(),submitted:state.submitted}:null;},
+  getWorksheetData(){return state?{level:state.level,paper:state.paper,questions:state.questions.map(q=>({...q,options:[...q.options]}))}:null;}
  };
  const query=new URLSearchParams(location.search);
  const level=(query.get('level')||'N5').toUpperCase();
@@ -185,18 +217,24 @@ function setup(){
  $('studio-return').addEventListener('click',summary);
  const exit=$('studio-exit');
  if(exit)exit.addEventListener('click',()=>{
+  window.NextStepListeningAudio?.stop();
   if('speechSynthesis' in window)speechSynthesis.cancel();
   clearInterval(timerId);timerId=null;started=false;
-  $('studio-test').hidden=true;$('studio-results').hidden=true;
+  $('studio-test').hidden=true;$('studio-results').hidden=true;document.body.classList.remove('fulltest-active');
   const url=new URL(location.href);url.searchParams.delete('paper');url.searchParams.delete('view');history.replaceState(null,'',url);
   document.getElementById('paper-collection').scrollIntoView({behavior:'smooth',block:'start'});
  });
  const classic=$('studio-classic');
  if(classic)classic.addEventListener('click',async()=>{
   if(!state||!window.NextStepClassicExam)return;
-  clearInterval(timerId);timerId=null;started=false;$('studio-test').hidden=true;
+  window.NextStepListeningAudio?.stop();clearInterval(timerId);timerId=null;started=false;$('studio-test').hidden=true;
   const url=new URL(location.href);url.searchParams.set('view','classic');history.replaceState(null,'',url);
   await window.NextStepClassicExam.open(state.level,state.paper);
+ });
+ const sheetToggle=$('studio-sheet-toggle');
+ if(sheetToggle)sheetToggle.addEventListener('click',()=>{
+  const panel=sheetToggle.closest('.studio-answersheet'),open=panel.classList.toggle('sheet-open');
+  sheetToggle.setAttribute('aria-expanded',String(open));sheetToggle.textContent=open?'☷ Hide answer sheet':'☷ Show answer sheet';
  });
  $('studio-level').addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('level',$('studio-level').value);history.replaceState(null,'',url);});
  document.addEventListener('keydown',e=>{if(!started||!state||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;

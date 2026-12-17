@@ -1,3 +1,5 @@
+/* For cached old HTML only. Current pages no longer import this file. */
+#daily-reminder-root,.ns-reminder-panel,#ns-feedback-dock{display:none!important}
 
 /* NextStep Study opt-in Daily Challenge reminder panel */
 #daily-reminder-root{margin:17px 0 27px}
