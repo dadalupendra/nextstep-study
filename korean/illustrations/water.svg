@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">water (물) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M41 35h46l-5 63H46z" fill="#b7e6fb" stroke="#3776a2" stroke-width="4"/><path d="M46 60q18 10 36 0l-3 32H49z" fill="#68bfef"/><path d="M42 35h44" stroke="#3776a2" stroke-width="5" stroke-linecap="round"/><path d="M52 43v15" stroke="white" stroke-width="5" opacity=".7"/>
+ </svg>

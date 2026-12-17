@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">school (학교) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M20 52l44-22 44 22v50H20z" fill="#fff5d8" stroke="#a47b51" stroke-width="4"/><rect x="54" y="75" width="20" height="27" fill="#8fbbec" stroke="#57799c" stroke-width="3"/><rect x="29" y="61" width="16" height="15" rx="2" fill="#a6d8ff" stroke="#6b9cca" stroke-width="3"/><rect x="83" y="61" width="16" height="15" rx="2" fill="#a6d8ff" stroke="#6b9cca" stroke-width="3"/><path d="M17 52l47-25 47 25" stroke="#b8716e" stroke-width="6" fill="none" stroke-linecap="round"/>
+ </svg>

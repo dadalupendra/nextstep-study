@@ -1,0 +1,283 @@
+/* Complete Book: 2000 true-source words and an always visible chapter index. */
+body.ns-reader-clean .ns-book-bank-link{display:none}
+body.ns-reader-clean .tabs .ns-bank-tab{
+ display:flex!important;flex-direction:column;justify-content:center;align-items:center;
+ min-height:52px;min-width:0;padding:8px 6px;
+ background:#fff;color:#28275e;border:1px solid #d9dfee;border-radius:12px;
+ font:750 13px/1.4 system-ui,"Noto Sans JP",sans-serif;text-align:center;cursor:pointer
+}
+body.ns-reader-clean .tabs .ns-bank-tab.active{
+ background:#4338ca!important;color:#fff!important;border-color:#4338ca
+}
+body.ns-reader-clean.ns-bank-active .workarea,
+body.ns-reader-clean.ns-bank-active #nsCurrentLessonIndex,
+body.ns-reader-clean.ns-bank-active #nsBookMorePanel{display:none!important}
+body.ns-reader-clean .ns-bank-panel[hidden]{display:none!important}
+body.ns-reader-clean .ns-bank-panel{
+ background:#fff;color:#24334c;border:1px solid #dbe1eb;
+ border-radius:16px;max-width:1096px;margin:12px auto 24px;
+ padding:clamp(14px,3vw,23px);line-height:1.6
+}
+body.ns-reader-clean .ns-bank-panel h2{
+ margin:0 0 7px;font:800 clamp(20px,4vw,27px)/1.4 system-ui,sans-serif;color:#26265c
+}
+body.ns-reader-clean .ns-bank-desc{font-size:13px;color:#485c72;line-height:1.65;margin:0 0 14px}
+body.ns-reader-clean .ns-bank-controls{
+ display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:12px
+}
+body.ns-reader-clean .ns-bank-controls label{font-size:12px;font-weight:750;display:flex;flex-direction:column;gap:5px}
+body.ns-reader-clean .ns-bank-controls :is(input,select){
+ min-height:48px;width:100%;padding:10px;
+ border:1px solid #aebdd1;border-radius:11px;background:#fff;color:#20334f;font:600 14px system-ui,sans-serif
+}
+body.ns-reader-clean .ns-bank-summary{font-size:13px;font-weight:700;margin:15px 0 9px;color:#384c66}
+body.ns-reader-clean .ns-bank-kanji{
+ background:#f7faff;border:1px solid #dfe7f1;border-radius:12px;padding:11px;margin-bottom:13px
+}
+body.ns-reader-clean .ns-bank-kanji[hidden]{display:none}
+body.ns-reader-clean .ns-bank-kanji h3{font-size:15px;margin:0 0 8px;color:#253c6b}
+body.ns-reader-clean .ns-bank-kanji-list{display:flex;flex-wrap:wrap;gap:6px}
+body.ns-reader-clean .ns-bank-kanji-list a{
+ display:inline-grid;place-items:center;min-height:45px;min-width:45px;padding:6px;
+ color:#272166;background:#fff;border:1px solid #c3cadf;border-radius:9px;
+ font:750 21px/1.4 "Noto Sans JP",system-ui,sans-serif;text-decoration:none
+}
+body.ns-reader-clean .ns-bank-list{display:grid;grid-template-columns:1fr;gap:9px}
+body.ns-reader-clean .ns-bank-word{border:1px solid #dfe4ec;border-radius:13px;padding:12px 14px;background:#fff}
+body.ns-reader-clean .ns-bank-word-header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+body.ns-reader-clean .ns-bank-word-top{flex:1 1 170px;color:#202a58;font:800 23px/1.6 "Noto Sans JP",system-ui,sans-serif;min-width:0;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-bank-word-top rt{font-size:11px;color:#657185;font-weight:600}
+body.ns-reader-clean .ns-bank-source{
+ font:750 12px system-ui,sans-serif;border-radius:9px;background:#e9f7ef;color:#165537;padding:5px 9px
+}
+body.ns-reader-clean .ns-bank-review{background:#fff1d7;color:#77500e}
+body.ns-reader-clean .ns-bank-listen{
+ min-height:44px;min-width:45px;background:#f0f3ff;border-radius:10px;color:#312884;font-size:18px;border:1px solid #d7daf1
+}
+body.ns-reader-clean .ns-bank-meaning{margin:7px 0 2px;color:#36485f;line-height:1.65;font-size:15px}
+body.ns-reader-clean .ns-bank-example{font-size:15px;color:#253a63;margin:6px 0 0}
+body.ns-reader-clean .ns-bank-example-en{color:#58667a;font-size:13px;margin:2px 0 0}
+body.ns-reader-clean .ns-bank-pager{
+ display:flex;align-items:center;justify-content:center;gap:12px;margin-top:15px
+}
+body.ns-reader-clean .ns-bank-pager button,
+body.ns-reader-clean .ns-bank-retry{
+ min-height:48px;border-radius:9px;padding:9px 15px;background:#4338ca;color:#fff;font:750 14px system-ui,sans-serif;border:0
+}
+body.ns-reader-clean .ns-bank-pager button:disabled{background:#c7c5db;color:#333653}
+body.ns-reader-clean .ns-bank-panel :is(button,select,input,a):focus-visible,
+body.ns-reader-clean .ns-lesson-contents button:focus-visible{
+ outline:3px solid #149ea5;outline-offset:2px
+}
+body.ns-reader-clean #nsCurrentLessonIndex[hidden]{display:none!important}
+body.ns-reader-clean .ns-lesson-contents{
+ padding:12px;margin:8px 0 12px;background:#fff;border:1px solid #dfe3ef;border-radius:14px
+}
+body.ns-reader-clean .ns-lesson-contents h2{font:800 15px system-ui,sans-serif;margin:0 0 9px;color:#323267}
+body.ns-reader-clean .ns-lesson-contents-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px
+}
+body.ns-reader-clean .ns-lesson-contents-entry{
+ min-height:44px;text-align:left;padding:8px 9px;border-radius:8px;border:1px solid #d5dbea;background:#fafaff;
+ color:#283c64;font:650 13px/1.5 "Noto Sans JP",system-ui,sans-serif;overflow-wrap:anywhere
+}
+@media(max-width:640px){
+ body.ns-reader-clean .ns-bank-panel{margin:10px!important}
+ body.ns-reader-clean .ns-bank-controls{grid-template-columns:1fr}
+ body.ns-reader-clean .ns-bank-panel .ns-bank-word-top{font-size:21px}
+ body.ns-reader-clean .ns-lesson-contents-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{body.ns-reader-clean .ns-bank-panel,
+body.ns-reader-clean .ns-lesson-contents{display:none!important}}
+
+/* Original NextStep 125-lesson course across all five Complete Books */
+body.ns-reader-clean.ns-bank-active .ns-reader-strip{display:none!important}
+body.ns-reader-clean .ns-bank-panel .ns-course-focus{font:800 clamp(17px,3.5vw,22px)/1.5 system-ui,"Noto Sans JP",sans-serif;color:#293361;margin:15px 0 12px;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-course-subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 15px}
+body.ns-reader-clean .ns-course-mode{border:1px solid #cfd7e9;border-radius:11px;background:#f8f9ff;color:#354166;min-height:50px;padding:9px 5px;font:750 12px/1.3 system-ui,sans-serif;cursor:pointer;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-course-mode.active{background:#4338ca;color:white;border-color:#4338ca}
+body.ns-reader-clean .ns-course-section-intro{color:#45556f;background:#f6f8fe;border:1px solid #e1e7f3;padding:11px;border-radius:10px;line-height:1.65;font-size:14px}
+body.ns-reader-clean .ns-course-kanji-grid,body.ns-reader-clean .ns-course-grammar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin:13px 0}
+body.ns-reader-clean .ns-course-kanji-item,body.ns-reader-clean .ns-course-grammar,body.ns-reader-clean .ns-course-reading,body.ns-reader-clean .ns-course-question{background:white;border:1px solid #dbe2ef;border-radius:13px;padding:14px;color:#25354f;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-course-kanji-item summary{display:flex;align-items:center;gap:11px;cursor:pointer;min-height:48px}
+body.ns-reader-clean .ns-course-kanji-item summary strong{font:800 31px/1.4 "Noto Sans JP",system-ui,sans-serif;color:#37318b}
+body.ns-reader-clean .ns-course-kanji-item summary span{font-size:13px}
+body.ns-reader-clean .ns-course-grammar h4{margin:0 0 7px;font:800 clamp(19px,3vw,23px)/1.5 "Noto Sans JP",system-ui,sans-serif;color:#302d83}
+body.ns-reader-clean .ns-course-meaning{color:#233a54;background:#f0f1ff;border-left:4px solid #6256cb;border-radius:8px;padding:9px 11px}
+body.ns-reader-clean .ns-course-reading{margin-bottom:10px}
+body.ns-reader-clean .ns-course-example{margin-top:10px}
+body.ns-reader-clean .ns-course-example summary{cursor:pointer;min-height:44px;padding:7px 0;font-weight:700}
+body.ns-reader-clean .ns-course-hear{background:#f1efff;color:#312882;border:1px solid #d7d1ef;padding:9px 12px;min-height:44px;border-radius:9px;margin:7px 0}
+body.ns-reader-clean .ns-course-translate{display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;margin:8px 0;text-decoration:none;border:1px solid #d5deec;border-radius:9px;color:#30448d;background:#fff}
+body.ns-reader-clean .ns-course-question{margin:9px 0}
+body.ns-reader-clean .ns-course-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.ns-reader-clean .ns-course-option{text-align:left;border-radius:9px;background:#f8f9ff;border:1px solid #d7dcec;padding:11px;color:#253650;min-height:50px;cursor:pointer;line-height:1.5}
+body.ns-reader-clean .ns-course-option:disabled{opacity:.7;cursor:default}
+body.ns-reader-clean .ns-course-feedback[data-correct=true]{color:#166445;font-weight:700}
+body.ns-reader-clean .ns-course-feedback[data-correct=false]{color:#9b3e39;font-weight:700}
+body.ns-reader-clean .ns-course-check,body.ns-reader-clean .ns-course-complete{background:#4338ca;color:#fff;padding:11px 14px;border-radius:9px;border:none;min-height:48px;font-weight:750}
+body.ns-reader-clean .ns-course-score{font-size:17px;font-weight:700;color:#283666}
+body.ns-reader-clean .ns-course-done{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:13px 0 6px;border-top:1px solid #e2e6ed;padding-top:13px}
+body.ns-reader-clean .ns-course-completion{font-size:13px;color:#42546f}
+body.ns-reader-clean .ns-course-notice{font-size:12px;color:#536478;line-height:1.7;margin-top:12px}
+body.ns-reader-clean .ns-course-cross{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}
+body.ns-reader-clean .ns-course-cross a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;background:#f1f2ff;color:#302883;border:1px solid #d6d7ef;border-radius:9px;padding:9px 12px;font-weight:700}
+body.ns-reader-clean .ns-course-mode:focus-visible,body.ns-reader-clean .ns-course-option:focus-visible,body.ns-reader-clean .ns-course-hear:focus-visible{outline:3px solid #1396a6;outline-offset:2px}
+@media(max-width:600px){body.ns-reader-clean .ns-course-subjects{grid-template-columns:repeat(3,minmax(0,1fr))}body.ns-reader-clean .ns-course-mode{min-height:52px}body.ns-reader-clean .ns-course-options{grid-template-columns:1fr}body.ns-reader-clean .ns-bank-panel{padding:13px!important}}
+
+body.ns-reader-clean .ns-course-studytools{
+ border:1px solid #e0e5ef;border-radius:11px;margin:8px 0 13px;background:#fafbff
+}
+body.ns-reader-clean .ns-course-studytools>summary{
+ cursor:pointer;min-height:45px;display:flex;align-items:center;padding:9px 12px;
+ color:#333b77;font:750 13px/1.4 system-ui,sans-serif
+}
+body.ns-reader-clean .ns-course-studytools-body{
+ display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:9px 12px 12px
+}
+body.ns-reader-clean .ns-course-studytools-body label{
+ display:flex;flex:1 1 170px;flex-direction:column;gap:6px;color:#3b4d65;
+ font:700 13px/1.4 system-ui,sans-serif
+}
+body.ns-reader-clean .ns-course-studytools-body select{
+ height:46px;max-width:100%;border-radius:9px;padding:9px;
+ background:white;color:#273651;border:1px solid #bac7dd
+}
+body.ns-reader-clean .ns-course-studytools-body .ns-course-furi-label{
+ flex-direction:row;align-items:center;min-height:46px
+}
+body.ns-reader-clean .ns-course-studytools-body input{width:22px;height:22px}
+
+/* Continuous 125-chapter book navigation. Existing saved state and data remain. */
+body.ns-reader-clean .ns-course-index{border:1px solid #d8dfeb;border-radius:12px;margin:10px 0 14px;background:#f9faff}
+body.ns-reader-clean .ns-course-index>summary{cursor:pointer;min-height:48px;padding:11px 13px;color:#312e79;font:750 14px/1.4 system-ui,sans-serif}
+body.ns-reader-clean .ns-course-index-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:7px;padding:10px}
+body.ns-reader-clean .ns-course-index-item{border:1px solid #d4dbea;min-height:48px;border-radius:10px;background:#fff;color:#2c3c60;padding:9px 11px;font:650 13px/1.5 system-ui,"Noto Sans JP",sans-serif;text-align:left;overflow-wrap:anywhere;cursor:pointer}
+body.ns-reader-clean .ns-course-index-item.active{background:#4338ca;border-color:#4338ca;color:#fff}
+body.ns-reader-clean .ns-course-index-item.studied:not(.active){background:#e6f4eb;border-color:#b6dfc5;color:#1c5b3f}
+body.ns-reader-clean .ns-course-lesson-turn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0 12px}
+body.ns-reader-clean .ns-course-turn{min-height:50px;padding:11px 13px;color:#fff;background:#4338ca;border:1px solid #4338ca;border-radius:10px;font:750 14px/1.4 system-ui,sans-serif;cursor:pointer}
+body.ns-reader-clean .ns-course-turn:disabled{background:#e6e7ed;border-color:#d6d9e2;color:#666d80;cursor:not-allowed}
+body.ns-reader-clean :is(.ns-course-index-item,.ns-course-turn):focus-visible{outline:3px solid #1396a6;outline-offset:3px}
+@media(max-width:640px){body.ns-reader-clean .ns-course-index-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Six lesson subjects: Vocabulary, Kanji, Grammar, Particles, Reading, Quiz. */
+@media(max-width:420px){body.ns-reader-clean .ns-course-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* One notebook-style Grammar Book for both the old Grammar tab and Lessons. */
+body.ns-reader-clean .ns-course-grammar-switch{
+ display:flex;flex-wrap:wrap;gap:9px;margin:12px 0
+}
+body.ns-reader-clean .ns-course-grammar-scope{
+ min-height:44px;border-radius:12px;border:1px solid #b8c2df;
+ padding:9px 14px;background:#f4f5fc;color:#30365e;font-weight:750;cursor:pointer
+}
+body.ns-reader-clean .ns-course-grammar-scope.active{
+ background:#4338ca!important;color:#fff!important;border-color:#4338ca
+}
+body.ns-reader-clean .ns-course-grammar-search-label{
+ display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:13px;
+ color:#344667;margin:12px 0
+}
+body.ns-reader-clean .ns-course-grammar-search{
+ box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border-radius:12px;
+ border:1px solid #b9c5dd;background:#fff;color:#253653;font:inherit
+}
+body.ns-reader-clean .ns-course-grammar-count{
+ margin:12px 0;color:#4e6181;font-weight:650;font-size:13px
+}
+body.ns-reader-clean .ns-course-grammar-grid{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:14px 0
+}
+body.ns-reader-clean .ns-course-grammar-paper{
+ border:1px solid #d7dff0;border-left:6px solid #604bd1;border-radius:19px;
+ padding:clamp(16px,3vw,24px);background:#fff;box-shadow:0 5px 14px #30235b0c;
+ color:#293953;overflow-wrap:anywhere
+}
+body.ns-reader-clean .ns-course-grammar-paper h4{
+ color:#302688;font:800 clamp(23px,4vw,31px)/1.4 "Noto Sans JP",system-ui,sans-serif;
+ margin:0 0 17px
+}
+body.ns-reader-clean .ns-course-grammar-meaning-box{
+ padding:14px 17px;margin:0 0 12px;background:#f0f1ff;
+ border-left:5px solid #6350d6;border-radius:13px
+}
+body.ns-reader-clean .ns-course-grammar-meaning-box strong{
+ display:block;margin:0 0 7px;color:#2d3f58
+}
+body.ns-reader-clean .ns-course-grammar-meaning-box .ns-course-meaning{
+ margin:0;padding:0;background:transparent;border:0;color:#263851;font-size:16px
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-formation{
+ padding:14px 17px;border-left:5px solid #bf9a42;background:#fff9ed;
+ border-radius:13px;margin:0 0 16px
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-formation strong{
+ display:block;margin:0 0 8px;color:#36597f
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-formation p{
+ margin:0;font-size:16px;color:#263c59
+}
+body.ns-reader-clean .ns-course-grammar-examples-title{
+ font-size:16px;color:#315d90;font-weight:800;margin:18px 0 12px
+}
+body.ns-reader-clean .ns-course-grammar-sample{
+ padding:13px 16px;border:1px solid #dce3f3;border-left:5px solid #98abd9;
+ background:#f7faff;border-radius:14px;margin:10px 0
+}
+body.ns-reader-clean .ns-course-grammar-sample-num{
+ display:inline-block;background:#eaf1ff;border-radius:8px;padding:5px 8px;
+ color:#2d578c;font-size:12px;font-weight:850
+}
+body.ns-reader-clean .ns-course-grammar-sample .ns-bank-example{
+ font:550 clamp(18px,3vw,22px)/1.8 "Noto Sans JP",sans-serif;margin:7px 0 4px
+}
+body.ns-reader-clean .ns-course-grammar-sample .ns-bank-example-en{
+ color:#465b7a;margin:4px 0 9px
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-grammar-usage{
+ border-radius:11px;background:#f6f4ff;padding:8px 13px;margin:11px 0
+}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-grammar-usage summary{
+ color:#4338a5;cursor:pointer;font-weight:750
+}
+body.ns-reader-clean .ns-course-grammar-pages{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:14px 0
+}
+body.ns-reader-clean .ns-course-grammar-pages[hidden]{display:none!important}
+body.ns-reader-clean .ns-course-grammar-page{
+ min-height:44px;padding:9px 15px;border:1px solid #b5c4e4;border-radius:11px;
+ background:#f5f6fc;color:#302b80;font-weight:750;cursor:pointer
+}
+body.ns-reader-clean .ns-course-grammar-page:disabled{
+ opacity:.48;cursor:default
+}
+@media(max-width:560px){
+ body.ns-reader-clean .ns-course-grammar-paper{padding:15px}
+ body.ns-reader-clean .ns-course-grammar-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.ns-reader-clean .ns-course-grammar-scope{padding:9px 6px;font-size:12px}
+}
+
+/* Exactly one Grammar view: the top Grammar tab shows the complete merged
+   reference without a second course toolbar, lesson-subject tabs or cards. */
+body.ns-reader-clean .ns-bank-panel.ns-bank-grammar-view :is(
+ .ns-bank-controls,.ns-course-index,.ns-course-focus,.ns-course-subjects,
+ .ns-course-done,.ns-course-lesson-turn,.ns-full-library
+){display:none!important}
+body.ns-reader-clean .ns-bank-panel.ns-bank-grammar-view .ns-course-studytools{display:block!important}
+body.ns-reader-clean .ns-course-grammar-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+body.ns-reader-clean .ns-course-grammar-controls label{display:grid;gap:6px;font-weight:650;min-width:0}
+body.ns-reader-clean .ns-course-grammar-controls :is(input,select){min-height:48px;width:100%;min-width:0;max-width:100%;padding:10px 12px;border:1px solid #b3a8d3;border-radius:11px;background:#fff;color:#253657;font:inherit}
+body.ns-reader-clean .ns-course-grammar-location{font-size:13px;color:#526588;margin:3px 0 12px;overflow-wrap:anywhere}
+body.ns-reader-clean .ns-course-grammar-paper .ns-course-notes{white-space:pre-line}
+body.ns-reader-clean .ns-course-grammar-more-examples{margin-top:12px}
+body.ns-reader-clean .ns-course-grammar-more-examples summary{font-weight:700;cursor:pointer;min-height:44px;padding:10px 12px}
+@media(max-width:600px){body.ns-reader-clean .ns-course-grammar-controls{grid-template-columns:1fr}body.ns-reader-clean .ns-course-subjects{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Prevent the fixed Back/Home/Dictionary bar from covering book buttons
+   when mobile browsers scroll to them or when Playwright taps a top subject. */
+body.ns-reader-clean .tabs :is(button,a,summary),
+body.ns-reader-clean #nsBankPanel,
+body.ns-reader-clean .ns-course-grammar-controls :is(input,select){
+ scroll-margin-top:120px!important
+}

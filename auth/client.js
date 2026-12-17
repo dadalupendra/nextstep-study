@@ -125,6 +125,38 @@ async function watchProfiles(onData,onError){
   onData(snapshot.docs.map(doc=>({id:doc.id,...doc.data()})))
  },error=>onError?.(error))
 }
+async function ownerContext(){
+ const x=await sdk(),user=await waitForUser();
+ if(!user)throw Error('Sign in to your verified owner account first.');
+ if(!user.emailVerified)throw Error('Verify your Firebase account email before managing administrators.');
+ const doc=await x.store.getDoc(x.store.doc(x.db,'admins',user.uid));
+ if(!doc.exists()||doc.data().enabled!==true||doc.data().role!=='owner')
+  throw Error('Owner role is not activated for this Firebase account. Bootstrap it securely in Firebase Console.');
+ return {x,user};
+}
+async function listAdmins(){
+ const {x}=await ownerContext();
+ const records=await x.store.getDocs(x.store.collection(x.db,'admins'));
+ return records.docs.map(doc=>({id:doc.id,...doc.data()}));
+}
+async function setDelegate(uid,role,enabled=true){
+ const {x,user}=await ownerContext();
+ if(!/^[a-zA-Z0-9]{20,128}$/.test(uid))throw Error('Choose a valid registered Firebase UID.');
+ if(uid===user.uid)throw Error('The owner role cannot be reassigned.');
+ if(!['editor','viewer'].includes(role)||typeof enabled!=='boolean')throw Error('Invalid admin role.');
+ const profile=await x.store.getDoc(x.store.doc(x.db,'profiles',uid));
+ if(!profile.exists())throw Error('This account must register and consent before it can receive a role.');
+ const ref=x.store.doc(x.db,'admins',uid);
+ const previous=await x.store.getDoc(ref);
+ if(previous.exists()){
+  if(previous.data().role==='owner')throw Error('Owner records are immutable from the app.');
+  await x.store.updateDoc(ref,{role,enabled,updatedAt:x.store.serverTimestamp()});
+ }else{
+  await x.store.setDoc(ref,{uid,role,enabled,grantedBy:user.uid,
+    createdAt:x.store.serverTimestamp(),updatedAt:x.store.serverTimestamp()});
+ }
+ return true;
+}
 function consent(){return localStorage.getItem('nextstep-profile-activity-consent')==='yes'}
 async function markActivity(){
  if(!configured()||!consent())return;

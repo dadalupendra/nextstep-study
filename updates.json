@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "updated": "2026-11-30",
+  "announcement": "Updates are checked automatically when the app is open. A new version can be installed without deleting saved study progress.",
+  "upcoming": [
+    {
+      "id": "native-store-release",
+      "title": "NEXTSTEP Study Android & iPhone Store Release",
+      "detail": "Expo app source and manual APK/AAB/iOS build workflow are prepared. Physical-device testing, developer accounts, signing, privacy review, screenshots and Google/Apple approval remain before publication.",
+      "status": "in-preparation",
+      "date": null
+    },
+    {
+      "id": "exam-quality",
+      "title": "JLPT Paper quality review",
+      "detail": "Audit question accuracy, four options, reading passages and listening assets across N1–N5.",
+      "status": "planned",
+      "date": null
+    },
+    {
+      "id": "offline-audio",
+      "title": "More offline listening",
+      "detail": "Expand reviewed listening recordings and offline support as licensed material becomes available.",
+      "status": "planned",
+      "date": null
+    },
+    {
+      "id": "sync",
+      "title": "Optional cross-device progress sync",
+      "detail": "Explore secure sign-in and authenticated progress backup. Local study data stays private.",
+      "status": "under-consideration",
+      "date": null
+    },
+    {
+      "id": "cross-platform-admin",
+      "title": "Unified Website & Mobile Accounts",
+      "detail": "Website Firebase and native Expo optional Supabase currently use different authentication/data systems. A unified, security-reviewed identity and role backend is required before one owner dashboard can control both apps.",
+      "status": "planned",
+      "date": null
+    }
+  ]
+}

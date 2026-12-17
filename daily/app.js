@@ -1,5 +1,11 @@
 /* NextStep Daily 3D cards — no demo content, no quiz duplicates. */
 (()=>{'use strict';
+// A missing helper should present a useful retry, not crash before the
+// language chooser is populated or leave "Loading…" on screen forever.
+if(!window.NextStepDailySource||!window.NextStepLanguages||!window.NextStepMeanings||!window.NextStepKanjiCompounds){
+ window.NextStepDailyBoot?.failed('Some required JavaScript files are unavailable.');
+ return;
+}
 const API=window.NextStepDailySource,COMPOUNDS=window.NextStepKanjiCompounds,LEVELS=API.LEVELS;
 const languages=window.NextStepLanguages, NAMES=languages.names, mark=window.NextStepMeanings.mark;
 const $=id=>document.getElementById(id),getName=x=>{try{return new Intl.DisplayNames(['en'],{type:'language'}).of(x)||x}catch{return x}};
@@ -9,7 +15,9 @@ const sharedKey='nextstep-unified-prefs',savedPrefs=safeStorage.read(sharedKey)|
 const url=new URL(location.href);
 let level=LEVELS.includes(url.searchParams.get('level'))?url.searchParams.get('level'):(LEVELS.includes(savedPrefs.level)?savedPrefs.level:'N2');
 let language=languages.get();
-let dark=!!savedPrefs.dark,furigana=savedPrefs.furi!==false,filter='all',day=API.tokyoDay(),loaded=null,cards=[],progress={},current=null,detailSerial=0;
+// Daily starts in the requested readable light style. The optional Daily-only
+// theme is independent of the user's other book reader appearance preference.
+let dark=safeStorage.read('nextstep-daily-dark-v1')===true,furigana=savedPrefs.furi!==false,filter='all',day=API.tokyoDay(),loaded=null,cards=[],progress={},current=null,detailSerial=0;
 const text=(tag,str,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=str??'';return n};
 const brief=item=>API.getGloss(item);
 const reading=(item,type)=>type==='kanji'?[...(item.onyomi||[]),...(item.kunyomi||[])].join(' · '):item.reading||'';
@@ -18,11 +26,11 @@ const marker=card=>card.id;
 function progressKey(){return 'nextstep-3d-daily-v1-'+level+'-'+day}
 function readProgress(){progress=safeStorage.read(progressKey())||{}}
 function persist(){safeStorage.write(progressKey(),progress)}
-function savePrefs(){safeStorage.write(sharedKey,{...savedPrefs,lang:language,level,dark,furi:furigana})}
+function savePrefs(){safeStorage.write(sharedKey,{...savedPrefs,lang:language,level,furi:furigana})}
 function applyPrefs(){
  document.body.classList.toggle('dark',dark);
- $('theme').textContent=dark?'☀️ Light mode':'🌙 Dark mode';
- $('furigana').textContent=furigana?'ふりがな ON':'ふりがな OFF';
+ $('theme').textContent=dark?'Light mode':'Dark mode';
+ $('furigana').textContent=furigana?'ON':'OFF';
  $('furigana').setAttribute('aria-pressed',String(furigana));
  $('lang').value=language;$('level').value=level;$('filter').value=filter;
 }
@@ -57,14 +65,24 @@ function flipCard(card){
  flip.setAttribute('aria-pressed','false');
  const inner=element('div','flip-inner');
  const front=element('div','face front '+card.type);
- front.append(text('small',card.type==='kanji'?'🈶 KANJI · '+level:'📘 VOCAB · '+level),text('div',entryName(card),'word'),text('small',card.type==='kanji'?'Tap Kanji for all related words →':'Tap to flip in 3D ↻'));
+ // A learner should see the reading and meaning without flipping first.
+ const readingText=reading(card.item,card.type);
+ const compactReading=readingText.length>56?readingText.slice(0,53)+'…':readingText;
+ const gloss=brief(card.item);
+ const meaningNode=mark(text('small',gloss,'ns-card-meaning'));
+ front.append(
+  text('small',(card.type==='kanji'?'KANJI':'VOCAB')+' · '+level),
+  text('div',entryName(card),'word'),
+  text('div',compactReading||'—','ns-card-reading'),
+  meaningNode
+ );
  const back=element('div','face back');back.append(text('small','読み方 · Reading'),text('div',reading(card.item,card.type),'meaning'),mark(text('small',brief(card.item))));
  inner.append(front,back);flip.append(inner);
  const flipNow=()=>{wrap.classList.toggle('flipped');flip.setAttribute('aria-pressed',String(wrap.classList.contains('flipped')))};
  flip.onclick=()=>{if(card.type==='kanji')openDetails(card);else flipNow()};
- const actions=element('div','card-actions');const open=element('button','details');open.textContent=card.type==='kanji'?'📚 All Words':'📖 Details';open.onclick=()=>openDetails(card);
- if(card.type==='kanji'){const turn=element('button','card-turn');turn.type='button';turn.textContent='↻ Flip';turn.setAttribute('aria-label','Flip '+entryName(card)+' kanji card');turn.onclick=flipNow;actions.append(turn)}
- const learn=element('button','learned'+(progress[marker(card)]?' active':''));learn.textContent=progress[marker(card)]?'✓ Learned':'＋ Learn';
+ const actions=element('div','card-actions');const open=element('button','details');open.textContent=card.type==='kanji'?'सम्बन्धित शब्द':'विवरण';open.onclick=()=>openDetails(card);
+ if(card.type==='kanji'){const turn=element('button','card-turn');turn.type='button';turn.textContent='पल्टाउनुहोस्';turn.setAttribute('aria-label','Flip '+entryName(card)+' kanji card');turn.onclick=flipNow;actions.append(turn)}
+ const learn=element('button','learned'+(progress[marker(card)]?' active':''));learn.textContent=progress[marker(card)]?'✓ सिकेँ':'+ सिक्ने';
  learn.setAttribute('aria-pressed',String(!!progress[marker(card)]));
  learn.onclick=()=>{if(progress[marker(card)])delete progress[marker(card)];else progress[marker(card)]=true;persist();render();};
  actions.append(open,learn);wrap.append(flip,actions);return wrap
@@ -82,10 +100,10 @@ function streak(){
 function render(){
  if(!loaded)return;
  const total=cards.length,learned=cards.filter(x=>progress[marker(x)]).length;
- $('day').textContent='📅 '+day+' · Tokyo';
- $('count').textContent='📚 '+total+' unique study cards';
- $('learned').textContent='✅ '+learned+'/'+total+' learned';
- $('streak').textContent='🔥 '+streak()+' day streak';
+ $('day').textContent=day+' · Tokyo';
+ $('count').textContent=total+' आजका कार्ड';
+ $('learned').textContent=learned+'/'+total+' सिकेको';
+ $('streak').textContent=streak()+' दिन लगातार';
  for(const type of ['kanji','vocab']){
   const container=$(type+'Cards');container.replaceChildren();
   const subset=cards.filter(x=>x.type===type&&(filter==='all'||filter===type||filter==='pending'&&!progress[marker(x)]));
@@ -236,8 +254,27 @@ async function load(){
  $('ready').hidden=true;$('status').hidden=false;$('status').className='loader';$('status').textContent='Loading original '+level+' Kanji and vocabulary sources…';
  url.searchParams.set('level',level);history.replaceState(null,'',url.pathname+url.search);
  try{
-  loaded=await API.load(level);cards=API.dayCards(level,day,loaded,10);readProgress();render();
+  const selected=level;
+  loaded=await API.load(selected);cards=API.dayCards(selected,day,loaded,10);readProgress();render();
   $('ready').hidden=false;$('status').hidden=true;
+  // The 20 daily cards are intentionally a practice subset. Read the actual
+  // sourced level totals, without inflating them to a fictional target.
+  const counter=$('nsSourceCounts'),heading=$('nsCurrentLevel'),library=$('nsFullLevelLink');
+  if(heading)heading.textContent=selected;
+  if(library)library.href='../mobile-app/level.html?level='+encodeURIComponent(selected);
+  if(counter){
+   const base=loaded.kanji.length+' Kanji · '+loaded.vocab.length+' Vocabulary';
+   counter.textContent=base+' · Grammar जाँचिँदै छ…';
+   fetch('../'+selected+'/data/grammar.json',{cache:'force-cache'})
+    .then(async res=>{if(!res.ok)throw Error('Source '+res.status);return res.json()})
+    .then(rows=>{
+     if(selected!==level||!counter.isConnected)return;
+     counter.textContent=base+' · '+(Array.isArray(rows)?rows.length+' Grammar':'Grammar संख्या उपलब्ध छैन');
+    }).catch(()=>{
+     if(selected===level&&counter.isConnected)counter.textContent=base+' · Grammar संख्या उपलब्ध छैन';
+    });
+  }
+  window.NextStepDailyBoot?.done();
   if(url.searchParams.get('ai')==='1'){
     const kanji=cards.find(item=>item.type==='kanji')||cards[0];
     if(kanji){
@@ -248,6 +285,7 @@ async function load(){
     history.replaceState(null,'',url.pathname+url.search);
   }
  }catch(e){
+  window.NextStepDailyBoot?.done();
   loaded=null;$('status').className='placeholder';$('status').replaceChildren();
   $('status').append(text('strong','⚠ Study source unavailable'),text('p',e.message),text('p','No duplicate or demo entries were added. Check your connection and retry.'));
   const retry=text('button','↻ Retry','action');retry.onclick=load;$('status').append(retry)
@@ -260,10 +298,9 @@ async function prepareOffline(){
  button.disabled=true;
  const base=new URL('./',location.href);
  const relative=[
-  'index.html','style.css?v=4','data.js?v=4','app.js?v=4','compounds.js?v=4','offline-ai.js?v=1',
-  '../mobile-app/translate.js?v=2',
-  '../'+level+'/data/kanji.json',
-  level==='N2'?'../N2/data.js':'../'+level+'/data/vocab.json'
+  'index.html','style.css?v=5','clean-study.css?v=20261202-clean2','library.css?v=20261202-book1','library.js?v=20261202-book1','boot.js?v=1','data.js?v=5','app.js?v=20261202-clean2','compounds.js?v=4','offline-ai.js?v=1',
+  '../mobile-app/shared-languages.js','../mobile-app/translate.js?v=2','../mobile-app/book-meanings.js',
+  './packs/'+level+'.json?v=20261129-packs1'
  ];
  // Cache all possible level-specific entry URLs, but only the selected level's
  // large study data files. A device can download more levels when chosen.
@@ -280,7 +317,7 @@ async function prepareOffline(){
    }catch(error){failed.push(path)}
    status.textContent='Saving offline files: '+success+'/'+relative.length+'…';
   }
-  const essential=['index.html','style.css?v=4','data.js?v=4','app.js?v=4','compounds.js?v=4','offline-ai.js?v=1','../'+level+'/data/kanji.json',level==='N2'?'../N2/data.js':'../'+level+'/data/vocab.json'];
+  const essential=['index.html','style.css?v=5','clean-study.css?v=20261202-clean2','library.css?v=20261202-book1','library.js?v=20261202-book1','boot.js?v=1','data.js?v=5','app.js?v=20261202-clean2','compounds.js?v=4','offline-ai.js?v=1','../mobile-app/shared-languages.js','../mobile-app/book-meanings.js','./packs/'+level+'.json?v=20261129-packs1'];
   const done=essential.every(path=>!failed.includes(path));
   status.textContent=done?'✅ '+level+' offline pack saved ('+success+' files). Open this page once while online; use it offline after caching.':
    '⚠ Some required files were not cached ('+failed.join(', ')+'). Please retry with internet.';
@@ -296,7 +333,7 @@ function init(){
  window.addEventListener(languages.event,e=>{language=e.detail;$('lang').value=language;if(window.NextStepOfflineAI)window.NextStepOfflineAI.setLanguage(language);$('translated').hidden=true;
    if(current)$('translate').textContent='🌍 Explain everything in '+NAMES[language]});
  $('filter').onchange=e=>{filter=e.target.value;render()};
- $('theme').onclick=()=>{dark=!dark;savePrefs();applyPrefs()};
+ $('theme').onclick=()=>{dark=!dark;safeStorage.write('nextstep-daily-dark-v1',dark);applyPrefs()};
  $('furigana').onclick=()=>{furigana=!furigana;savePrefs();applyPrefs();if(current)openDetails(current)};
  $('close').onclick=()=>$('detail').close();
  $('detail').addEventListener('click',e=>{if(e.target===$('detail'))$('detail').close()});

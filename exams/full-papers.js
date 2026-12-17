@@ -61,7 +61,7 @@ function applyLevelLayout(level){
  }
 }
  const paperGrid=document.getElementById('papers'),list=document.getElementById('questions'),score=document.getElementById('score'),test=document.getElementById('test');
- const note=document.createElement('p');note.className='muted';note.textContent='Original four-section JLPT-inspired practice sets. The section question counts are DIFFERENT for each level and are user-requested practice allocations, not official JLPT counts. Grammar uses distinct examples from the original level-specific grammar study data. Reading/listening scenarios still reuse common templates. Listening uses device Japanese text-to-speech (not official recorded audio). No past JLPT questions are copied; these papers are not official full-length mock tests.';paperGrid.parentElement.append(note);
+ // One concise disclaimer is retained above the Paper collection.
  async function source(level){
   if(CACHE.has(level))return CACHE.get(level);
   const res=await fetch(endpoint(level),{cache:'force-cache'});if(!res.ok)throw Error('Vocabulary download failed ('+res.status+').');
@@ -185,25 +185,38 @@ function applyLevelLayout(level){
     'The target word "'+target.word+'" reads "'+target.reading+'" and means "'+String(target.meaning||'')+'".'+(good?'':' Choice "'+selected+'" belongs to a different word: "'+String(other.word||'')+'" ('+String(other.reading||'')+'), meaning "'+String(other.meaning||'')+'".')
   );
  }
- function playJapanese(script,rate){
-  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){window.alert('Japanese Text-to-Speech is not available on this device. Try Chrome, Edge or Safari with a Japanese voice installed.');return;}
-  try{speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(script);utterance.lang='ja-JP';utterance.rate=rate;const voices=speechSynthesis.getVoices();const japanese=voices.find(v=>v.lang.toLowerCase().startsWith('ja'));if(japanese)utterance.voice=japanese;speechSynthesis.speak(utterance);}catch(e){window.alert('Unable to play Japanese audio: '+e.message);}
+ function playJapanese(script,rate,question){
+  if(window.NextStepListeningAudio)return window.NextStepListeningAudio.play({passage:script,question:question||''},{rate:rate||1});
+  if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){alert('Japanese voice unavailable on this device.');return;}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(script);u.lang='ja-JP';u.rate=rate||1;speechSynthesis.speak(u);
  }
  function save(){try{localStorage.setItem(TOPIC+'-'+active+'-'+paper,JSON.stringify(answers));}catch{}}
  function load(){try{const a=JSON.parse(localStorage.getItem(TOPIC+'-'+active+'-'+paper)||'{}');return a&&typeof a==='object'?a:{};}catch{return {};}}
  function render(){
+  window.NextStepListeningAudio?.stop();
   list.replaceChildren();const chosen=SECTIONS[sectionMode]||SECTIONS.all;const visible=Array.from({length:chosen.end-chosen.start},(_,n)=>n+chosen.start);const start=page*10;const end=Math.min(start+10,visible.length);const maxPage=Math.ceil(visible.length/10)-1;
   document.querySelectorAll('#exam-sections button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.section===sectionMode));});
   document.getElementById('section-status').textContent=chosen.name+' · Questions '+(chosen.start+1)+'–'+chosen.end+' · '+visible.length+' Questions';
   const top=document.createElement('div');top.className='panel grid no-print';top.innerHTML='<span class="tag">'+active+' · Paper '+String(paper).padStart(2,'0')+' · '+chosen.name+' · Showing '+(start+1)+'–'+end+' / '+visible.length+'</span>';list.append(top);
-  for(let offset=start;offset<end;offset++){const i=visible[offset];const q=items[i];const wrap=document.createElement('article');wrap.className='question';wrap.dataset.questionIndex=String(i);const h=document.createElement('h3');h.textContent='問題 '+(i+1)+' · '+q.type;wrap.append(h);const p=document.createElement('p');p.textContent=q.prompt;p.style.whiteSpace='pre-wrap';wrap.append(p);if(q.subtype){const subtitle=document.createElement('p');subtitle.className='tag';subtitle.textContent='問題形式：'+q.subtype;wrap.append(subtitle);}if(q.visual){const diagram=document.createElement('div');diagram.className='audio-diagram';diagram.setAttribute('role','img');diagram.setAttribute('aria-label','Schedule illustration for listening');diagram.innerHTML='<div class="audio-diagram-title">🗓 '+escText(q.visual.label)+'</div><svg aria-hidden="true" viewBox="0 0 330 100" style="width:100%;max-width:330px;height:auto;border-radius:12px;background:#d9eef7;margin:6px 0"><path d="M0 80H330" stroke="#6e9e97" stroke-width="4"/><rect x="52" y="24" width="116" height="56" rx="6" fill="#24618d"/><path d="M42 24L110 2L180 24" fill="#e98b55"/><rect x="100" y="44" width="25" height="36" fill="#d6f6ff"/><rect x="64" y="38" width="19" height="18" fill="#d6f6ff"/><circle cx="253" cy="48" r="28" fill="#fff" stroke="#21425f" stroke-width="5"/><path d="M253 48V32M253 48L267 55" stroke="#21425f" stroke-width="4" stroke-linecap="round"/><circle cx="253" cy="48" r="3" fill="#21425f"/></svg><div><b>開催日</b><span>'+escText(q.visual.day)+'</span></div><div><b>会場</b><span>'+escText(q.visual.place)+'</span></div><div><b>以前の時刻</b><span>変更あり</span></div><p>🎧 音声を聞いて変更後の予定を選んでください。</p>';wrap.append(diagram);}if(!q.listen){const audio=document.createElement('button');audio.type='button';audio.className='no-print';audio.textContent='🔊 問題を聞く / Listen to this question';audio.setAttribute('aria-label','Read question aloud in Japanese');audio.addEventListener('click',()=>playJapanese(q.scenario?q.passage:q.prompt,0.92));wrap.append(audio);}if(q.listen){const box=document.createElement('div');box.className='grid no-print';const listen=document.createElement('button');listen.textContent='🔊 再生 / Play audio';listen.type='button';listen.addEventListener('click',()=>playJapanese(q.passage,1));const slow=document.createElement('button');slow.type='button';slow.textContent='🐢 Slow audio';slow.addEventListener('click',()=>playJapanese(q.passage,0.75));box.append(listen,slow);wrap.append(box);if(answers[i]!==undefined){const transcript=document.createElement('p');transcript.textContent='Script: '+q.passage;wrap.append(transcript);}}for(let j=0;j<4;j++){const b=document.createElement('button');b.className='option'+(answers[i]!==undefined&&j===q.answer?' correct':'')+(answers[i]===j&&j!==q.answer?' wrong':'');b.textContent=(j+1)+'. '+q.options[j];b.disabled=answers[i]!==undefined;b.addEventListener('click',()=>{const position=wrap.getBoundingClientRect().top;answers[i]=j;save();render();const updated=list.querySelector('[data-question-index="'+i+'"]');if(updated){const delta=updated.getBoundingClientRect().top-position;if(Math.abs(delta)>1)window.scrollBy(0,delta);}});wrap.append(b);}
+  for(let offset=start;offset<end;offset++){const i=visible[offset];const q=items[i];const wrap=document.createElement('article');wrap.className='question';wrap.dataset.questionIndex=String(i);const h=document.createElement('h3');h.textContent='問題 '+(i+1)+' · '+q.type;wrap.append(h);const p=document.createElement('p');p.textContent=q.prompt;p.style.whiteSpace='pre-wrap';wrap.append(p);if(q.subtype){const subtitle=document.createElement('p');subtitle.className='tag';subtitle.textContent='問題形式：'+q.subtype;wrap.append(subtitle);}if(q.visual){const diagram=document.createElement('div');diagram.className='audio-diagram';diagram.setAttribute('role','img');diagram.setAttribute('aria-label','Schedule illustration for listening');diagram.innerHTML='<div class="audio-diagram-title">🗓 '+escText(q.visual.label)+'</div><svg aria-hidden="true" viewBox="0 0 330 100" style="width:100%;max-width:330px;height:auto;border-radius:12px;background:#d9eef7;margin:6px 0"><path d="M0 80H330" stroke="#6e9e97" stroke-width="4"/><rect x="52" y="24" width="116" height="56" rx="6" fill="#24618d"/><path d="M42 24L110 2L180 24" fill="#e98b55"/><rect x="100" y="44" width="25" height="36" fill="#d6f6ff"/><rect x="64" y="38" width="19" height="18" fill="#d6f6ff"/><circle cx="253" cy="48" r="28" fill="#fff" stroke="#21425f" stroke-width="5"/><path d="M253 48V32M253 48L267 55" stroke="#21425f" stroke-width="4" stroke-linecap="round"/><circle cx="253" cy="48" r="3" fill="#21425f"/></svg><div><b>開催日</b><span>'+escText(q.visual.day)+'</span></div><div><b>会場</b><span>'+escText(q.visual.place)+'</span></div><div><b>以前の時刻</b><span>変更あり</span></div><p>🎧 音声を聞いて変更後の予定を選んでください。</p>';wrap.append(diagram);}if(!q.listen){const audio=document.createElement('button');audio.type='button';audio.className='no-print';audio.textContent='🔊 問題を聞く / Listen to this question';audio.setAttribute('aria-label','Read question aloud in Japanese');audio.addEventListener('click',()=>playJapanese(q.scenario?q.passage:q.prompt,0.92));wrap.append(audio);}if(q.listen){const box=document.createElement('div');box.className='grid no-print';const listen=document.createElement('button');listen.textContent='🔊 再生 / Play audio';listen.type='button';listen.addEventListener('click',()=>playJapanese(q.passage,1,q.question));const slow=document.createElement('button');slow.type='button';slow.textContent='🐢 Slow audio';slow.addEventListener('click',()=>playJapanese(q.passage,0.8,q.question));const stop=document.createElement('button');stop.type='button';stop.textContent='■ Stop';stop.addEventListener('click',()=>window.NextStepListeningAudio?.stop());box.append(listen,slow,stop);wrap.append(box);if(answers[i]!==undefined){const transcript=document.createElement('p');transcript.className='ns-exam-script';transcript.textContent='Script: '+q.passage;wrap.append(transcript);}}for(let j=0;j<4;j++){const row=document.createElement('div');row.className='ns-exam-choice-row';
+ const b=document.createElement('button');b.type='button';b.className='option'+(answers[i]!==undefined&&j===q.answer?' correct':'')+(answers[i]===j&&j!==q.answer?' wrong':'');
+ b.textContent=String(j+1);b.setAttribute('aria-label','Select answer '+(j+1)+': '+q.options[j]);
+ const words=document.createElement('div');words.className='ns-exam-choice-words';words.lang='ja';words.textContent=q.options[j];
+ const locked=answers[i]!==undefined;b.setAttribute('aria-disabled',String(locked));
+ b.addEventListener('click',()=>{if(locked)return;const position=wrap.getBoundingClientRect().top;answers[i]=j;save();render();const updated=list.querySelector('[data-question-index="'+i+'"]');if(updated){const delta=updated.getBoundingClientRect().top-position;if(Math.abs(delta)>1)window.scrollBy(0,delta);}});
+ row.append(b,words);wrap.append(row);}
    if(answers[i]!==undefined){const exp=document.createElement('div');exp.className='explain';const heading=document.createElement('strong');heading.textContent='解説 — 全４選択肢 / चारै विकल्प / all four choices';exp.append(heading);for(let j=0;j<4;j++){const div=document.createElement('p');div.innerHTML=explanation(q,j);exp.append(div);}wrap.append(exp);if(q.word?.word||q.grammarTarget?.form){
       const lookup=q.word?.word||q.grammarTarget?.form;
       const a=document.createElement('a');a.href='../mobile-app/learn.html?'+new URLSearchParams({level:active,section:q.word?'vocab':'grammar',word:lookup});
       a.className='ns-external-translation';a.textContent='📖 Full vocabulary/grammar details ↗';
       a.target='_blank';a.rel='noopener noreferrer';exp.append(a);
    }
-   if(window.NextStepExamLanguage)wrap.append(window.NextStepExamLanguage.translationSection(q,window.NextStepExamAPI,{includeQuestion:false}));}else if(window.NextStepExamLanguage){wrap.append(window.NextStepExamLanguage.translationSection(q,window.NextStepExamAPI,{includeReview:false}));}list.append(wrap);}
+   if(window.NextStepExamLanguage)wrap.append(window.NextStepExamLanguage.translationSection(q,window.NextStepExamAPI,{includeQuestion:false}));}else if(window.NextStepExamLanguage){wrap.append(window.NextStepExamLanguage.translationSection(q,window.NextStepExamAPI,{includeReview:false}));}if(window.NextStepExamWordTap){
+   window.NextStepExamWordTap.decorate({
+    level:active,question:q,review:answers[i]!==undefined,
+    targets:[p,...wrap.querySelectorAll('.ns-exam-choice-words'),...wrap.querySelectorAll('.ns-exam-script')]
+   });
+  }list.append(wrap);}
   // Navigation appears ONLY after the final question on the current page.
   const pager=document.createElement('nav');pager.className='panel grid no-print';pager.setAttribute('aria-label','Question page navigation');
   const previous=document.createElement('button');previous.type='button';previous.textContent='← Previous 10';previous.disabled=page===0;
@@ -216,7 +229,7 @@ function applyLevelLayout(level){
  }
  async function openPaper(num){
   if(pending)return;pending=true;paper=num;paperGrid.querySelectorAll('button').forEach(b=>b.disabled=true);test.classList.remove('hidden');document.getElementById('test-title').textContent=active+' — Paper '+String(num).padStart(2,'0')+' · Loading vocabulary…';list.replaceChildren();score.textContent='Loading verified, level-specific vocabulary...';
-  try{const [vocabulary,grammarPool]=await Promise.all([source(active),grammarSource(active)]);items=makePaper(active,num,vocabulary,grammarPool);answers=load();page=0;sectionMode='all';document.getElementById('test-title').textContent=active+' — Practice Paper '+String(num).padStart(2,'0')+' · 100 questions';render();}
+  try{const [vocabulary,grammarPool]=await Promise.all([source(active),grammarSource(active)]);items=makePaper(active,num,vocabulary,grammarPool);answers=load();page=0;sectionMode='all';document.getElementById('test-title').textContent=active+' — Practice Paper '+String(num).padStart(2,'0')+' · 100 questions';document.body.classList.add('fulltest-active');render();}
   catch(e){test.classList.add('hidden');score.textContent='';window.alert('Cannot load paper: '+e.message+'. Please connect to internet and retry. No fake questions were substituted.');}
   finally{pending=false;choosePapers(active);}
  }
@@ -256,7 +269,8 @@ function applyLevelLayout(level){
  // Keeps the existing practice pages and printable questions intact.
  window.NextStepExamAPI={
    async load(level,num){
-    if(!LEVEL_ALLOCATION[level]||!Number.isInteger(num)||num<1||num>20)throw Error('Invalid level or paper number');
+    const bonus=Number.isInteger(num)&&num>=21&&window.NextStepPostJLPT?.hasPaper(num)===true;
+    if(!LEVEL_ALLOCATION[level]||!Number.isInteger(num)||num<1||(num>20&&!bonus))throw Error('Invalid level or paper number');
     const [vocabulary,grammarPool]=await Promise.all([source(level),grammarSource(level)]);
     return makePaper(level,num,vocabulary,grammarPool);
    },
@@ -273,6 +287,11 @@ function applyLevelLayout(level){
  levelButtons.forEach(btn=>btn.addEventListener('click',()=>{test.classList.add('hidden');choosePapers(btn.textContent);}));
  choosePapers(active);
  document.getElementById('reset').addEventListener('click',()=>{if(!items.length)return;answers={};save();page=0;render();});
+ document.getElementById('classic-all-papers')?.addEventListener('click',()=>{
+  window.NextStepListeningAudio?.stop();test.classList.add('hidden');document.body.classList.remove('fulltest-active','fulltest-testing');
+  const url=new URL(location.href);url.searchParams.delete('paper');url.searchParams.delete('view');history.replaceState(null,'',url);
+  document.getElementById('paper-collection').scrollIntoView({behavior:'smooth',block:'start'});
+ });
  // Existing Print button prints only the current ten-question page. Provide a full paper export as browser print.
  const fullPrint=document.createElement('button');fullPrint.type='button';fullPrint.textContent='🖨 Print all 100 Questions';fullPrint.className='no-print';document.getElementById('print').after(fullPrint);
  const withExplanation=document.createElement('button');withExplanation.type='button';withExplanation.textContent='📖 Print answer key + all explanations';withExplanation.className='no-print';fullPrint.after(withExplanation);

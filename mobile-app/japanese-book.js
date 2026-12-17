@@ -23,7 +23,7 @@ if(control)languages.fill(control);
 selectLabel.append(langSelect);actions.append(selectLabel);
 const translateChapter=create('button','ns-book-primary','🌐 Translate visible lesson');translateChapter.type='button';
 const stop=create('button',null,'■ Stop');stop.type='button';stop.hidden=true;
-const focusBtn=create('button',null,'📄 Reading mode ON');focusBtn.type='button';focusBtn.setAttribute('aria-pressed','true');
+const focusBtn=create('button',null,'📖 Focus mode OFF');focusBtn.type='button';focusBtn.setAttribute('aria-pressed','false');
 const status=create('p','ns-book-state','Choose a language for meanings and example translations. Missing translations use MyMemory online.');
 status.id='nsBookStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 actions.append(translateChapter,stop,focusBtn);
@@ -40,8 +40,11 @@ window.addEventListener(languages.event,({detail:code})=>{
  book.querySelectorAll('.ns-chapter-trans-btn').forEach(button=>{button.textContent='🌐 Translate full item · '+code});
 });
 focusBtn.onclick=()=>{
- const on=!document.body.classList.toggle('ns-japanese-book');
- focusBtn.setAttribute('aria-pressed',String(on));focusBtn.textContent=on?'📄 Reading mode ON':'📖 Reading mode OFF';
+ // Preserve the same notebook design in both modes. Focus only hides the sidebar;
+ // it must never flip the entire old theme back on.
+ const on=document.body.classList.toggle('ns-book-focus');
+ focusBtn.setAttribute('aria-pressed',String(on));
+ focusBtn.textContent=on?'📖 Focus mode ON':'📖 Focus mode OFF';
 };
 function selectedEnglish(card){
  const source=[...card.querySelectorAll('h3,.meaning,.card-info,.field,.en,.small,.badge')];

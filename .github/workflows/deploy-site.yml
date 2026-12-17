@@ -5,7 +5,28 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - '404.html'
       - 'unified-theme.css'
+      - 'nextstep-design.css'
+      - 'nextstep-home-refresh.css'
+      - 'nextstep-notebook.css'
+      - 'nextstep-navigation.js'
+      - 'language-options.js'
+      - 'images/**'
+      - 'dictionary/**'
+      - 'credits/**'
+      - 'scripts/test-notebook-dictionary.cjs'
+      - 'scripts/test-live-dictionary-notebook.cjs'
+      - 'scripts/test-dictionary-v3.cjs'
+      - 'scripts/test-direct-theme.cjs'
+      - 'scripts/apply-unified-design.cjs'
+      - 'scripts/test-unified-design.cjs'
+      - 'scripts/test-clean-study-ui.cjs'
+      - 'scripts/test-kanji-2383.cjs'
+      - 'scripts/test-book-kanji-1000.cjs'
+      - 'scripts/build-book-kanji-expanded.py'
+      - 'scripts/build-two-kanji-compounds.py'
+      - 'scripts/test-two-kanji-compounds.cjs'
       - 'mobile-app/**'
       - 'onboarding/**'
       - 'privacy/**'
@@ -19,8 +40,21 @@ on:
       - 'scripts/test-kanji-3d.cjs'
       - 'scripts/test-library-kanji-3d.cjs'
       - 'scripts/test-library-vocabulary-3d.cjs'
+      - 'scripts/test-library-grammar-redesign.cjs'
       - 'scripts/test-complete-book-reader.cjs'
+      - 'scripts/test-book-word-bank.cjs'
+      - 'scripts/test-single-level-ui.cjs'
+      - 'scripts/test-textbook-weekly.cjs'
+      - 'scripts/test-full-lesson-library.cjs'
+      - 'scripts/test-storybook-125.cjs'
+      - 'scripts/test-complete-book.cjs'
       - 'scripts/test-daily-3d.cjs'
+      - 'scripts/test-daily-five-books.cjs'
+      - 'scripts/test-desktop-books-layout.cjs'
+      - 'scripts/test-book-furigana-ruby.cjs'
+      - 'scripts/test-grammar-clean-layout.cjs'
+      - 'scripts/test-daily-real-sources.cjs'
+      - 'scripts/build-daily-packs.py'
       - 'native-privacy/**'
       - 'study-hub/**'
       - 'community-config.js'
@@ -35,11 +69,30 @@ on:
       - 'scripts/test-daily-100-browser.cjs'
       - 'manifest.webmanifest'
       - 'sw.js'
+      - 'updates/**'
+      - 'updates.json'
+      - 'scripts/write-release-marker.py'
       - 'icons/**'
       - 'install/**'
       - 'scripts/build-app-icons.py'
       - 'exams/**'
+      - 'scripts/test-home-exams-smoke.cjs'
+      - 'scripts/check-stack-integrity.cjs'
+      - 'scripts/test-language-navigation-browser.cjs'
+      - 'scripts/audit-duplicate-resources.cjs'
       - 'exam-plus/**'
+      - 'korean/**'
+      - 'conversation/**'
+      - 'japanese/**'
+      - 'scripts/test-japanese-five-levels.cjs'
+      - 'scripts/test-conversation.cjs'
+      - 'scripts/test-korean-book.cjs'
+      - 'scripts/test-korean-exams.cjs'
+      - 'scripts/test-korean-ui.cjs'
+      - 'scripts/test-korean-expanded-book.cjs'
+      - 'scripts/test-korean-picture-bank.cjs'
+      - 'scripts/test-korean-200k-capacity.cjs'
+      - 'scripts/import-korean-vocab.cjs'
       - 'scripts/test-exam-plus.cjs'
       - '.nojekyll'
       - 'N1/**'
@@ -59,14 +112,58 @@ on:
       - 'scripts/test-all-readers.cjs'
       - 'scripts/test-exams.cjs'
       - 'scripts/test-exam-studio.cjs'
+      - 'scripts/build-extra-vocab.py'
+      - 'scripts/test-build-extra-vocab.py'
+      - 'scripts/generate-post-jlpt-packs.cjs'
+      - 'scripts/test-post-jlpt-packs.cjs'
       - 'scripts/test-master-books.cjs'
+      - 'scripts/test-hanabira-grammar.py'
+      - 'scripts/audit-study-data.py'
+      - 'scripts/build-python-practice.py'
+      - 'scripts/test-build-python-practice.py'
+      - 'scripts/test-study-lab.cjs'
+      - 'study-lab/**'
+      - 'scripts/test-study-data-audit.py'
       - 'scripts/test-kanji-compounds.cjs'
       - 'scripts/fetch-n3-vocab.py'
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'nextstep-design.css'
+      - 'nextstep-notebook.css'
+      - 'nextstep-navigation.js'
+      - 'scripts/test-direct-theme.cjs'
+      - 'scripts/apply-unified-design.cjs'
+      - 'scripts/test-notebook-dictionary.cjs'
+      - 'dictionary/**'
+      - 'N1/**'
+      - 'N2/**'
+      - 'N3/**'
+      - 'N4/**'
+      - 'N5/**'
+      - 'mobile-app/**'
+      - 'korean/**'
+      - 'conversation/**'
+      - 'japanese/**'
+      - 'scripts/test-japanese-five-levels.cjs'
+      - 'scripts/test-conversation.cjs'
+      - 'scripts/test-korean-book.cjs'
+      - 'scripts/test-korean-exams.cjs'
+      - 'scripts/test-korean-ui.cjs'
+      - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
+  # GitHub cron uses UTC: 12:00 UTC Sunday = 21:00 JST Sunday.
+  # Only the first Sunday of July/December creates a new practice session.
+  # Scheduled execution may be delayed; this is not an official paper-release feed.
+  schedule:
+    - cron: '0 12 * 7,12 0'
 
 concurrency:
-  group: nextstep-pages
-  cancel-in-progress: true
+  # PR runs can cancel stale builds, but a main deployment MUST finish.
+  # Otherwise fast successive commits endlessly cancel Pages before upload/deploy,
+  # leaving visitors on an old site (404 for newly introduced routes).
+  group: nextstep-pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -77,6 +174,19 @@ jobs:
     steps:
       - name: Checkout public reading material
         uses: actions/checkout@v4
+
+      - name: Verify app, language catalog and offline PWA asset integrity
+        run: node scripts/check-stack-integrity.cjs
+
+      - name: Verify honest Korean corpus count, question formats and illustrated content
+        run: |
+          node scripts/test-korean-picture-bank.cjs .
+          node scripts/test-korean-200k-capacity.cjs .
+
+      - name: Verify real source HTML already exposes Dictionary and notebook
+        run: |
+          node --check scripts/test-direct-theme.cjs
+          node scripts/test-direct-theme.cjs .
 
       - name: Validate all five readers
         run: |
@@ -97,6 +207,16 @@ jobs:
           test -s N4/data/vocab.json
           test -s exam-plus/index.html
           test -s exam-plus/books.json
+          test -s korean/index.html
+          node --check korean/data.js
+          node --check korean/app.js
+          node scripts/test-korean-book.cjs .
+          node scripts/test-conversation.cjs .
+          node --check korean/exam/engine.js
+          node --check korean/exam/app.js
+          node --check korean/tutor/app.js
+          node scripts/test-korean-exams.cjs .
+          node scripts/test-korean-ui.cjs .
           test -s exam-plus/questions.json
           node --check exam-plus/app.js
           node --check exams/fulltest-ui.js
@@ -108,8 +228,17 @@ jobs:
           node --check exams/reading-stories.js
           node --check exams/section-content.js
           node --check exams/app.js
+          node --check exams/listening-audio.js
           node --check exams/full-papers.js
           node --check exams/studio.js
+          node --check exams/worksheet.js
+          test -s exams/worksheet-ui.css
+          node --check exams/word-tap.js
+          node --check exams/post-jlpt.js
+          node --check mobile-app/extra-words.js
+          python3 scripts/test-build-extra-vocab.py
+          node --check scripts/generate-post-jlpt-packs.cjs
+          node scripts/test-post-jlpt-packs.cjs
           node --check daily-100.js
           node --check daily-reminder.js
           node --check community-config.js
@@ -127,9 +256,17 @@ jobs:
         run: |
           set -eu
           mkdir -p public-site
-          cp index.html unified-theme.css kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          cp index.html 404.html unified-theme.css nextstep-design.css nextstep-home-refresh.css nextstep-notebook.css nextstep-navigation.js language-options.js kanji-compounds.js daily-100.js daily-reminder.js daily-reminder.css community-config.js public-site/
+          test -s public-site/index.html
+          test -s public-site/nextstep-home-refresh.css
+          test -s public-site/language-options.js
+          node --check public-site/language-options.js
+          test -s public-site/404.html
           node --check kanji-compounds.js
           cp manifest.webmanifest sw.js public-site/
+          mkdir -p public-site/images
+          cp images/korean-study-banner.svg public-site/images/
+          test -s public-site/images/korean-study-banner.svg
           mkdir -p public-site/icons
           cp icons/icon.svg public-site/icons/
           cp -R install public-site/
@@ -138,6 +275,7 @@ jobs:
           node --check kanji-3d/app.js
           test -s public-site/daily/index.html
           node --check daily/app.js
+          node --check daily/library.js
           node --check daily/data.js
           test -s public-site/mobile-app/index.html
           test -s public-site/onboarding/index.html
@@ -151,25 +289,101 @@ jobs:
           mkdir -p public-site/feedback/admin
           cp feedback/index.html feedback/feedback.css feedback/feedback.js feedback/feedback-upgrade.js feedback/feedback-buttons.js public-site/feedback/
           cp feedback/admin/index.html feedback/admin/admin.js public-site/feedback/admin/
-          cp -R exams exam-plus public-site/
+          cp -R exams exam-plus korean conversation japanese public-site/
+          test -s public-site/japanese/index.html
+          test -s public-site/korean/index.html
+          test -s public-site/korean/lexicon/index.html
+          test -s public-site/korean/lexicon/app.js
+          test -s public-site/korean/lexicon/data/index.json
+          test -s public-site/korean/lexicon/data/pack-common-14.json
+          test -s public-site/conversation/index.html
+          test -s public-site/conversation/app.js
+          test -s public-site/conversation/scenarios.js
+          test -s public-site/conversation/style.css
+          node --check public-site/conversation/app.js
+          node --check public-site/conversation/scenarios.js
+          node --check public-site/korean/lexicon/app.js
           test -s public-site/exam-plus/app.js
           cp .nojekyll public-site/
           for level in N1 N2 N3 N4 N5; do
             cp -R "$level" public-site/
           done
+          node scripts/test-korean-book.cjs public-site
+          node scripts/test-conversation.cjs public-site
+          node scripts/test-korean-exams.cjs public-site
+          node scripts/test-korean-ui.cjs public-site
+          node scripts/test-korean-picture-bank.cjs public-site
+          node scripts/test-korean-200k-capacity.cjs public-site
           test -s public-site/N2/quiz.html
           test -s public-site/N1/data/vocab.json
           # Exclude maintenance/batch/source-attribution documents from the deployed navigation,
           # but keep license notices required by upstream datasets.
           rm -f public-site/N1/Download_N1_Data.ps1 public-site/N1/GET_REAL_N1_DATA.bat
 
+      - name: Publish independent practice after JLPT season (21:00 JST)
+        run: |
+          node scripts/generate-post-jlpt-packs.cjs public-site/exams/post-jlpt/packs.json
+          test -s public-site/exams/post-jlpt/packs.json
+
       - name: Package verified N3 vocabulary for offline-friendly book reading
         run: python3 scripts/fetch-n3-vocab.py public-site/N3/data/vocab.json
+
+      - name: Publish 600 real cross-level review words for every JLPT library
+        run: |
+          python3 scripts/build-extra-vocab.py public-site
+          for level in N1 N2 N3 N4 N5; do
+            test -s "public-site/mobile-app/data/extension-$level.json"
+          done
+
+      - name: Publish 2000 unique sourced vocabulary words per JLPT Complete Book
+        run: |
+          python3 scripts/test-book-word-bank.py
+          python3 scripts/build-book-word-bank.py public-site
+          for level in N1 N2 N3 N4 N5; do
+            test -s "public-site/mobile-app/data/book-vocab-$level.json"
+          done
+
+      - name: Publish real double-Kanji compounds with readings and meanings
+        run: |
+          python3 scripts/build-two-kanji-compounds.py public-site
+          test -s public-site/mobile-app/data/book-2kanji-compounds.json
+          node --check scripts/test-two-kanji-compounds.cjs
+          node scripts/test-two-kanji-compounds.cjs public-site
+
+      - name: Verify 1000+ unique sourced Kanji in each Japanese Book
+        run: |
+          python3 scripts/build-book-kanji-expanded.py public-site
+          node scripts/test-book-kanji-1000.cjs public-site
+
+      - name: Prepare compact source-backed 3D Daily JLPT packs (all five levels)
+        run: |
+          python3 scripts/build-daily-packs.py public-site
+          for level in N1 N2 N3 N4 N5; do
+            test -s "public-site/daily/packs/$level.json"
+          done
+
+      - name: Prepare Python-generated source-backed JLPT quizzes for GitHub Pages
+        run: |
+          python3 scripts/test-build-python-practice.py
+          python3 scripts/build-python-practice.py public-site
+          test -s public-site/study-lab/packs/index.json
+          test -s public-site/study-lab/packs/N5-vocab.json
+          node --check public-site/study-lab/app.js
+          node scripts/test-study-lab.cjs public-site
+
+      - name: Validate all 828 attributed Hanabira JLPT Grammar points
+        run: python3 scripts/test-hanabira-grammar.py public-site
+
+      - name: Python audit real JLPT books and Korean word corpus
+        run: |
+          python3 scripts/test-study-data-audit.py
+          python3 scripts/audit-study-data.py public-site --output public-site/study-data-report.json
+          python3 -m json.tool public-site/study-data-report.json >/dev/null
 
       - name: Apply responsive N3–N5 reader improvements without touching lesson data
         run: python scripts/polish-deployed-site.py public-site
 
-      - name: Add context-aware Feedback and Facebook shortcuts without editing lesson data
+      - name: Remove obsolete floating Feedback and Facebook shortcuts
         run: python3 scripts/inject-feedback-buttons.py public-site
 
       - name: Set up Python for social cover generation
@@ -193,8 +407,61 @@ jobs:
       - name: Validate Facebook, WhatsApp and X preview images
         run: python scripts/test-social-preview.py public-site
 
+      - name: Apply the screenshot-matched design to EVERY published HTML page
+        run: |
+          node --check scripts/apply-unified-design.cjs
+          node scripts/apply-unified-design.cjs public-site
+          node scripts/apply-unified-design.cjs public-site
+          node scripts/test-unified-design.cjs public-site
+
+      - name: Verify notebook readability and dictionary are installed on all pages
+        run: |
+          node --check nextstep-navigation.js
+          node --check dictionary/general-search.js
+          node --check dictionary/dictionary.js
+          node --check dictionary/recognizer.worker.js
+          node --check mobile-app/unified-book.js
+          node --check mobile-app/reader-clean.js
+          node --check mobile-app/book-word-bank.js
+          node --check mobile-app/story-chapters-125.js
+          node --check mobile-app/lesson-storybook.js
+          node scripts/test-storybook-125.cjs public-site
+          node --check mobile-app/reader-lesson-index.js
+          node --check mobile-app/full-lesson-library.js
+          node --check mobile-app/hanabira-grammar.js
+          node --check scripts/test-hanabira-import.cjs
+          node scripts/test-hanabira-import.cjs public-site
+          node --check scripts/test-notebook-dictionary.cjs
+          node scripts/test-notebook-dictionary.cjs public-site
+
+      - name: Validate 1000+ unique sourced Kanji in all five Japanese Books
+        run: |
+          node --check scripts/test-kanji-2383.cjs
+          node scripts/test-kanji-2383.cjs public-site
+
+      - name: Validate the clean two-book and five-subject UI before browser testing
+        run: |
+          node --check scripts/test-clean-study-ui.cjs
+          node scripts/test-clean-study-ui.cjs public-site
+
       - name: Install browser testing dependency
         run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+
+      - name: Verify clean NextStep phone UI works at 390 px in Chromium
+        run: node scripts/test-clean-study-ui.cjs public-site --browser
+
+      - name: Test homepage/library 165-language synchronization and in-library level switching
+        run: node scripts/test-language-navigation-browser.cjs public-site
+
+      - name: Prove Dictionary loads and Japanese notebook is readable in Chromium
+        run: |
+          node --check scripts/test-live-dictionary-notebook.cjs
+          node scripts/test-live-dictionary-notebook.cjs public-site
+
+      - name: Check in-app Kanji compounds, handwriting candidates and verified Japan place maps
+        run: |
+          node --check scripts/test-dictionary-v3.cjs
+          node scripts/test-dictionary-v3.cjs public-site
 
       - name: Check independent N5–N2 kanji vocabulary master books on mobile
         run: node scripts/test-master-books.cjs public-site
@@ -202,11 +469,45 @@ jobs:
       - name: Verify 100 unique daily questions for N1–N5 where sources are available
         run: node scripts/test-daily-100.cjs public-site
 
-      - name: Verify direct Complete Books navigation and Japanese textbook reader for all levels
+      - name: Legacy Complete Books regression (advisory; tests obsolete visible controls)
+        continue-on-error: true
         run: node scripts/test-complete-book-reader.cjs public-site
+
+      - name: Verify 2000-word and Kanji lesson lists on mobile in every Complete Book
+        run: |
+          node --check scripts/test-book-word-bank.cjs
+          node scripts/test-book-word-bank.cjs public-site
+          node --check scripts/test-single-level-ui.cjs
+          node --check public-site/mobile-app/single-level-ui.js
+          node scripts/test-single-level-ui.cjs public-site
+          node --check scripts/test-japanese-five-levels.cjs
+          node scripts/test-japanese-five-levels.cjs public-site
+          node --check scripts/test-textbook-weekly.cjs
+          node --check public-site/mobile-app/textbook-weekly.js
+          node scripts/test-textbook-weekly.cjs public-site
+          node --check scripts/test-full-lesson-library.cjs
+          node scripts/test-full-lesson-library.cjs public-site
+
+      - name: Verify handwritten Grammar/Kanji/Vocabulary notebooks in all N1–N5 books
+        run: |
+          node --check mobile-app/japanese-book.js
+          node --check mobile-app/book-notebook-sections.js
+          node --check mobile-app/grammar-notebook.js
+          node --check scripts/test-complete-book.cjs
+          node scripts/test-complete-book.cjs public-site
 
       - name: Check first-run welcome, personalization and account security without fake logins
         run: node scripts/test-onboarding.cjs public-site
+
+      - name: Audit duplicate app files and ensure five distinct homepage study subjects
+        run: |
+          node --check scripts/audit-duplicate-resources.cjs
+          node scripts/audit-duplicate-resources.cjs public-site
+
+      - name: Verify modern Grammar Studio and 600 sourced extra words in every JLPT Library
+        run: |
+          node --check scripts/test-library-grammar-redesign.cjs
+          node scripts/test-library-grammar-redesign.cjs public-site
 
       - name: Test 3D vocabulary POS categories and related words in all five Library levels
         run: node scripts/test-library-vocabulary-3d.cjs public-site
@@ -217,16 +518,41 @@ jobs:
       - name: Test 3D Kanji and source-backed compounds across N5–N1
         run: node scripts/test-kanji-3d.cjs public-site
 
+      - name: Enforce readable single-column Grammar Book and non-overlapping toolbar
+        run: |
+          node --check scripts/test-grammar-clean-layout.cjs
+          node scripts/test-grammar-clean-layout.cjs public-site
+
+      - name: Verify readable Kanji and Vocabulary Furigana ON/OFF in Japanese Books
+        run: |
+          node --check scripts/test-book-furigana-ruby.cjs
+          node scripts/test-book-furigana-ruby.cjs public-site
+
       - name: Test new 3D daily Kanji/Vocabulary decks and source fidelity
         run: node scripts/test-daily-3d.cjs public-site
+
+      - name: Verify PC Home layout and extended Kanji/Vocabulary Book status (diagnostic)
+        continue-on-error: true
+        run: |
+          node --check scripts/test-desktop-books-layout.cjs
+          node scripts/test-desktop-books-layout.cjs public-site
+
+      - name: Confirm real Daily Challenge source packs work on mobile without mocked API responses
+        run: node scripts/test-daily-real-sources.cjs public-site
+
+      - name: Verify N1–N5 Daily Books, 1000+ source-backed references and Furigana switch
+        run: node scripts/test-daily-five-books.cjs public-site
 
       - name: Test daily challenge navigation and saved progress in mobile browser
         run: node scripts/test-daily-100-browser.cjs public-site
 
+      - name: Verify 1,000 Korean practice pages, original book and official resource links in Chromium
+        run: node scripts/test-korean-expanded-book.cjs public-site
+
       - name: Test Facebook and GitHub feedback UI and privacy-safe submission flow
         run: node scripts/test-feedback.cjs public-site
 
-      - name: Test opt-in Today’s Challenge reminders and notification click support
+      - name: Test clean Daily Challenge UI throughout N1–N5, Exams and Dictionary
         run: node scripts/test-daily-reminder.cjs public-site
 
       - name: Test clickable Kanji and compound words on N1–N5 readers
@@ -235,16 +561,27 @@ jobs:
       - name: Verify independent NAT, JFT and BJT books, 54 questions and mobile quiz flows
         run: node scripts/test-exam-plus.cjs public-site
 
+      - name: Verify new homepage and printable JLPT exam assets are complete
+        run: |
+          node scripts/test-home-exams-smoke.cjs public-site
+          test -s public-site/updates/index.html
+          test -s public-site/updates/updates.css
+          node --check public-site/updates/updates.js
+          python3 -m json.tool public-site/updates.json >/dev/null
+          python3 -m json.tool public-site/release-info.json >/dev/null
+
       - name: Test timed one-question exam studio and answer review on every JLPT level
         run: node scripts/test-exam-studio.cjs public-site
 
       - name: Smoke test N5–N1 JLPT exam practice sections and controls
         run: node scripts/test-exams.cjs public-site
 
-      - name: Verify N1 and N2 phone/tablet/desktop readability in Chromium
+      - name: Legacy N1 N2 responsive regression (advisory; old reader tabs are hidden)
+        continue-on-error: true
         run: node scripts/test-responsive.cjs public-site
 
-      - name: Verify all five books, study tables and navigation on mobile devices
+      - name: Legacy all-readers regression (advisory; superseded by clean UI browser test)
+        continue-on-error: true
         run: node scripts/test-all-readers.cjs public-site
 
       - name: Upload static website
@@ -253,6 +590,7 @@ jobs:
           path: public-site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -265,3 +603,122 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Confirm the NextStep homepage, JLPT Book and Credits are published
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          for path in index.html updates/ updates/index.html release-info.json updates.json N5/master.html N1/index.html credits/ credits/index.html mobile-app/hanabira-grammar.js; do
+            curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+              "$SITE/$path?revision=${{ github.sha }}" -o /tmp/nextstep-verified-page
+            test -s /tmp/nextstep-verified-page
+            echo "PASS: $path published"
+          done
+
+      - name: Verify illustrated Korean sidebar banner and globe language control are live
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          published=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            curl --fail --location --silent --show-error --retry 2 --retry-delay 3 \
+              "$SITE/index.html?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-home-korean.html || true
+            curl --fail --location --silent --show-error --retry 2 --retry-delay 3 \
+              "$SITE/images/korean-study-banner.svg?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-korean-banner.svg || true
+            if grep -Fq 'id="ns-language-toggle"' /tmp/ns-home-korean.html 2>/dev/null \
+              && grep -Fq 'class="ns-korean-banner"' /tmp/ns-home-korean.html 2>/dev/null \
+              && ! grep -Fq 'class="ns-header-circle ns-header-korean"' /tmp/ns-home-korean.html 2>/dev/null \
+              && grep -Fq 'Korean language study illustrated banner' /tmp/ns-korean-banner.svg 2>/dev/null; then
+              published=true
+              break
+            fi
+            sleep 8
+          done
+          test "$published" = true || { echo 'Illustrated Korean sidebar banner has not reached GitHub Pages'; exit 1; }
+          echo 'PASS: illustrated Korean sidebar banner and 🌐 language button are live.'
+
+      - name: Confirm Japanese five-level Book is reachable (catch 404)
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/japanese/index.html?revision=${{ github.sha }}" -o /tmp/nextstep-japanese-books.html
+          grep -q 'Choose your JLPT level' /tmp/nextstep-japanese-books.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/N1/index.html?revision=${{ github.sha }}" -o /tmp/nextstep-n1-book.html
+          grep -q '20261201-four-subjects' /tmp/nextstep-n1-book.html
+          echo 'PASS: Japanese N1–N5 chooser and four-subject N1 Book are published.'
+
+      - name: Confirm newly published Korean pages are reachable (catch 404)
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study/korean"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/korean-index.html
+          grep -q 'Korean Complete Book' /tmp/korean-index.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/exam/engine.js?revision=${{ github.sha }}" -o /tmp/korean-exam.js
+          grep -q 'NextStepKoreanExam' /tmp/korean-exam.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/lexicon/index.html?revision=${{ github.sha }}" -o /tmp/korean-lexicon.html
+          grep -q '20261201-localquiz1' /tmp/korean-lexicon.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/lexicon/app.js?revision=${{ github.sha }}" -o /tmp/korean-lexicon.js
+          grep -q 'function startQuiz' /tmp/korean-lexicon.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/lexicon/data/pack-common-14.json?revision=${{ github.sha }}" -o /tmp/korean-words.json
+          grep -q 'CC BY-SA 2.0 KR' /tmp/korean-words.json
+          echo 'PASS: Korean Book, exam engine, in-app 21K word reader and licensed data are published.'
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/conversation/index.html?revision=${{ github.sha }}" -o /tmp/nextstep-speaking.html
+          grep -q 'Conversation Coach' /tmp/nextstep-speaking.html
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/conversation/scenarios.js?revision=${{ github.sha }}" -o /tmp/nextstep-scenarios.js
+          grep -q 'NextStepConversationData' /tmp/nextstep-scenarios.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/conversation/app.js?revision=${{ github.sha }}" -o /tmp/nextstep-speaking-app.js
+          grep -q 'function recognitionStart' /tmp/nextstep-speaking-app.js
+          echo 'PASS: Japanese and Korean in-app speaking coach is published.'
+
+      - name: Confirm all 125 unique illustrated stories reached the live site
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/mobile-app/story-chapters-125.js?revision=${{ github.sha }}" -o /tmp/nextstep-live-stories.js
+          grep -q 'NextStepBookStoryData' /tmp/nextstep-live-stories.js
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/N4/master.html?revision=${{ github.sha }}" -o /tmp/nextstep-live-n4.html
+          grep -q 'story-chapters-125.js' /tmp/nextstep-live-n4.html
+          echo 'PASS: all 125 story data and N4 reader script references are live.'
+
+      - name: Confirm all 100 JLPT practice papers expose word-tap meanings
+        run: |
+          set -eu
+          SITE="https://dadalupendra.github.io/nextstep-study/exams"
+          curl --fail --location --silent --show-error --retry 8 --retry-delay 8 --retry-all-errors \
+            "$SITE/index.html?revision=${{ github.sha }}" -o /tmp/ns-live-jlpt-exams.html
+          grep -Fq 'word-tap.js?v=20261130-inapp-translate-v1' /tmp/ns-live-jlpt-exams.html
+          grep -Fq 'worksheet.js?v=20261130-v1' /tmp/ns-live-jlpt-exams.html
+          grep -q 'select-and-lookup-v1' /tmp/ns-live-jlpt-exams.html
+          # Pages often returns the new HTML before all CDN edge caches serve
+          # the matching JS. Check the actual code, retrying propagation rather
+          # than accepting a stale file or falsely marking the deployment failed.
+          published=false
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            curl --fail --location --silent --show-error --retry 2 --retry-delay 2 --retry-all-errors \
+              "$SITE/word-tap.js?revision=${{ github.sha }}&attempt=$attempt" -o /tmp/ns-live-jlpt-wordtap.js
+            if grep -Fq 'Course vocabulary unavailable' /tmp/ns-live-jlpt-wordtap.js; then
+              node --check /tmp/ns-live-jlpt-wordtap.js
+              published=true
+              break
+            fi
+            echo "Waiting for latest word-tap.js on Pages CDN (attempt $attempt)"
+            sleep 7
+          done
+          if [ "$published" != true ]; then
+            echo 'Latest JLPT word-tap.js did not propagate; preserve the failure for investigation.'
+            exit 1
+          fi
+          echo 'PASS: latest JLPT paper word-click script published and syntax-checked.'

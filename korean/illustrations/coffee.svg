@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+ <title id="title">coffee (커피) - original NextStep illustration</title>
+ <rect width="128" height="128" rx="24" fill="#f5f8ff"/>
+ <circle cx="64" cy="63" r="53" fill="#e6eefb"/>
+ <ellipse cx="64" cy="111" rx="39" ry="5" fill="#cbd7ed" opacity=".7"/>
+ <path d="M29 53h57v35c0 13-12 17-28 17S29 99 29 88z" fill="#fff" stroke="#956a52" stroke-width="4"/><path d="M85 60h6q18 0 8 22-4 7-15 5" fill="none" stroke="#956a52" stroke-width="5"/><path d="M34 56h47v14H34z" fill="#9a6848"/><path d="M41 38q-9-10 0-20m18 20q-9-10 0-20m18 20q-9-10 0-20" fill="none" stroke="#c18965" stroke-width="4" stroke-linecap="round"/>
+ </svg>

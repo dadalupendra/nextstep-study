@@ -19,7 +19,7 @@ let browser;
   await page.route('**/data/json/vocab/*.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(vocabulary)}));
   await page.route('**/data/json/grammar/*.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(grammar)}));
   await page.goto('http://127.0.0.1:'+PORT+'/exams/?level='+level,{waitUntil:'domcontentloaded'});
-  assert.equal(await page.locator('.fulltest-tabs button').count(),5,'FullTest needs Simulation/JLPT/NAT/JFT/BJT tabs');
+  assert.equal(await page.locator('.fulltest-tabs button').count(),4,'Only one JLPT category alongside NAT/JFT/BJT');
   assert.equal(await page.locator('#legacy-level-section').isVisible(),false,'Duplicate old level panel should be hidden');
   assert.equal(await page.locator('#papers .studio-paper-card').count(),20,'Existing 20 papers stay available');
   await page.locator('.fulltest-tabs button[data-category="NAT"]').click();
@@ -50,9 +50,48 @@ let browser;
   assert.equal(await page.locator('#studio-question .studio-choice').count(),4);
   assert.equal(await page.locator('#studio-question .studio-explanation').count(),0);
   assert.equal(await page.locator('#studio-question .ns-exam-glossary').count(),1,'Every paper question must include its own Kanji & vocabulary definitions');
-  assert.equal(await page.locator('#studio-question .ns-glossary-note').innerText().then(x=>x.includes('question only')),true,'Exam glossary must not read hidden choices');
+  assert.equal(await page.locator('#studio-question .ns-glossary-note').textContent().then(x=>x.includes('question only')),true,'Exam glossary must not read hidden choices');
   assert.match(await page.locator('#studio-question .studio-prompt').innerText(),/例文|\u3010文法\u3011/,'Vocabulary/grammar items must display complete Japanese source examples');
   assert.equal(await page.locator('#studio-question .ns-translation-panel').count(),1,'Question must offer translation before answering');
+  // All twenty papers per level: 100 questions, four answer choices and
+  // clickable Japanese word candidates in their source prompts.
+  const coverage=await page.evaluate(async currentLevel=>{
+   const tap=window.NextStepExamWordTap,api=window.NextStepExamAPI;
+   if(!tap?.segments)throw Error('Word-click helper not loaded');
+   let papers=0,questions=0,missing=0;
+   for(let paperNo=1;paperNo<=20;paperNo++){
+    const list=await api.load(currentLevel,paperNo);
+    if(list.length!==100)throw Error(currentLevel+' paper '+paperNo+' is not 100 questions');
+    papers++;
+    for(const q of list){
+     questions++;
+     if(!q.options||q.options.length!==4||!tap.segments(String(q.prompt||''),null).some(w=>w.interactive))missing++;
+    }
+   }
+   return {papers,questions,missing};
+  },level);
+  assert.deepEqual(coverage,{papers:20,questions:2000,missing:0},'All 20 practice papers need tappable Japanese');
+  assert((await page.locator('#studio-question .studio-prompt .ns-exam-tap-word').count())>0,'Question text should be tappable');
+  assert((await page.locator('#studio-question .studio-choice-words .ns-exam-tap-word').count())>0,'Answer text beside each selection button should be tappable');
+  await page.locator('#studio-question .studio-choice-words .ns-exam-tap-word').first().click();
+  assert.equal(await page.locator('.ns-exam-word-dialog[open]').count(),1,'Word meanings must open in a dialog');
+  assert.match(await page.locator('.ns-exam-word-head').innerText(),/[ぁ-んァ-ン一-龯]/);
+  assert.equal(await page.locator('#studio-progress').innerText(),'Answered 0/100','Word click must NOT select an answer');
+  assert.equal(await page.locator('.ns-exam-word-sound').count(),1,'Word pronunciation button must be available');
+  assert.equal(await page.locator('.ns-exam-word-select').count(),1,'Word popup must offer an in-app language picker');
+  assert.equal(await page.locator('.ns-exam-word-translate').count(),1,'Word popup must translate inside the same dialog');
+  assert.equal(await page.locator('.ns-exam-word-dialog a[href*="translate.google.com"]').count(),0,'Word popup must not redirect to Google Translate');
+  await page.route('https://api.mymemory.translated.net/get?**',route=>route.fulfill({
+   status:200,contentType:'application/json',
+   body:JSON.stringify({responseStatus:200,responseData:{translatedText:'In-app translation verified'}})
+  }));
+  await page.locator('.ns-exam-word-select').selectOption('fr');
+  await page.locator('.ns-exam-word-meaning').getByText('In-app translation verified').waitFor({timeout:10000});
+  assert.equal(await page.locator('.ns-exam-word-dialog[open]').count(),1,'Changing language must not leave the exam');
+  assert.equal(await page.locator('#studio-progress').innerText(),'Answered 0/100','Translating words must not select an answer');
+  assert.equal(await page.locator('#studio-question .studio-choice .ns-exam-tap-word').count(),0,'Answer buttons must not contain nested word controls');
+  await page.locator('.ns-exam-word-close').click();
+
   await page.locator('#studio-practice-toggle').click();
   assert.equal(await page.locator('#studio-practice-toggle').getAttribute('aria-pressed'),'true');
   await page.locator('#studio-question .studio-choice').first().click();
@@ -72,7 +111,7 @@ let browser;
   assert.equal(await page.locator('#studio-results:not([hidden])').count(),1);
   assert.equal(await page.locator('#studio-question .studio-explain-option').count(),4);
   assert.equal(await page.locator('#studio-question .ns-exam-glossary').count(),1,'Glossary must remain under the reviewed question');
-  assert.equal(await page.locator('#studio-question .ns-glossary-note').innerText().then(x=>x.includes('all choices')),true,'Review glossary must include option words');
+  assert.equal(await page.locator('#studio-question .ns-glossary-note').textContent().then(x=>x.includes('all choices')),true,'Review glossary must include option words');
   assert.equal(await page.locator('#studio-question .studio-explanation .ns-translation-panel').count(),1,'Four-option review needs multilingual explanations');
   assert.equal(await page.locator('#studio-answers .ns-sheet-choice.correct').count(),100,'Submitted answer sheet must mark one correct choice per question');
   await page.locator('#studio-sections [data-section="listening"]').click();

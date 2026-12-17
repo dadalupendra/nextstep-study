@@ -1,0 +1,24 @@
+/* Worksheet access and calm exam-first interface. Exam data / paper IDs unchanged. */
+body.nextstep-fulltest #exam-studio{border:1px solid #dce3f2!important;background:#fff!important;color:#182440!important;box-shadow:0 10px 30px #142e5812!important}
+body.nextstep-fulltest #exam-studio .studio-banner{background:linear-gradient(115deg,#eef4ff,#f8fbff);border:1px solid #e1e9f7;border-radius:17px;padding:18px}
+body.nextstep-fulltest #exam-studio .studio-badge{background:#1945b7!important;color:white!important;border-color:#1945b7!important}
+body.nextstep-fulltest #exam-studio .studio-banner h2{color:#122349}
+body.nextstep-fulltest #exam-studio .studio-setting-row label{color:#273957!important}
+body.nextstep-fulltest #exam-studio .studio-setting-row select{background:#fff!important;color:#192746!important;border:1px solid #ccd7eb!important}
+body.nextstep-fulltest #exam-studio #studio-start{background:#1746cb!important;color:white!important}
+body.nextstep-fulltest #exam-studio #studio-worksheet{background:#fff!important;border:1px solid #435476!important;color:#172744!important;font-size:13px;font-weight:800}
+body.nextstep-fulltest #exam-studio #studio-worksheet:hover{background:#e9f1ff!important}
+body.nextstep-fulltest #exam-studio #studio-loader{color:#4d5e7e!important}
+body.nextstep-fulltest #exam-studio .studio-workspace{background:#fff!important;border:1px solid #d2d7df!important;color:#111!important;border-radius:8px!important;box-shadow:none!important}
+body.nextstep-fulltest #exam-studio #studio-question h2{font-size:18px!important;color:#111!important;border-bottom:2px solid #111;padding-bottom:10px}
+body.nextstep-fulltest #exam-studio .studio-prompt{font-size:18px!important;color:#111!important;line-height:2!important}
+body.nextstep-fulltest #exam-studio .studio-options{gap:7px}
+body.nextstep-fulltest #exam-studio .studio-choice-row{border-bottom:1px solid #e8e8e8;padding:6px 0}
+body.nextstep-fulltest #exam-studio .studio-choice{background:#fff!important;color:#111!important;border:1px solid #aaa!important;border-radius:6px!important;box-shadow:none}
+body.nextstep-fulltest #exam-studio .studio-choice.selected{background:#e7efff!important;border:2px solid #1746cb!important}
+body.nextstep-fulltest #exam-studio .studio-choice-digit{border:1px solid #444!important;color:#111!important;border-radius:4px!important}
+body.nextstep-fulltest #exam-studio .studio-section{background:#f5f7fb!important;color:#24314d!important;border:1px solid #c9d4e9!important}
+body.nextstep-fulltest #exam-studio .studio-section[aria-pressed="true"]{background:#1746cb!important;color:#fff!important}
+body.nextstep-fulltest #exam-studio #studio-paper-label{color:#142f67!important}
+body.nextstep-fulltest #exam-studio .studio-answersheet{background:#fff!important;color:#14203b!important;border:1px solid #d2deeb!important}
+@media print{#studio-worksheet{display:none!important}}
