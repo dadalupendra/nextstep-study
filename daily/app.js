@@ -307,7 +307,7 @@ async function prepareOffline(){
  for(const lv of LEVELS)relative.push('?level='+lv);
  let success=0,failed=[];
  try{
-  const store=await caches.open('nextstep-shell-v5');
+  const store=await caches.open('nextstep-daily-offline-v1');
   for(const path of relative){
    const url=new URL(path,base);
    try{

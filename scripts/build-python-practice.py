@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
+import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
 LEVELS = ("N5", "N4", "N3", "N2", "N1")
@@ -91,8 +94,37 @@ def publish(root: Path, output: Path):
     return summary
 
 
+
+def publish_static_sections(root: Path):
+    """Copy source sections the deploy workflow does not copy itself.
+
+    Dictionary, credits, updates and study-lab pages must ship in the
+    publishing folder or they 404 and the Update Center cannot load.
+    Also writes the release marker installed apps check for updates.
+    """
+    source_root = Path.cwd()
+    if root.resolve() == source_root.resolve():
+        return  # source tree itself; sections already in place
+    for name in ("dictionary", "credits", "updates", "study-lab"):
+        src = source_root / name
+        if src.is_dir() and (root / name).resolve() != src.resolve():
+            shutil.copytree(src, root / name, dirs_exist_ok=True)
+    updates_json = source_root / "updates.json"
+    if updates_json.is_file():
+        shutil.copyfile(updates_json, root / "updates.json")
+    sha = os.environ.get("GITHUB_SHA", "").strip()
+    if len(sha) >= 7:
+        payload = {"schema": 1, "version": sha[:12], "commit": sha,
+                   "publishedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                   "channel": "GitHub Pages"}
+        (root / "release-info.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("Release marker created:", payload["version"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", nargs="?", type=Path, default=Path("public-site"))
     arguments = parser.parse_args()
     publish(arguments.root, arguments.root / "study-lab" / "packs")
+    publish_static_sections(arguments.root)
