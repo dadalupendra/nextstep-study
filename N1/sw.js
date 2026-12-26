@@ -1,6 +1,6 @@
 /* NextStep Study N1: online-first updates, offline fallback. Never cache third-party hosts. */
 'use strict';
-const CACHE = 'nextstep-n1-shell-v4';
+const CACHE = 'nextstep-n1-shell-v5';
 const SHELL = ['./', './index.html', './style.css', './app.js',
   './THIRD-PARTY-NOTICE.txt', './manifest.webmanifest', './icon.svg'];
 
@@ -12,7 +12,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
-      if ((name.startsWith('nextstep-n1-shell-') || name === 'nextstep-n1-data-v1') && name !== CACHE) {
+      if (name.startsWith('nextstep-n1-shell-') && name !== CACHE) {
         await caches.delete(name);
       }
     }
