@@ -103,6 +103,8 @@ def publish_static_sections(root: Path):
     Also writes the release marker installed apps check for updates.
     """
     source_root = Path.cwd()
+    if root.resolve() == source_root.resolve():
+        return  # source tree itself; sections already in place
     for name in ("dictionary", "credits", "updates", "study-lab"):
         src = source_root / name
         if src.is_dir() and (root / name).resolve() != src.resolve():

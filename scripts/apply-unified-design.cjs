@@ -13,7 +13,13 @@ const navigation=path.join(root,'nextstep-navigation.js');
 const bookTheme=path.join(root,'mobile-app','complete-book.css');
 const homeTheme=path.join(root,'nextstep-home-refresh.css');
 const koreanPolish=path.join(root,'korean','book-polish.css');
-for(const file of [css,notebook,navigation,bookTheme,homeTheme,koreanPolish])if(!fs.existsSync(file))throw Error('Missing shared design/navigation source: '+file);
+for(const file of [css,notebook,navigation,bookTheme,homeTheme,koreanPolish]){
+ if(fs.existsSync(file))continue;
+ // Some workflows stage a partial snapshot; pull shared assets from source.
+ const source=path.join(process.cwd(),path.relative(root,file));
+ if(root!==process.cwd()&&fs.existsSync(source)){fs.mkdirSync(path.dirname(file),{recursive:true});fs.copyFileSync(source,file);continue;}
+ throw Error('Missing shared design/navigation source: '+file);
+}
 const expected=['index.html','N1/index.html','N2/master.html','N3/master.html',
   'N4/master.html','N5/master.html','mobile-app/index.html','mobile-app/learn.html',
   'exams/index.html','feedback/index.html','onboarding/index.html','admin-users/index.html'];
